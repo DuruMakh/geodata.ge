@@ -97,7 +97,7 @@ describe("the shortcuts", () => {
     expect(shortcuts.filter((shortcut) => shortcut.kind === "group")).toHaveLength(8);
     expect(shortcuts.filter((shortcut) => shortcut.kind === "topic")).toHaveLength(multi.reduce((total, group) => total + group.topics.length, 0));
     expect(shortcuts.find((shortcut) => shortcut.kind === "topic" && shortcut.name.en === "Wages")).toMatchObject({ href: "/explorer/labour#t-wages", group: "labour", count: 3 });
-    expect(shortcuts.find((shortcut) => shortcut.kind === "group" && shortcut.group === "society")).toMatchObject({ href: "/explorer/society", count: 34 });
+    expect(shortcuts.find((shortcut) => shortcut.kind === "group" && shortcut.group === "society")).toMatchObject({ href: "/explorer/society", count: 35 });
     expect(shortcuts.some((shortcut) => shortcut.kind === "topic" && shortcut.name.en === "Budget")).toBe(false);
   });
 });

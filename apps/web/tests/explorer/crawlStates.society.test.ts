@@ -38,6 +38,9 @@ import { educationPlaceCrawlStates, educationPlaceSeries } from "../../lib/explo
 import { buildEducationWorkbookExportModel } from "../../lib/explorer/educationWorkbook";
 import { ENERGY_FOOD_SECTIONS, energyFoodCrawlStates, energyFoodGroup, energyFoodSeries } from "../../lib/explorer/energyFood";
 import { buildEnergyFoodWorkbookExportModel } from "../../lib/explorer/energyFoodWorkbook";
+import { loadServedElectricityBuyersData, toClientElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
+import { electricityBuyersCrawlStates } from "../../lib/explorer/electricityBuyersState";
+import { buildElectricityBuyersWorkbookModel } from "../../lib/explorer/electricityBuyersWorkbook";
 import { environmentListCrawlStates, environmentTopicSeries, type EnvironmentSeriesDefinition, type EnvironmentTopicId } from "../../lib/explorer/environment";
 import { ENVIRONMENT_AREAS, environmentAreaSeries, type EnvironmentAreaTopic } from "../../lib/explorer/environmentAreas";
 import { environmentCitySeries } from "../../lib/explorer/environmentCities";
@@ -402,6 +405,16 @@ describe("energy and food", () => {
       }
     });
   }
+
+  it("electricity-users: one state holding every listed company and the total", async () => {
+    const data = toClientElectricityBuyersData(await loadServedElectricityBuyersData());
+    const [state, ...rest] = electricityBuyersCrawlStates(data);
+    expect(rest).toEqual([]);
+    expect(state).toMatchObject(lineAll);
+    expect([...state!.selectedIds].sort()).toEqual(data.entities.map((entity) => entity.id).sort());
+    const presentation = await getPresentation("en", ["energyFood", "workbook"], data.entities.map((entity) => entity.id));
+    expect(rowsOf(buildElectricityBuyersWorkbookModel({ data, state: state!, sources: [], siteOrigin: ORIGIN, top: Infinity }, presentation))).toBe(state!.selectedIds.length);
+  });
 });
 
 describe("environment and climate", () => {
