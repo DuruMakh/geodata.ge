@@ -31,7 +31,7 @@ describe("readGeostatCpiCitySheets", () => {
     const total = batumi.find((row) => row.seriesId === "cpi.headline")!;
     const august = total.cells.find((cell) => periodKey(cell.period) === "2026-08")!;
     expect(august.value).toBe("7.0857");
-    expect(periodKey(total.cells.at(-1)!.period)).toBe("2026-09");
+    expect(periodKey(total.cells.at(-1)!.period)).toBe("2026-11");
   });
 
   it("accepts Zugdidi's late starts instead of treating them as gaps", async () => {
