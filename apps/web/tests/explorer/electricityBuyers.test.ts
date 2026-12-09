@@ -78,6 +78,11 @@ test("a tie at 20th is named by label and a zero-use company never is", () => {
   expect(all.series.map(row => row.id)).toContain("electricity_buyer.c21");
 });
 
+test("Other companies carries no floating-point noise", () => {
+  const model = buildElectricityBuyersModel(data, state(), ka);
+  for (const value of Object.values(model.valuesByEntity[OTHER_COMPANIES_ID])) if (value !== null) expect(Number(value.toFixed(3))).toBe(value);
+});
+
 test("both languages name the same companies when two tie at 20th", () => {
   // In 2023 GTM Group and IDS Borjomi both used 19.4 GWh, 20th and 21st.
   const end2023 = state({ range: { kind: "manual", start: 2019, end: 2023 } });
@@ -116,6 +121,9 @@ describe("workbook", () => {
     expect(model.readable.rows.map(row => row.label)).toEqual(["All direct buyers", en.englishLabels[ZESTAFONI]]);
     expect(model.readable.subtitle).toContain("GWh");
     expect(model.analysis.rows.map(row => row[3])).toEqual([3142.1, expect.any(Number), 3429.8, 850.5]);
+    expect(model.analysis.headers[3]).toBe("GWh");
+    const kaModel = buildElectricityBuyersWorkbookModel({ data, sources, siteOrigin: "https://fiscal.ge", state: state() }, ka);
+    expect(kaModel.analysis.headers[3]).toBe("გვტ.სთ");
     expect(model.sources.map(source => source.title)).toEqual(["energobalans_2024_geo.pdf", "energobalans_2025_geo.pdf"]);
   });
 

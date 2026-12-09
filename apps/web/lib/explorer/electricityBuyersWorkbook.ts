@@ -20,6 +20,8 @@ export function buildElectricityBuyersWorkbookModel(input: { data: ClientElectri
       pointsByYear: Object.fromEntries(model.years.map(year => [year, { amountGel: model.valuesByEntity[id][year], basis: "actual" as const }])),
     })), sources, siteOrigin: input.siteOrigin,
   });
+  // The shared builder names the value column as lari; these values are GWh.
+  exportModel.analysis.headers[3] = model.unit.label;
   exportModel.readable.subtitle = `${model.range.start}–${model.range.end} · ${model.unit.label}`;
   const values = model.selectedIds.flatMap(id => model.years.map(year => model.valuesByEntity[id][year])).filter((value): value is number => value !== null);
   applySignedAmountFormat(exportModel, values, model.unit);

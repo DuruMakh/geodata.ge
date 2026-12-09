@@ -42,7 +42,7 @@ export function buildElectricityBuyersModel(data: ClientElectricityBuyersData, s
   const label = (entity: ElectricityBuyerEntity) => publicLabel(presentation.locale, entity.id, entity.labelKa, presentation.englishLabels);
   const total = data.entities.find(entity => entity.id === ELECTRICITY_BUYERS_TOTAL_ID)!;
   const companies = data.entities.filter(entity => entity.kind === "company");
-  // Ties read in ESCO's Georgian order in both languages, so a language switch never changes who is named.
+  // Ties read in Georgian alphabetical order in both languages, so a language switch never changes who is named.
   const named = Number.isFinite(top)
     ? endYearTop(companies, id => value(id, range.end), top, entity => entity.labelKa, "ka")
     : endYearTop(companies.filter(entity => years.some(year => value(entity.id, year) !== null)), id => value(id, range.end) ?? 0, Infinity, label, presentation.locale, () => true);
@@ -55,7 +55,11 @@ export function buildElectricityBuyersModel(data: ClientElectricityBuyersData, s
   if (withOther) series.push({ id: OTHER_COMPANIES_ID, label: message(presentation.messages, "energyFood.electricityUsers.others"), color: colorById[OTHER_COMPANIES_ID] });
   const selectedIds = ids.filter(id => state.selectedIds.includes(id));
   // Other companies is ESCO's total less the named companies, so the list always adds up to the total.
-  const otherValue = (year: number) => remainderValue(value(ELECTRICITY_BUYERS_TOTAL_ID, year), named.map(entity => value(entity.id, year)));
+  // Rounded to ESCO's three decimals so the subtraction leaves no binary noise in the Excel cells.
+  const otherValue = (year: number) => {
+    const remainder = remainderValue(value(ELECTRICITY_BUYERS_TOTAL_ID, year), named.map(entity => value(entity.id, year)));
+    return remainder === null ? null : Number(remainder.toFixed(3));
+  };
   const valuesByEntity = Object.fromEntries(ids.map(id => [id, Object.fromEntries(years.map(year => [year, id === OTHER_COMPANIES_ID ? otherValue(year) : value(id, year)]))]));
   const unit: ValueUnit = { divisor: 1, decimals: 1, label: message(presentation.messages, "energyFood.unit.gwh") };
   const end = value(ELECTRICITY_BUYERS_TOTAL_ID, range.end);

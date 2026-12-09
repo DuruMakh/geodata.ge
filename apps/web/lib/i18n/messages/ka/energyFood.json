@@ -164,7 +164,7 @@
   "energyFood.electricityUsers.share": "წილი ჯამში",
   "energyFood.electricityUsers.rankingTitle": "უმსხვილესი მომხმარებლები · {year}",
   "energyFood.electricityUsers.shareNote": "წილი გამოითვლება იმავე წლის ყველა პირდაპირი მომხმარებლის ჯამიდან.",
-  "energyFood.electricityUsers.noRanking": "არჩეული წლისთვის კომპანიების მნიშვნელობები არ არის.",
+  "energyFood.electricityUsers.noRanking": "არჩეული წლისთვის კომპანიების მონაცემები არ არის.",
   "energyFood.electricityUsers.emptySelection": "მონიშნეთ სერიები ტენდენციების შესადარებლად. რეიტინგი ქვემოთ ჩანს.",
   "energyFood.electricityUsers.sourceNote": "წყარო: ესკო · საქართველოს ელექტროენერგიის ბალანსი, პირდაპირი მომხმარებლები"
 }

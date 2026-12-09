@@ -14,6 +14,7 @@ import { buildEnergyFoodWorkbookExportModel } from "../../../lib/explorer/energy
 import type { WorkbookExportModel, WorkbookReadableRow } from "../../../lib/explorer/workbookModel";
 import { compare, type Comparison } from "../../../lib/factQuery/compare";
 import { getSources } from "../../../lib/factQuery/getSources";
+import { rank, type RankData } from "../../../lib/factQuery/rank";
 import { energyFoodTopicAdapter } from "../../../lib/factQuery/topics/energyFood";
 import { TOPIC_PAGES } from "../../../lib/factQuery/topics/pages";
 import { TOPIC_ADAPTERS } from "../../../lib/factQuery/topics/registry";
@@ -71,6 +72,8 @@ describe("energy-food topic adapter", () => {
     expect(fact(ELECTRICITY_BUYERS_TOTAL_ID, 2025)).toMatchObject({ entityId: GEORGIA_PLACE_ID, value: 3429.8, status: "official", sourceIds: ["source.esco_balance_2025_ka"] });
     expect(fact("electricity_buyer.bfdc", 2019)).toMatchObject({ value: 534.2, sourceIds: ["source.esco_balance_2019_ka"] });
     expect(fact("electricity_buyer.ai_tech_solutions", 2019)).toMatchObject({ value: null, sourceIds: [] });
+    // Each series tells a client what the list covers.
+    for (const entry of users.series) expect(entry.note, entry.seriesId).toEqual({ key: "definitions.topicElectricityBuyers", values: {} });
   });
 
   it("serves Geostat's figures as the page prints them, in each row's own unit, a part under its total", () => {
@@ -122,6 +125,11 @@ describe("compare and sources on the energy-food datasets", () => {
     if (response.kind !== "comparisons") throw new Error(JSON.stringify(response));
     return (response.data as { comparisons: Comparison[] }).comparisons[0]!;
   };
+  it("ranks the companies under all direct buyers, as the page's ranking does", () => {
+    const response = rank(snapshot, { datasetId: "energy-food-electricity-users", dimension: "series", parentSeriesId: ELECTRICITY_BUYERS_TOTAL_ID, measure: "value", metric: "value", year: 2025, limit: 2 });
+    if (response.kind !== "ranking") throw new Error(JSON.stringify(response));
+    expect((response.data as RankData).entries.map((entry) => [entry.seriesId, entry.value])).toEqual([["electricity_buyer.zestafoni_ferroalloy_plant", 850.5], ["electricity_buyer.ai_tech_solutions", 450.2]]);
+  });
   const published = (indicatorId: string, year: number) => Number(rowOf(indicatorId, year)!.published_value);
 
   it("gives a self-sufficiency ratio's change in percentage points and an amount's as a percentage (R19)", () => {

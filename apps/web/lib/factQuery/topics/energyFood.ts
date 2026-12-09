@@ -23,7 +23,7 @@ import { message } from "../../i18n/messages";
 import { getPresentation } from "../../i18n/presentation.server";
 import type { Presentation } from "../../i18n/types";
 import { both, collectTopicDataset, type Cell } from "./collect";
-import type { TopicAdapter, TopicDatasetBuild, TopicEntity } from "./types";
+import type { TopicAdapter, TopicDatasetBuild, TopicEntity, TopicSeriesNote } from "./types";
 
 type Context = { facts: readonly EnergyFoodFact[]; rows: ReadonlyMap<string, EnergyFoodFact>; ka: Presentation; en: Presentation };
 
@@ -62,6 +62,9 @@ function buildSection(context: Context, section: EnergyFoodSectionId): TopicData
 }
 
 /** Largest electricity users: the AI tables' one list (every company ESCO printed and the total) over 2019–2025. */
+/** What ESCO's list covers, and the Zestafoni plant's move out of Georgian Manganese, for every series. */
+const DIRECT_BUYERS: TopicSeriesNote = { key: "definitions.topicElectricityBuyers", values: {} };
+
 function buildElectricityUsers(data: ElectricityBuyersData, ka: Presentation, en: Presentation): TopicDatasetBuild {
   const context = { ka, en };
   const dataset = collectTopicDataset("energy-food-electricity-users", both(context, ({ messages }) => message(messages, "energyFood.page.electricity-users.title")));
@@ -72,7 +75,7 @@ function buildElectricityUsers(data: ElectricityBuyersData, ka: Presentation, en
   for (const series of modelKa.series) {
     dataset.add(georgia, {
       seriesId: series.id, indicatorId: series.id, label: { ka: series.label, en: modelEn.series.find((item) => item.id === series.id)!.label }, heading: null,
-      parentSeriesId: null, isTotal: series.id === ELECTRICITY_BUYERS_TOTAL_ID,
+      parentSeriesId: series.id === ELECTRICITY_BUYERS_TOTAL_ID ? null : ELECTRICITY_BUYERS_TOTAL_ID, isTotal: series.id === ELECTRICITY_BUYERS_TOTAL_ID, note: DIRECT_BUYERS,
     }, modelKa.years, (year) => {
       const row = rows.get(electricityBuyerFactKey({ entityId: series.id, year }));
       return row && { value: Number(row.value), unit: "gwh", sourceIds: [`source.${row.sourceId}`], status: "official" };
