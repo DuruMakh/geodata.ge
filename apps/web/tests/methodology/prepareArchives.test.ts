@@ -104,7 +104,11 @@ async function createFixtureRepository() {
     ],
     "science-culture": [await writeReviewedSource(repositoryRoot, "science-culture", "2019-2024", "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Researchers.xlsx", "downloads/methodology/science-culture/files/researchers.xlsx", "science-culture-researchers")],
     transport: [await writeReviewedSource(repositoryRoot, "transport", "2000-2025", "docs/Raw Data/Transport/geostat-transport-annual/official/H-1-Passenger-transport-demand_ENG.XLSX", "downloads/methodology/transport/files/h-1-passenger-transport-demand_eng.xlsx", "transport-passenger-demand")],
-    "energy-food": [await writeReviewedSource(repositoryRoot, "energy-food", "2013-2024", "docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-aggregated.xlsx", "downloads/methodology/energy-food/files/energy-balance-2024-aggregated.xlsx", "energy-balance-2024-aggregated")],
+    // A Geostat energy balance and an ESCO electricity balance.
+    "energy-food": [
+      await writeReviewedSource(repositoryRoot, "energy-food", "2013-2024", "docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-aggregated.xlsx", "downloads/methodology/energy-food/files/energy-balance-2024-aggregated.xlsx", "energy-balance-2024-aggregated"),
+      await writeReviewedSource(repositoryRoot, "energy-food", "2025", "docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2025_geo.pdf", "downloads/methodology/energy-food/files/energobalans_2025_geo.pdf", "esco-balance-2025"),
+    ],
     environment: [await writeReviewedSource(repositoryRoot, "environment", "2000-2022", "docs/Raw Data/Environment/geostat-environment-annual/official/B-3.-Greenhouse-gas-emissions-ENG.XLSX", "downloads/methodology/environment/files/b-3.-greenhouse-gas-emissions-eng.xlsx", "environment-ghg")],
     trade: [await writeReviewedSource(repositoryRoot, "trade", "1995-2025", "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/FTrade_1995-2026.xlsx", "downloads/methodology/trade/files/ftrade_1995-2026.xlsx", "trade-total")],
     "external-flows": [

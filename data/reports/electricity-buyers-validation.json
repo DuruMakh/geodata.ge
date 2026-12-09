@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "scope": "annual_electricity_buyers",
+  "years": {
+    "min": 2019,
+    "max": 2025
+  },
+  "observations": 342,
+  "canonicalSha256": "70cca26835e52f61054494c1d8d85bd7972288e030b30f03d507da9d7840fdbb",
+  "catalogueSha256": "eea40dc68a39482cd52e935f44a1b50f3c131336eba288448856facfb1a61a9a",
+  "englishLabelsSha256": "2ca6b17634a77253c059df8fa0ab7a2a6c99a8388031b06bdd9bc2be8f975a15",
+  "reviewedAt": "2026-12-09"
+}

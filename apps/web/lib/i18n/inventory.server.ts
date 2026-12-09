@@ -21,6 +21,7 @@ import tradeCompositionRegistry from "../../../../data/taxonomy/trade-compositio
 import tradeServiceRegistry from "../../../../data/taxonomy/trade-services.json";
 import moneyTransferRegistry from "../../../../data/taxonomy/money-transfer-countries.json";
 import foreignInvestmentRegistry from "../../../../data/taxonomy/foreign-investment.json";
+import electricityBuyerRegistry from "../../../../data/taxonomy/electricity-buyers.json";
 import { readTradeProductCatalogue } from "../data/tradeProducts/catalogue";
 import { UNEMPLOYMENT_SECTIONS } from "../explorer/unemploymentSections";
 import { LABOUR_SECTIONS } from "../explorer/labour";
@@ -30,6 +31,7 @@ import { WAGES_REGIONS } from "../data/wages/types";
 import { LIVING_STANDARDS_SECTIONS } from "../explorer/livingStandards";
 import { HOUSEHOLD_PAGE_AREAS, HOUSEHOLD_SECTIONS, householdRegionHref } from "../explorer/household";
 import { ENERGY_FOOD_SECTIONS } from "../explorer/energyFood";
+import { ELECTRICITY_BUYERS_SECTIONS } from "../explorer/electricityBuyers";
 import { CRIME_SECTIONS } from "../explorer/crime";
 import { HEALTH_SECTIONS } from "../explorer/health";
 import { HEALTH_DEATH_AREAS, healthDeathsAreaHref } from "../explorer/healthDeaths";
@@ -71,6 +73,7 @@ export async function listPublicPagePaths(): Promise<string[]> {
     ...HEALTH_SECTIONS.map(section => section.href), ...HEALTH_DEATH_AREAS.map(healthDeathsAreaHref),
     ...CRIME_SECTIONS.map(section => section.href),
     ...ENERGY_FOOD_SECTIONS.map(section => section.href),
+    ...ELECTRICITY_BUYERS_SECTIONS.map(section => section.href),
     ...TRANSPORT_SECTIONS.map(section => section.href), ...TRANSPORT_AREAS.map(transportAreaHref),
     ...MONEY_BANKS_SECTIONS.map(section => section.href), ...MONEY_BANKS_LOAN_AREAS.map(moneyBanksAreaHref),
     ...BUSINESS_SECTIONS.map(section => section.href), ...BUSINESS_AREAS.map(businessAreaHref),
@@ -118,6 +121,7 @@ export async function loadTranslationInventory(): Promise<TranslationInventory> 
       ...tradeCompositionRegistry.map(row => row.id),
       ...moneyTransferRegistry.map(row => row.id),
       ...foreignInvestmentRegistry.map(row => row.id),
+      ...electricityBuyerRegistry.map(row => row.id),
       ...tradeProducts.map(row => row.id),
       ...explorer.glossary.keys(), ...explorer.adminCategories.map((row) => row.id),
       ...programmeHistory.map((row) => row.seriesId),

@@ -193,5 +193,6 @@
   "common.closeMenu": "მენიუს დახურვა",
   "common.pagesCount": "{n} გვერდი",
   "common.pagesCountOne": "{n} გვერდი",
-  "common.topicsCount": "{n} ქვეთემა"
+  "common.topicsCount": "{n} ქვეთემა",
+  "common.electricityUsers": "ელექტროენერგიის უმსხვილესი მომხმარებლები"
 }

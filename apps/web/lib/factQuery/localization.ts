@@ -134,6 +134,7 @@ export const SERVICE_MESSAGE_KEYS = [
   "definitions.topicJanuaryStock",
   "definitions.topicGdpLessImports",
   "definitions.topicVetOldFields",
+  "definitions.topicElectricityBuyers",
   "definitions.topicOtherCountries",
   "definitions.topicValue",
   "definitions.topicValueDated",

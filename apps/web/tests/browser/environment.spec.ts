@@ -26,7 +26,7 @@ test("its group page shows seven cards, each opening its page, and the topic sit
   expect(await cards.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(SECTIONS.map(section => `/explorer/environment/${section}`));
   await expect(page.getByTestId("group-link-society")).toHaveAttribute("aria-current", "page");
   const rows = await page.getByTestId("group-panel-society").locator('[data-testid$="-link"]').evaluateAll(links => links.map(link => link.getAttribute("href")));
-  expect(rows[rows.indexOf("/explorer/energy-food/farming") + 1]).toBe("/explorer/environment/greenhouse-gases");
+  expect(rows[rows.indexOf("/explorer/energy-food/electricity-users") + 1]).toBe("/explorer/environment/greenhouse-gases");
 });
 
 test("greenhouse gases select the total and list six headings, with no measure switch", async ({ page }) => {

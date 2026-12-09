@@ -304,7 +304,8 @@ describe("Fiscal.ge agent instructions", () => {
     expect(content).not.toContain('shows a "Data table"');
   });
   it("is at most half the size of the hand-written guide it replaced", async () => {
-    expect(Buffer.byteLength(await llmsText())).toBeLessThanOrEqual(27_000);
+    // Half of the 54,291-byte guide (commit 18b72f25).
+    expect(Buffer.byteLength(await llmsText())).toBeLessThanOrEqual(27_145);
   });
   it("advertises every registered read-only tool", async () => {
     const content = await llmsText();

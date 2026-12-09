@@ -3848,5 +3848,65 @@
   "source.treasury_tax_refunds_chart": {
     "name": { "text": "State Treasury, return of tax overpayments by year", "reviewedAt": "2026-10-21" },
     "derivation": null
+  },
+  "source.esco_balance_2019_en": {
+    "name": { "text": "Electricity balance of Georgia 2019", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2019_ka": {
+    "name": { "text": "Electricity balance of Georgia 2019 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2020_en": {
+    "name": { "text": "Electricity balance of Georgia 2020", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2020_ka": {
+    "name": { "text": "Electricity balance of Georgia 2020 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2021_en": {
+    "name": { "text": "Electricity balance of Georgia 2021", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2021_ka": {
+    "name": { "text": "Electricity balance of Georgia 2021 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2022_en": {
+    "name": { "text": "Electricity balance of Georgia 2022", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2022_ka": {
+    "name": { "text": "Electricity balance of Georgia 2022 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2023_en": {
+    "name": { "text": "Electricity balance of Georgia 2023", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2023_ka": {
+    "name": { "text": "Electricity balance of Georgia 2023 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2024_en": {
+    "name": { "text": "Electricity balance of Georgia 2024", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2024_ka": {
+    "name": { "text": "Electricity balance of Georgia 2024 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2025_en": {
+    "name": { "text": "Electricity balance of Georgia 2025", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_2025_ka": {
+    "name": { "text": "Electricity balance of Georgia 2025 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "derivation": null
+  },
+  "source.esco_balance_index_page": {
+    "name": { "text": "Actual electricity balance by year (source page capture)", "reviewedAt": "2026-12-09" },
+    "derivation": null
   }
 }

@@ -154,5 +154,17 @@
   "energyFood.status.preliminary": "Preliminary",
   "energyFood.emptySelection": "Select one or more series to compare.",
   "energyFood.nestedSelected": "Subcategories",
-  "energyFood.subcategoriesFor": "Subcategories of {label}"
+  "energyFood.subcategoriesFor": "Subcategories of {label}",
+  "energyFood.page.electricity-users.title": "Largest electricity users",
+  "energyFood.electricityUsers.others": "Other companies",
+  "energyFood.page.electricity-users.summary": "Companies that buy electricity directly on Georgia’s wholesale market, by yearly use in gigawatt-hours, from ESCO’s electricity balance.",
+  "energyFood.page.electricity-users.metaTitle": "Largest electricity users in Georgia",
+  "energyFood.latest.electricity-users": "Direct buyers",
+  "energyFood.electricityUsers.company": "Company",
+  "energyFood.electricityUsers.share": "Share of all direct buyers",
+  "energyFood.electricityUsers.rankingTitle": "Largest users · {year}",
+  "energyFood.electricityUsers.shareNote": "Shares use the total of all direct buyers in the same year.",
+  "energyFood.electricityUsers.noRanking": "No company values are available for the chosen year.",
+  "energyFood.electricityUsers.emptySelection": "Select series to compare their trends. The ranking stays visible below.",
+  "energyFood.electricityUsers.sourceNote": "Source: ESCO · Electricity balance of Georgia, direct customers"
 }

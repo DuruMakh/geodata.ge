@@ -1,0 +1,343 @@
+﻿entity_id,year,value,value_status,unit,basis,source_id,document,page,line,last_reviewed_at
+electricity_buyer.aerostructure_technologies,2021,2.6,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)“,2026-12-09
+electricity_buyer.aerostructure_technologies,2022,4.3,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)“,2026-12-09
+electricity_buyer.aerostructure_technologies,2023,4.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)“,2026-12-09
+electricity_buyer.aerostructure_technologies,2024,5.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)“,2026-12-09
+electricity_buyer.aerostructure_technologies,2025,5.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)“,2026-12-09
+electricity_buyer.ai_tech_solutions,2025,450.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"„ეიატექ სოლუშენსი""",2026-12-09
+electricity_buyer.amb_alloys,2021,13.2,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„ეი-ემ-ბი ალოისი“,2026-12-09
+electricity_buyer.amb_alloys,2022,26.3,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ეი-ემ-ბი ალოისი“,2026-12-09
+electricity_buyer.amb_alloys,2023,6.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ეი-ემ-ბი ალოისი“,2026-12-09
+electricity_buyer.amb_alloys,2024,4.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ეი-ემ-ბი ალოისი“,2026-12-09
+electricity_buyer.amb_alloys,2025,11.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ეი-ემ-ბი ალოისი“,2026-12-09
+electricity_buyer.argo,2021,3.4,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,"„არგო""",2026-12-09
+electricity_buyer.argo,2022,5.3,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"„არგო""",2026-12-09
+electricity_buyer.argo,2023,5.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"„არგო""",2026-12-09
+electricity_buyer.argo,2024,5.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"„არგო""",2026-12-09
+electricity_buyer.argo,2025,3.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"„არგო""",2026-12-09
+electricity_buyer.azerbaijan_railways_georgia,2021,6.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,"""აზერბაიჯანის რკინიგზის საქართველოს ფილიალი“",2026-12-09
+electricity_buyer.azerbaijan_railways_georgia,2022,10.4,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""აზერბაიჯანის რკინიგზის საქართველოს ფილიალი“",2026-12-09
+electricity_buyer.azerbaijan_railways_georgia,2023,5.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""აზერბაიჯანის რკინიგზის საქართველოს ფილიალი“",2026-12-09
+electricity_buyer.azerbaijan_railways_georgia,2024,6.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""აზერბაიჯანის რკინიგზის საქართველოს ფილიალი“",2026-12-09
+electricity_buyer.azerbaijan_railways_georgia,2025,10.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""აზერბაიჯანის რკინიგზის საქართველოს ფილიალი“",2026-12-09
+electricity_buyer.batumi_oil_terminal,2021,2.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„ბათუმის ნავთობტერმინალი“,2026-12-09
+electricity_buyer.batumi_oil_terminal,2022,10.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ბათუმის ნავთობტერმინალი“,2026-12-09
+electricity_buyer.batumi_oil_terminal,2023,8.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ბათუმის ნავთობტერმინალი“,2026-12-09
+electricity_buyer.batumi_oil_terminal,2024,10.7,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ბათუმის ნავთობტერმინალი“,2026-12-09
+electricity_buyer.batumi_oil_terminal,2025,11.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ბათუმის ნავთობტერმინალი“,2026-12-09
+electricity_buyer.bevrili_group,2021,4.2,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„ბევრილი ჯგუფი“,2026-12-09
+electricity_buyer.bevrili_group,2022,2.6,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ბევრილი ჯგუფი“,2026-12-09
+electricity_buyer.bevrili_group,2023,3.1,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ბევრილი ჯგუფი“,2026-12-09
+electricity_buyer.bevrili_group,2024,3.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ბევრილი ჯგუფი“,2026-12-09
+electricity_buyer.bevrili_group,2025,4.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ბევრილი ჯგუფი“,2026-12-09
+electricity_buyer.bfdc,2019,534.2,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.bfdc,2020,131.7,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.bfdc,2021,433.6,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.bfdc,2022,170.8,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.bfdc,2023,0.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.bfdc,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ბი ეფ დი სი""",2026-12-09
+electricity_buyer.black_sea_terminal,2021,2.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„შავი ზღვის ტერმინალი“,2026-12-09
+electricity_buyer.black_sea_terminal,2022,10.1,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„შავი ზღვის ტერმინალი“,2026-12-09
+electricity_buyer.black_sea_terminal,2023,10.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„შავი ზღვის ტერმინალი“,2026-12-09
+electricity_buyer.black_sea_terminal,2024,14.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„შავი ზღვის ტერმინალი“,2026-12-09
+electricity_buyer.black_sea_terminal,2025,10.5,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„შავი ზღვის ტერმინალი“,2026-12-09
+electricity_buyer.blockpower,2019,122.0,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2020,0.0,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2021,0.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2022,0.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.blockpower,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ბლოქფაუერი""",2026-12-09
+electricity_buyer.bunebrivi_airi,2021,0.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„ბუნებრივი აირი“,2026-12-09
+electricity_buyer.bunebrivi_airi,2022,2.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ბუნებრივი აირი“,2026-12-09
+electricity_buyer.bunebrivi_airi,2023,3.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ბუნებრივი აირი“,2026-12-09
+electricity_buyer.bunebrivi_airi,2024,3.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ბუნებრივი აირი“,2026-12-09
+electricity_buyer.bunebrivi_airi,2025,3.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ბუნებრივი აირი“,2026-12-09
+electricity_buyer.carmen,2021,2.2,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„კარმენი“,2026-12-09
+electricity_buyer.carmen,2022,3.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„კარმენი“,2026-12-09
+electricity_buyer.carmen,2023,4.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„კარმენი“,2026-12-09
+electricity_buyer.carmen,2024,5.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„კარმენი“,2026-12-09
+electricity_buyer.carmen,2025,5.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„კარმენი“,2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2019,78.4,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2020,102.3,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2021,147.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2022,131.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2023,118.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2024,90.9,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.chiaturmanganum_georgia,2025,103.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჭიათურმანგანუმ ჯორჯია""",2026-12-09
+electricity_buyer.china_road_and_bridge_georgia,2021,4.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,“ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი”,2026-12-09
+electricity_buyer.china_road_and_bridge_georgia,2022,6.6,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,“ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი”,2026-12-09
+electricity_buyer.china_road_and_bridge_georgia,2023,2.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,“ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი”,2026-12-09
+electricity_buyer.china_road_and_bridge_georgia,2024,4.4,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,“ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი”,2026-12-09
+electricity_buyer.china_road_and_bridge_georgia,2025,0.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,“ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი”,2026-12-09
+electricity_buyer.chiora_hpp,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,ჭიორა ჰესი,2026-12-09
+electricity_buyer.cmn_industry,2022,0.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""სი-ემ-ენ ინდუსტრი""",2026-12-09
+electricity_buyer.cmn_industry,2023,1.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""სი-ემ-ენ ინდუსტრი""",2026-12-09
+electricity_buyer.cmn_industry,2024,6.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""სი-ემ-ენ ინდუსტრი""",2026-12-09
+electricity_buyer.cmn_industry,2025,3.3,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""სი-ემ-ენ ინდუსტრი""",2026-12-09
+electricity_buyer.coca_cola_bottlers_georgia,2022,8.4,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""კოკა-კოლა ბოთლერს ჯორჯია""",2026-12-09
+electricity_buyer.coca_cola_bottlers_georgia,2023,17.9,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""კოკა-კოლა ბოთლერს ჯორჯია""",2026-12-09
+electricity_buyer.coca_cola_bottlers_georgia,2024,18.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""კოკა-კოლა ბოთლერს ჯორჯია""",2026-12-09
+electricity_buyer.coca_cola_bottlers_georgia,2025,16.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""კოკა-კოლა ბოთლერს ჯორჯია""",2026-12-09
+electricity_buyer.data_hub,2020,0.4,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""დატა ჰაბი""",2026-12-09
+electricity_buyer.data_hub,2021,25.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""დატა ჰაბი""",2026-12-09
+electricity_buyer.data_hub,2022,57.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""დატა ჰაბი""",2026-12-09
+electricity_buyer.data_hub,2023,50.4,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""დატა ჰაბი""",2026-12-09
+electricity_buyer.data_hub,2024,45.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""დატა ჰაბი""",2026-12-09
+electricity_buyer.data_rules_service,2024,7.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""დატა რულს სერვისი""",2026-12-09
+electricity_buyer.data_rules_service,2025,7.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""დატა რულს სერვისი""",2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2019,0.8,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2020,0.8,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2021,0.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2022,0.8,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2023,0.9,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2024,0.9,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.energo_pro_georgia_head_office,2025,0.9,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,ენერგო პრო ჯორჯია (სათაო ოფისი),2026-12-09
+electricity_buyer.euro_metal_plus,2022,0.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ევრო მეტალ +“,2026-12-09
+electricity_buyer.euro_metal_plus,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„ევრო მეტალ +“,2026-12-09
+electricity_buyer.euro_metal_plus,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„ევრო მეტალ +“,2026-12-09
+electricity_buyer.euro_metal_plus,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„ევრო მეტალ +“,2026-12-09
+electricity_buyer.eximgroup,2024,0.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„ექსიმგრუპი“,2026-12-09
+electricity_buyer.eximgroup,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„ექსიმგრუპი“,2026-12-09
+electricity_buyer.ferro_alloys_production,2021,13.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ფერო ელოის ფროდაქშენი""",2026-12-09
+electricity_buyer.ferro_alloys_production,2022,28.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ფერო ელოის ფროდაქშენი""",2026-12-09
+electricity_buyer.ferro_alloys_production,2023,0.2,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ფერო ელოის ფროდაქშენი""",2026-12-09
+electricity_buyer.ferro_alloys_production,2024,0.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ფერო ელოის ფროდაქშენი""",2026-12-09
+electricity_buyer.ferro_alloys_production,2025,0.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ფერო ელოის ფროდაქშენი""",2026-12-09
+electricity_buyer.gardabani_tpp_2,2019,2.4,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""გარდაბნის თბოსადგური 2""",2026-12-09
+electricity_buyer.gardabani_tpp_2,2020,0.5,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,გარდაბნის თბოსადგური 2,2026-12-09
+electricity_buyer.geo_maintenance,2019,55.8,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯეო მეინთენანსი""",2026-12-09
+electricity_buyer.geo_maintenance,2020,0.1,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჯეომეინთენანსი""",2026-12-09
+electricity_buyer.geo_maintenance,2021,70.6,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჯეომეინთენანსი""",2026-12-09
+electricity_buyer.geo_maintenance,2022,5.5,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯეომეინთენანსი""",2026-12-09
+electricity_buyer.geo_servers,2019,2.9,summed_months,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯეოსერვერსი""",2026-12-09
+electricity_buyer.geofermetal,2023,1.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""ჯეოფერმეტალი""",2026-12-09
+electricity_buyer.geofermetal,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""ჯეოფერმეტალი""",2026-12-09
+electricity_buyer.geofermetal,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""ჯეოფერმეტალი""",2026-12-09
+electricity_buyer.geometal,2021,4.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,"""ჯეომეტალი""",2026-12-09
+electricity_buyer.geometal,2022,15.5,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯეომეტალი""",2026-12-09
+electricity_buyer.geometal,2023,5.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჯეომეტალი""",2026-12-09
+electricity_buyer.geometal,2024,6.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჯეომეტალი""",2026-12-09
+electricity_buyer.geometal,2025,4.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჯეომეტალი""",2026-12-09
+electricity_buyer.georgia_palace_hotel_spa,2025,1.3,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„ჯორჯია პალას ჰოტელ და სპა“,2026-12-09
+electricity_buyer.georgian_amelioration,2021,20.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„საქართველოს მელიორაცია“,2026-12-09
+electricity_buyer.georgian_amelioration,2022,31.4,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„საქართველოს მელიორაცია“,2026-12-09
+electricity_buyer.georgian_amelioration,2023,29.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„საქართველოს მელიორაცია“,2026-12-09
+electricity_buyer.georgian_amelioration,2024,22.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„საქართველოს მელიორაცია“,2026-12-09
+electricity_buyer.georgian_amelioration,2025,24.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„საქართველოს მელიორაცია“,2026-12-09
+electricity_buyer.georgian_building_group_concrete,2024,0.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""ჯორჯიან ბილდინგ გროუფ ბეტონი""",2026-12-09
+electricity_buyer.georgian_building_group_concrete,2025,0.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""ჯორჯიან ბილდინგ გროუფ ბეტონი""",2026-12-09
+electricity_buyer.georgian_building_group,2021,5.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„ჯორჯიან ბილდინგ გრუოფი“,2026-12-09
+electricity_buyer.georgian_building_group,2022,10.1,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ჯორჯიან ბილდინგ გრუოფი“,2026-12-09
+electricity_buyer.georgian_building_group,2023,11.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ჯორჯიან ბილდინგ გრუოფი“,2026-12-09
+electricity_buyer.georgian_building_group,2024,12.9,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ჯორჯიან ბილდინგ გრუოფი“,2026-12-09
+electricity_buyer.georgian_building_group,2025,12.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ჯორჯიან ბილდინგ გრუოფი“,2026-12-09
+electricity_buyer.georgian_cement,2019,145.8,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჰაიდელბერგცემენტი ჯორჯია""",2026-12-09
+electricity_buyer.georgian_cement,2020,201.4,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჰაიდელბერგცემენტი ჯორჯია""",2026-12-09
+electricity_buyer.georgian_cement,2021,203.3,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჰაიდელბერგცემენტი ჯორჯია""",2026-12-09
+electricity_buyer.georgian_cement,2022,213.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჰაიდელბერგცემენტი ჯორჯია""",2026-12-09
+electricity_buyer.georgian_cement,2023,210.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჰაიდელბერგცემენტი ჯორჯია""",2026-12-09
+electricity_buyer.georgian_cement,2024,217.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ქართული ცემენტი""",2026-12-09
+electricity_buyer.georgian_cement,2025,208.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ქართული ცემენტი""",2026-12-09
+electricity_buyer.georgian_ferroalloy_resources,2023,6.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,საქართველოს ფეროშენადნობთა რესურსების კომპანია,2026-12-09
+electricity_buyer.georgian_ferroalloy_resources,2024,39.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,საქართველოს ფეროშენადნობთა რესურსების კომპანია,2026-12-09
+electricity_buyer.georgian_ferroalloy_resources,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,საქართველოს ფეროშენადნობთა რესურსების კომპანია,2026-12-09
+electricity_buyer.georgian_greenhouse_corporation,2022,13.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,საქართველოს სათბურის კორპორაცია,2026-12-09
+electricity_buyer.georgian_greenhouse_corporation,2023,15.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,საქართველოს სათბურის კორპორაცია,2026-12-09
+electricity_buyer.georgian_greenhouse_corporation,2024,15.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,საქართველოს სათბურის კორპორაცია,2026-12-09
+electricity_buyer.georgian_greenhouse_corporation,2025,17.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,საქართველოს სათბურის კორპორაცია,2026-12-09
+electricity_buyer.georgian_manganese,2019,1099.9,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2020,1011.6,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2021,315.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2022,48.5,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2023,37.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2024,36.5,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_manganese,2025,28.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჯორჯიან მანგანეზი""",2026-12-09
+electricity_buyer.georgian_railway,2021,76.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„საქართველოს რკინიგზა“,2026-12-09
+electricity_buyer.georgian_railway,2022,180.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„საქართველოს რკინიგზა“,2026-12-09
+electricity_buyer.georgian_railway,2023,176.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„საქართველოს რკინიგზა“,2026-12-09
+electricity_buyer.georgian_railway,2024,179.9,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„საქართველოს რკინიგზა“,2026-12-09
+electricity_buyer.georgian_railway,2025,170.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„საქართველოს რკინიგზა“,2026-12-09
+electricity_buyer.georgian_water_and_power,2019,173.4,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2020,177.8,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2021,179.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2022,177.5,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2023,169.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2024,196.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.georgian_water_and_power,2025,191.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჯორჯიან უოთერ ენდ ფაუერი""",2026-12-09
+electricity_buyer.geosteel,2019,87.0,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2020,103.6,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2021,116.3,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2022,122.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2023,112.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2024,108.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.geosteel,2025,113.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჯეოსთილი""",2026-12-09
+electricity_buyer.goldingen,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""გოლდინგენი""",2026-12-09
+electricity_buyer.goldingen,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""გოლდინგენი""",2026-12-09
+electricity_buyer.goldingen,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""გოლდინგენი""",2026-12-09
+electricity_buyer.gtm_group,2019,69.5,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2020,100.3,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2021,107.3,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2022,62.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2023,19.4,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2024,24.9,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.gtm_group,2025,14.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ჯი თი ემ გრუპი""",2026-12-09
+electricity_buyer.huan_he_energy,2022,0.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ჰუან ჰი ენერჯი“,2026-12-09
+electricity_buyer.huan_he_energy,2023,0.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„ჰუან ჰი ენერჯი“,2026-12-09
+electricity_buyer.huan_he_energy,2024,1.4,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„ჰუან ჰი ენერჯი“,2026-12-09
+electricity_buyer.ids_borjomi,2021,8.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი“,2026-12-09
+electricity_buyer.ids_borjomi,2022,14.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი“,2026-12-09
+electricity_buyer.ids_borjomi,2023,19.4,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი“,2026-12-09
+electricity_buyer.ids_borjomi,2024,19.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი“,2026-12-09
+electricity_buyer.ids_borjomi,2025,19.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი“,2026-12-09
+electricity_buyer.it_corp,2021,8.3,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„აიტი კორპ“,2026-12-09
+electricity_buyer.it_corp,2022,87.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„აიტი კორპ“,2026-12-09
+electricity_buyer.it_corp,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„აიტი კორპ“,2026-12-09
+electricity_buyer.it_corp,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„აიტი კორპ“,2026-12-09
+electricity_buyer.it_corp,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„აიტი კორპ“,2026-12-09
+electricity_buyer.it_lab,2019,73.5,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2020,0.0,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2021,58.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2022,132.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2024,86.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.it_lab,2025,24.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""აითილები""",2026-12-09
+electricity_buyer.lilo_mall,2021,3.4,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„ლილო მოლი“,2026-12-09
+electricity_buyer.lilo_mall,2022,7.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ლილო მოლი“,2026-12-09
+electricity_buyer.lilo_mall,2023,7.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ლილო მოლი“,2026-12-09
+electricity_buyer.lilo_mall,2024,8.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ლილო მოლი“,2026-12-09
+electricity_buyer.lilo_mall,2025,8.3,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ლილო მოლი“,2026-12-09
+electricity_buyer.lomisi,2023,1.5,summed_months,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„ლომისი“,2026-12-09
+electricity_buyer.lomisi,2024,12.4,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„ლომისი“,2026-12-09
+electricity_buyer.lomisi,2025,11.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„ლომისი“,2026-12-09
+electricity_buyer.magharo_capital,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""მაღარო კაპიტალი""",2026-12-09
+electricity_buyer.magharo_capital,2024,0.4,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""მაღარო კაპიტალი""",2026-12-09
+electricity_buyer.magharo_capital,2025,0.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""მაღარო კაპიტალი""",2026-12-09
+electricity_buyer.marjani_5,2022,16.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""მარჯანი-5""",2026-12-09
+electricity_buyer.marjani_5,2023,27.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""მარჯანი-5""",2026-12-09
+electricity_buyer.marjani_5,2024,19.5,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""მარჯანი-5""",2026-12-09
+electricity_buyer.marjani_5,2025,13.5,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""მარჯანი-5""",2026-12-09
+electricity_buyer.mestiachala_hpp_1,2022,0.1,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,4,მესტიაჭალა 1,2026-12-09
+electricity_buyer.mestiachala_hpp_1,2023,0.2,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,მესტიაჭალა 1,2026-12-09
+electricity_buyer.metal_construction_georgia,2022,11.6,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„მეტალ ქონსთრაქშენ ჯორჯია“,2026-12-09
+electricity_buyer.metal_construction_georgia,2023,14.9,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„მეტალ ქონსთრაქშენ ჯორჯია“,2026-12-09
+electricity_buyer.metal_construction_georgia,2024,14.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„მეტალ ქონსთრაქშენ ჯორჯია“,2026-12-09
+electricity_buyer.metal_construction_georgia,2025,0.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„მეტალ ქონსთრაქშენ ჯორჯია“,2026-12-09
+electricity_buyer.metalline,2021,12.5,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""მეტალლაინი""",2026-12-09
+electricity_buyer.metalline,2022,13.6,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""მეტალლაინი""",2026-12-09
+electricity_buyer.metalline,2023,2.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""მეტალლაინი""",2026-12-09
+electricity_buyer.metalline,2024,2.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""მეტალლაინი""",2026-12-09
+electricity_buyer.metalline,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""მეტალლაინი""",2026-12-09
+electricity_buyer.metalolami,2021,23.6,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„მეტალოლამი“,2026-12-09
+electricity_buyer.metalolami,2022,39.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„მეტალოლამი“,2026-12-09
+electricity_buyer.metalolami,2023,16.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„მეტალოლამი“,2026-12-09
+electricity_buyer.metalolami,2024,30.4,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„მეტალოლამი“,2026-12-09
+electricity_buyer.metalolami,2025,34.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„მეტალოლამი“,2026-12-09
+electricity_buyer.metimpex,2025,0.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„მეტიმპექსი“,2026-12-09
+electricity_buyer.mikado_georgia,2024,1.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""მიკადო ჯორჯია""",2026-12-09
+electricity_buyer.mikado_georgia,2025,1.7,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""მიკადო ჯორჯია""",2026-12-09
+electricity_buyer.mina,2022,22.8,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""მინა""",2026-12-09
+electricity_buyer.mina,2023,31.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""მინა""",2026-12-09
+electricity_buyer.mina,2024,31.7,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""მინა""",2026-12-09
+electricity_buyer.mina,2025,30.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""მინა""",2026-12-09
+electricity_buyer.moulds_and_metals_georgia,2021,21.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„მოულდს ენდ მეტალს ჯორჯია“,2026-12-09
+electricity_buyer.moulds_and_metals_georgia,2022,21.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„მოულდს ენდ მეტალს ჯორჯია“,2026-12-09
+electricity_buyer.moulds_and_metals_georgia,2023,0.2,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„მოულდს ენდ მეტალს ჯორჯია“,2026-12-09
+electricity_buyer.moulds_and_metals_georgia,2024,0.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„მოულდს ენდ მეტალს ჯორჯია“,2026-12-09
+electricity_buyer.moulds_and_metals_georgia,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„მოულდს ენდ მეტალს ჯორჯია“,2026-12-09
+electricity_buyer.mtkvari_hpp,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,მტკვარი ჰესი,2026-12-09
+electricity_buyer.orbi_group_batumi,2021,5.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„ორბი ჯგუფი ბათუმი“,2026-12-09
+electricity_buyer.orbi_group_batumi,2022,17.6,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ორბი ჯგუფი ბათუმი“,2026-12-09
+electricity_buyer.orbi_group_batumi,2023,22.1,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ორბი ჯგუფი ბათუმი“,2026-12-09
+electricity_buyer.orbi_group_batumi,2024,25.5,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„ორბი ჯგუფი ბათუმი“,2026-12-09
+electricity_buyer.orbi_group_batumi,2025,26.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„ორბი ჯგუფი ბათუმი“,2026-12-09
+electricity_buyer.poti_sea_port,2021,3.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„კორპორაცია ფოთის საზღვაო ნავსადგური“,2026-12-09
+electricity_buyer.poti_sea_port,2022,7.8,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„კორპორაცია ფოთის საზღვაო ნავსადგური“,2026-12-09
+electricity_buyer.poti_sea_port,2023,7.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„კორპორაცია ფოთის საზღვაო ნავსადგური“,2026-12-09
+electricity_buyer.poti_sea_port,2024,7.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„კორპორაცია ფოთის საზღვაო ნავსადგური“,2026-12-09
+electricity_buyer.poti_sea_port,2025,8.4,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„კორპორაცია ფოთის საზღვაო ნავსადგური“,2026-12-09
+electricity_buyer.protech_corporation,2022,63.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„პროტექ კორპორეიშენი“,2026-12-09
+electricity_buyer.protech_corporation,2023,0.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„პროტექ კორპორეიშენი“,2026-12-09
+electricity_buyer.protech_corporation,2024,107.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„პროტექ კორპორეიშენი“,2026-12-09
+electricity_buyer.reison_group,2024,0.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„რეისონ ჯგუფი“,2026-12-09
+electricity_buyer.reison_group,2025,0.1,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„რეისონ ჯგუფი“,2026-12-09
+electricity_buyer.rmg_auramine,2024,3.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""არ ემ ჯი აურამაინ""",2026-12-09
+electricity_buyer.rmg_auramine,2025,6.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""არ ემ ჯი აურამაინ""",2026-12-09
+electricity_buyer.rmg_copper,2019,49.1,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2020,73.7,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2021,73.4,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2022,87.5,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2023,96.1,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2024,97.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_copper,2025,112.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""RMG Cooper""",2026-12-09
+electricity_buyer.rmg_gold,2024,17.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""არ ემ ჯი გოლდი""",2026-12-09
+electricity_buyer.rmg_gold,2025,21.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""არ ემ ჯი გოლდი""",2026-12-09
+electricity_buyer.rsm_corp,2021,11.4,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""არესემ კორპ""",2026-12-09
+electricity_buyer.rsm_corp,2022,8.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""არესემ კორპ""",2026-12-09
+electricity_buyer.rsm_corp,2023,4.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""არესემ კორპ""",2026-12-09
+electricity_buyer.rsm_corp,2024,0.0,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""არესემ კორპ""",2026-12-09
+electricity_buyer.rsm_corp,2025,0.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""არესემ კორპ""",2026-12-09
+electricity_buyer.rusalloys,2019,53.3,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2020,96.3,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2021,81.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2022,96.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2023,22.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2024,25.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rusalloys,2025,10.0,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""რუსელოისი""",2026-12-09
+electricity_buyer.rustavi_azot,2019,200.8,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2020,266.1,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2021,251.7,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2022,260.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2023,260.0,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2024,248.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_azot,2025,230.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""რუსთავის აზოტი""",2026-12-09
+electricity_buyer.rustavi_steel,2019,114.8,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2020,171.5,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2021,191.3,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2022,211.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2023,168.5,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2024,176.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_steel,2025,145.4,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""რუსთავის ფოლადი""",2026-12-09
+electricity_buyer.rustavi_water,2021,20.5,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"„რუსთავის წყალი""",2026-12-09
+electricity_buyer.rustavi_water,2022,42.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"„რუსთავის წყალი""",2026-12-09
+electricity_buyer.rustavi_water,2023,38.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"„რუსთავის წყალი""",2026-12-09
+electricity_buyer.sain_pizi,2023,21.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,"""საინ ფიზი""",2026-12-09
+electricity_buyer.sain_pizi,2024,25.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,"""საინ ფიზი""",2026-12-09
+electricity_buyer.sain_pizi,2025,18.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""საინ ფიზი""",2026-12-09
+electricity_buyer.sh_ltd,2021,0.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„ეს ეიჩ ლდტ“,2026-12-09
+electricity_buyer.sh_ltd,2022,0.0,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„ეს ეიჩ ლტდ“,2026-12-09
+electricity_buyer.sh_ltd,2023,0.1,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„ეს ეიჩ ლტდ“,2026-12-09
+electricity_buyer.skhalta_hpp,2021,0.0,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,სხალთა ჰესი,2026-12-09
+electricity_buyer.texprint_corporation,2025,147.3,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,"""ტექსპრინტ კორპორეიშენი""",2026-12-09
+electricity_buyer.tfz_service,2023,0.1,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,4,„თი ეფ ზი სერვისი“,2026-12-09
+electricity_buyer.tfz_service,2024,193.2,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,„თი ეფ ზი სერვისი“,2026-12-09
+electricity_buyer.tfz_service,2025,104.4,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,„თი ეფ ზი სერვისი“,2026-12-09
+electricity_buyer.total,2019,2863.5,printed,gwh,actual,esco_balance_2019_ka,energobalans_2019_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2020,2438.1,printed,gwh,actual,esco_balance_2020_ka,energobalans_2020_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2021,3554.5,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2022,3725.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2023,2778.7,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2024,3142.1,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.total,2025,3429.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,პირდაპირი მომხმარებლები,2026-12-09
+electricity_buyer.tskali_margebeli,2021,2.8,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,4,„წყალი მარგებელი“,2026-12-09
+electricity_buyer.tskali_margebeli,2022,5.7,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„წყალი მარგებელი“,2026-12-09
+electricity_buyer.tskali_margebeli,2023,5.8,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„წყალი მარგებელი“,2026-12-09
+electricity_buyer.tskali_margebeli,2024,7.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„წყალი მარგებელი“,2026-12-09
+electricity_buyer.tskali_margebeli,2025,8.6,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„წყალი მარგებელი“,2026-12-09
+electricity_buyer.udabno,2024,0.3,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,4,""" უდაბნო""",2026-12-09
+electricity_buyer.udabno,2025,0.7,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,4,""" უდაბნო""",2026-12-09
+electricity_buyer.united_water_supply_company,2021,61.1,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„საქართველოს გაერთიანებული წყალმომარაგების კომპანია“,2026-12-09
+electricity_buyer.united_water_supply_company,2022,123.9,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„საქართველოს გაერთიანებული წყალმომარაგების კომპანია“,2026-12-09
+electricity_buyer.united_water_supply_company,2023,132.3,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„საქართველოს გაერთიანებული წყალმომარაგების კომპანია“,2026-12-09
+electricity_buyer.united_water_supply_company,2024,145.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„საქართველოს გაერთიანებული წყალმომარაგების კომპანია“,2026-12-09
+electricity_buyer.united_water_supply_company,2025,161.8,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„საქართველოს გაერთიანებული წყალმომარაგების კომპანია“,2026-12-09
+electricity_buyer.weekend,2021,1.4,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,„Weekend“,2026-12-09
+electricity_buyer.weekend,2022,6.8,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,„Weekend“,2026-12-09
+electricity_buyer.weekend,2023,2.6,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,„Weekend“,2026-12-09
+electricity_buyer.weekend,2024,2.6,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,„Weekend“,2026-12-09
+electricity_buyer.weekend,2025,1.2,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,„Weekend“,2026-12-09
+electricity_buyer.zestafoni_ferroalloy_plant,2021,947.9,printed,gwh,actual,esco_balance_2021_ka,energobalans_2021_geo.pdf,3,"""ზესტაფონის ფეროშენადნობთა ქარხანა""",2026-12-09
+electricity_buyer.zestafoni_ferroalloy_plant,2022,1067.2,printed,gwh,actual,esco_balance_2022_ka,energobalans_2022_geo.pdf,3,"""ზესტაფონის ფეროშენადნობთა ქარხანა""",2026-12-09
+electricity_buyer.zestafoni_ferroalloy_plant,2023,833.2,printed,gwh,actual,esco_balance_2023_ka,energobalans_2023_geo.pdf,3,"""ზესტაფონის ფეროშენადნობთა ქარხანა""",2026-12-09
+electricity_buyer.zestafoni_ferroalloy_plant,2024,738.8,printed,gwh,actual,esco_balance_2024_ka,energobalans_2024_geo.pdf,3,"""ზესტაფონის ფეროშენადნობთა ქარხანა""",2026-12-09
+electricity_buyer.zestafoni_ferroalloy_plant,2025,850.5,printed,gwh,actual,esco_balance_2025_ka,energobalans_2025_geo.pdf,3,"""ზესტაფონის ფეროშენადნობთა ქარხანა""",2026-12-09

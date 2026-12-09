@@ -9754,5 +9754,95 @@
       "reviewedAt": "2026-10-21"
     },
     "documentLanguage": "ka"
+  },
+  "esco_balance_2019_en": {
+    "title": { "text": "Electricity balance of Georgia 2019", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2019_ka": {
+    "title": { "text": "Electricity balance of Georgia 2019 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2020_en": {
+    "title": { "text": "Electricity balance of Georgia 2020", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2020_ka": {
+    "title": { "text": "Electricity balance of Georgia 2020 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2021_en": {
+    "title": { "text": "Electricity balance of Georgia 2021", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2021_ka": {
+    "title": { "text": "Electricity balance of Georgia 2021 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2022_en": {
+    "title": { "text": "Electricity balance of Georgia 2022", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2022_ka": {
+    "title": { "text": "Electricity balance of Georgia 2022 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2023_en": {
+    "title": { "text": "Electricity balance of Georgia 2023", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2023_ka": {
+    "title": { "text": "Electricity balance of Georgia 2023 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2024_en": {
+    "title": { "text": "Electricity balance of Georgia 2024", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2024_ka": {
+    "title": { "text": "Electricity balance of Georgia 2024 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_2025_en": {
+    "title": { "text": "Electricity balance of Georgia 2025", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "en"
+  },
+  "esco_balance_2025_ka": {
+    "title": { "text": "Electricity balance of Georgia 2025 (Georgian edition)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
+  },
+  "esco_balance_index_page": {
+    "title": { "text": "Actual electricity balance by year (source page capture)", "reviewedAt": "2026-12-09" },
+    "publisher": { "text": "Electricity System Commercial Operator (ESCO)", "reviewedAt": "2026-12-09" },
+    "attribution": { "text": "ESCO", "reviewedAt": "2026-12-09" },
+    "documentLanguage": "ka"
   }
 }

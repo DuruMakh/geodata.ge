@@ -23546,5 +23546,329 @@
   "services.unknown_import_country": {
     "text": "Unknown country (imports)",
     "reviewedAt": "2026-10-14"
+  },
+  "electricity_buyer.total": {
+    "text": "All direct buyers",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rmg_copper": {
+    "text": "RMG Copper",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.weekend": {
+    "text": "Weekend",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.aerostructure_technologies": {
+    "text": "Aerostructure Technologies (Cyclone)",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.azerbaijan_railways_georgia": {
+    "text": "Azerbaijan Railways, Georgian branch",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.ids_borjomi": {
+    "text": "IDS Borjomi Beverages, Georgian branch",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.it_lab": {
+    "text": "IT Lab",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.it_corp": {
+    "text": "IT Corp",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rmg_auramine": {
+    "text": "RMG Auramine",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rmg_gold": {
+    "text": "RMG Gold",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.argo": {
+    "text": "Argo",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rsm_corp": {
+    "text": "RSM Corp",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.batumi_oil_terminal": {
+    "text": "Batumi Oil Terminal",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.bevrili_group": {
+    "text": "Bevrili Group",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.bfdc": {
+    "text": "BFDC Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.blockpower": {
+    "text": "Blockpower",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.bunebrivi_airi": {
+    "text": "Bunebrivi Airi",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.gardabani_tpp_2": {
+    "text": "Gardabani Thermal Power Plant 2",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.goldingen": {
+    "text": "Goldingen",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.data_rules_service": {
+    "text": "Data Rules Service",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.data_hub": {
+    "text": "Data Hub",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.euro_metal_plus": {
+    "text": "Euro Metal +",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.amb_alloys": {
+    "text": "AMB Alloys",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.ai_tech_solutions": {
+    "text": "AI Tech Solutions",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.energo_pro_georgia_head_office": {
+    "text": "Energo-Pro Georgia (head office)",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.sh_ltd": {
+    "text": "SH Ltd",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.eximgroup": {
+    "text": "Eximgroup",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.zestafoni_ferroalloy_plant": {
+    "text": "Zestafoni Ferroalloy Plant",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.tfz_service": {
+    "text": "TFZ Service",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.carmen": {
+    "text": "Carmen",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.coca_cola_bottlers_georgia": {
+    "text": "Coca-Cola Bottlers Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.poti_sea_port": {
+    "text": "Poti Sea Port Corporation",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.lilo_mall": {
+    "text": "Lilo Mall",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.lomisi": {
+    "text": "Lomisi",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.marjani_5": {
+    "text": "Marjani-5",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.magharo_capital": {
+    "text": "Magharo Capital",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.mestiachala_hpp_1": {
+    "text": "Mestiachala Hydropower Plant 1",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.metal_construction_georgia": {
+    "text": "Metal Construction Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.metalline": {
+    "text": "Metalline",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.metalolami": {
+    "text": "Metalolami",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.metimpex": {
+    "text": "Metimpex",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.mikado_georgia": {
+    "text": "Mikado Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.mina": {
+    "text": "Mina",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.moulds_and_metals_georgia": {
+    "text": "Moulds and Metals Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.mtkvari_hpp": {
+    "text": "Mtkvari Hydropower Plant",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.orbi_group_batumi": {
+    "text": "Orbi Group Batumi",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.protech_corporation": {
+    "text": "Protech Corporation",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.reison_group": {
+    "text": "Reison Group",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rusalloys": {
+    "text": "Rusalloys",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rustavi_azot": {
+    "text": "Rustavi Azot",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rustavi_steel": {
+    "text": "Rustavi Steel",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.rustavi_water": {
+    "text": "Rustavi Water",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.sain_pizi": {
+    "text": "Sain Pizi",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.united_water_supply_company": {
+    "text": "United Water Supply Company of Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_amelioration": {
+    "text": "Georgian Amelioration",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_railway": {
+    "text": "Georgian Railway",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_greenhouse_corporation": {
+    "text": "Georgian Greenhouse Corporation",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_ferroalloy_resources": {
+    "text": "Georgian Ferroalloy Resources Company",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.cmn_industry": {
+    "text": "CMN Industry",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.skhalta_hpp": {
+    "text": "Skhalta Hydropower Plant",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.texprint_corporation": {
+    "text": "Texprint Corporation",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.udabno": {
+    "text": "Udabno",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.ferro_alloys_production": {
+    "text": "Ferro Alloys Production",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_cement": {
+    "text": "Georgian Cement",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.black_sea_terminal": {
+    "text": "Black Sea Terminal",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.china_road_and_bridge_georgia": {
+    "text": "China Road and Bridge Corporation, Georgian branch",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.tskali_margebeli": {
+    "text": "Tskali Margebeli",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.chiaturmanganum_georgia": {
+    "text": "Chiaturmanganum Georgia",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.chiora_hpp": {
+    "text": "Chiora Hydropower Plant",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.geo_maintenance": {
+    "text": "Geo Maintenance",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.geometal": {
+    "text": "Geometal",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.geo_servers": {
+    "text": "Geo Servers",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.geosteel": {
+    "text": "Geosteel",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.geofermetal": {
+    "text": "Geofermetal",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.gtm_group": {
+    "text": "GTM Group",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgia_palace_hotel_spa": {
+    "text": "Georgia Palace Hotel & Spa",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_building_group_concrete": {
+    "text": "Georgian Building Group Concrete",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_building_group": {
+    "text": "Georgian Building Group",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_manganese": {
+    "text": "Georgian Manganese",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.georgian_water_and_power": {
+    "text": "Georgian Water and Power",
+    "reviewedAt": "2026-12-09"
+  },
+  "electricity_buyer.huan_he_energy": {
+    "text": "Huan He Energy",
+    "reviewedAt": "2026-12-09"
   }
 }

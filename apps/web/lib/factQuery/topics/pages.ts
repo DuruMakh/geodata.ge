@@ -80,6 +80,7 @@ export const TOPIC_PAGES = [
   { datasetId: "energy-food-energy-use", pagePath: "/explorer/energy-food/energy-use", family: "energy-food", periodKind: "year" },
   { datasetId: "energy-food-food-self-sufficiency", pagePath: "/explorer/energy-food/food-self-sufficiency", family: "energy-food", periodKind: "year" },
   { datasetId: "energy-food-farming", pagePath: "/explorer/energy-food/farming", family: "energy-food", periodKind: "year" },
+  { datasetId: "energy-food-electricity-users", pagePath: "/explorer/energy-food/electricity-users", family: "energy-food", periodKind: "year" },
   { datasetId: "environment-greenhouse-gases", pagePath: "/explorer/environment/greenhouse-gases", family: "environment", periodKind: "year" },
   { datasetId: "environment-air-pollution", pagePath: "/explorer/environment/air-pollution", family: "environment", periodKind: "year" },
   { datasetId: "environment-air-quality", pagePath: "/explorer/environment/air-quality", family: "environment", periodKind: "year" },

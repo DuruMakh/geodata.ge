@@ -140,6 +140,7 @@
   "definitions.topicJanuaryStock": "It is the population on 1 January of the year.",
   "definitions.topicGdpLessImports": "GDP is consumption, investment and exports less imports (GDP = C + I + X − M): imports enters GDP with a minus sign and is not one of its parts.",
   "definitions.topicVetOldFields": "Up to {lastYear} the source also counted students under its earlier list of fields, which the page does not show, so in those years the fields add up to less than the total.",
+  "definitions.topicElectricityBuyers": "ESCO lists only the companies that buy electricity directly on the wholesale market; companies supplied by distribution companies are not in the list, and the companies do not add up to the total, which also holds a few power plants' own purchases. ESCO lists the Zestafoni ferroalloy plant separately from April 2021; Georgian Manganese's use fell by about the same amount that month.",
   "definitions.topicOtherCountries": "Other countries are every country except the {year} top 10 this dataset lists.",
   "definitions.topicValue": "The value as the Fiscal.ge page shows it ({page}), in {unit}.",
   "definitions.topicValueDated": "The value as the Fiscal.ge page shows it ({page}), in {unit}; it is the position on {date}, not at year end.",
@@ -746,5 +747,12 @@
   "documents.geostat_env_waste.attribution": "Geostat",
   "documents.geostat_env_timber.attribution": "Geostat",
   "documents.geostat_env_illegal_logging.attribution": "Geostat",
-  "documents.geostat_env_fires.attribution": "Geostat"
+  "documents.geostat_env_fires.attribution": "Geostat",
+  "documents.esco_balance_2019_ka.attribution": "ESCO",
+  "documents.esco_balance_2020_ka.attribution": "ESCO",
+  "documents.esco_balance_2021_ka.attribution": "ESCO",
+  "documents.esco_balance_2022_ka.attribution": "ESCO",
+  "documents.esco_balance_2023_ka.attribution": "ESCO",
+  "documents.esco_balance_2024_ka.attribution": "ESCO",
+  "documents.esco_balance_2025_ka.attribution": "ESCO"
 }

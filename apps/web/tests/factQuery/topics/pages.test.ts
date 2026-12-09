@@ -8,8 +8,8 @@ import { TOPIC_PAGES, topicDatasetId } from "../../../lib/factQuery/topics/pages
 import { testSnapshot } from "../../helpers/factQuerySnapshot";
 
 describe("TOPIC_PAGES", () => {
-  it("lists the 91 chart pages of spec section 3", () => {
-    expect(TOPIC_PAGES).toHaveLength(91);
+  it("lists the 92 chart pages of spec section 3", () => {
+    expect(TOPIC_PAGES).toHaveLength(92);
   });
   it("has unique dataset ids that are the page path after /explorer/ with slashes as dashes", () => {
     const ids = TOPIC_PAGES.map((page) => page.datasetId);
@@ -41,14 +41,14 @@ describe("TOPIC_PAGES", () => {
     const snapshot = testSnapshot();
     const built = snapshot.topics.datasets.map((dataset) => dataset.page.datasetId);
     expect([...built].sort()).toEqual(TOPIC_PAGES.map((page) => page.datasetId).sort());
-    expect(built).toHaveLength(91);
+    expect(built).toHaveLength(92);
     for (const dataset of snapshot.topics.datasets) expect(dataset.series.length, dataset.page.datasetId).toBeGreaterThan(0);
   });
-  it("lists the 102 datasets of the catalogue: 11 core and 91 topic", () => {
+  it("lists the 103 datasets of the catalogue: 11 core and 92 topic", () => {
     const datasets = catalogueData(testSnapshot()).datasets;
-    expect(datasets).toHaveLength(102);
+    expect(datasets).toHaveLength(103);
     const topicIds = new Set<string>(TOPIC_PAGES.map((page) => page.datasetId));
-    expect(datasets.filter((dataset) => topicIds.has(dataset.datasetId))).toHaveLength(91);
+    expect(datasets.filter((dataset) => topicIds.has(dataset.datasetId))).toHaveLength(92);
     expect(datasets.filter((dataset) => !topicIds.has(dataset.datasetId))).toHaveLength(11);
   });
 });

@@ -193,5 +193,6 @@
   "common.closeMenu": "Close menu",
   "common.pagesCount": "{n} pages",
   "common.pagesCountOne": "{n} page",
-  "common.topicsCount": "{n} topics"
+  "common.topicsCount": "{n} topics",
+  "common.electricityUsers": "Largest electricity users"
 }

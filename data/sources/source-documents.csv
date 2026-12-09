@@ -648,3 +648,18 @@ source.mof_tax_expenditure_report_2024_xlsx_en,საგადასახად
 source.mof_tax_expenditure_report_2024_pdf_ka,საგადასახადო დანახარჯების შეფასების ანგარიში 2024 (PDF),docs/Raw Data/Revenue/tax-breaks-refunds/sources/TER 2024 GEO.pdf,2026-10-21
 source.mof_tax_expenditure_report_2024_pdf_en,"საგადასახადო დანახარჯების შეფასების ანგარიში 2024 (PDF, ინგლისური ვერსია)",docs/Raw Data/Revenue/tax-breaks-refunds/sources/TER 2024 ENG.pdf,2026-10-21
 source.treasury_tax_refunds_chart,საგადასახადო ზედმეტობების დაბრუნება წლების მიხედვით (სახაზინო სამსახური),docs/Raw Data/Revenue/tax-breaks-refunds/sources/treasury-newChart-2026-10-21.xml,2026-10-21
+source.esco_balance_2019_en,საქართველოს 2019 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2019_eng.pdf,2026-12-09
+source.esco_balance_2019_ka,საქართველოს 2019 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2019_geo.pdf,2026-12-09
+source.esco_balance_2020_en,საქართველოს 2020 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2020_eng.pdf,2026-12-09
+source.esco_balance_2020_ka,საქართველოს 2020 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2020_geo.pdf,2026-12-09
+source.esco_balance_2021_en,საქართველოს 2021 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2021_eng.pdf,2026-12-09
+source.esco_balance_2021_ka,საქართველოს 2021 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2021_geo.pdf,2026-12-09
+source.esco_balance_2022_en,საქართველოს 2022 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2022_eng.pdf,2026-12-09
+source.esco_balance_2022_ka,საქართველოს 2022 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2022_geo.pdf,2026-12-09
+source.esco_balance_2023_en,საქართველოს 2023 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2023_eng.pdf,2026-12-09
+source.esco_balance_2023_ka,საქართველოს 2023 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2023_geo.pdf,2026-12-09
+source.esco_balance_2024_en,საქართველოს 2024 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2024_eng.pdf,2026-12-09
+source.esco_balance_2024_ka,საქართველოს 2024 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2024_geo.pdf,2026-12-09
+source.esco_balance_2025_en,საქართველოს 2025 წლის ელექტროენერგიის ბალანსი (ინგლისური გამოცემა),docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2025_eng.pdf,2026-12-09
+source.esco_balance_2025_ka,საქართველოს 2025 წლის ელექტროენერგიის ბალანსი,docs/Raw Data/EnergyFood/esco-direct-buyers/official/energobalans_2025_geo.pdf,2026-12-09
+source.esco_balance_index_page,ელექტროენერგიის ფაქტიური ბალანსი წლების მიხედვით (წყაროს გვერდი),docs/Raw Data/EnergyFood/esco-direct-buyers/official/esco-balance-index.html,2026-12-09

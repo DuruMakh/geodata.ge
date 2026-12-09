@@ -166,6 +166,7 @@ const CORE_DATA: LlmsLine[][] = [
     { href: "/explorer/energy-food/energy-use", name: "Energy use", text: "final consumption by user and fuel." },
     { href: "/explorer/energy-food/food-self-sufficiency", name: "Food self-sufficiency", text: "twelve foods, percent." },
     { href: "/explorer/energy-food/farming", name: "Farming", text: "farm output from 2010, harvests and livestock, 2006–2025, prices from 2014." },
+    { href: "/explorer/energy-food/electricity-users", name: "Largest electricity users", text: "by company, 2019–2025." },
     { href: "/explorer/society#t-environment", name: "Environment and climate", text: "" },
     { href: "/explorer/environment/greenhouse-gases", name: "Greenhouse gases", text: "total, by sector and gas, 2000–2022." },
     { href: "/explorer/environment/air-pollution", name: "Air pollution", text: "eight pollutants, thousand tonnes, 2013–2024." },

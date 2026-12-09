@@ -465,8 +465,8 @@ test("sitemap keeps its XML contract and offers a readable browser view", async 
   const xml = await response.text();
   expect(xml).toContain('<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>');
   // The sitemap builder's URLs, the trade pages among them, are asserted in tests/seo/routes.test.ts.
-  // 1550 less the 19 old topic hubs and their 19 English mirrors, plus the 8 group pages in both languages, plus main's 14 Money and banks pairs (Who borrows, Loans by region and its 12 area pages).
-  expect([...xml.matchAll(/<loc>https:\/\/[^<]+<\/loc>/g)]).toHaveLength(1556);
+  // 1550 less the 19 old topic hubs and their 19 English mirrors, plus the 8 group pages in both languages, plus main's 14 Money and banks pairs (Who borrows, Loans by region and its 12 area pages), plus Largest electricity users in both languages.
+  expect([...xml.matchAll(/<loc>https:\/\/[^<]+<\/loc>/g)]).toHaveLength(1558);
 
   const consoleIssues: string[] = [];
   page.on("console", (message) => {
@@ -483,7 +483,7 @@ test("sitemap keeps its XML contract and offers a readable browser view", async 
     expect(navigation?.status()).toBe(200);
     await expect(page).toHaveTitle("Fiscal.ge / XML sitemap");
     await expect(page.getByRole("heading", { name: "Public pages" })).toHaveCount(1);
-    await expect(page.locator(".sitemap-row")).toHaveCount(1556);
+    await expect(page.locator(".sitemap-row")).toHaveCount(1558);
     await expectNoPageOverflow(page);
 
     if (viewport.width < 720) {

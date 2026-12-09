@@ -61,7 +61,7 @@ describe("the explorer sidebar", () => {
     const groups = [...markup.matchAll(/data-testid="group-link-([a-z]+)"/g)].map((match) => match[1]);
     expect(groups).toEqual(["budget", "economy", "prices", "labour", "living", "external", "demography", "society"]);
     const counts = groups.map((id) => />(\d+)<\/span><\/a>$/.exec(element(markup, `group-link-${id}`, "a"))?.[1]);
-    expect(counts).toEqual(["8", "13", "10", "11", "12", "11", "5", "34"]);
+    expect(counts).toEqual(["8", "13", "10", "11", "12", "11", "5", "35"]);
     expect(element(markup, "all-data-link", "a")).toMatch(new RegExp(`>${PAGE_COUNT}</span></a>$`));
     expect(tag(markup, "group-link-labour")).toContain('aria-label="შრომის ბაზარი, 11 გვერდი"');
   });

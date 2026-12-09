@@ -140,6 +140,8 @@
     "data:check-poverty": "tsx scripts/prepare-poverty.ts --check",
     "data:prepare-energy-food": "tsx scripts/prepare-energy-food.ts --write",
     "data:check-energy-food": "tsx scripts/prepare-energy-food.ts --check",
+    "data:prepare-electricity-buyers": "tsx scripts/prepare-electricity-buyers.ts --write",
+    "data:check-electricity-buyers": "tsx scripts/prepare-electricity-buyers.ts --check",
     "data:prepare-health": "tsx scripts/prepare-health.ts --write",
     "data:check-health": "tsx scripts/prepare-health.ts --check",
     "data:prepare-crime": "tsx scripts/prepare-crime.ts --write",

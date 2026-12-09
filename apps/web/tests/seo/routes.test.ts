@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, test, vi } from "vitest";
 import sitemap from "../../lib/seo/sitemap";
 import { MUNICIPALITY_ROUTES } from "../../lib/explorer/municipalityRoutes";
+import { loadServedElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
 import { loadServedExplorerData, loadServedGeneralGovernmentBalanceData, loadServedGovernmentDebtData, loadServedLandingData, loadServedMunicipalData } from "../../lib/data/servedData";
 import { citedReviewedAt } from "../../lib/data/sources";
 import { loadServedRegionalEconomyData } from "../../lib/data/regionalEconomies/importRegionalEconomies";
@@ -129,7 +130,8 @@ describe("indexable Fiscal.ge routes", () => {
     // Tax breaks and refunds adds its Budget page and its methodology page: 2 bilingual pairs.
     // Who borrows adds one page to Money and banks: 1 bilingual pair.
     // Loans by region adds its index and a page for Georgia and each of the 11 regions to Money and banks: 13 bilingual pairs.
-    expect(urls).toHaveLength(1556);
+    // Largest electricity users adds one Energy and food page: 1 bilingual pair.
+    expect(urls).toHaveLength(1558);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => url.startsWith("https://fiscal.ge/"))).toBe(true);
     expect(urls).toContain("https://fiscal.ge/about");
@@ -614,11 +616,11 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
   it("dates each group page by the newest dataset its cards read", async () => {
     const latest = (...datasets: { facts: readonly { lastReviewedAt: string }[] }[]) =>
       datasets.flatMap(({ facts }) => facts.map((fact) => fact.lastReviewedAt)).sort().at(-1);
-    const [dates, gdp, sectors, expenditure, regional, business, housing, trade, partners, products, domestic, services, composition, transfers, investment, account, position, inflation, inflationProducts, money, { sourceDocuments }, debt, balance] = await Promise.all([
+    const [dates, gdp, sectors, expenditure, regional, business, housing, trade, partners, products, domestic, services, composition, transfers, investment, account, position, inflation, inflationProducts, money, { sourceDocuments }, debt, balance, electricityBuyers] = await Promise.all([
       sitemapDates(), loadServedGdpOverviewData(), loadServedEconomicSectorsData(), loadServedGdpExpenditureData(), loadServedRegionalEconomyData(), loadServedBusinessData(), loadServedHousingData(),
       loadServedTradeOverviewData(), loadServedTradePartnersData(), loadServedTradeProductsData(), loadServedTradeDomesticData(), loadServedTradeServicesData(), loadServedTradeCompositionData(),
       loadServedMoneyTransfersData(), loadServedForeignInvestmentData(), loadServedCurrentAccountFacts(), loadServedExternalPositionData(),
-      loadServedInflationData(), loadServedProductData(), loadServedMoneyBanksData(), loadServedLandingData(), loadServedGovernmentDebtData(), loadServedGeneralGovernmentBalanceData(),
+      loadServedInflationData(), loadServedProductData(), loadServedMoneyBanksData(), loadServedLandingData(), loadServedGovernmentDebtData(), loadServedGeneralGovernmentBalanceData(), loadServedElectricityBuyersData(),
     ]);
     expect(dates.get(`${SITE}/explorer/economy`)).toBe(latest(gdp, sectors, expenditure, regional, business, housing));
     expect(dates.get(`${SITE}/explorer/external`)).toBe(latest(trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position));
@@ -627,7 +629,8 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
     const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
     expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
-    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance));
+    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
+    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
   });
 
   it("includes both Products routes with their own review date", async () => {
