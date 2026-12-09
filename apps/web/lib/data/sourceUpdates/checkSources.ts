@@ -200,8 +200,9 @@ export function politeFetcher(base: typeof fetch, options: { minGapMs: number; t
   return (url, init) => {
     const host = new URL(url).host;
     const run = async () => {
-      const wait = (lastStart.get(host) ?? -Infinity) + options.minGapMs - performance.now();
-      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      // Timers round to whole milliseconds and can fire a fraction early, so wait until the gap has really passed.
+      const due = (lastStart.get(host) ?? -Infinity) + options.minGapMs;
+      while (performance.now() < due) await new Promise(resolve => setTimeout(resolve, Math.ceil(due - performance.now())));
       lastStart.set(host, performance.now());
       try {
         const first = await attempt(url, init);
