@@ -1,0 +1,185 @@
+import { createHash } from "node:crypto";
+import type { ValidatedSourceManifestRow } from "../../methodology/sourceManifest";
+import { geostatMediaId, listGeostatFiles, normalizeFileName, releasesNear, type CalendarEntry } from "./geostat";
+import type { UpdateRegisterRow } from "./register";
+
+/** The network, behind a function so tests run on fixtures. Shaped like the parts of `fetch` the checker uses. */
+export type Fetcher = (
+  url: string,
+  init?: { method?: "GET" | "HEAD"; headers?: Record<string, string> },
+) => Promise<{ status: number; headers: Headers; bytes(): Promise<Uint8Array> }>;
+
+export type FileStatus = "unchanged" | "changed" | "not_listed" | "unreachable" | "needs_device" | "not_checked";
+
+export type FileCheck = {
+  dataset_id: string;
+  source_id: string;
+  official_filename: string;
+  archived_url: string;
+  current_url: string | null;
+  status: FileStatus;
+  detail: string;
+  new_sha256?: string;
+  new_byte_size?: number;
+};
+
+export type DatasetSummary = "new" | "quiet" | "attention" | "waiting_on_device";
+
+export type SourceCheckReport = {
+  checked_at: string;
+  datasets: { dataset_id: string; topic_en: string; summary: DatasetSummary; files: FileCheck[]; releases: CalendarEntry[] }[];
+};
+
+const USER_AGENT = "fiscal.ge-source-checker/1.0 (+https://fiscal.ge/about)";
+/** Sites that refuse cloud requests; their files are fetched through the owner's computer instead. */
+const DEVICE_ONLY_HOSTS = ["ssa.moh.gov.ge", "moh.gov.ge"];
+/** Archived copies and legal texts, not files a publisher updates in place. */
+const NOT_CHECKED_HOSTS = ["web.archive.org", "matsne.gov.ge"];
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host.toLowerCase();
+  } catch {
+    return null;
+  }
+};
+const isGeostatMedia = (url: string) => /(^|\.)geostat\.ge$/.test(hostOf(url) ?? "") && geostatMediaId(url) !== null;
+const isHtml = (bytes: Uint8Array) => /^\s*</.test(new TextDecoder().decode(bytes.subarray(0, 64)));
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+/** Why a source is not checked at all, or null when it should be. */
+function notCheckedReason(url: string, filename: string): string | null {
+  const host = hostOf(url);
+  if (!url || !host || !/^https?:/.test(url)) return "no downloadable official URL";
+  if (NOT_CHECKED_HOSTS.some(h => host === h || host.endsWith(`.${h}`))) return `archived copy on ${host}`;
+  if (/\.html?$/i.test(filename) || /\.html?$/i.test(new URL(url).pathname)) return "archived web page";
+  if (hostOf(url)?.endsWith("geostat.ge") && !isGeostatMedia(url)) return "archived web page";
+  return null;
+}
+
+async function download(fetcher: Fetcher, url: string): Promise<{ bytes: Uint8Array } | { error: string }> {
+  try {
+    const response = await fetcher(url, { headers: { "User-Agent": USER_AGENT } });
+    if (response.status < 200 || response.status > 299) return { error: `HTTP ${response.status}` };
+    const bytes = await response.bytes();
+    if (isHtml(bytes)) return { error: "the site answered with a web page instead of the file" };
+    return { bytes };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+function compare(base: Omit<FileCheck, "status" | "detail">, archived: ValidatedSourceManifestRow, bytes: Uint8Array, renamed: boolean): FileCheck {
+  const hash = sha256(bytes);
+  if (hash === archived.sha256) return { ...base, status: "unchanged", detail: renamed ? "re-uploaded, same bytes" : "same bytes" };
+  return { ...base, status: "changed", detail: renamed ? "new upload with different content" : "content changed", new_sha256: hash, new_byte_size: bytes.length };
+}
+
+async function checkFile(
+  row: UpdateRegisterRow,
+  archived: ValidatedSourceManifestRow,
+  fetcher: Fetcher,
+  pageFiles: () => Promise<Map<string, string[]> | { error: string }>,
+): Promise<FileCheck> {
+  const url = archived.official_url_or_archive_url;
+  const base = { dataset_id: row.dataset_id, source_id: archived.source_id, official_filename: archived.official_filename, archived_url: url, current_url: null as string | null };
+  const host = hostOf(url);
+  if (host && DEVICE_ONLY_HOSTS.some(h => host === h || host.endsWith(`.${h}`))) return { ...base, status: "needs_device", detail: `${host} blocks cloud requests` };
+  const reason = notCheckedReason(url, archived.official_filename);
+  if (reason) return { ...base, status: "not_checked", detail: reason };
+
+  if (!isGeostatMedia(url)) {
+    const result = await download(fetcher, url);
+    if ("error" in result) return { ...base, current_url: url, status: "unreachable", detail: result.error };
+    return compare({ ...base, current_url: url }, archived, result.bytes, false);
+  }
+
+  const files = await pageFiles();
+  if ("error" in files) return { ...base, status: "unreachable", detail: `category page: ${files.error}` };
+  const candidates = files.get(normalizeFileName(archived.official_filename)) ?? files.get(normalizeFileName(url)) ?? [];
+  const ids = [...new Set(candidates.map(geostatMediaId))];
+  if (ids.length === 0) return { ...base, status: "not_listed", detail: "file name no longer on the category page" };
+  if (ids.length > 1) return { ...base, status: "not_listed", detail: `ambiguous: ${ids.join(", ")}` };
+  const current = candidates[0];
+  if (ids[0] === geostatMediaId(url)) return { ...base, current_url: current, status: "unchanged", detail: "same upload" };
+  const result = await download(fetcher, current);
+  if ("error" in result) return { ...base, current_url: current, status: "unreachable", detail: result.error };
+  return compare({ ...base, current_url: current }, archived, result.bytes, true);
+}
+
+function summarize(files: readonly FileCheck[]): DatasetSummary {
+  if (files.some(f => f.status === "changed")) return "new";
+  if (files.some(f => f.status === "not_listed" || f.status === "unreachable")) return "attention";
+  if (files.some(f => f.status === "needs_device")) return "waiting_on_device";
+  return "quiet";
+}
+
+/** Classifies every archived source against what its publisher serves now. Read-only: it only downloads. */
+export async function checkSources(input: {
+  register: readonly UpdateRegisterRow[];
+  archives: ReadonlyMap<string, readonly ValidatedSourceManifestRow[]>;
+  calendar: readonly CalendarEntry[];
+  fetcher: Fetcher;
+  today: string;
+}): Promise<SourceCheckReport> {
+  const datasets: SourceCheckReport["datasets"] = [];
+  for (const row of input.register) {
+    let pages: Promise<Map<string, string[]> | { error: string }> | undefined;
+    // Each category page is fetched once per dataset, and only if a Geostat file needs it.
+    const pageFiles = () => (pages ??= (async () => {
+      const merged = new Map<string, string[]>();
+      for (const pageUrl of row.category_pages) {
+        try {
+          const response = await input.fetcher(pageUrl, { headers: { "User-Agent": USER_AGENT } });
+          if (response.status !== 200) return { error: `HTTP ${response.status} for ${pageUrl}` };
+          const html = new TextDecoder().decode(await response.bytes());
+          for (const [name, urls] of listGeostatFiles(html, pageUrl)) merged.set(name, [...new Set([...(merged.get(name) ?? []), ...urls])]);
+        } catch (error) {
+          return { error: `${pageUrl}: ${error instanceof Error ? error.message : String(error)}` };
+        }
+      }
+      return merged;
+    })());
+    const files: FileCheck[] = [];
+    for (const archived of input.archives.get(row.dataset_id) ?? []) files.push(await checkFile(row, archived, input.fetcher, pageFiles));
+    datasets.push({
+      dataset_id: row.dataset_id,
+      topic_en: row.topic_en,
+      summary: summarize(files),
+      files,
+      releases: releasesNear(input.calendar, row.calendar_match, input.today, 14, 30),
+    });
+  }
+  return { checked_at: input.today, datasets };
+}
+
+/** `fetch` made polite: one request at a time per host, `minGapMs` between their starts, a timeout, one retry. */
+export function politeFetcher(base: typeof fetch, options: { minGapMs: number; timeoutMs: number }): Fetcher {
+  const queues = new Map<string, Promise<unknown>>();
+  const lastStart = new Map<string, number>();
+  const attempt = async (url: string, init?: Parameters<Fetcher>[1]) => {
+    const response = await base(url, { method: init?.method ?? "GET", headers: init?.headers, signal: AbortSignal.timeout(options.timeoutMs), redirect: "follow" });
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return { status: response.status, headers: response.headers, bytes: async () => bytes };
+  };
+  return (url, init) => {
+    const host = new URL(url).host;
+    const run = async () => {
+      const wait = (lastStart.get(host) ?? -Infinity) + options.minGapMs - performance.now();
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      lastStart.set(host, performance.now());
+      try {
+        const first = await attempt(url, init);
+        if (first.status < 500) return first;
+      } catch {
+        // One retry below.
+      }
+      await new Promise(resolve => setTimeout(resolve, options.minGapMs));
+      lastStart.set(host, performance.now());
+      return attempt(url, init);
+    };
+    const result = (queues.get(host) ?? Promise.resolve()).then(run, run);
+    queues.set(host, result.catch(() => undefined));
+    return result;
+  };
+}
