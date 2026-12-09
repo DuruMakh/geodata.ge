@@ -8,11 +8,17 @@
 // GWh, %, million GEL, thousand tonnes or head, million litres or pieces, GEL per kg, litre or piece); an energy dash is
 // the published zero the page shows, and a farming figure under a starred year is preliminary. Build-time only: runtime
 // code never imports it (tests/factQuery/purity.test.ts).
+// Largest electricity users adds ESCO's direct buyers: every company of every year and their total, in GWh, named as
+// the page's AI tables name them; Other companies is the page's own remainder and is not served.
 import { loadServedEnergyFoodData } from "../../data/energyFood/importEnergyFood";
 import { energyFoodFactKey, type EnergyFoodFact } from "../../data/energyFood/types";
 import { GEORGIA_PLACE_ID } from "../../explorer/demographyAreas";
 import { buildEnergyFoodModel, ENERGY_FOOD_SECTIONS, energyFoodCrawlStates, energyFoodDisplayLabels, type EnergyFoodHeading, type EnergyFoodSectionId } from "../../explorer/energyFood";
 import { energyFoodLabels, energyFoodPageFacts } from "../../explorer/energyFoodPageData";
+import { loadServedElectricityBuyersData, toClientElectricityBuyersData } from "../../data/electricityBuyers/importElectricityBuyers";
+import { ELECTRICITY_BUYERS_TOTAL_ID, electricityBuyerFactKey, type ElectricityBuyersData } from "../../data/electricityBuyers/types";
+import { buildElectricityBuyersModel } from "../../explorer/electricityBuyers";
+import { electricityBuyersCrawlStates } from "../../explorer/electricityBuyersState";
 import { message } from "../../i18n/messages";
 import { getPresentation } from "../../i18n/presentation.server";
 import type { Presentation } from "../../i18n/types";
@@ -55,12 +61,33 @@ function buildSection(context: Context, section: EnergyFoodSectionId): TopicData
   return dataset.build([]);
 }
 
+/** Largest electricity users: the AI tables' one list (every company ESCO printed and the total) over 2019–2025. */
+function buildElectricityUsers(data: ElectricityBuyersData, ka: Presentation, en: Presentation): TopicDatasetBuild {
+  const context = { ka, en };
+  const dataset = collectTopicDataset("energy-food-electricity-users", both(context, ({ messages }) => message(messages, "energyFood.page.electricity-users.title")));
+  const client = toClientElectricityBuyersData(data), rows = new Map(data.facts.map((fact) => [electricityBuyerFactKey(fact), fact]));
+  const georgia: TopicEntity = { entityId: GEORGIA_PLACE_ID, entityType: "country", labelKa: message(ka.messages, "demography.georgia"), labelEn: message(en.messages, "demography.georgia"), parentEntityId: null };
+  const [state] = electricityBuyersCrawlStates(client);
+  const [modelKa, modelEn] = [buildElectricityBuyersModel(client, state, ka, Infinity), buildElectricityBuyersModel(client, state, en, Infinity)];
+  for (const series of modelKa.series) {
+    dataset.add(georgia, {
+      seriesId: series.id, indicatorId: series.id, label: { ka: series.label, en: modelEn.series.find((item) => item.id === series.id)!.label }, heading: null,
+      parentSeriesId: null, isTotal: series.id === ELECTRICITY_BUYERS_TOTAL_ID,
+    }, modelKa.years, (year) => {
+      const row = rows.get(electricityBuyerFactKey({ entityId: series.id, year }));
+      return row && { value: Number(row.value), unit: "gwh", sourceIds: [`source.${row.sourceId}`], status: "official" };
+    });
+  }
+  return dataset.build([]);
+}
+
 export const energyFoodTopicAdapter: TopicAdapter = {
   family: "energy-food",
   sourceArchive: ["energy-food"],
   async build() {
-    const [{ facts }, ka, en] = await Promise.all([loadServedEnergyFoodData(), getPresentation("ka", ["energyFood", "demography"], []), getPresentation("en", ["energyFood", "demography"], [])]);
+    const buyers = await loadServedElectricityBuyersData(), ids = buyers.entities.map((entity) => entity.id);
+    const [{ facts }, ka, en] = await Promise.all([loadServedEnergyFoodData(), getPresentation("ka", ["energyFood", "demography"], []), getPresentation("en", ["energyFood", "demography"], ids)]);
     const context: Context = { facts, rows: new Map(facts.map((fact) => [energyFoodFactKey(fact), fact])), ka, en };
-    return ENERGY_FOOD_SECTIONS.map(({ id }) => buildSection(context, id));
+    return [...ENERGY_FOOD_SECTIONS.map(({ id }) => buildSection(context, id)), buildElectricityUsers(buyers, ka, en)];
   },
 };

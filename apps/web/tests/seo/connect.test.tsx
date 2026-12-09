@@ -122,6 +122,6 @@ test.each(["ka", "en"] as const)("Connect lists the topic groups of the other ch
     ? ["Budget", "Economy and business", "Prices and money", "Labour market", "Living standards and health", "External sector", "Demography", "Society and environment"]
     : ["ბიუჯეტი", "ეკონომიკა და ბიზნესი", "ფასები და ფული", "შრომის ბაზარი", "ცხოვრების დონე და ჯანდაცვა", "საგარეო სექტორი", "დემოგრაფია", "საზოგადოება და გარემო"];
   for (const name of names) expect(item).toContain(name);
-  expect(item).toContain("91");
+  expect(item).toContain("92");
   expect(item).toContain("/downloads/data/topics/");
 });

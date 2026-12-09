@@ -746,5 +746,12 @@
   "documents.geostat_env_waste.attribution": "Geostat",
   "documents.geostat_env_timber.attribution": "Geostat",
   "documents.geostat_env_illegal_logging.attribution": "Geostat",
-  "documents.geostat_env_fires.attribution": "Geostat"
+  "documents.geostat_env_fires.attribution": "Geostat",
+  "documents.esco_balance_2019_ka.attribution": "ESCO",
+  "documents.esco_balance_2020_ka.attribution": "ESCO",
+  "documents.esco_balance_2021_ka.attribution": "ESCO",
+  "documents.esco_balance_2022_ka.attribution": "ESCO",
+  "documents.esco_balance_2023_ka.attribution": "ESCO",
+  "documents.esco_balance_2024_ka.attribution": "ESCO",
+  "documents.esco_balance_2025_ka.attribution": "ESCO"
 }

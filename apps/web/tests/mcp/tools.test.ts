@@ -521,9 +521,10 @@ describe("MCP tool surface", () => {
     try {
       const all = await client.callTool({ name: "describe_coverage", arguments: {} });
       const batumi = await client.callTool({ name: "describe_coverage", arguments: { search: "Batumi" } });
-      const found = batumi.structuredContent as { status: string; data: { datasets: { datasetId: string }[]; entities: { datasetId: string }[]; series: unknown[]; exclusions: unknown[] } };
+      const found = batumi.structuredContent as { status: string; data: { datasets: { datasetId: string }[]; entities: { datasetId: string }[]; series: { datasetId: string }[]; exclusions: unknown[] } };
       expect(found.status).toBe("ok");
-      expect(found.data.datasets.map(dataset => dataset.datasetId).sort()).toEqual([...new Set(found.data.entities.map(entity => entity.datasetId))].sort());
+      // A dataset is listed for a matching place or a matching series (Largest electricity users' Batumi Oil Terminal).
+      expect(found.data.datasets.map(dataset => dataset.datasetId).sort()).toEqual([...new Set([...found.data.entities, ...found.data.series].map(entry => entry.datasetId))].sort());
       expect(found.data.exclusions).toEqual([]);
       expect(Buffer.byteLength(JSON.stringify(batumi))).toBeLessThan(Buffer.byteLength(JSON.stringify(all)) / 2);
 

@@ -208,3 +208,4 @@ canonical_decision_id,dataset_id,canonical_document,canonical_heading,public_dec
 "tax-breaks-refunds.georgian_workbook","tax-breaks-refunds","docs/data-methodology/tax-breaks-refunds.md","Scope and sources","tax-breaks-refunds.georgian_workbook","geodata_decision","2026-10-21"
 "tax-breaks-refunds.refunds_from_2008","tax-breaks-refunds","docs/data-methodology/tax-breaks-refunds.md","Scope and sources","tax-breaks-refunds.refunds_from_2008","geodata_decision","2026-10-21"
 "tax-breaks-refunds.gdp_share","tax-breaks-refunds","docs/data-methodology/tax-breaks-refunds.md","Share of GDP","tax-breaks-refunds.gdp_share","geodata_decision","2026-10-21"
+"energy-food.electricity_users","energy-food","docs/data-methodology/energy-food-annual.md","Largest electricity users","energy-food.electricity_users","geodata_decision","2026-12-09"

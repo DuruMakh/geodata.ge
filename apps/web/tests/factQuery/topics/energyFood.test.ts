@@ -4,6 +4,8 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadServedEnergyFoodData } from "../../../lib/data/energyFood/importEnergyFood";
+import { loadServedElectricityBuyersData, toClientElectricityBuyersData } from "../../../lib/data/electricityBuyers/importElectricityBuyers";
+import { ELECTRICITY_BUYERS_TOTAL_ID, type ClientElectricityBuyersData } from "../../../lib/data/electricityBuyers/types";
 import { ENERGY_FOOD_INDICATORS, ENERGY_FOOD_SOURCES, type EnergyFoodFact } from "../../../lib/data/energyFood/types";
 import { GEORGIA_PLACE_ID } from "../../../lib/explorer/demographyAreas";
 import { ENERGY_FOOD_SECTIONS, energyFoodCrawlStates, energyFoodDisplayLabels, energyFoodSeries, type EnergyFoodSectionId } from "../../../lib/explorer/energyFood";
@@ -32,15 +34,17 @@ type CsvRow = Record<string, string>;
 let csv: CsvRow[];
 let builds: TopicDatasetBuild[];
 let served: EnergyFoodFact[];
+let buyers: ClientElectricityBuyersData;
 const dataset = (section: EnergyFoodSectionId) => builds.find((build) => build.page.datasetId === `energy-food-${section}`)!;
 const factOf = (section: EnergyFoodSectionId, seriesId: string, year: number) => dataset(section).facts.find((fact) => fact.entityId === GEORGIA_PLACE_ID && fact.seriesId === seriesId && fact.year === year);
 const rowOf = (indicatorId: string, year: number) => csv.find((row) => row.indicator_id === indicatorId && Number(row.year) === year);
 const seriesOf = (section: EnergyFoodSectionId, seriesId: string) => dataset(section).series.find((entry) => entry.seriesId === seriesId);
 
 beforeAll(async () => {
-  [builds, { facts: served }, csv] = await Promise.all([
+  [builds, { facts: served }, csv, buyers] = await Promise.all([
     energyFoodTopicAdapter.build(), loadServedEnergyFoodData(),
     readFile(path.resolve(process.cwd(), "../../data/imports/energy-food-annual.csv")).then((text) => parse(text, { bom: true, columns: true, skip_empty_lines: true }) as CsvRow[]),
+    loadServedElectricityBuyersData().then(toClientElectricityBuyersData),
   ]);
 }, 60_000);
 
@@ -52,9 +56,21 @@ describe("energy-food topic adapter", () => {
     expect(builds.map((build) => [build.page.datasetId, build.titleEn, build.entities.length, build.series.length])).toEqual([
       ["energy-food-energy-supply", "Energy supply", 1, 17], ["energy-food-electricity", "Electricity", 1, 14], ["energy-food-energy-use", "Energy use", 1, 14],
       ["energy-food-food-self-sufficiency", "Food self-sufficiency", 1, 12], ["energy-food-farming", "Farming", 1, 41],
+      ["energy-food-electricity-users", "Largest electricity users", 1, buyers.entities.length],
     ]);
     for (const build of builds) expect(build.entities).toEqual([{ entityId: GEORGIA_PLACE_ID, entityType: "country", labelKa: "საქართველო", labelEn: "Georgia", parentEntityId: null }]);
     for (const build of builds) expect(build.breaks).toEqual([]);
+  });
+
+  it("serves every ESCO direct buyer and their total for every year, never Other companies or a power plant", () => {
+    const users = builds.find((build) => build.page.datasetId === "energy-food-electricity-users")!;
+    expect(users.series.map((entry) => entry.seriesId).sort()).toEqual(buyers.entities.map((entity) => entity.id).sort());
+    expect(users.series.find((entry) => entry.seriesId === ELECTRICITY_BUYERS_TOTAL_ID)).toMatchObject({ isTotal: true, parentSeriesId: null, unit: "gwh" });
+    expect(users.series.some((entry) => entry.seriesId === "electricity_buyer.others" || entry.seriesId.endsWith("_hpp") || entry.seriesId.endsWith("_tpp_2"))).toBe(false);
+    const fact = (seriesId: string, year: number) => users.facts.find((entry) => entry.seriesId === seriesId && entry.year === year);
+    expect(fact(ELECTRICITY_BUYERS_TOTAL_ID, 2025)).toMatchObject({ entityId: GEORGIA_PLACE_ID, value: 3429.8, status: "official", sourceIds: ["source.esco_balance_2025_ka"] });
+    expect(fact("electricity_buyer.bfdc", 2019)).toMatchObject({ value: 534.2, sourceIds: ["source.esco_balance_2019_ka"] });
+    expect(fact("electricity_buyer.ai_tech_solutions", 2019)).toMatchObject({ value: null, sourceIds: [] });
   });
 
   it("serves Geostat's figures as the page prints them, in each row's own unit, a part under its total", () => {
@@ -120,7 +136,8 @@ describe("compare and sources on the energy-food datasets", () => {
   it("cites exactly the 31 Geostat workbooks the values are read from, resolved through get_sources", () => {
     const cited = [...new Set(snapshot.topics.datasets.filter((entry) => entry.page.family === "energy-food").flatMap((entry) => entry.columns.sources.flat()))].map((index) => snapshot.topics.sourceIds[index]!).sort();
     // The efficiency workbook only cross-checks the balances' totals.
-    expect(cited).toEqual(ENERGY_FOOD_SOURCES.filter((id) => id !== "geostat_energy_efficiency").map((id) => `source.${id}`).sort());
+    const esco = [2019, 2020, 2021, 2022, 2023, 2024, 2025].map((year) => `esco_balance_${year}_ka`);
+    expect(cited).toEqual([...ENERGY_FOOD_SOURCES.filter((id) => id !== "geostat_energy_efficiency"), ...esco].map((id) => `source.${id}`).sort());
     const farming = snapshot.topics.datasets.find((entry) => entry.page.datasetId === "energy-food-farming")!;
     const own = [...new Set(farming.columns.sources.flat())].map((index) => snapshot.topics.sourceIds[index]!).sort();
     const response = getSources(snapshot, { sourceIds: own, datasetId: "energy-food-farming", years: [farming.lastYear] });

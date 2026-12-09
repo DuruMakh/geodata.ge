@@ -746,5 +746,12 @@
   "documents.geostat_env_waste.attribution": "საქსტატი",
   "documents.geostat_env_timber.attribution": "საქსტატი",
   "documents.geostat_env_illegal_logging.attribution": "საქსტატი",
-  "documents.geostat_env_fires.attribution": "საქსტატი"
+  "documents.geostat_env_fires.attribution": "საქსტატი",
+  "documents.esco_balance_2019_ka.attribution": "ესკო",
+  "documents.esco_balance_2020_ka.attribution": "ესკო",
+  "documents.esco_balance_2021_ka.attribution": "ესკო",
+  "documents.esco_balance_2022_ka.attribution": "ესკო",
+  "documents.esco_balance_2023_ka.attribution": "ესკო",
+  "documents.esco_balance_2024_ka.attribution": "ესკო",
+  "documents.esco_balance_2025_ka.attribution": "ესკო"
 }

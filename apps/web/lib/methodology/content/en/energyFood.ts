@@ -4,9 +4,9 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
   "id": "energy-food",
   "slug": "energy-food",
   "title": "Energy and food",
-  "summary": "Georgia’s energy supply, electricity and final energy use from Geostat’s annual energy balance, and the share of twelve main foods that the country produces itself, from Geostat’s food balance sheets, and Georgia’s farm output, harvests, livestock and farm-gate prices from Geostat’s agriculture statistics.",
+  "summary": "Georgia’s energy supply, electricity and final energy use from Geostat’s annual energy balance, and the share of twelve main foods that the country produces itself, from Geostat’s food balance sheets, Georgia’s farm output, harvests, livestock and farm-gate prices from Geostat’s agriculture statistics, and the largest electricity users from ESCO’s electricity balance.",
   "metaDescription": "Georgia’s energy balance, electricity and energy use, self-sufficiency in twelve main foods, and farm output, harvests, livestock and farm prices, from Geostat.",
-  "reviewedAt": "2026-10-20",
+  "reviewedAt": "2026-12-09",
   "archiveManifestId": "energy-food",
   "coverageSource": {
     "kind": "archive"
@@ -14,7 +14,7 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
   "canonicalDocuments": [
     "docs/data-methodology/energy-food-annual.md"
   ],
-  "disclosure": "All values are figures published by Geostat. The pages describe them and give no reasons; monthly and quarterly data, energy prices and 2025 energy figures are not included.",
+  "disclosure": "All values are figures published by Geostat, and by ESCO for the largest electricity users. The pages describe them and give no reasons; monthly and quarterly data, energy prices and 2025 energy figures are not included.",
   "keyFacts": [
     {
       "label": "Coverage",
@@ -50,7 +50,7 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "sources",
       "title": "Where do the figures come from?",
       "paragraphs": [
-        "All figures are Geostat’s own. Energy data come from Geostat’s annual publication “Energy Balance of Georgia”, issued separately for each year from 2013 to 2024. Each edition contains an aggregated energy balance workbook and an electricity and heat workbook; Fiscal.ge uses the oil-equivalent sheet of the first and the electricity (GWh) column of the second. The 2025 balance has not been published, so the energy pages end in 2024. Food data come from Geostat’s food balance sheets and cover 2014–2025. Farming data come from six workbooks on Geostat’s Agriculture page: general agricultural statistics (farm output), production of annual crops, production of permanent crops, livestock numbers, livestock products and agricultural production prices. Geostat also publishes monthly electricity and fuel figures from 2018 and energy prices every half year. They are not used: the pages show yearly data only, and adding up months would be Fiscal.ge’s own calculation. Every value is shown as Geostat published it: Fiscal.ge adds no shares, differences, sums or per-person figures."
+        "All figures on the energy, food and farming pages are Geostat’s own; Largest electricity users shows ESCO’s figures (see below). Energy data come from Geostat’s annual publication “Energy Balance of Georgia”, issued separately for each year from 2013 to 2024. Each edition contains an aggregated energy balance workbook and an electricity and heat workbook; Fiscal.ge uses the oil-equivalent sheet of the first and the electricity (GWh) column of the second. The 2025 balance has not been published, so the energy pages end in 2024. Food data come from Geostat’s food balance sheets and cover 2014–2025. Farming data come from six workbooks on Geostat’s Agriculture page: general agricultural statistics (farm output), production of annual crops, production of permanent crops, livestock numbers, livestock products and agricultural production prices. Geostat also publishes monthly electricity and fuel figures from 2018 and energy prices every half year. They are not used: the pages show yearly data only, and adding up months would be Fiscal.ge’s own calculation. Every value is shown as Geostat published it: Fiscal.ge adds no shares, differences, sums or per-person figures."
       ]
     },
     {
@@ -102,6 +102,14 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
       ]
     },
     {
+      "id": "electricity-users",
+      "kind": "classification",
+      "title": "Largest electricity users: ESCO’s direct buyers",
+      "paragraphs": [
+        "The Largest electricity users page shows the companies that buy electricity directly on Georgia’s wholesale market. The figures come from the yearly Electricity Balance of Georgia published by ESCO, the Electricity System Commercial Operator: its “Direct customers” section names each buyer and its use in million kWh, shown here as GWh (the same amount). Households and most businesses buy from distribution companies and are not named, so the list covers about a quarter of the country’s use: 3,429.8 GWh in 2025. The page covers 2019–2025: before 2019 ESCO named only four to nine buyers, and the 2026 balance is still updated month by month. Companies keep ESCO’s Georgian names; the English names are the companies’ own. A company is shown as one line under two names only where the change of name is documented: ESCO lists HeidelbergCement Georgia until 2023 and Georgian Cement from 2024, after the company was bought by Georgian owners and renamed. Georgian Manganese and the Zestafoni Ferroalloy Plant are two lines, as ESCO lists them separately from 2021. “Other companies” is ESCO’s total less the 20 companies that used the most in the chosen end year, so the list always adds up to the total; it also holds a few power plants’ own purchases, which ESCO lists among the direct customers. For two companies ESCO left the yearly column blank (Geo Servers in 2019, Lomisi in 2023); their yearly value is the sum of the months ESCO printed. ESCO does not say what each company does, so the page adds no labels such as “crypto mining”. The data tables for AI readers and the MCP service carry every listed company in every year."
+      ]
+    },
+    {
       "id": "limitations",
       "kind": "limitations",
       "title": "What the pages leave out",
@@ -122,7 +130,7 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "55 originals from Geostat, retrieved on 11 and 20 October 2026, are available: 24 energy balance workbooks (the aggregated balance and the electricity and heat workbook for each year, 2013–2024), the energy efficiency workbook (used only for cross-checking), the food balance sheets, six agriculture workbooks (retrieved on 20 October 2026), Georgian-language editions of the 2024 aggregated balance, of the food balance sheets and of the six agriculture workbooks (kept for reference labels) and 15 captures of source pages. HTML pages download as text files. Excel follows the selected series and years and lists their source files."
+        "55 originals from Geostat, retrieved on 11 and 20 October 2026, are available: 24 energy balance workbooks (the aggregated balance and the electricity and heat workbook for each year, 2013–2024), the energy efficiency workbook (used only for cross-checking), the food balance sheets, six agriculture workbooks (retrieved on 20 October 2026), Georgian-language editions of the 2024 aggregated balance, of the food balance sheets and of the six agriculture workbooks (kept for reference labels) and 15 captures of source pages. 15 originals from ESCO, retrieved on 9 December 2026, are also available: the Electricity Balance of Georgia for each year 2019–2025 in Georgian (the source of the values) and in English (kept for the companies’ English names), and a capture of ESCO’s balance page. HTML pages download as text files. Excel follows the selected series and years and lists their source files."
       ]
     }
   ],
@@ -143,7 +151,7 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "energy-food",
       "title": "Where do the figures come from?",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "All figures are Geostat’s own. Energy data come from Geostat’s annual publication “Energy Balance of Georgia”, issued separately for each year from 2013 to 2024. Each edition contains an aggregated energy balance workbook and an electricity and heat workbook; Fiscal.ge uses the oil-equivalent sheet of the first and the electricity (GWh) column of the second. The 2025 balance has not been published, so the energy pages end in 2024. Food data come from Geostat’s food balance sheets and cover 2014–2025. Farming data come from six workbooks on Geostat’s Agriculture page: general agricultural statistics (farm output), production of annual crops, production of permanent crops, livestock numbers, livestock products and agricultural production prices. Geostat also publishes monthly electricity and fuel figures from 2018 and energy prices every half year. They are not used: the pages show yearly data only, and adding up months would be Fiscal.ge’s own calculation. Every value is shown as Geostat published it: Fiscal.ge adds no shares, differences, sums or per-person figures.",
+      "summary": "All figures on the energy, food and farming pages are Geostat’s own; Largest electricity users shows ESCO’s figures (see below). Energy data come from Geostat’s annual publication “Energy Balance of Georgia”, issued separately for each year from 2013 to 2024. Each edition contains an aggregated energy balance workbook and an electricity and heat workbook; Fiscal.ge uses the oil-equivalent sheet of the first and the electricity (GWh) column of the second. The 2025 balance has not been published, so the energy pages end in 2024. Food data come from Geostat’s food balance sheets and cover 2014–2025. Farming data come from six workbooks on Geostat’s Agriculture page: general agricultural statistics (farm output), production of annual crops, production of permanent crops, livestock numbers, livestock products and agricultural production prices. Geostat also publishes monthly electricity and fuel figures from 2018 and energy prices every half year. They are not used: the pages show yearly data only, and adding up months would be Fiscal.ge’s own calculation. Every value is shown as Geostat published it: Fiscal.ge adds no shares, differences, sums or per-person figures.",
       "detail": [],
       "canonicalDecisionIds": [
         "energy-food.sources"
@@ -213,6 +221,17 @@ export const ENERGY_FOOD_METHODOLOGY_CONTENT: MethodologyContent = {
       "detail": [],
       "canonicalDecisionIds": [
         "energy-food.farming"
+      ]
+    },
+    {
+      "id": "energy-food.electricity_users",
+      "group": "energy-food",
+      "title": "Largest electricity users: ESCO’s direct buyers",
+      "statusLabel": "Fiscal.ge decision",
+      "summary": "The Largest electricity users page shows the companies that buy electricity directly on Georgia’s wholesale market. The figures come from the yearly Electricity Balance of Georgia published by ESCO, the Electricity System Commercial Operator: its “Direct customers” section names each buyer and its use in million kWh, shown here as GWh (the same amount). Households and most businesses buy from distribution companies and are not named, so the list covers about a quarter of the country’s use: 3,429.8 GWh in 2025. The page covers 2019–2025: before 2019 ESCO named only four to nine buyers, and the 2026 balance is still updated month by month. Companies keep ESCO’s Georgian names; the English names are the companies’ own. A company is shown as one line under two names only where the change of name is documented: ESCO lists HeidelbergCement Georgia until 2023 and Georgian Cement from 2024, after the company was bought by Georgian owners and renamed. Georgian Manganese and the Zestafoni Ferroalloy Plant are two lines, as ESCO lists them separately from 2021. “Other companies” is ESCO’s total less the 20 companies that used the most in the chosen end year, so the list always adds up to the total; it also holds a few power plants’ own purchases, which ESCO lists among the direct customers. For two companies ESCO left the yearly column blank (Geo Servers in 2019, Lomisi in 2023); their yearly value is the sum of the months ESCO printed. ESCO does not say what each company does, so the page adds no labels such as “crypto mining”. The data tables for AI readers and the MCP service carry every listed company in every year.",
+      "detail": [],
+      "canonicalDecisionIds": [
+        "energy-food.electricity_users"
       ]
     }
   ],
