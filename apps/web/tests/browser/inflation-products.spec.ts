@@ -172,7 +172,7 @@ test("an empty selection downloads a valid full Summary workbook", async ({ page
   const pending = page.waitForEvent("download");
   await page.getByTestId("inflation-product-download").click();
   const result = await pending;
-  expect(result.suggestedFilename()).toMatch(/^fiscal-inflation-products-2023-2026-09-en\.xlsx$/);
+  expect(result.suggestedFilename()).toMatch(/^fiscal-inflation-products-2023-2026-11-en\.xlsx$/);
   const output = testInfo.outputPath("products-empty.xlsx");
   await result.saveAs(output);
   const workbook = new ExcelJS.Workbook();
