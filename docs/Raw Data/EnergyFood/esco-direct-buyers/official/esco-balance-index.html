@@ -1,0 +1,1367 @@
+﻿<!DOCTYPE html>
+<html lang="ka">
+<head>
+<title>ელექტროენერგიის ფაქტიური ბალანსი</title>
+<base href="https://esco.ge/" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="">
+<meta name="description" content="საქართველოს ელექტროენერგიის ბალანსი ">
+<meta property="og:url" content="https://esco.ge/ka/energy-balance/by-year-1">
+<meta property="og:type" content="Website">
+<meta property="og:site_name" content="ელექტროენერგეტიკული ბაზრის ოპერატორი">
+<meta property="og:title" content="ელექტროენერგიის ფაქტიური ბალანსი">
+<meta property="og:description" content="საქართველოს ელექტროენერგიის ბალანსი "/>
+<meta property="og:image" content="https://esco.ge/assets/site/images/logo.png">
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="">
+<link rel="canonical" href="https://esco.ge/ka/energy-balance/by-year-1">
+<link rel="alternate" hreflang="ka" href="https://esco.ge/ka/energy-balance/by-year-1">
+<link rel="alternate" hreflang="en" href="https://esco.ge/en/energy-balance/by-year-1">
+
+<!--[if lt IE 9]>
+	<script src="https://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+<![endif]-->
+<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+<!--[if lt IE 9]>
+  <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+<![endif]-->
+<link href="https://esco.ge/markup/public/assets/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link type="text/css" media="all" rel="stylesheet" href="https://esco.ge/markup/public/assets/css/bootstrap/bootstrap-select.css">
+<link rel="stylesheet" href="https://esco.ge/markup/public/assets/css/custom/font-awesome/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://esco.ge/markup/public/assets/fonts/web-fonts/css/bpg-web-001-caps.min.css">
+<link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=cyrillic' rel='stylesheet' type='text/css'>
+<link rel="stylesheet" href="https://esco.ge/markup/public/assets/css/jquery/ui/jquery-ui.min.css">
+<link type="text/css" media="all" rel="stylesheet" href="https://esco.ge/markup/public/assets/css/main.css">
+<link type="text/css" media="all" rel="stylesheet" href="https://esco.ge/markup/public/assets/css/ka.css">
+<link rel="shortcut icon" href="favicon.ico">
+<link type="text/css" media="all" rel="stylesheet" href="https://esco.ge/assets/js/fancybox/jquery.fancybox.css">
+<link type="text/css" media="all" rel="stylesheet" href="https://esco.ge/assets/js/marquee/css/liMarquee.css">
+
+<script src="https://esco.ge/markup/public/assets/js/jquery/jquery.min.js"></script>
+</head>
+<body>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-81881010-1', 'auto');
+  ga('send', 'pageview');
+
+</script>
+<!-- Go to www.addthis.com/dashboard to customize your tools -->
+<!-- <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-57a1ea5b54c856bf"></script>	 -->
+
+<!-- Go to www.addthis.com/dashboard to customize your tools --> 
+<script type="text/javascript" src="https://s7.addthis.com/js/300/addthis_widget.js#pubid=ra-57a1e9e01f66f0bc"></script> 	
+<style>
+	#balance .jqplot-grid-canvas {display:none;}
+
+a:focus, button:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+</style>
+<div id="wrapper-outerheight">
+    <header id="header">
+	<div class="container">
+		<div class="left">
+			<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar" aria-expanded="true" aria-controls="navbar">
+		        <span class="sr-only">Toggle navigation</span>
+		        <span class="icon-bar"></span>
+		        <span class="icon-bar"></span>
+		        <span class="icon-bar"></span>
+		    </button>
+			<a href="https://esco.ge" class="logo">
+				<img src="https://esco.ge/markup/public/assets/images/logo.png" class="img-responsive" alt="">
+			</a>
+			<div class="an">
+			ელექტროენერგეტიკული ბაზრის ოპერატორი
+			</div>
+		</div>
+		<div class="right">
+			<div class="b clearfix">
+	            				<ul class="list-inline lang">
+	                					<li>
+						<a href="https://esco.ge/ka/energy-balance/by-year-1" class="item">
+							<img src="https://esco.ge/markup/public/assets/images/ge.png" width="22" height="16" alt="">
+						</a>
+					</li>
+               	 						<li>
+						<a href="https://esco.ge/en/energy-balance/by-year-1" class="item">
+							<img src="https://esco.ge/markup/public/assets/images/en.png" width="22" height="16" alt="">
+						</a>
+					</li>
+               	 					</ul>
+								<a href="https://esco.ge/cabinet/auth/login" class="btn btn-danger auth" target="_blank">ავტორიზაცია</a>
+				<!-- <a href="https://esco.ge/cabinet/auth/register" class="btn btn-danger auth">რეგისტრაცია</a> -->
+			</div>
+			<div class="b clearfix md-hide">
+				<ul class="list-inline links">
+					<li><a href="https://esco.ge/ka/saitis-ruka">საიტის რუკა</a></li>
+					<li><a href="https://esco.ge/ka/galerea">გალერეა</a></li>
+					<li><a href="https://esco.ge/ka/bmulebi">ბმულები</a></li>
+					<li><a href="https://esco.ge/ka/kontakti">კონტაქტი</a></li>
+				</ul>
+			</div>
+			<div class="b clearfix">
+				<form action="https://esco.ge/ka/dzieba">
+					<div class="input-group search">
+						<input type="text" name="q" class="form-control" placeholder="ძიება">
+						<span class="input-group-btn">
+							<button type="submit" class="btn" type="button"><span class="fa fa-search" aria-hidden="true"></span></button>
+						</span>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</header>
+<!-- header end -->
+<div id="nav">
+	<div class="container">
+		<div id="navbar" class="navbar-collapse collapse" aria-expanded="true">
+			<ul class="nav navbar-nav clearfix">
+    <li>
+        <!--<a href="https://esco.ge">მთავარი</a>-->
+        <a href="https://esco.ge"><i class="fa fa-home" style="font-size:16px"></i></a>
+    </li>
+        <li>
+        <a href="https://esco.ge/electricity">ელექტროენერგია</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/electricity/electricity-trade" style="white-space:normal;">ელექტროენერგიით ვაჭრობა</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/balancing-electricity" style="white-space:normal;">საბალანსო ელექტროენერგია</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/balancing-electricity-price" style="white-space:normal;">საბალანსო ელექტროენერგიის ფასი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/balancing-electricity-price-of-the-deregulated-power-plants" style="white-space:normal;">დერეგულირებული ელექტროსადგურების საბალანსო ელექტროენერგიის ფასი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/promotion-of-construction-of-new-power-plants" style="white-space:normal;">ახალი ელექტროსადგურების მშენებლობის ხელშეწყობა</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/trade-scheme" style="white-space:normal;">ვაჭრობის სქემა</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/electricity/standard-provisions" style="white-space:normal;">სტანდარტული პირობები</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre">გარ. სიმძლავრე</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/operative-information" style="white-space:normal;">ოპერატიული ინფორმაცია</a> 
+        <ul>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/operative-information/next-month" style="white-space:normal;">მომდევნო თვე</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/capacity-price" style="white-space:normal;">გარანტირებული სიმძლავრის ბაზარი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/capacity-sources" style="white-space:normal;">გარანტირებული სიმძლავრის წყაროები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/capacity-buyers" style="white-space:normal;">გარანტირებული სიმძლავრის შემსყიდველები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/capacity-trade-scheme" style="white-space:normal;">გარანტირებული სიმძლავრით ვაჭრობის სქემა</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/garantirebuli-simdzlavre/standard-provisions1" style="white-space:normal;">სტანდარტული პირობები</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/import-eksporti">იმპორტ-ექსპორტი</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/import-eksporti/66" style="white-space:normal;">ოპერატიული</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/import-eksporti/67" style="white-space:normal;">ფაქტიური</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/energy-balance">ენერგობალანსი</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/energy-balance/operative-balance" style="white-space:normal;">ელექტროენერგიის ოპერატიული ბალანსი</a> 
+            </li>
+        <li class="active">
+        <a href="https://esco.ge/energy-balance/by-year-1" style="white-space:normal;">ელექტროენერგიის ფაქტიური ბალანსი</a> 
+        <ul>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/balnsi-2026" style="white-space:normal;">ელექტროენერგიის ბალანსი 2026</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/balance-2025" style="white-space:normal;">ელექტროენერგიის ბალანსი 2025</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/elektroenergiis-balansi-2024" style="white-space:normal;">ელექტროენერგიის ბალანსი 2024</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/balansi-2023" style="white-space:normal;">ელექტროენერგიის ბალანსი 2023</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/elektroenergiis-balansi-2022" style="white-space:normal;">ელექტროენერგიის ბალანსი 2022</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/elektroenergiis-balansi-2021" style="white-space:normal;">ელექტროენერგიის ბალანსი 2021</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/elektroenergiis-balansi-2020" style="white-space:normal;">ელექტროენერგიის ბალანსი 2020</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/elektroenergiis-balansi-2019" style="white-space:normal;">ელექტროენერგიის ბალანსი 2019</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2018-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2018</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2017-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2017</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2016-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2016</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2015-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2015</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2014-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2014</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2013-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2013</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2012-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2012</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/energy-balance/by-year-1/2006-2011-energy-balance" style="white-space:normal;">ელექტროენერგიის ბალანსი 2006-2011</a> 
+            </li>
+    </ul>
+    </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi">კვალიფიციური საწარმოები</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/registration-requirements" style="white-space:normal;">სარეგისტრაციო მოთხოვნები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/application-form" style="white-space:normal;">განაცხადის ფორმები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/generation-licensees" style="white-space:normal;">წარმოების ლიცენზიატები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/direct-customers" style="white-space:normal;">პირდაპირი მომხმარებლები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/importers" style="white-space:normal;">იმპორტიორები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/exporters" style="white-space:normal;">ექსპორტიორები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/wholesale-supplier" style="white-space:normal;">საბითუმო მიმწოდებელი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/small-power-plants" style="white-space:normal;">მცირე ელექტროსადგურები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/dispatch-licensee" style="white-space:normal;">დისპეტჩერიზაციის ლიცენზიატი...</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/power-plant-during-the-test-run-and-or-comprehensive-testing" style="white-space:normal;">ელექტროსადგური - საცდელი გაშვების ან/და კომპლექსური გასინჯვის პერიოდში</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/universaluri-momsakhurebis-mimtsodebeli" style="white-space:normal;">უნივერსალური მომსახურების მიმწოდებელი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/tavisufali-mimtsodebeli" style="white-space:normal;">თავისუფალი მიმწოდებელი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/sajaro-momsakhurebis-sakhit-elektroenergiis-mimtsodebeli" style="white-space:normal;">საჯარო მომსახურების სახით ელექტროენერგიის მიმწოდებელი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/bolo-alternativis-mimtsodebeli" style="white-space:normal;">ბოლო ალტერნატივის მიმწოდებელი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/ganatsilebis-litsenziati-ganatsilebis-kselshi-danakargebis-dafarvis-miznit-elektroenergiis-shesqidvis-natsilshi" style="white-space:normal;">განაწილების ლიცენზიატი, განაწილების ქსელში დანაკარგების დაფარვის მიზნით ელექტროენერგიის შესყიდვის ნაწილში</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi/exchange-operator" style="white-space:normal;">ბირჟის ოპერატორი</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/khelshekruleba">ხელშეკრულებები</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/khelshekruleba/saregistratsio-motkhovnebi" style="white-space:normal;">სარეგისტრაციო მოთხოვნები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/khelshekruleba/ganatskhadis-forma" style="white-space:normal;">განაცხადის ფორმა</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/aghritskhva">აღრიცხვა</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/aghritskhva/aghritskhvis-monitoringi" style="white-space:normal;">აღრიცხვის მონიტორინგი</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/kanonmdebloba">კანონმდებლობა</a>
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb">ჩვენს შესახებ</a>
+        <ul>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/status" style="white-space:normal;">სტატუსი</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/functions" style="white-space:normal;">ფუნქციები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/structure" style="white-space:normal;">სტრუქტურა</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/reports" style="white-space:normal;">ანგარიშები</a> 
+        <ul>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/reports/annual-reports" style="white-space:normal;">წლიური ანგარიშები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/reports/auditoris-daskvna" style="white-space:normal;">ფინანსური ანგარიშგებები</a> 
+            </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/reports/state-procurement" style="white-space:normal;">სახელმწიფო შესყიდვები</a> 
+            </li>
+    </ul>
+    </li>
+        <li>
+        <a href="https://esco.ge/chvens-shesakheb/esco-news" style="white-space:normal;">ესკო საინფორმაციო</a> 
+            </li>
+    </ul>
+    </li>
+    </ul> 
+
+		</div>
+	</div>
+</div>
+    <style>
+	.cxrili table {border:1px solid #555;}
+	.cxrili table tr th p{color:#fff; width:100%; text-align:center;}
+	.cxrili table tr th {font-family: "BPG WEB 001 Caps"; font-size:14px; padding:5px 4px 5px 4px; text-align:center;border:1px solid #555;}
+	.cxrili table tr td {font-size:12px; padding:5px 4px 5px 4px;text-align:left;border:1px solid #555;}
+	.cxrili2 table {}
+	.cxrili2 table tr th p{color:#fff; text-align: center; padding-bottom:0;}
+	.cxrili2 table tr th {font-family: "BPG WEB 001 Caps"; font-size:14px; padding:5px 4px 5px 4px; text-align:center; border-left:1px solid #fff; border-bottom:1px solid #999; color:#fff;background: #777777; vertical-align:middle;}
+	.cxrili2 table tr td {font-family: "Calibri"; font-size:12px; padding:5px 4px 5px 4px;text-align:left; border:none; border-bottom:1px solid #ccc;}
+	.jqplot-table-legend {left:60px !important;}
+	.jqplot-table-legend-swatch {width: 12px !important; }
+    .jqplot-table-legend tr td{ padding-bottom: 0px !important; }
+	.jqplot-data-label { color:black !important; font-weight:bold !important;  }
+    .overlay {margin-bottom: 40px;};
+</style>
+<main role="main" id="content">
+	<header class="page-header">
+		<div class="slide">
+			<div class="img">
+				<img src="https://esco.ge/markup/public/files/page-header/main.png" width="1920" height="125" alt="">
+			</div>
+			<div class="overlay"></div>
+		</div>
+		<div class="tb">
+			<div class="container">
+        		<ol class="breadcrumb">
+    <li><a href="https://esco.ge">მთავარი</a></li>
+        <li>
+            <a href="https://esco.ge/energy-balance">
+                ენერგობალანსი
+            </a>
+        </li>
+        <li class="active">
+                ელექტროენერგიის ფაქტიური ბალანსი
+        </li>
+    </ol>
+			</div>
+		</div>
+	</header>
+	<section class="section">
+		<div class="container">
+			<div class="row rp-md">
+				<div class="col-md-9">
+					<div id="page-head">
+						<div class="p-title">
+							<h1>ელექტროენერგიის ფაქტიური ბალანსი</h1>
+						</div>
+						<div class="date">
+														
+						</div>
+					</div>
+																				<div class="tblock">
+						<h3 style="text-align: center;">საქართველოს ელექტროენერგიის ბალანსი &nbsp;</h3>
+					</div>
+																				<div class="tblock">
+						<h3 style="text-align: center;">ოქტომბერი, 2026 წელი</h3>
+					</div>
+					
+																																								<div class="tblock" style="height:25px;font-size:14px; font-weight:bold;">
+						<div class="pull-left" style="margin-left:0px;width:420px; text-align:center;">მიწოდება</div>
+						<div class="pull-right" style="margin-right:0px;width:420px; text-align:center;">მოხმარება</div>
+					</div>
+															<div class="tblock">
+						<div class="overlay" style="width:422px; height:445px;background:#f2f2f2; float:left;" id="balance_market1">
+						</div>
+						<div class="overlay" style="width:422px; height:385px;background:#f2f2f2; float:left;" id="balance_market2">
+						</div>
+					</div>
+					<div class="clear"></div>
+					
+					
+																					
+					<div class="tblock" style="margin-top:30px;">
+						<h3 style="text-align: center;">2026 წლის საქართველოს ელექტროენერგიის ბალანსი &nbsp;</h3>
+<p><img style="display: block; margin-left: auto; margin-right: auto;" src="https://esco.ge/files/data/balance_month_geo.png" alt="ფაქტიური ბალანსი" width="700" height="500" /></p>
+					</div>
+										<div class="tblock" style="margin-top:10px;">
+																		
+												
+						
+
+						
+					</div>
+											
+        	
+	        						
+					<div class="tblock" style="margin-top:30px;">
+						
+					</div>
+
+											
+				</div>
+				<div class="col-md-3">
+					<div class="b-fs">
+						<div class="b-item">
+							<div class="aside">
+								<ul class="aside-menu">
+		<li><a href="https://esco.ge/ka/energy-balance/operative-balance">ელექტროენერგიის ოპერატიული ბალანსი</a></li>
+		<li><a href="https://esco.ge/ka/energy-balance/by-year-1">ელექტროენერგიის ფაქტიური ბალანსი</a></li>
+	</ul>
+ 
+							</div>
+						</div>
+						<div class="b-item">
+							<div class="info-bs">
+								﻿<div class="info-bs-col col-md-12 col-sm-6">
+	<a href="ka/electricity/balancing-electricity" class="item" id="monthly-a">
+		<div class="main">
+			<div class="title">
+				<h2>საბალანსო ბაზარი</h2>
+			</div>
+			<div class="media info-c">
+				<div class="media-body">
+					<table class=" table" style="border: none;" border="0">
+						<tbody>
+							<tr style="height: 35px;">
+								<td style="padding: 0px; width: 60px; height: 30px;" width="60">ფასი:</td>
+								<td style="padding: 0px; width: 160px; height: 30px;" width="160">
+									<span style="font-size: 13px;">15.217825529</span>&nbsp;
+									<span style="font-size: 11px;">თეთრი/კვტ.სთ</span>
+								</td>
+							</tr>
+							<tr style="height: 35px;">
+								<td style="padding: 0px; width: 60px; height: 30px;" width="60">მოც.:</td>
+								<td style="padding: 0px; width: 160px; height: 30px;" width="160">
+									<span style="font-size: 13px;">310.2038093</span>
+									<span style="font-size: 11px;">მლნ კვტ.სთ</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<!-- $banners['banner1_text']!!} -->
+					<!--<h4 class="media-heading val">10.5400030</h4>
+					<span class="lab">თეთრი/კვტ.სთ</span>-->
+				</div>
+				<div style="bottom:15px;left:5px;position:absolute;">
+					<span class="lab"><i><b>ოქტომბერი, 2026</b></i></span>
+				</div>
+				<div class="media-right" style="bottom:5px;right:5px;position:absolute;">
+					<img class="media-object" src="https://esco.ge/markup/public/files/info/gel.png" width="70" height="70" alt="info">
+				</div>
+			</div>
+		</div>
+		<div class="overlay" style="width:260px; height:40px;background:white;padding-top:10px;" >
+			<div class="pull-left" style="margin-left:10px; margin-top:10px;">მლნ კვტ.სთ</div>
+			<div class="pull-left" style="margin-left:25px; margin-top:10px;"><b>2026</b></div>
+			<div class="pull-right" style="margin-right:10px; margin-top:10px;">თეთრი/კვტ.სთ</div>
+		</div>
+		<div class="overlay" style="width:260px; height:160px;background:white;margin-top:40px;" id="monthly">
+			<!-- <img src="markup/public/files/chart/1.png" width="260" height="170" alt=""> -->
+		</div>
+	</a>
+</div>
+<div class="info-bs-col col-md-12 col-sm-6">
+	<a href="ka/garantirebuli-simdzlavre/capacity-price" class="item" id="sources-a">
+		<div class="main">
+			<div class="title">
+				<h2> სიმძლავრის ბაზარი</h2>
+			</div>
+			<div style="position:absolute;top:43px;right:12px;">
+				<span class="lab">მზადყოფნის დღეები</span>
+			</div>
+			<div class="media info-c">
+				<div class="media-body">
+					
+			<table class=" table" style="border: none;" border="0">
+				<tbody>
+		<tr style="height: 20px;">
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">ა/ტურბ:</td>
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">26&nbsp;დღე</td>
+					</tr>
+				<tr style="height: 20px;">
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">N3:</td>
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">0&nbsp;დღე</td>
+					</tr>
+				<tr style="height: 20px;">
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">N4:</td>
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">31&nbsp;დღე</td>
+					</tr>
+				<tr style="height: 20px;">
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">N9:</td>
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">31&nbsp;დღე</td>
+					</tr>
+				<tr style="height: 20px;">
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">კომბ/სად:</td>
+					<td style="padding: 0px; width: 110px; height: 16px;" width="110">31&nbsp;დღე</td>
+					</tr>
+				</tbody>
+			</table>
+					<!-- $banners['banner2_text']!!}-->
+					<!--<h4 class="media-heading val"></h4>
+					<span class="lab"></span>-->
+				</div>
+				<div style="bottom:15px;left:5px;position:absolute;">
+					<span class="lab"><i><b>ოქტომბერი, 2026</b></i></span>
+				</div>
+				<div class="media-right" style="bottom:5px;right:5px;position:absolute;">
+					<img class="media-object" src="https://esco.ge/markup/public/files/info/factory.png" width="70" height="70" alt="info">
+				</div>
+			</div>
+		</div>
+		<div class="overlay" style="width:16px; height:200px;background:white;">
+			<span style="display:block; position:absolute; top:40px; left:-7px; -webkit-transform: rotate(270deg);-moz-transform: rotate(270deg);-o-transform: rotate(270deg);-ms-transform: rotate(270deg);transform: rotate(270deg); z-index:999; width:116px; height:100px; font-size:10px;">მზადყოფნის დღეები</span>
+		</div>
+		<div class="overlay" style="width:244px; height:200px;background:white; margin-left:14px;" id="sources">
+			<!-- <img src="markup/public/files/chart/1.png" width="260" height="170" alt=""> -->
+		</div>
+	</a>
+</div>
+<div class="info-bs-col col-md-12 col-sm-6">
+	<a nohref="ka/energobalansi/by-year-1" class="item" id="balance-a">
+		<div class="main">
+			<div class="title">
+				<h2>ფაქტიური ბალანსი</h2>
+			</div>
+			<div style="position:absolute;top:43px;right:12px;">
+				<span class="lab">მლნ კვტ.სთ</span>
+			</div>
+			<div class="media info-c">
+				<div class="media-body">
+					
+			<table class=" table" style="border: none;" border="0">
+				<tbody>
+		
+    			<tr style="height: 20px;"><td style="padding: 0px; width: 100px; height: 16px; text-align: left;" colspan="2">გამომუშავება და იმპორტი</td></tr>
+				<tr style="height: 20px;"><td style="padding: 0px; width: 170px; height: 16px; text-align: right;" align="right">1,161.417</td><td style="padding: 0px; width: 20px; height: 16px; text-align: left;" align="center">&nbsp;</td></tr>    		
+    			<tr style="height: 20px;"><td style="padding: 0px; width: 100px; height: 16px; text-align: left;" colspan="2">მოხმარება და ექსპორტი</td></tr>
+				<tr style="height: 20px;"><td style="padding: 0px; width: 170px; height: 16px; text-align: right;" align="right">1,126.540</td><td style="padding: 0px; width: 20px; height: 16px; text-align: left;" align="center">&nbsp;</td></tr>    		
+			</tbody>
+			</table>
+					<!-- $banners['banner3_text']!!}-->
+					<!--<span class="lab">გამომუშავება. 23000.23</span>
+					<br />
+					<span class="lab">იმპორტი: 124</span>
+					<br />
+					<span class="lab">მიწოდება: 348.99</span>
+					<br />
+					<span class="lab">ექსპორტი: 65</span>-->
+				</div>
+				<div style="bottom:15px;left:5px;position:absolute;">
+					<span class="lab"><i><b>ოქტომბერი, 2026</b></i></span>
+				</div>
+				<div class="media-right" style="bottom:5px;right:5px;position:absolute;">
+					<img class="media-object" src="https://esco.ge/markup/public/files/info/chart.png" width="70" height="70" alt="info">
+				</div>
+			</div>
+		</div>
+		<div class="overlay" style="width:260px; height:200px;background:white;" id="balance">
+			<div style="width:129px;height:168px;float:left;"> 
+				<div class="title" style="width:129px;height:20px;text-align:center;line-height:18px;margin-top:20px;">
+					<h2>მიწოდება<h2>
+				</div>
+				<div id="balance_g" style="width:128px;height:200px;margin-top:-25px;"></div>
+			</div>
+			<div style="width:129px;height:168px;float:left;">
+				<div class="title" style="width:129px;height:20px;text-align:center;line-height:18px;margin-top:20px;">
+					<h2>მოხმარება</h2>
+				</div>
+				<div id="balance_u" style="width:128px;height:200px;margin-top:-25px;"></div>
+			</div>
+			<!-- <img src="markup/public/files/chart/1.png" width="260" height="170" alt=""> -->
+		</div>
+	</a>
+</div>
+<div class="info-bs-col col-md-12 col-sm-6">
+	<a nohref="ka/import-eksporti/by-year" class="item" id="impex-a">
+		<div class="main">
+			<div class="title">
+				<h2>იმპ. / ექსპ. / ტრანზიტი</h2>
+			</div>
+			<div style="position:absolute;top:43px;right:12px;">
+				<span class="lab">მლნ კვტ.სთ</span>
+			</div>
+			<div class="media info-c">
+				<div class="media-body">
+					
+			<table class=" table" style="border: none; width: 180px; height: 67px;" border="0" cellpadding="0px">
+				<tbody>
+		
+    			<tr style="height: 20px;"><td style="padding: 0px; width: 70px; height: 16px;">იმპორტი:</td><td style="padding: 0px; width: 50px; height: 16px; text-align: right;">53.536</td></tr>
+    			<tr style="height: 20px;"><td style="padding: 0px; width: 70px; height: 16px;">ექსპორტი:</td><td style="padding: 0px; width: 50px; height: 16px; text-align: right;">7.5340</td></tr>
+    			<tr style="height: 20px;"><td style="padding: 0px; width: 70px; height: 16px;">ტრანზიტი:</td><td style="padding: 0px; width: 50px; height: 16px; text-align: right;">0</td></tr>
+			</tbody>
+			</table>
+					<!--<table class=" table" style="border: none; width: 140px;" border="0" cellpadding="0px">
+<tbody>
+<tr style="height: 20px;">
+<td style="padding: 0px; width: 70px; height: 16px;">იმპორტი:</td>
+<td style="padding: 0px; width: 70px; height: 16px; text-align: right;">217.881</td>
+</tr>
+<tr style="height: 20px;">
+<td style="padding: 0px; width: 70px; height: 16px;">ექსპორტი:</td>
+<td style="padding: 0px; width: 70px; height: 16px; text-align: right;">0.107</td>
+</tr>
+<tr style="height: 20px;">
+<td style="padding: 0px; width: 70px; height: 16px;">ტრანზიტი:</td>
+<td style="padding: 0px; width: 70px; height: 16px; text-align: right;">0</td>
+</tr>
+</tbody>
+</table>-->
+					<!--<span class="lab">იმპორტი: 124</span>
+					<br />
+					<span class="lab">ექსპორტი: 65</span>-->
+				</div>
+				<div style="bottom:15px;left:5px;position:absolute;">
+					<span class="lab"><i><b>ოქტომბერი, 2026</b></i></span>
+				</div>
+				<div class="media-right" style="bottom:5px;right:5px;position:absolute;">
+					<img class="media-object" src="https://esco.ge/markup/public/files/info/el-pole.png" width="90" height="90" alt="info">
+				</div>
+			</div>
+		</div>
+		<div id="impexTooltip"></div>
+		<!-- <div class="overlay" style="width:260px; height:200px;background:white;" id="impex"> -->
+			<!-- <img src="markup/public/files/chart/1.png" width="260" height="170" alt=""> -->
+		<!--</div> -->
+		<div class="overlay" style="width:260px;height:200px;background:white;position:absolute;top:0;left:0;" id="impex">
+			<!-- MAP IMAGE -->
+	<div style="width:260px; top:15px; left:0; position:absolute; text-align:center; z-index:999;">
+		<span class="lab" style="font-weight:bold;font-size:12px; color:black;">ოქტომბერი, 2026</span>
+	</div>
+	<img src="https://esco.ge/markup/public/files/chart/map_s_ka.png" width="260" alt="" style="width:260px; height:200px; top:0; left:0; position:absolute;" id="mimage" />
+	<!-- RUSSIA -->
+			<!-- TURKEY -->
+			<img src="files/arrows/arrow-s-green.gif" width=12 height=30 style="-webkit-transform: rotate(218deg);-moz-transform: rotate(218deg);-o-transform: rotate(218deg);-ms-transform: rotate(218deg);transform: rotate(218deg); position:absolute; left:81px; top:128px; z-index:999;" title="45.928 მგვტ სთ" />
+							<img src="files/arrows/arrow-s-green.gif" width=12 height=30 style="-webkit-transform: rotate(150deg);-moz-transform: rotate(150deg);-o-transform: rotate(150deg);-ms-transform: rotate(150deg);transform: rotate(150deg); position:absolute; left:192px; top:138px; z-index:999;" title="7.608 მგვტ სთ" />
+				<img src="files/arrows/arrow-s-blue.gif" width=12 height=30 style="-webkit-transform: rotate(330deg);-moz-transform: rotate(330deg);-o-transform: rotate(330deg);-ms-transform: rotate(330deg);transform: rotate(330deg); position:absolute; left:202px; top:136px; z-index:999;" title="7.534 მგვტ სთ" />
+	 
+		</div>
+		
+	</a>
+</div>
+<script>
+$(document).ready(function () {
+    var t1 = [[1,16.7598341],[2,14.8936635],[3,15.425031382],[4,15.560657265],[5,13.786334308],[6,14.09935391],[7,11.209563074],[8,16.898859417],[9,16.068488972],[10,15.217825529],];
+    var t2 = [[1,711.4692894],[2,496.7209742],[3,444.3989111],[4,391.1508909],[5,268.2085673],[6,141.1781478],[7,234.8228708],[8,322.1472259],[9,332.1594503],[10,310.2038093],[11,0],[12,0],];
+    var t1m = [['იანვარი',16.7598341],['თებერვალი',14.8936635],['მარტი',15.425031382],['აპრილი',15.560657265],['მაისი',13.786334308],['ივნისი',14.09935391],['ივლისი',11.209563074],['აგვისტო',16.898859417],['სექტემბერი',16.068488972],['ოქტომბერი',15.217825529],];
+    var t2m = [['იანვარი',711.4692894],['თებერვალი',496.7209742],['მარტი',444.3989111],['აპრილი',391.1508909],['მაისი',268.2085673],['ივნისი',141.1781478],['ივლისი',234.8228708],['აგვისტო',322.1472259],['სექტემბერი',332.1594503],['ოქტომბერი',310.2038093],['ნოემბერი',0],['დეკემბერი',0],];
+    var t3 = [['1',26,'<div style="width:60px;text-align:center;border:1px solid #aaa !important;; background:white;">მლნ ლარი<br />1.047</div>'],['2',0,'<div style="width:60px;text-align:center;border:1px solid #aaa !important;; background:white;">მლნ ლარი<br />0.000</div>'],['3',31,'<div style="width:60px;text-align:center;border:1px solid #aaa !important;; background:white;">მლნ ლარი<br />0.940</div>'],['4',31,'<div style="width:60px;text-align:center;border:1px solid #aaa !important;; background:white;">მლნ ლარი<br />2.366</div>'],['5',31,'<div style="width:60px;text-align:center;border:1px solid #aaa !important;; background:white;">მლნ ლარი<br />10.100</div>'],];
+    var t3_inner = [['შპს "ჯიფაუერი" <br />(აირტურბინული <br />ელექტროსადგური)',26,'მლნ ლარი<br />1.046916'],['შპს "საქართველოს <br />საერთაშორისო ენერგეტიკული <br />კორპორაცია" <br />(გარდაბნის N:3 ენერგობლოკი)',0,'მლნ ლარი<br />0'],['შპს "საქართველოს <br />საერთაშორისო ენერგეტიკული <br />კორპორაცია" <br />(გარდაბნის N:4 ენერგობლოკი)',31,'მლნ ლარი<br />0.939672'],['შპს "მტკვარი ენერჯი" <br />(გარდაბნის <br />N:9 ენერგობლოკი)',31,'მლნ ლარი<br />2.365889'],['შპს "გარდაბნის თბოსადგური" <br />(კომბინირებული <br />ელექტროსადგური)',31,'მლნ ლარი<br />10.099583'],];
+    var t3_ticks = [['შპს "ჯიფაუერი" <br />(აირტურბინული <br />ელექტროსადგური)'],['შპს "საქართველოს <br />საერთაშორისო ენერგეტიკული <br />კორპორაცია" <br />(გარდაბნის N:3 ენერგობლოკი)'],['შპს "საქართველოს <br />საერთაშორისო ენერგეტიკული <br />კორპორაცია" <br />(გარდაბნის N:4 ენერგობლოკი)'],['შპს "მტკვარი ენერჯი" <br />(გარდაბნის <br />N:9 ენერგობლოკი)'],['შპს "გარდაბნის თბოსადგური" <br />(კომბინირებული <br />ელექტროსადგური)'],];
+    var t3_innerticks = [['ა/ტურბ'],['N3'],['N4'],['N9'],['კომბ/სად'],];
+    var t4 = [['1',0],['2',0],['3',0],['4',0],['5',0],];
+    var t5_1 = [['1',135.598],['2',43.7465],['3',928.535],['4',53.5378],];
+    var t5_2 = [['1',822.279],['2',296.727],['3',7.53434],];
+    var t5_3 = [['1',135.598],['2',43.7465],['3',397.479],['4',404.314],['5',126.742],['6',1.25915],['7',53.5378],];
+    var t5_4 = [['1',822.279],['2',295.252],['3',1.47464],['4',7.53434],];
+
+    var s1 = [['1',1],['2',1],['3',1],['4',1],['5',1],];
+    var s2 = [['1',-100000],['2',-100000],['3',-100000],['4',-100000],['5',-100000],['32',1],];
+    var s2a = [['1',30],['2',30],['3',30],['4',30],['5',30],];
+    var s3 = [['ა/ტურბ',26],['N3',0],['N4',31],['N9',31],['კომბ/სად',31],];
+    var s4 = [['ა/ტურბ',-26],['N3',0],['N4',-31],['N9',-31],['კომბ/სად',-31],];
+    var s5 = [['1',11.91],['2',13.579],['3',13.84],['4',15.456],['5',15.373],['6',16.691],['7',16.84],['8',14.895],];
+    var s6 = [['1',17.009],['2',15.718],['3',15.217],['4',15.339],['5',15.911],['6',15.139],['7',13.633],['8',13.314],];
+    var s7 = [['1',4.46],['2',4.083],['3',4.095],['4',4.283],['5',4.117],['6',3.972],['7',3.71],['8',3.41],];
+    var s8 = [['1',10.064],['2',8.218],['3',10.379],['4',9.785],['5',9.674],['6',10.148],['7',11.215],['8',13.325],];
+    var s8n = [['1',0.006],['2',0.011],['3',0.009],['4',0.021],['5',0.018],['6',0.02],['7',0.006],['8',0.006],];
+    var s9 = [['1',1.622],['2',4.738],['3',2.516],['4',1.85],['5',1.857],['6',0.277],['7',3.409],['8',4.715],];
+ 
+    hplot1 = $.jqplot("monthly", [t2, t1], {
+  	    animate: true,
+        animateReplot: true,
+        seriesColors:['#17BDB8', '#FF0000'],
+		seriesDefaults: {
+			rendererOptions: { smooth: true, },
+    		showMarker: false
+		},
+        series:[ 
+        	{ 
+                yaxis : 'yaxis',
+                renderer: $.jqplot.BarRenderer,
+                showHighlight: true,
+                rendererOptions: {
+                	forceTickAt0: true,
+                    animation: { speed: 2500 },
+                    barWidth: 8,
+                    barPadding: 0,
+                    barMargin: 0,
+                    shadow:false,
+	          		highlightMouseDown: true   
+                }
+            }, 
+            {
+                yaxis : 'y2axis',
+                rendererOptions: {
+                	forceTickAt0: true,
+                	smooth: true,
+                    animation: { speed: 2000 }, 
+	          		highlightMouseDown: true   
+                }
+            }
+        ],
+        axesDefaults: {
+            pad: 0
+        },
+        axes: {
+            xaxis: { renderer: $.jqplot.CategoryAxisRenderer, labelOptions: { fontSize: '8pt' }, ticks:[1,2,3,4,5,6,7,8,9,10,11,12], showTicks: true,  },
+	        yaxis : { min:0, labelRenderer: $.jqplot.CanvasAxisLabelRenderer, labelOptions: { fontSize: '8pt' } },
+	        y2axis : { tickOptions:{ formatString:'%.2f' }, min:0, labelRenderer: $.jqplot.CanvasAxisLabelRenderer, labelOptions: { fontSize: '8pt' } },
+        },
+		highlighter: {
+		    tooltipContentEditor: function (str, seriesIndex, pointIndex) {
+		        return '<div style="text-align:center; font-size:10px; color:black; font-weight:bold;">' + str + '</div>';
+		    },
+			show: true,
+			tooltipAxes: 'y',
+			sizeAdjust: 7
+		},
+    });
+
+    hplot2 = $.jqplot("sources", [t3], {
+  	    animate: true,
+        animateReplot: true,
+	    stackSeries: true,
+        seriesColors:['#17BDB8', '#97FDF8'],
+	    seriesDefaults:{
+	      	renderer:$.jqplot.BarRenderer,
+	      	rendererOptions: {
+	          	barMargin: 30,
+	          	highlightMouseDown: true   
+	      	},
+	      	pointLabels: {
+	      		show: false,
+				location:'n',
+				labelColor: '#000',
+				fontSize: '11px',
+				fontWeight: 'bold',
+				escapeHTML:false,
+	      	},
+	    },
+        axesDefaults: {
+		    tickRenderer: $.jqplot.CanvasAxisTickRenderer ,
+	        tickOptions: {
+	            angle: 0,
+	            fontSize: '10px'
+	        },
+            pad: 0
+        },
+        axes: {
+            xaxis: { renderer: $.jqplot.CategoryAxisRenderer, ticks:t3_innerticks },
+            yaxis: { min:0, max:31, renderer: $.jqplot.CategoryAxisRenderer, ticks:[0,'','','','','','','','','','','','','',15,'','','','','','','','','','','','','','','',31], showTicks: false, // label:'დღე', labelRenderer: $.jqplot.CanvasAxisLabelRenderer, labelOptions: { fontSize: '8pt', angle:270, } 
+            },
+        },
+		highlighter: {
+		    tooltipContentEditor: function (str, seriesIndex, pointIndex) {
+		        return '<div style="text-align:center; font-size:10px; color:black; font-weight:bold;">' + str + '</div>';
+		    },
+			show: true,
+			tooltipAxes: 'y',
+			tooltipLocation:'sw',
+			sizeAdjust: 7
+		},
+    });
+    
+    hplot3_1 = $.jqplot("balance_g", [t5_1], { 
+  	    animate: true,
+        animateReplot: true,
+        seriesColors:['#7bb6c9', '#39d8d8', '#00bbfe', '#b00527'],
+	    seriesDefaults:{
+            renderer:$.jqplot.PieRenderer, 
+            trendline:{ show:false }, 
+            rendererOptions: { padding: 5, showDataLabels: false, shadow: true, sliceMargin:4, showDataLabels: true, }
+	    },
+	   	legend:{ show: false }  
+    });
+
+    hplot3_2 = $.jqplot("balance_u", [t5_2], {
+  	    animate: true,
+        animateReplot: true,
+        seriesColors:['#1d3d67', '#39d8d8', '#b00527'],
+	    seriesDefaults:{
+            renderer:$.jqplot.PieRenderer, 
+            trendline:{ show:false }, 
+            rendererOptions: { padding: 5, showDataLabels: false, shadow: true, sliceMargin:4, showDataLabels: true, }
+	    },
+   		legend:{ show: false }  
+    });
+
+/*
+	var xbticks =['','',];
+
+	var xeticks =['','',];
+
+	var tooltips = Array();
+				tooltips[0] = '<div style="text-align:center">აზერბაიჯანი<br />იმპ.-ექსპ.</div>';
+			tooltips[1] = '<div style="text-align:center">თურქეთი<br />იმპ.-ექსპ.</div>';
+			 
+				var k_1 = [7.608,45.928,];
+	 
+				var k_2 = [-7.534,0,];
+	 
+				var k_3 = [0,0,];
+	 
+				var k_4 = [0,0,];
+	 
+				var k_5 = [0,0,];
+	 
+				var k_6 = [0,0,];
+	
+    hplot4 = $.jqplot("impex", [
+    	    	 
+    		    		k_1,
+    	 
+    		    		k_2,
+    	 
+    		    		k_3,
+    	 
+    		    		k_4,
+    	 
+    		    		k_5,
+    	 
+    		    		k_6,
+    			], {
+  	    animate: true,
+        animateReplot: true,
+	    stackSeries: true,
+        seriesColors:['#ff0a0a', '#8db4da', '#0aff0a', '#0a0aff', '#0aff0a', '#0aff0a', '#0aff0a', '#0aff0a', '#0aff0a', '#0aff0a'],
+        negativeSeriesColors:['#ff0a0a', '#8db4da', '#0a0aff', '#0a0aff', '#0a0aff', '#0a0aff', '#0a0aff', '#0a0aff', '#0a0aff', '#0a0aff'],
+	    seriesDefaults:{
+	      renderer:$.jqplot.BarRenderer,
+	      rendererOptions: {
+	      	  fillToZero: true,
+	          barMargin: 15,
+	          // barWidth: 15,
+	          // varyBarColor: true,
+	          highlightMouseDown: true   
+	      },
+	      pointLabels: {show: false}
+	    },
+        series:[{renderer:$.jqplot.BarRenderer}, {xaxis:'xaxis', yaxis:'yaxis'}],
+        axesDefaults: {
+            pad: 0
+        },
+        axes: {
+            xaxis: { renderer: $.jqplot.CategoryAxisRenderer, ticks:xeticks },
+            x2axis: { renderer: $.jqplot.CategoryAxisRenderer, ticks:xeticks },
+            yaxis: {
+                tickOptions:{ formatString:'%.0f' }, rendererOptions: { forceTickAt0: true }
+            },
+        },
+		highlighter: {
+		    tooltipContentEditor: function (str, seriesIndex, pointIndex) {
+		        return '<div style="text-align:center; font-size:10px; color:black; font-weight:bold;">' + tooltips[pointIndex] + '<br />' + str + ' მლნ კვტ.სთ</div>';
+		    },
+			show: true,
+			tooltipLocation:'s',
+			tooltipAxes: 'y',
+			sizeAdjust: 7,
+			tooltipFormatString: '%.3f'				
+		},
+		canvasOverlay: {
+			show: true,
+			objects: [
+				{
+					horizontalLine: {
+						name: "y=0",
+						y: 0,
+						yaxis: "yaxis",
+						lineWidth: 1,
+						color: "rgb(0,0,0)",
+						shadow: false
+					}
+				}
+			]
+		}
+    });
+*/
+/*
+	$('#impex').bind('jqplotDataMouseOver', 
+		function (ev, seriesIndex, pointIndex, data) {
+            var mouseX = ev.pageX;
+            var mouseY = ev.pageY;
+            $('#impexTooltip').html('asd' + ', ' + data[1]);
+            var cssObj = {
+                  'position' : 'absolute',
+                  'font-weight' : 'bold',
+                  'left' : mouseX + 'px', //usually needs more offset here
+                  'top' : mouseY + 'px'
+                };
+            $('#impexTooltip').css(cssObj);
+        }
+    );        
+	$('#impex').bind('jqplotDataUnhighlight', 
+		function (ev) {
+	    	$('#impexTooltip').html(';
+		}
+	);
+*/
+	$("#monthly-a").hover(
+	  	function() { $("#monthly").show(); hplot1.replot(); }, function() { $("#monthly").hide(); }
+	);
+	$("#sources-a").hover(
+	  	function() { $("#sources").show(); hplot2.replot(); }, function() { $("#sources").hide(); }
+	);
+	$("#balance-a").hover(
+	  	function() { 
+			$("#balance").show();
+			$( "#balance_g" ).height(1);
+			$( "#balance_u" ).height(1);
+	  		hplot3_1.replot(); 
+	  		hplot3_2.replot(); 
+			$(".jqplot-data-label").css('color', 'black');
+			$( "#balance_g" ).animate({
+				height: "138px"
+			}, 1500 );			 
+			$( "#balance_u" ).animate({
+				height: "138px"
+			}, 1500 );
+	  		hplot3_1.replot(); 
+	  		hplot3_2.replot(); 
+			$(".jqplot-data-label").css('color', 'black');
+	  	}, function() { 
+	  		$("#balance").hide(); 
+			$( "#balance_g" ).height(1);
+			$( "#balance_u" ).height(1);
+	  		hplot3_1.replot(); 
+	  		hplot3_2.replot(); 
+			$(".jqplot-data-label").css('color', 'black');
+	  	}
+	);
+	$("#impex-a").hover(
+	  	function() { 
+	  		$("#impex").show(); 
+ 	  		$("#impex").width(1); 
+ 			$("#impex").animate({width: 260}, 1500);
+	  	}, function() { 
+	  		$("#impex").hide(); 
+ 	  		$("#impex").width(1); 
+	  	}
+	);
+	function clickHandler(ev, gridpos, datapos, neighbor, plot) 
+	{
+		if(plot.targetId == "#monthly") { location.href="ka/electricity/balancing-electricity"; }
+		if(plot.targetId == "#sources") { location.href="ka/garantirebuli-simdzlavre/capacity-price"; }
+		//if(plot.targetId == "#balance_g") { location.href="ka/energobalansi/by-year-1"; }
+		//if(plot.targetId == "#balance_u") { location.href="ka/energobalansi/by-year-1"; }
+		//if(plot.targetId == "#impex") { location.href="ka/import-eksporti/by-year"; }
+		
+	}
+	
+	$.jqplot.eventListenerHooks.push(['jqplotClick', clickHandler]);	
+	hplot1.replot();
+	hplot2.replot();
+	hplot3_1.replot();
+	hplot3_2.replot();
+	//hplot4.replot();
+	$(".jqplot-data-label").css('color', 'black');
+	
+// PAGE SPECIFIC
+
+	
+	
+	
+
+	
+
+	
+
+
+	
+
+	var tu_legend1 = [['თბოსადგურები'],['ქარის სადგურები'],['მარეგულირებელი ჰესები'],['სეზონური ჰესები'],['მცირე სიმძლავრის ჰესები'],['მზის სადგურები'],['იმპორტი'],];
+	var tu_legend2 = [['გამანაწილებელი კომპანიები'],['პირდაპირი მომხმარებლები'],['გაჩერებული სადგურების ს/მ'],['ექსპორტი'],];
+
+
+    bplot1 = $.jqplot("balance_market1", [t5_3], {
+  	    animate: true,
+        animateReplot: true,
+        seriesColors:['#e7e7e7', '#39d8d8', '#7bb6c9', '#cee1f9', '#00bbfe', '#f3a000', '#ff0000'],
+	    seriesDefaults:{
+            renderer:$.jqplot.PieRenderer, 
+            trendline:{ show:false }, 
+            rendererOptions: { padding: 5, showDataLabels: false, shadow: true, sliceMargin:4, showDataLabels: true, diameter : 240, dataLabelThreshold : 1, dataLabelPositionFactor : 0.72 }
+	    },
+		grid: {
+			drawGridlines: false,
+			borderColor: 'transparent',
+			background: 'transparent', 
+			shadow: false,
+			drawBorder: false,
+			shadowColor: 'transparent'
+		},
+	   	legend:{ 
+	   		show: true,
+	        location: 's', 
+	        // Breaks the ledgend into horizontal.
+	        rendererOptions: {
+	          	numberRows: '7',
+	          	numberColumns: '1'
+	        },
+	        labels:tu_legend1,
+	        seriesToggle: true
+	   	}  
+    });
+
+    bplot2 = $.jqplot("balance_market2", [t5_4], {
+  	    animate: true,
+        animateReplot: true,
+        seriesColors:['#2f91ac', '#39d8d8', '#1d3d67', '#cee1f9'],
+	    seriesDefaults:{
+            renderer:$.jqplot.PieRenderer, 
+            trendline:{ show:false }, 
+            rendererOptions: { padding: 5, showDataLabels: false, shadow: true, sliceMargin:4, showDataLabels: true, diameter : 240, dataLabelThreshold : 1, dataLabelPositionFactor : 0.72 }
+	    },
+		grid: {
+			drawGridlines: false,
+			borderColor: 'transparent',
+			background: 'transparent', 
+			shadow: false,
+			drawBorder: false,
+			shadowColor: 'transparent'
+		},
+	   	legend:{ 
+	   		show: true,
+	        location: 's', 
+	        // Breaks the ledgend into horizontal.
+	        rendererOptions: {
+	          	numberRows: '6',
+	          	numberColumns: '1'
+	        },
+	        labels:tu_legend2,
+	        seriesToggle: true
+	   	}  
+    });
+	
+
+
+
+
+	
+});
+    
+</script>	    						
+	    						
+	 
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+
+<!--
+
+<div id="breadcrumb">
+    <div class="container">
+        <ol class="breadcrumb">
+    <li><a href="https://esco.ge">მთავარი</a></li>
+        <li>
+            <a href="https://esco.ge/energy-balance">
+                ენერგობალანსი
+            </a>
+        </li>
+        <li class="active">
+                ელექტროენერგიის ფაქტიური ბალანსი
+        </li>
+    </ol>
+    </div>
+</div>
+<div class="container">
+    <article id="item" class="jumbotron">
+                <div class="content">
+            <header class="heading">
+                <h1>ელექტროენერგიის ფაქტიური ბალანსი</h1>
+            </header>
+            <div class="text">
+                <h3 style="text-align: center;">2026 წლის საქართველოს ელექტროენერგიის ბალანსი &nbsp;</h3>
+<p><img style="display: block; margin-left: auto; margin-right: auto;" src="https://esco.ge/files/data/balance_month_geo.png" alt="ფაქტიური ბალანსი" width="700" height="500" /></p>
+            </div>
+                        </div>
+    </article>
+</div>
+-->
+<!-- stacktable START -->
+<link rel="stylesheet" href="https://esco.ge/markup/public/assets/css/custom/stacktable.css">
+<script src="https://esco.ge/markup/public/assets/js/custom/stacktable.js"></script>
+<script>
+	$(function(){
+		$("table:not(.jqplot-table-legend)").stacktable();
+	});
+</script>
+<!-- stacktable END -->
+</div>
+<footer id="footer">
+	<div class="top">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4">
+					<a href="" class="f-logo">
+						<img src="https://esco.ge/markup/public/assets/images/f-logo.png" class="img-responsive" alt="">
+					</a>
+					<div class="tblock">
+						<h3>ელექტროენერგეტიკული ბაზრის ოპერატორი</h3>
+						<p style="color: #333;">
+							 
+						</p>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="f-title">
+						<h3>სწრაფი წვდომა</h3>
+					</div>
+					<ul class="q-links">
+										    					    <li>
+					        <a href="https://esco.ge/electricity">ელექტროენერგია</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/garantirebuli-simdzlavre">გარ. სიმძლავრე</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/import-eksporti">იმპორტ-ექსპორტი</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/energy-balance">ენერგობალანსი</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/kvalifitsiuri-satsarmoebi">კვალიფიციური საწარმოები</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/khelshekruleba">ხელშეკრულებები</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/aghritskhva">აღრიცხვა</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/kanonmdebloba">კანონმდებლობა</a>
+					    </li>
+					    					    <li>
+					        <a href="https://esco.ge/chvens-shesakheb">ჩვენს შესახებ</a>
+					    </li>
+					    										</ul>
+				</div>
+				<div class="col-md-4">
+					<div class="f-title">
+						<h3>მისამართი</h3> 
+					</div>
+					<ul class="c-infos">
+						<li class="clearfix">
+							<div class="icon">
+								<img src="https://esco.ge/markup/public/assets/images/map-marker.png" alt="map marker">
+															</div>
+							<div class="text">
+								თბილისი 0114, ნ. ბარათაშვილის ქ. №2
+							</div>
+						</li>
+						<li class="clearfix">
+							<div class="icon">
+								<img src="https://esco.ge/markup/public/assets/images/phone.png" alt="phone">
+															</div>
+							<div class="text">
+								+995 (32) 2401 420
+							</div>
+						</li>
+						<li class="clearfix">
+							<div class="icon">
+								<img src="https://esco.ge/markup/public/assets/images/fax.png" alt="fax">
+															</div>
+							<div class="text">
+								+995 (32) 2601 915
+							</div>
+						</li>
+						<li class="clearfix">
+							<div class="icon">
+								<img src="https://esco.ge/markup/public/assets/images/envelope.png" alt="fax">
+															</div>
+							<div class="text">
+								office@esco.ge
+							</div>
+						</li>
+					</ul>
+					<div class="soc">
+						<div class="lab">
+							შემოგვიერთდით
+						</div>
+						<ul class="list">
+							<li>
+								<a href="https://www.facebook.com/ElectricitySystemCommercialOperator/" class="item" style="background-color: #39599f;">
+									<span class="fa fa-facebook fa-lg"></span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+										
+<!--
+				<div class="col-md-4">
+					<div class="f-title">
+						<h3>სიახლეების გამოწერა</h3>
+					</div>
+					<div class="tblock">
+						<p style="color: #333;">
+							გამოიწერეთ ჩვენი სიახლეები.
+						</p>
+						<p style="color: #333;">
+							ჩვენ არ ვავრცელებთ სპამს!!!
+						</p>
+					</div>
+					<form class="input-group subscribe">
+						<input type="text" class="form-control csd" placeholder="ელ-ფოსტა">
+						<span class="input-group-btn">
+							<button type="submit" class="btn" type="button">
+								<span class="glyphicon glyphicon-chevron-right"></span>
+							</button>
+						</span>
+					</form>
+				</div>
+-->
+			</div>
+		</div>
+	</div>
+	<div class="bottom">
+		<div class="container">
+			<div class="copy">
+				© 2016 ESCO ყველა უფლება დაცულია
+			</div>
+		</div>
+	</div>
+</footer>
+<!-- footer end -->
+<!-- JS -->
+<!-- // JS Default scripts -->
+<script src="https://esco.ge/markup/public/assets/js/jquery/ui/jquery-ui.min.js"></script>
+<script src="https://esco.ge/markup/public/assets/js/bootstrap/bootstrap.min.js"></script>
+<script src="https://esco.ge/markup/public/assets/js/bootstrap/bootstrap-select.js"></script>
+<!-- // JS My Custom scripts -->
+<script src="https://esco.ge/markup/public/assets/js/custom/custom.js"></script>
+<script src="https://esco.ge/assets/js/fancybox/jquery.fancybox.js"></script>
+
+<script type="text/javascript" src="https://esco.ge/assets/js/jQuery.Marquee/jquery.marquee.min.js"></script>
+
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/jquery.jqplot.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.highlighter.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.cursor.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.canvasTextRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.dateAxisRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.canvasAxisLabelRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.canvasAxisTickRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.barRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.pieRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.dateAxisRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.categoryAxisRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.canvasOverlay.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.enhancedLegendRenderer.js"></script>
+<script type="text/javascript" src="https://esco.ge/assets/js/jquery.jqplot/plugins/jqplot.pointLabels.js"></script>
+<link rel="stylesheet" type="text/css" href="https://esco.ge/assets/js/jquery.jqplot/jquery.jqplot.css" />
+	
+<script>
+$(document).ready(function() {
+	$('.marquee').marquee({    
+		//speed in milliseconds of the marquee
+	    duration: 24000,
+	    //gap in pixels between the tickers
+	    gap: 50,
+	    //time in milliseconds before the marquee will start animating
+	    delayBeforeStart: 0,
+	    //'left' or 'right'
+	    direction: 'left',
+	    //true or false - should the marquee be duplicated to show an effect of continues flow
+	    duplicated: true
+	});
+	$('.marquee2').marquee({    
+		//speed in milliseconds of the marquee
+	    duration: 24000,
+	    //gap in pixels between the tickers
+	    gap: 50,
+	    //time in milliseconds before the marquee will start animating
+	    delayBeforeStart: 0,
+	    //'left' or 'right'
+	    direction: 'left',
+	    //true or false - should the marquee be duplicated to show an effect of continues flow
+	    duplicated: true
+	});
+/*	$('.currency-marquee').marquee({
+		direction: 'horizontal',
+		enable : true,
+		itemSelecter : 'div',
+		mouse: 'false',
+		delay: 0,
+		speed: 1,
+		timing: 1,
+	}); */
+	$("a#single_image").fancybox();
+	$("a.photoe").fancybox({
+		'transitionIn'	:	'elastic',
+		'transitionOut'	:	'elastic',
+		'speedIn'		:	600, 
+		'speedOut'		:	200, 
+		'overlayShow'	:	false
+	});
+});					
+</script>
+</body>
+</html>

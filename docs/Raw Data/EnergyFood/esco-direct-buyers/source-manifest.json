@@ -1,0 +1,152 @@
+[
+  {
+    "source_id": "esco_balance_2019_en",
+    "document": "energobalans_2019_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2019_eng.pdf",
+    "local_file": "official/energobalans_2019_eng.pdf",
+    "bytes": 607418,
+    "sha256": "4ec51a2705ed07780f4fe4f57527a0042cf93428c574e7451ab967644980a139",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2019_ka",
+    "document": "energobalans_2019_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2019_geo.pdf",
+    "local_file": "official/energobalans_2019_geo.pdf",
+    "bytes": 299042,
+    "sha256": "eac02b41e98825d676b8ac7e8348215bf521acce456c75e7b871b8f641fbe1dc",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2020_en",
+    "document": "energobalans_2020_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2020_eng.pdf",
+    "local_file": "official/energobalans_2020_eng.pdf",
+    "bytes": 610972,
+    "sha256": "19bdd38621e4a3b71b77055138c839fd00048860424aa34313fee15ef1587943",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2020_ka",
+    "document": "energobalans_2020_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2020_geo.pdf",
+    "local_file": "official/energobalans_2020_geo.pdf",
+    "bytes": 308856,
+    "sha256": "998b591e7a97242be488f2334fac09dac1b1300398c42269999cf51a77afcc51",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2021_en",
+    "document": "energobalans_2021_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2021_eng.pdf",
+    "local_file": "official/energobalans_2021_eng.pdf",
+    "bytes": 559351,
+    "sha256": "75a0af9f14fb897434b89b0669585a45729ea7311890892d1b5cc5c1097756c0",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2021_ka",
+    "document": "energobalans_2021_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2021_geo.pdf",
+    "local_file": "official/energobalans_2021_geo.pdf",
+    "bytes": 362063,
+    "sha256": "3d82b80617f50cb47639b182280973f61c38156512802a143a2d68b1946a00ea",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2022_en",
+    "document": "energobalans_2022_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2022_eng.pdf",
+    "local_file": "official/energobalans_2022_eng.pdf",
+    "bytes": 677453,
+    "sha256": "f7442a4e3b4cb2537b0d6df37af82d1bffcb61798166341f3af63858d19a7c52",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2022_ka",
+    "document": "energobalans_2022_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2022_geo.pdf",
+    "local_file": "official/energobalans_2022_geo.pdf",
+    "bytes": 383719,
+    "sha256": "4d96e048d7e5581345d256bd6a8c52d0683a8aaff3ef82301314fcdeab6177ba",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2023_en",
+    "document": "energobalans_2023_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2023_eng.pdf",
+    "local_file": "official/energobalans_2023_eng.pdf",
+    "bytes": 687698,
+    "sha256": "78fd1e617efc9f8fb20963ad4562d876e01f34c63dceb7abecb2c6157f972864",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2023_ka",
+    "document": "energobalans_2023_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2023_geo.pdf",
+    "local_file": "official/energobalans_2023_geo.pdf",
+    "bytes": 389667,
+    "sha256": "a6db3f0adec6e55a32f968e54853cfc250cfa2c4a33720c7c11dcee63203951a",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2024_en",
+    "document": "energobalans_2024_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2024_eng.pdf",
+    "local_file": "official/energobalans_2024_eng.pdf",
+    "bytes": 715263,
+    "sha256": "81bf65690109b39fbccc7a1c73886cd2e85632f7de7c330c5660c6a7f4eef0a2",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2024_ka",
+    "document": "energobalans_2024_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2024_geo.pdf",
+    "local_file": "official/energobalans_2024_geo.pdf",
+    "bytes": 404727,
+    "sha256": "46e653c270756507f912dfa3a345bef0309d770b0cffd18defab319454ed7a4c",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_2025_en",
+    "document": "energobalans_2025_eng.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2025_eng.pdf",
+    "local_file": "official/energobalans_2025_eng.pdf",
+    "bytes": 747407,
+    "sha256": "2c3846f84bb4a0a66700e965ad767ec470a05377c909f34930677c13404b410e",
+    "retrieved_on": "2026-12-09",
+    "used_for": "labels"
+  },
+  {
+    "source_id": "esco_balance_2025_ka",
+    "document": "energobalans_2025_geo.pdf",
+    "url": "https://esco.ge/files/data/Balance/energobalans_2025_geo.pdf",
+    "local_file": "official/energobalans_2025_geo.pdf",
+    "bytes": 438695,
+    "sha256": "c97c42940084b767fc6b818b6beaa2d0da8ebfa888fbd8f29753a000bff87666",
+    "retrieved_on": "2026-12-09",
+    "used_for": "served"
+  },
+  {
+    "source_id": "esco_balance_index_page",
+    "document": "esco-balance-index.html",
+    "url": "https://esco.ge/energy-balance/by-year-1",
+    "local_file": "official/esco-balance-index.html",
+    "bytes": 65747,
+    "sha256": "1e568e371c961fae842ade8b88df4d8acbcdd057794a676a3a7cfc7d0f41de80",
+    "retrieved_on": "2026-12-09",
+    "used_for": "capture"
+  }
+]
