@@ -1,7 +1,7 @@
 # Largest electricity users page
 
 Date: 2026-12-09
-Status: Draft for Duru's review (thread "Add largest electricity users page"). Duru asked for a page of the companies that use the most electricity in Georgia, wanted it after seeing the source and the crypto-mining firms in it, and picked **Top 20 + Other companies** on 2026-12-09.
+Status: Approved by Duru 2026-12-09 (thread "Add largest electricity users page"). Duru asked for a page of the companies that use the most electricity in Georgia, wanted it after seeing the source and the crypto-mining firms in it, and picked **Top 20 + Other companies** on 2026-12-09.
 
 ## 1. Intent
 
