@@ -625,8 +625,10 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     expect(dates.get(`${SITE}/explorer/economy`)).toBe(latest(gdp, sectors, expenditure, regional, business, housing));
     expect(dates.get(`${SITE}/explorer/external`)).toBe(latest(trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position));
     expect(dates.get(`${SITE}/explorer/prices`)).toBe(latest(inflation, inflationProducts, money));
-    // ESCO's balances, registered 2026-12-09, are cited by Energy and food only.
-    expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest({ facts: sourceDocuments.filter((source) => !source.sourceId.startsWith("source.esco_balance_")) }, debt, balance));
+    // Budget is dated by the sources its own rows cite, not by every source on the site.
+    const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
+    const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
+    expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
     // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
     expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
   });

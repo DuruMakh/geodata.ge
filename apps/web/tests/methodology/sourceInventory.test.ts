@@ -105,8 +105,8 @@ describe("original-source inventory", () => {
     expect(fund.map((row) => path.posix.basename(row.path))).toEqual(["2020-IFRS.pdf", "2022-IFRS-GE.pdf", "2023-IFRS-GE.pdf", "2024-IFRS-GE.pdf", "2025-IFRS.pdf", "Annual_Rep_2025_geo.pdf"]);
     expect(rows.filter((row) => !row.path.startsWith("docs/Raw Data/Social/")).map((row) => row.path)).toEqual([
       "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx",
-      "docs/Raw Data/Inflation/geostat-cpi/2026-09/en/cpi-index-2010.xlsx",
-      "docs/Raw Data/Inflation/geostat-cpi/2026-09/ka/cpi-index-2010.xlsx",
+      "docs/Raw Data/Inflation/geostat-cpi/2026-11/en/cpi-index-2010.xlsx",
+      "docs/Raw Data/Inflation/geostat-cpi/2026-11/ka/cpi-index-2010.xlsx",
       "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/01-population-by-self-governed-unit.xlsx",
     ]);
     // The PR #170 rule: the 206 MB of SSA workbooks stay out of the published archive.
@@ -215,7 +215,7 @@ describe("original-source inventory", () => {
     expect(productRows.map((row) => row.source_id).sort()).toEqual([
       "source.geostat_product_mom", "source.geostat_product_mom_ka", "source.geostat_product_yoy", "source.geostat_product_yoy_ka",
     ]);
-    expect(productRows.every((row) => row.repository_source_path.includes("geostat-products/2026-09/") &&
+    expect(productRows.every((row) => row.repository_source_path.includes("geostat-products/2026-11/") &&
       row.downloadHref.startsWith("/downloads/methodology/inflation/files/"))).toBe(true);
   });
 

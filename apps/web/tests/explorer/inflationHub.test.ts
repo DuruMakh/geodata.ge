@@ -27,7 +27,7 @@ describe("inflation hub", () => {
       "Cities",
     ]);
     expect(cards.every((card) => !card.comingSoon)).toBe(true);
-    expect(cards[2]!.footer).toMatch(/Newspaper.*63\.3%/);
+    expect(cards[2]!.footer).toMatch(/Diesel fuel.*60\.2%/);
     const augustProducts = buildLatestProductHubSummary({ ...products, facts: products.facts.filter(fact => fact.period <= "2026-08") });
     const augustCards = buildInflationHubCards(facts, { locale: "en", messages, englishLabels: {} }, categories, weights, augustProducts, cities.map(cityFactInput));
     expect(augustCards[2]!.footer).toMatch(/Tomato.*57\.5%/);
@@ -66,7 +66,7 @@ describe("inflation hub", () => {
     const messages = await getMessages("en", ["inflation"]);
     const cards = buildInflationHubCards(facts, { locale: "en", messages, englishLabels: {} }, categories, weights, null, cities.map(cityFactInput));
     expect(cards[3]!.comingSoon).toBe(false);
-    expect(cards[3]!.footer).toMatch(/Batumi 6\.5%$/);
+    expect(cards[3]!.footer).toMatch(/Tbilisi 6\.4%$/);
     const augustCards = buildInflationHubCards(facts, { locale: "en", messages, englishLabels: {} }, categories, weights, null, cities.filter(fact => fact.period <= "2026-08").map(cityFactInput));
     expect(augustCards[3]!.footer).toMatch(/Batumi 7\.1%$/);
   });
