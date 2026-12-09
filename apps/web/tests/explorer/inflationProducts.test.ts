@@ -90,10 +90,10 @@ describe("individual-product inflation model", () => {
   it("uses the current source vintage and derives the latest-four-year range", async () => {
     const [catalogue, facts] = await Promise.all([loadProductCatalogueCsv(), loadProductFactsCsv()]);
     const index = buildProductIndex(catalogue, packProductFacts(facts));
-    expect(index.latestPeriod).toBe(makePeriod(2026, 9));
+    expect(index.latestPeriod).toBe(makePeriod(2026, 11));
     expect(index.defaultRange).toEqual({ startYear: 2023, endYear: 2026 });
-    expect(productAnnual(index, "cpi.product.p0264", index.latestPeriod)).toBeCloseTo(63.2766);
-    expect(rankProducts(index)[0]).toBe("cpi.product.p0264");
+    expect(productAnnual(index, "cpi.product.p0220", index.latestPeriod)).toBeCloseTo(60.212);
+    expect(rankProducts(index)[0]).toBe("cpi.product.p0220");
     const august = buildProductIndex(catalogue, packProductFacts(facts.filter(fact => fact.period <= "2026-08")));
     expect(productAnnual(august, "cpi.product.p0058", august.latestPeriod)).toBeCloseTo(57.5291);
     expect(rankProducts(august)[0]).toBe("cpi.product.p0058");

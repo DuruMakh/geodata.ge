@@ -121,19 +121,19 @@ source.geostat_sector_volume,Geostat chain-linked GDP by economic activity at co
 source.geostat_gdp_use_current,Geostat GDP by categories of use at current prices,docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx,2026-10-20
 source.geostat_gdp_use_growth,Geostat real GDP growth by categories of use,docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx,2026-10-20
 source.geostat_gdp_use_volume,Geostat GDP by categories of use at constant 2019 prices,docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx,2026-10-20
-source.geostat_cpi_index_2010,"Geostat consumer price index, 2010 average=100",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/cpi-index-2010.xlsx,2026-10-17
-source.geostat_cpi_yoy,"Geostat consumer price index, same month of the previous year=100",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/cpi-yoy.xlsx,2026-10-17
-source.geostat_cpi_mom,"Geostat consumer price index, previous month=100",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/cpi-mom.xlsx,2026-10-17
-source.geostat_cpi_avg12,"Geostat consumer price index, 12-month average over the previous 12-month average",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/cpi-avg12.xlsx,2026-10-17
-source.geostat_core_yoy,"Geostat core inflation, change on the same month of the previous year",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/core-yoy.xlsx,2026-10-17
-source.geostat_core_mom,"Geostat core inflation, change on the previous month",docs/Raw Data/Inflation/geostat-cpi/2026-09/en/core-mom.xlsx,2026-10-17
+source.geostat_cpi_index_2010,"Geostat consumer price index, 2010 average=100",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/cpi-index-2010.xlsx,2026-12-09
+source.geostat_cpi_yoy,"Geostat consumer price index, same month of the previous year=100",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/cpi-yoy.xlsx,2026-12-09
+source.geostat_cpi_mom,"Geostat consumer price index, previous month=100",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/cpi-mom.xlsx,2026-12-09
+source.geostat_cpi_avg12,"Geostat consumer price index, 12-month average over the previous 12-month average",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/cpi-avg12.xlsx,2026-12-09
+source.geostat_core_yoy,"Geostat core inflation, change on the same month of the previous year",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/core-yoy.xlsx,2026-12-09
+source.geostat_core_mom,"Geostat core inflation, change on the previous month",docs/Raw Data/Inflation/geostat-cpi/2026-11/en/core-mom.xlsx,2026-12-09
 source.nbg_inflation_target,National Bank of Georgia inflation target,docs/Raw Data/Inflation/nbg-inflation-target/official/monetary-policy-strategy-en.pdf,2026-09-11
 source.geostat_regional_gdp,Geostat regional GDP at current market prices,docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/regional-GDP-ENG.xlsx,2026-09-13
 source.geostat_regional_gdp_by_activity,Geostat regional GDP by economic activity at current basic prices,docs/Raw Data/Economy/regional-economies/sources/regional-GDP-by-activities-ENG.xlsx,2026-09-13
 source.fiscal_regional_economy_share,Fiscal.ge regional activity share derived from reviewed Geostat regional GDP sources,docs/data-methodology/regional-economies.md,2026-09-13
 source.geostat_basket_weights,"Geostat consumer basket weights, %",docs/Raw Data/Inflation/geostat-basket-weights/2026/en/basket-weights.xlsx,2026-09-12
-source.geostat_product_mom,"Geostat detailed product price index, mom (en)",docs/Raw Data/Inflation/geostat-products/2026-09/en/products-mom.xlsx,2026-10-17
-source.geostat_product_yoy,"Geostat detailed product price index, yoy (en)",docs/Raw Data/Inflation/geostat-products/2026-09/en/products-yoy.xlsx,2026-10-17
+source.geostat_product_mom,"Geostat detailed product price index, mom (en)",docs/Raw Data/Inflation/geostat-products/2026-11/en/products-mom.xlsx,2026-12-09
+source.geostat_product_yoy,"Geostat detailed product price index, yoy (en)",docs/Raw Data/Inflation/geostat-products/2026-11/en/products-yoy.xlsx,2026-12-09
 source.geostat_demography_population_age_sex,Population as of 1 January by age group and sex,docs/Raw Data/Demography/geostat-demography/2026-10/official/02-population-by-age-groups-and-sex.xlsx,2026-10-01
 source.geostat_demography_births,Live births by regions and self-governed units,docs/Raw Data/Demography/geostat-demography/2026-10/official/09-number-of-live-births-by-self-governed-units.xlsx,2026-10-01
 source.geostat_demography_crude_birth_rate,Crude birth rate,docs/Raw Data/Demography/geostat-demography/2026-10/official/15-crude-birth-rate.xlsx,2026-10-01

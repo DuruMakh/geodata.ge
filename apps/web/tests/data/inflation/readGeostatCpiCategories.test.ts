@@ -43,7 +43,7 @@ describe("readGeostatCpiCategories", () => {
     const transport = series.find((row) => row.coicopCode === "7" && row.level === 2)!;
     const august = transport.cells.find((cell) => periodKey(cell.period) === "2026-08")!;
     expect(Number(august.value)).toBeCloseTo(15.2, 1);
-    expect(periodKey(transport.cells.at(-1)!.period)).toBe("2026-09");
+    expect(periodKey(transport.cells.at(-1)!.period)).toBe("2026-11");
   });
 
   it("tolerates discontinued and late-starting categories", async () => {

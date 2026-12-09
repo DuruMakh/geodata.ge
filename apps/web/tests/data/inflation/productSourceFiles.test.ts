@@ -5,12 +5,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INFLATION_PRODUCTS_RAW_ROOT, latestProductVintage, readVerifiedProductFiles } from "../../../lib/data/inflation/productSourceFiles";
 
-const vintageDir = path.join(INFLATION_PRODUCTS_RAW_ROOT, "2026-09");
+const vintageDir = path.join(INFLATION_PRODUCTS_RAW_ROOT, "2026-11");
 const expected = {
-  "en/mom": [585750, "ec596f4daa4dfb3256387298268ba9824d808752fbb96e4e0a4e62bf3900900a"],
-  "ka/mom": [582973, "835a70e49c5f46f6d632a9d350610d4053aff77b455f8db2472fa9b3def5672f"],
-  "en/yoy": [602679, "1a9876bac321b40b1213f1e21978398c1c919d6a1c32bf6e481a77c7274fb0ff"],
-  "ka/yoy": [601921, "5239bffbeb6549a9c455e1416ec5c627dbedd231f8426266d534ac33621f069c"],
+  "en/mom": [504084, "b35724db174a137ef40d8400f78b9a95ebd1ccefcf3113f45614d9aa3efae722"],
+  "ka/mom": [499198, "09c60e4e040a9b82a812c7db7c813a23ec005dfe268aef454a3cbd776e0cd336"],
+  "en/yoy": [514723, "b108b6b89b5a861dbb1809268505fe31cd5f1261d4059c5e729ef96e00c6f6c1"],
+  "ka/yoy": [512509, "8ba07c416fb9ecfe051d6f0cdc5ae4797081f9b02e0978cec3746c30fc734cf8"],
 } as const;
 
 async function withCopy(run: (dir: string) => Promise<void>) {
@@ -25,7 +25,7 @@ async function withCopy(run: (dir: string) => Promise<void>) {
 
 describe("Geostat product source package", () => {
   it("verifies the four original files against the approved inventory", async () => {
-    expect(await latestProductVintage()).toBe("2026-09");
+    expect(await latestProductVintage()).toBe("2026-11");
     const files = await readVerifiedProductFiles(vintageDir);
     expect(files).toHaveLength(4);
     expect(files.map((file) => `${file.language}/${file.file_role}`).sort()).toEqual(Object.keys(expected).sort());

@@ -623,7 +623,10 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     expect(dates.get(`${SITE}/explorer/economy`)).toBe(latest(gdp, sectors, expenditure, regional, business, housing));
     expect(dates.get(`${SITE}/explorer/external`)).toBe(latest(trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position));
     expect(dates.get(`${SITE}/explorer/prices`)).toBe(latest(inflation, inflationProducts, money));
-    expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest({ facts: sourceDocuments }, debt, balance));
+    // Budget is dated by the sources its own rows cite, not by every source on the site.
+    const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
+    const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
+    expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
     expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance));
   });
 
