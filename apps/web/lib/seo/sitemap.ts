@@ -42,6 +42,8 @@ import { SCIENCE_CULTURE_SECTIONS } from "../explorer/scienceCulture";
 import { MUSEUM_AREAS, museumAreaHref } from "../explorer/scienceCultureMuseums";
 import { loadServedEnergyFoodData } from "../data/energyFood/importEnergyFood";
 import { ENERGY_FOOD_SECTIONS, energyFoodLastReviewedAt } from "../explorer/energyFood";
+import { loadServedElectricityBuyersData } from "../data/electricityBuyers/importElectricityBuyers";
+import { ELECTRICITY_BUYERS_SECTIONS } from "../explorer/electricityBuyers";
 import { loadServedMoneyBanksData } from "../data/moneyBanks/importMoneyBanks";
 import { MONEY_BANKS_SECTIONS } from "../explorer/moneyBanks";
 import { MONEY_BANKS_LOAN_AREAS } from "../data/moneyBanks/types";
@@ -112,6 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     poverty: loadServedPovertyData(),
     household: loadServedHouseholdData(),
     energyFood: loadServedEnergyFoodData(),
+    electricityBuyers: loadServedElectricityBuyersData(),
     moneyBanks: loadServedMoneyBanksData(),
     tradeServices: loadServedTradeServicesData(),
     tradeComposition: loadServedTradeCompositionData(),
@@ -153,6 +156,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const povertyFacts = data.poverty.facts;
   const householdFacts = data.household.facts;
   const energyFoodFacts = data.energyFood.facts;
+  const electricityBuyersModified = new Date(data.electricityBuyers.facts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const moneyBanksFacts = data.moneyBanks.facts;
   const tradeServicesFacts = data.tradeServices.facts;
   const tradeCompositionFacts = data.tradeComposition.facts;
@@ -196,7 +200,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const scienceCultureModified = new Date(scienceCultureFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const internetModified = new Date(internetFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const transportModified = new Date(transportFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
-  const energyFoodModified = new Date(energyFoodFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
+  const energyFoodModified = new Date([...energyFoodFacts, ...data.electricityBuyers.facts].map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const environmentModified = new Date(environmentFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const moneyBanksModified = new Date(moneyBanksFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
   const businessModified = new Date(businessFacts.map(fact => fact.lastReviewedAt).sort().at(-1)!);
@@ -317,6 +321,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MUSEUM_AREAS.map(area => ({ url: `${siteUrl}${museumAreaHref(area)}`, lastModified: scienceCultureModified })),
     // Each page carries its own facts' review date, as its header and Dataset JSON-LD do.
     ...ENERGY_FOOD_SECTIONS.map(section => ({ url: `${siteUrl}${section.href}`, lastModified: new Date(energyFoodLastReviewedAt(section.id, energyFoodFacts)) })),
+    ...ELECTRICITY_BUYERS_SECTIONS.map(section => ({ url: `${siteUrl}${section.href}`, lastModified: electricityBuyersModified })),
     ...ENVIRONMENT_SECTIONS.map(section => ({ url: `${siteUrl}${section.href}`, lastModified: environmentModified })),
     ...ENVIRONMENT_CITIES.map(city => ({ url: `${siteUrl}${environmentCityHref(city)}`, lastModified: environmentModified })),
     ...(["waste", "forests"] as const).flatMap(topic => ENVIRONMENT_AREAS.map(area => ({ url: `${siteUrl}${environmentAreaRoutes(topic).areaHref(area)}`, lastModified: environmentModified }))),

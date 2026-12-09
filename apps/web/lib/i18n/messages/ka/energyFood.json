@@ -156,5 +156,15 @@
   "energyFood.nestedSelected": "ქვეკატეგორიები",
   "energyFood.subcategoriesFor": "{label} — ქვეკატეგორიები",
   "energyFood.page.electricity-users.title": "ელექტროენერგიის უმსხვილესი მომხმარებლები",
-  "energyFood.electricityUsers.others": "სხვა კომპანიები"
+  "energyFood.electricityUsers.others": "სხვა კომპანიები",
+  "energyFood.page.electricity-users.summary": "კომპანიები, რომლებიც ელექტროენერგიას პირდაპირ საბითუმო ბაზარზე ყიდულობენ, წლიური მოხმარებით გიგავატ-საათებში, ესკოს ელექტროენერგიის ბალანსის მიხედვით.",
+  "energyFood.page.electricity-users.metaTitle": "ელექტროენერგიის უმსხვილესი მომხმარებლები საქართველოში",
+  "energyFood.latest.electricity-users": "პირდაპირი მომხმარებლები",
+  "energyFood.electricityUsers.company": "კომპანია",
+  "energyFood.electricityUsers.share": "წილი ჯამში",
+  "energyFood.electricityUsers.rankingTitle": "უმსხვილესი მომხმარებლები · {year}",
+  "energyFood.electricityUsers.shareNote": "წილი გამოითვლება იმავე წლის ყველა პირდაპირი მომხმარებლის ჯამიდან.",
+  "energyFood.electricityUsers.noRanking": "არჩეული წლისთვის კომპანიების მნიშვნელობები არ არის.",
+  "energyFood.electricityUsers.emptySelection": "მონიშნეთ სერიები ტენდენციების შესადარებლად. რეიტინგი ქვემოთ ჩანს.",
+  "energyFood.electricityUsers.sourceNote": "წყარო: ესკო · საქართველოს ელექტროენერგიის ბალანსი, პირდაპირი მომხმარებლები"
 }

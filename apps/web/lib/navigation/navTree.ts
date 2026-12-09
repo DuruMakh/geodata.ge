@@ -7,6 +7,7 @@ import { HEALTH_HUB_PATH, HEALTH_SECTIONS } from "../explorer/health";
 import { SOCIAL_SECTIONS } from "../explorer/social";
 import { CRIME_HUB_PATH, CRIME_SECTIONS } from "../explorer/crime";
 import { ENERGY_FOOD_HUB_PATH, ENERGY_FOOD_SECTIONS } from "../explorer/energyFood";
+import { ELECTRICITY_BUYERS_SECTIONS } from "../explorer/electricityBuyers";
 import { TRANSPORT_HUB_PATH, TRANSPORT_SECTIONS } from "../explorer/transport";
 import { ENVIRONMENT_HUB_PATH, ENVIRONMENT_SECTIONS } from "../explorer/environment";
 import { MONEY_BANKS_SECTIONS } from "../explorer/moneyBanks";
@@ -176,7 +177,7 @@ export const NAV_TREE: readonly NavHub[] = [
     id: "energy-food",
     href: ENERGY_FOOD_HUB_PATH,
     labelKey: "common.energyFood",
-    sections: sectionRows(ENERGY_FOOD_SECTIONS, "energy-food"),
+    sections: sectionRows([...ENERGY_FOOD_SECTIONS, ...ELECTRICITY_BUYERS_SECTIONS], "energy-food"),
   },
   {
     id: "environment",

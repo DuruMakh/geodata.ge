@@ -49,6 +49,8 @@ import { buildEconomyHubCards } from "../explorer/economyHubCards";
 import { schoolYearLabel } from "../explorer/education";
 import { buildEducationHubCards } from "../explorer/educationHubCards";
 import { buildEnergyFoodHubCards } from "../explorer/energyFoodHubCards";
+import { buildElectricityBuyersHubCard } from "../explorer/electricityBuyersHubCard";
+import { loadServedElectricityBuyersData, toClientElectricityBuyersData } from "../data/electricityBuyers/importElectricityBuyers";
 import { buildEnvironmentHubCards } from "../explorer/environmentHubCards";
 import { buildExternalHubCards } from "../explorer/externalHubCards";
 import { buildHealthHubCards } from "../explorer/healthHubCards";
@@ -216,8 +218,10 @@ const LOADERS: Record<TopicId, (locale: Locale) => Promise<Loaded>> = {
     return yearly(cards, all.map((f) => f.year), all.map((f) => f.lastReviewedAt));
   },
   "energy-food": async (locale) => {
-    const [{ facts }, presentation] = await Promise.all([loadServedEnergyFoodData(), getPresentation(locale, ["energyFood", "groups"], [])]);
-    return yearly(buildEnergyFoodHubCards(facts.map(toClientEnergyFoodFact), presentation), facts.map((f) => f.year), facts.map((f) => f.lastReviewedAt));
+    const [{ facts }, buyers, presentation] = await Promise.all([loadServedEnergyFoodData(), loadServedElectricityBuyersData(), getPresentation(locale, ["energyFood", "groups"], [])]);
+    const cards = [...buildEnergyFoodHubCards(facts.map(toClientEnergyFoodFact), presentation), buildElectricityBuyersHubCard(toClientElectricityBuyersData(buyers), presentation)];
+    const all = [...facts, ...buyers.facts];
+    return yearly(cards, all.map((f) => f.year), all.map((f) => f.lastReviewedAt));
   },
   environment: async (locale) => {
     const [facts, presentation] = await Promise.all([loadServedEnvironmentData(), getPresentation(locale, ["environment", "groups"], [])]);

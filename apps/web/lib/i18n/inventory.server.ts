@@ -31,6 +31,7 @@ import { WAGES_REGIONS } from "../data/wages/types";
 import { LIVING_STANDARDS_SECTIONS } from "../explorer/livingStandards";
 import { HOUSEHOLD_PAGE_AREAS, HOUSEHOLD_SECTIONS, householdRegionHref } from "../explorer/household";
 import { ENERGY_FOOD_SECTIONS } from "../explorer/energyFood";
+import { ELECTRICITY_BUYERS_SECTIONS } from "../explorer/electricityBuyers";
 import { CRIME_SECTIONS } from "../explorer/crime";
 import { HEALTH_SECTIONS } from "../explorer/health";
 import { HEALTH_DEATH_AREAS, healthDeathsAreaHref } from "../explorer/healthDeaths";
@@ -72,6 +73,7 @@ export async function listPublicPagePaths(): Promise<string[]> {
     ...HEALTH_SECTIONS.map(section => section.href), ...HEALTH_DEATH_AREAS.map(healthDeathsAreaHref),
     ...CRIME_SECTIONS.map(section => section.href),
     ...ENERGY_FOOD_SECTIONS.map(section => section.href),
+    ...ELECTRICITY_BUYERS_SECTIONS.map(section => section.href),
     ...TRANSPORT_SECTIONS.map(section => section.href), ...TRANSPORT_AREAS.map(transportAreaHref),
     ...MONEY_BANKS_SECTIONS.map(section => section.href), ...MONEY_BANKS_LOAN_AREAS.map(moneyBanksAreaHref),
     ...BUSINESS_SECTIONS.map(section => section.href), ...BUSINESS_AREAS.map(businessAreaHref),

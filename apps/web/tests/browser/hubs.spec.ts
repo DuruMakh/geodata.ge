@@ -4,7 +4,7 @@ import { cardFigure, topicCards } from "./group-cards";
 // The topics' cards on their group pages (each old topic hub is a section `#t-{topic}` of its group page now): rendered
 // cards, their order and links, and where they lead.
 const ready = (page: Page) => expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
-const ENERGY_FOOD_SECTIONS = ["energy-supply", "electricity", "energy-use", "food-self-sufficiency", "farming"] as const;
+const ENERGY_FOOD_SECTIONS = ["energy-supply", "electricity", "energy-use", "food-self-sufficiency", "farming", "electricity-users"] as const;
 const hrefs = (cards: Locator) => cards.evaluateAll(elements => elements.map(element => element.getAttribute("href")));
 /** The card's own chart: the graphic band's drawing. */
 const chart = (card: Locator) => card.getByTestId("explorer-card-graphic").locator("svg");
