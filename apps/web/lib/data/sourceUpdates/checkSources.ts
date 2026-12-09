@@ -98,10 +98,16 @@ async function checkFile(
   if ("error" in files) return { ...base, status: "unreachable", detail: `category page: ${files.error}` };
   const candidates = files.get(normalizeFileName(archived.official_filename)) ?? files.get(normalizeFileName(url)) ?? [];
   const ids = [...new Set(candidates.map(geostatMediaId))];
-  if (ids.length === 0) return { ...base, status: "not_listed", detail: "file name no longer on the category page" };
+  if (ids.length === 0) {
+    // Press releases and publications are PDFs Geostat posts once, outside the topic's table list.
+    if (/\.pdf$/i.test(archived.official_filename)) return { ...base, status: "not_checked", detail: "one-off publication (PDF), not on the topic page" };
+    return { ...base, status: "not_listed", detail: "file name no longer on the category page" };
+  }
+  // Yearly tables can share one file name across pages; the archived upload still being listed means no change.
+  const stillListed = candidates.find(candidate => geostatMediaId(candidate) === geostatMediaId(url));
+  if (stillListed) return { ...base, current_url: stillListed, status: "unchanged", detail: "same upload" };
   if (ids.length > 1) return { ...base, status: "not_listed", detail: `ambiguous: ${ids.join(", ")}` };
   const current = candidates[0];
-  if (ids[0] === geostatMediaId(url)) return { ...base, current_url: current, status: "unchanged", detail: "same upload" };
   const result = await download(fetcher, current);
   if ("error" in result) return { ...base, current_url: current, status: "unreachable", detail: result.error };
   return compare({ ...base, current_url: current }, archived, result.bytes, true);

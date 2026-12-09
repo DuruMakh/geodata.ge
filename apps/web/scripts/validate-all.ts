@@ -9,6 +9,7 @@ import { runAsCli } from "../lib/runAsCli";
 // calls the file's exported `main` with the same flags, so a single check and the full gate cannot drift apart.
 export const DATA_VALIDATE_CHECKS = [
   "data:validate-files",
+  "data:check-update-register",
   "data:check-national-gdp",
   "data:check-general-government-balance",
   "data:check-municipal-indicators",

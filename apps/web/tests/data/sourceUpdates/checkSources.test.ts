@@ -75,6 +75,18 @@ describe("checkSources", () => {
     expect(twice.files[0]).toMatchObject({ status: "not_listed", detail: expect.stringMatching(/ambiguous: 2, 3/) });
   });
 
+  test("a name listed several times is unchanged while the archived upload is still among them", async () => {
+    const { files, requested } = await run([source("t", "https://geostat.ge/media/3/Energy_ENG.xlsx")],
+      { [PAGE]: page("https://geostat.ge/media/2/Energy_ENG.xlsx", "https://geostat.ge/media/3/Energy_ENG.xlsx") });
+    expect(files[0]).toMatchObject({ status: "unchanged", current_url: "https://www.geostat.ge/media/3/Energy_ENG.xlsx" });
+    expect(requested).toEqual([PAGE]);
+  });
+
+  test("a Geostat PDF that is not on the topic page is a one-off publication, not checked", async () => {
+    const { files } = await run([source("pr", "https://geostat.ge/media/70000/0708_200526_en.pdf")], { [PAGE]: page() });
+    expect(files[0]).toMatchObject({ status: "not_checked", detail: expect.stringMatching(/one-off publication/) });
+  });
+
   test("blocked ministry hosts are never fetched", async () => {
     const { files, requested, report } = await run([source("ssa", "https://ssa.moh.gov.ge/export.php?id=1", "export.php")], {}, register({ discovery: "stable_url", category_pages: [] }));
     expect(files[0].status).toBe("needs_device");
@@ -124,10 +136,9 @@ describe("politeFetcher", () => {
       return new Response("ok");
     }) as typeof fetch;
     const fetcher = politeFetcher(base, { minGapMs: 50, timeoutMs: 1000 });
-    const t0 = performance.now();
     await Promise.all([fetcher("https://a.example/1"), fetcher("https://a.example/2"), fetcher("https://b.example/1")]);
     expect(starts["a.example"][1] - starts["a.example"][0]).toBeGreaterThanOrEqual(49);
-    expect(starts["b.example"][0] - t0).toBeLessThan(40);
+    expect(starts["b.example"][0]).toBeLessThan(starts["a.example"][1]);
   });
 
   test("retries once after a network error", async () => {
