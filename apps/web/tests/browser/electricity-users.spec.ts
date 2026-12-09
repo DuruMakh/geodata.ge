@@ -23,7 +23,7 @@ for (const prefix of ["", "/en"]) {
   });
 
   test(`ending the range in 2021 ranks that year's companies (${prefix || "ka"})`, async ({ page }) => {
-    await page.goto(`${prefix}${PATH}#view=line&sel=electricity_buyer.total&end=2021`);
+    await page.goto(`${prefix}${PATH}#view=line&sel=electricity_buyer.total&start=2019&end=2021`);
     await expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
     await expect(page.getByTestId("electricity-users-ranking")).toHaveAttribute("data-end-year", "2021");
     const ranking = page.getByTestId("electricity-users-ranking-row");
@@ -55,5 +55,5 @@ test("Excel follows the selection and links ESCO's balance of each year shown", 
   const excel = new ExcelJS.Workbook(); await excel.xlsx.readFile((await download.path())!);
   expect(excel.worksheets.map(sheet => sheet.name)).toEqual(["Summary", "Data", "Sources"]);
   const links = excel.getWorksheet("Sources")!.getColumn(4).values.filter(value => typeof value === "object" && value !== null && "hyperlink" in value) as { hyperlink: string }[];
-  expect(links.map(link => new URL(link.hyperlink).pathname.split("/").at(-1))).toEqual(["energobalans_2025_geo.pdf", "energobalans_2024_geo.pdf"]);
+  expect(links.map(link => new URL(link.hyperlink).pathname.split("/").at(-1))).toEqual(["energobalans_2024_geo.pdf", "energobalans_2025_geo.pdf"]);
 });

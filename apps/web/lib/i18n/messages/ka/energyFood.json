@@ -159,7 +159,7 @@
   "energyFood.electricityUsers.others": "სხვა კომპანიები",
   "energyFood.page.electricity-users.summary": "კომპანიები, რომლებიც ელექტროენერგიას პირდაპირ საბითუმო ბაზარზე ყიდულობენ, წლიური მოხმარებით გიგავატ-საათებში, ესკოს ელექტროენერგიის ბალანსის მიხედვით.",
   "energyFood.page.electricity-users.metaTitle": "ელექტროენერგიის უმსხვილესი მომხმარებლები საქართველოში",
-  "energyFood.latest.electricity-users": "პირდაპირი მომხმარებლები",
+  "energyFood.latest.electricity-users": "პირდაპირი მყიდველები",
   "energyFood.electricityUsers.company": "კომპანია",
   "energyFood.electricityUsers.share": "წილი ჯამში",
   "energyFood.electricityUsers.rankingTitle": "უმსხვილესი მომხმარებლები · {year}",
