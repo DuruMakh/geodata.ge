@@ -154,5 +154,7 @@
   "energyFood.status.preliminary": "წინასწარი",
   "energyFood.emptySelection": "შესადარებლად აირჩიეთ ერთი ან მეტი სერია.",
   "energyFood.nestedSelected": "ქვეკატეგორიები",
-  "energyFood.subcategoriesFor": "{label} — ქვეკატეგორიები"
+  "energyFood.subcategoriesFor": "{label} — ქვეკატეგორიები",
+  "energyFood.page.electricity-users.title": "ელექტროენერგიის უმსხვილესი მომხმარებლები",
+  "energyFood.electricityUsers.others": "სხვა კომპანიები"
 }

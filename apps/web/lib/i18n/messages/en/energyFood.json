@@ -154,5 +154,7 @@
   "energyFood.status.preliminary": "Preliminary",
   "energyFood.emptySelection": "Select one or more series to compare.",
   "energyFood.nestedSelected": "Subcategories",
-  "energyFood.subcategoriesFor": "Subcategories of {label}"
+  "energyFood.subcategoriesFor": "Subcategories of {label}",
+  "energyFood.page.electricity-users.title": "Largest electricity users",
+  "energyFood.electricityUsers.others": "Other companies"
 }
