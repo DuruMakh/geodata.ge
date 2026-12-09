@@ -1,0 +1,407 @@
+[
+  {
+    "id": "electricity_buyer.total",
+    "kind": "total",
+    "labelKa": "ყველა პირდაპირი მომხმარებელი"
+  },
+  {
+    "id": "electricity_buyer.aerostructure_technologies",
+    "kind": "company",
+    "labelKa": "აერო-სტრუქტურების ტექნოლოგიები (ციკლონი)"
+  },
+  {
+    "id": "electricity_buyer.ai_tech_solutions",
+    "kind": "company",
+    "labelKa": "ეიატექ სოლუშენსი"
+  },
+  {
+    "id": "electricity_buyer.amb_alloys",
+    "kind": "company",
+    "labelKa": "ეი-ემ-ბი ალოისი"
+  },
+  {
+    "id": "electricity_buyer.argo",
+    "kind": "company",
+    "labelKa": "არგო"
+  },
+  {
+    "id": "electricity_buyer.azerbaijan_railways_georgia",
+    "kind": "company",
+    "labelKa": "აზერბაიჯანის რკინიგზის საქართველოს ფილიალი"
+  },
+  {
+    "id": "electricity_buyer.batumi_oil_terminal",
+    "kind": "company",
+    "labelKa": "ბათუმის ნავთობტერმინალი"
+  },
+  {
+    "id": "electricity_buyer.bevrili_group",
+    "kind": "company",
+    "labelKa": "ბევრილი ჯგუფი"
+  },
+  {
+    "id": "electricity_buyer.bfdc",
+    "kind": "company",
+    "labelKa": "ბი ეფ დი სი"
+  },
+  {
+    "id": "electricity_buyer.black_sea_terminal",
+    "kind": "company",
+    "labelKa": "შავი ზღვის ტერმინალი"
+  },
+  {
+    "id": "electricity_buyer.blockpower",
+    "kind": "company",
+    "labelKa": "ბლოქფაუერი"
+  },
+  {
+    "id": "electricity_buyer.bunebrivi_airi",
+    "kind": "company",
+    "labelKa": "ბუნებრივი აირი"
+  },
+  {
+    "id": "electricity_buyer.carmen",
+    "kind": "company",
+    "labelKa": "კარმენი"
+  },
+  {
+    "id": "electricity_buyer.chiaturmanganum_georgia",
+    "kind": "company",
+    "labelKa": "ჭიათურმანგანუმ ჯორჯია"
+  },
+  {
+    "id": "electricity_buyer.china_road_and_bridge_georgia",
+    "kind": "company",
+    "labelKa": "ჩინეთის გზებისა და ხიდების კორპორაციის საქართველოს ფილიალი"
+  },
+  {
+    "id": "electricity_buyer.chiora_hpp",
+    "kind": "station",
+    "labelKa": "ჭიორა ჰესი"
+  },
+  {
+    "id": "electricity_buyer.cmn_industry",
+    "kind": "company",
+    "labelKa": "სი-ემ-ენ ინდუსტრი"
+  },
+  {
+    "id": "electricity_buyer.coca_cola_bottlers_georgia",
+    "kind": "company",
+    "labelKa": "კოკა-კოლა ბოთლერს ჯორჯია"
+  },
+  {
+    "id": "electricity_buyer.data_hub",
+    "kind": "company",
+    "labelKa": "დატა ჰაბი"
+  },
+  {
+    "id": "electricity_buyer.data_rules_service",
+    "kind": "company",
+    "labelKa": "დატა რულს სერვისი"
+  },
+  {
+    "id": "electricity_buyer.energo_pro_georgia_head_office",
+    "kind": "company",
+    "labelKa": "ენერგო პრო ჯორჯია (სათაო ოფისი)"
+  },
+  {
+    "id": "electricity_buyer.euro_metal_plus",
+    "kind": "company",
+    "labelKa": "ევრო მეტალ +"
+  },
+  {
+    "id": "electricity_buyer.eximgroup",
+    "kind": "company",
+    "labelKa": "ექსიმგრუპი"
+  },
+  {
+    "id": "electricity_buyer.ferro_alloys_production",
+    "kind": "company",
+    "labelKa": "ფერო ელოის ფროდაქშენი"
+  },
+  {
+    "id": "electricity_buyer.gardabani_tpp_2",
+    "kind": "station",
+    "labelKa": "გარდაბნის თბოსადგური 2"
+  },
+  {
+    "id": "electricity_buyer.geo_maintenance",
+    "kind": "company",
+    "labelKa": "ჯეომეინთენანსი"
+  },
+  {
+    "id": "electricity_buyer.geo_servers",
+    "kind": "company",
+    "labelKa": "ჯეოსერვერსი"
+  },
+  {
+    "id": "electricity_buyer.geofermetal",
+    "kind": "company",
+    "labelKa": "ჯეოფერმეტალი"
+  },
+  {
+    "id": "electricity_buyer.geometal",
+    "kind": "company",
+    "labelKa": "ჯეომეტალი"
+  },
+  {
+    "id": "electricity_buyer.georgia_palace_hotel_spa",
+    "kind": "company",
+    "labelKa": "ჯორჯია პალას ჰოტელ და სპა"
+  },
+  {
+    "id": "electricity_buyer.georgian_amelioration",
+    "kind": "company",
+    "labelKa": "საქართველოს მელიორაცია"
+  },
+  {
+    "id": "electricity_buyer.georgian_building_group",
+    "kind": "company",
+    "labelKa": "ჯორჯიან ბილდინგ გრუოფი"
+  },
+  {
+    "id": "electricity_buyer.georgian_building_group_concrete",
+    "kind": "company",
+    "labelKa": "ჯორჯიან ბილდინგ გროუფ ბეტონი"
+  },
+  {
+    "id": "electricity_buyer.georgian_cement",
+    "kind": "company",
+    "labelKa": "ქართული ცემენტი"
+  },
+  {
+    "id": "electricity_buyer.georgian_ferroalloy_resources",
+    "kind": "company",
+    "labelKa": "საქართველოს ფეროშენადნობთა რესურსების კომპანია"
+  },
+  {
+    "id": "electricity_buyer.georgian_greenhouse_corporation",
+    "kind": "company",
+    "labelKa": "საქართველოს სათბურის კორპორაცია"
+  },
+  {
+    "id": "electricity_buyer.georgian_manganese",
+    "kind": "company",
+    "labelKa": "ჯორჯიან მანგანეზი"
+  },
+  {
+    "id": "electricity_buyer.georgian_railway",
+    "kind": "company",
+    "labelKa": "საქართველოს რკინიგზა"
+  },
+  {
+    "id": "electricity_buyer.georgian_water_and_power",
+    "kind": "company",
+    "labelKa": "ჯორჯიან უოთერ ენდ ფაუერი"
+  },
+  {
+    "id": "electricity_buyer.geosteel",
+    "kind": "company",
+    "labelKa": "ჯეოსთილი"
+  },
+  {
+    "id": "electricity_buyer.goldingen",
+    "kind": "company",
+    "labelKa": "გოლდინგენი"
+  },
+  {
+    "id": "electricity_buyer.gtm_group",
+    "kind": "company",
+    "labelKa": "ჯი თი ემ გრუპი"
+  },
+  {
+    "id": "electricity_buyer.huan_he_energy",
+    "kind": "company",
+    "labelKa": "ჰუან ჰი ენერჯი"
+  },
+  {
+    "id": "electricity_buyer.ids_borjomi",
+    "kind": "company",
+    "labelKa": "აიდიეს ბორჯომი ბევრიჯიზ კომპანიის საქართველოს ფილიალი"
+  },
+  {
+    "id": "electricity_buyer.it_corp",
+    "kind": "company",
+    "labelKa": "აიტი კორპ"
+  },
+  {
+    "id": "electricity_buyer.it_lab",
+    "kind": "company",
+    "labelKa": "აითილები"
+  },
+  {
+    "id": "electricity_buyer.lilo_mall",
+    "kind": "company",
+    "labelKa": "ლილო მოლი"
+  },
+  {
+    "id": "electricity_buyer.lomisi",
+    "kind": "company",
+    "labelKa": "ლომისი"
+  },
+  {
+    "id": "electricity_buyer.magharo_capital",
+    "kind": "company",
+    "labelKa": "მაღარო კაპიტალი"
+  },
+  {
+    "id": "electricity_buyer.marjani_5",
+    "kind": "company",
+    "labelKa": "მარჯანი-5"
+  },
+  {
+    "id": "electricity_buyer.mestiachala_hpp_1",
+    "kind": "station",
+    "labelKa": "მესტიაჭალა 1"
+  },
+  {
+    "id": "electricity_buyer.metal_construction_georgia",
+    "kind": "company",
+    "labelKa": "მეტალ ქონსთრაქშენ ჯორჯია"
+  },
+  {
+    "id": "electricity_buyer.metalline",
+    "kind": "company",
+    "labelKa": "მეტალლაინი"
+  },
+  {
+    "id": "electricity_buyer.metalolami",
+    "kind": "company",
+    "labelKa": "მეტალოლამი"
+  },
+  {
+    "id": "electricity_buyer.metimpex",
+    "kind": "company",
+    "labelKa": "მეტიმპექსი"
+  },
+  {
+    "id": "electricity_buyer.mikado_georgia",
+    "kind": "company",
+    "labelKa": "მიკადო ჯორჯია"
+  },
+  {
+    "id": "electricity_buyer.mina",
+    "kind": "company",
+    "labelKa": "მინა"
+  },
+  {
+    "id": "electricity_buyer.moulds_and_metals_georgia",
+    "kind": "company",
+    "labelKa": "მოულდს ენდ მეტალს ჯორჯია"
+  },
+  {
+    "id": "electricity_buyer.mtkvari_hpp",
+    "kind": "station",
+    "labelKa": "მტკვარი ჰესი"
+  },
+  {
+    "id": "electricity_buyer.orbi_group_batumi",
+    "kind": "company",
+    "labelKa": "ორბი ჯგუფი ბათუმი"
+  },
+  {
+    "id": "electricity_buyer.poti_sea_port",
+    "kind": "company",
+    "labelKa": "კორპორაცია ფოთის საზღვაო ნავსადგური"
+  },
+  {
+    "id": "electricity_buyer.protech_corporation",
+    "kind": "company",
+    "labelKa": "პროტექ კორპორეიშენი"
+  },
+  {
+    "id": "electricity_buyer.reison_group",
+    "kind": "company",
+    "labelKa": "რეისონ ჯგუფი"
+  },
+  {
+    "id": "electricity_buyer.rmg_auramine",
+    "kind": "company",
+    "labelKa": "არ ემ ჯი აურამაინ"
+  },
+  {
+    "id": "electricity_buyer.rmg_copper",
+    "kind": "company",
+    "labelKa": "RMG Cooper"
+  },
+  {
+    "id": "electricity_buyer.rmg_gold",
+    "kind": "company",
+    "labelKa": "არ ემ ჯი გოლდი"
+  },
+  {
+    "id": "electricity_buyer.rsm_corp",
+    "kind": "company",
+    "labelKa": "არესემ კორპ"
+  },
+  {
+    "id": "electricity_buyer.rusalloys",
+    "kind": "company",
+    "labelKa": "რუსელოისი"
+  },
+  {
+    "id": "electricity_buyer.rustavi_azot",
+    "kind": "company",
+    "labelKa": "რუსთავის აზოტი"
+  },
+  {
+    "id": "electricity_buyer.rustavi_steel",
+    "kind": "company",
+    "labelKa": "რუსთავის ფოლადი"
+  },
+  {
+    "id": "electricity_buyer.rustavi_water",
+    "kind": "company",
+    "labelKa": "რუსთავის წყალი"
+  },
+  {
+    "id": "electricity_buyer.sain_pizi",
+    "kind": "company",
+    "labelKa": "საინ ფიზი"
+  },
+  {
+    "id": "electricity_buyer.sh_ltd",
+    "kind": "company",
+    "labelKa": "ეს ეიჩ ლტდ"
+  },
+  {
+    "id": "electricity_buyer.skhalta_hpp",
+    "kind": "station",
+    "labelKa": "სხალთა ჰესი"
+  },
+  {
+    "id": "electricity_buyer.texprint_corporation",
+    "kind": "company",
+    "labelKa": "ტექსპრინტ კორპორეიშენი"
+  },
+  {
+    "id": "electricity_buyer.tfz_service",
+    "kind": "company",
+    "labelKa": "თი ეფ ზი სერვისი"
+  },
+  {
+    "id": "electricity_buyer.tskali_margebeli",
+    "kind": "company",
+    "labelKa": "წყალი მარგებელი"
+  },
+  {
+    "id": "electricity_buyer.udabno",
+    "kind": "company",
+    "labelKa": "უდაბნო"
+  },
+  {
+    "id": "electricity_buyer.united_water_supply_company",
+    "kind": "company",
+    "labelKa": "საქართველოს გაერთიანებული წყალმომარაგების კომპანია"
+  },
+  {
+    "id": "electricity_buyer.weekend",
+    "kind": "company",
+    "labelKa": "Weekend"
+  },
+  {
+    "id": "electricity_buyer.zestafoni_ferroalloy_plant",
+    "kind": "company",
+    "labelKa": "ზესტაფონის ფეროშენადნობთა ქარხანა"
+  }
+]

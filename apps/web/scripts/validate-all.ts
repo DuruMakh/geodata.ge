@@ -39,6 +39,7 @@ export const DATA_VALIDATE_CHECKS = [
   "data:check-poverty",
   "data:check-household-income",
   "data:check-energy-food",
+  "data:check-electricity-buyers",
   "data:check-health",
   "data:check-crime",
   "data:check-money",

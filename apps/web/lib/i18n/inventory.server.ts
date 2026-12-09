@@ -21,6 +21,7 @@ import tradeCompositionRegistry from "../../../../data/taxonomy/trade-compositio
 import tradeServiceRegistry from "../../../../data/taxonomy/trade-services.json";
 import moneyTransferRegistry from "../../../../data/taxonomy/money-transfer-countries.json";
 import foreignInvestmentRegistry from "../../../../data/taxonomy/foreign-investment.json";
+import electricityBuyerRegistry from "../../../../data/taxonomy/electricity-buyers.json";
 import { readTradeProductCatalogue } from "../data/tradeProducts/catalogue";
 import { UNEMPLOYMENT_SECTIONS } from "../explorer/unemploymentSections";
 import { LABOUR_SECTIONS } from "../explorer/labour";
@@ -118,6 +119,7 @@ export async function loadTranslationInventory(): Promise<TranslationInventory> 
       ...tradeCompositionRegistry.map(row => row.id),
       ...moneyTransferRegistry.map(row => row.id),
       ...foreignInvestmentRegistry.map(row => row.id),
+      ...electricityBuyerRegistry.map(row => row.id),
       ...tradeProducts.map(row => row.id),
       ...explorer.glossary.keys(), ...explorer.adminCategories.map((row) => row.id),
       ...programmeHistory.map((row) => row.seriesId),
