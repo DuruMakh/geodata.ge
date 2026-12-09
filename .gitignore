@@ -75,3 +75,6 @@ apps/web/public/page-data/
 
 # local Products verification evidence
 /apps/web/output/trade-products*
+
+# Python bytecode from the raw-data extract scripts
+__pycache__/

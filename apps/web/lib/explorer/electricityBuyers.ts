@@ -42,8 +42,9 @@ export function buildElectricityBuyersModel(data: ClientElectricityBuyersData, s
   const label = (entity: ElectricityBuyerEntity) => publicLabel(presentation.locale, entity.id, entity.labelKa, presentation.englishLabels);
   const total = data.entities.find(entity => entity.id === ELECTRICITY_BUYERS_TOTAL_ID)!;
   const companies = data.entities.filter(entity => entity.kind === "company");
+  // Ties read in ESCO's Georgian order in both languages, so a language switch never changes who is named.
   const named = Number.isFinite(top)
-    ? endYearTop(companies, id => value(id, range.end), top, label, presentation.locale)
+    ? endYearTop(companies, id => value(id, range.end), top, entity => entity.labelKa, "ka")
     : endYearTop(companies.filter(entity => years.some(year => value(entity.id, year) !== null)), id => value(id, range.end) ?? 0, Infinity, label, presentation.locale, () => true);
   const namedIds = new Set(named.map(entity => entity.id));
   const withOther = Number.isFinite(top) && companies.some(entity => !namedIds.has(entity.id));

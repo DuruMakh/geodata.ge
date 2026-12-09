@@ -78,6 +78,13 @@ test("a tie at 20th is named by label and a zero-use company never is", () => {
   expect(all.series.map(row => row.id)).toContain("electricity_buyer.c21");
 });
 
+test("both languages name the same companies when two tie at 20th", () => {
+  // In 2023 GTM Group and IDS Borjomi both used 19.4 GWh, 20th and 21st.
+  const end2023 = state({ range: { kind: "manual", start: 2019, end: 2023 } });
+  const ids = (presentation: Presentation) => buildElectricityBuyersModel(data, end2023, presentation).ranking.map(row => row.entityId);
+  expect(ids(en)).toEqual(ids(ka));
+});
+
 test("a saved view keeps only ids the page offers", () => {
   const parsed = parseElectricityBuyersHash("#sel=electricity_buyer.total,electricity_buyer.not_a_company&view=line", data);
   expect(parsed.selectedIds).toEqual([ELECTRICITY_BUYERS_TOTAL_ID]);
