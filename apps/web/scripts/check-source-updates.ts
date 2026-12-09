@@ -6,6 +6,7 @@ import { parseGeostatCalendar } from "../lib/data/sourceUpdates/geostat";
 import { readUpdateRegister } from "../lib/data/sourceUpdates/register";
 import { renderReportMarkdown } from "../lib/data/sourceUpdates/report";
 import { loadReviewedSourceManifest, type ValidatedSourceManifestRow } from "../lib/methodology/sourceManifest";
+import { LIVE_METHODOLOGY_IDS } from "../lib/methodology/types";
 import { runAsCli } from "../lib/runAsCli";
 
 const CALENDAR_URL = "https://www.geostat.ge/en/calendar";
@@ -20,9 +21,11 @@ export async function main(args: readonly string[]) {
   const out = outIndex >= 0 ? args[outIndex + 1] : undefined;
   if (!out) throw new Error("Usage: check-source-updates.ts --out <dir> [--dataset <id>]...");
   const only = args.flatMap((arg, i) => (arg === "--dataset" ? [args[i + 1]] : []));
+  const unknown = only.filter(id => !(LIVE_METHODOLOGY_IDS as readonly string[]).includes(id));
+  if (unknown.length) throw new Error(`Unknown dataset: ${unknown.join(", ")}. Known: ${LIVE_METHODOLOGY_IDS.join(", ")}`);
 
   // Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 is set at start-up (cloud sessions sit behind one).
-  if (process.env.HTTPS_PROXY && process.env.NODE_USE_ENV_PROXY !== "1") {
+  if ((process.env.HTTPS_PROXY || process.env.https_proxy) && process.env.NODE_USE_ENV_PROXY !== "1") {
     const child = spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1" } });
     process.exitCode = child.status ?? 1;
     return;

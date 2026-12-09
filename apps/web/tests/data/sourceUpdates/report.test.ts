@@ -34,6 +34,14 @@ describe("renderReportMarkdown", () => {
     expect(md).not.toMatch(/Indicators of Health Care/);
   });
 
+  test("shows problems and blocked files of a dataset that also has new data", () => {
+    const md = renderReportMarkdown({ checked_at: "2026-12-09", datasets: [{ dataset_id: "social-protection", topic_en: "Social protection", summary: "new",
+      files: [file("changed", "cpi.xlsx"), file("not_listed", "gone.xlsx", "ambiguous: 1, 2"), file("needs_device", "export.php")],
+      releases: [] }] });
+    expect(md).toMatch(/## Needs attention[\s\S]*gone\.xlsx — ambiguous: 1, 2/);
+    expect(md).toMatch(/## Waiting for the owner's computer[\s\S]*export\.php/);
+  });
+
   test("ends with the quiet count and skips empty sections", () => {
     const md = renderReportMarkdown({ checked_at: "2026-12-09", datasets: [{ dataset_id: "gdp", topic_en: "GDP", summary: "quiet", files: [], releases: [] }] });
     expect(md.trim().split("\n").at(-1)).toBe("1 datasets quiet.");

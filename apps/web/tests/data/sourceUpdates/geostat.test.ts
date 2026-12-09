@@ -27,6 +27,11 @@ describe("Geostat category pages", () => {
     expect(normalizeFileName("Consumer-Price-Indices-%28Previous-month%3D100%29.XLSX")).toBe("consumer-price-indices-(previous-month=100).xlsx");
   });
 
+  test("unescapes HTML entities in links", () => {
+    const files = listGeostatFiles('<a href="https://geostat.ge/media/74831/R&amp;D-Personal.xlsx">x</a>', PAGE);
+    expect(files.get("r&d-personal.xlsx")).toEqual(["https://www.geostat.ge/media/74831/R&D-Personal.xlsx"]);
+  });
+
   test("reads the media id from a media URL only", () => {
     expect(geostatMediaId("https://geostat.ge/media/83082/x.xlsx")).toBe(83082);
     expect(geostatMediaId("https://www.geostat.ge/en/modules/categories/326")).toBeNull();

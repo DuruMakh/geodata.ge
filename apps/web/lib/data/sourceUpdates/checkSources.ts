@@ -57,16 +57,28 @@ function notCheckedReason(url: string, filename: string): string | null {
   return null;
 }
 
-async function download(fetcher: Fetcher, url: string): Promise<{ bytes: Uint8Array } | { error: string }> {
+/** Counts consecutive network failures per host, so a site that is down costs two timeouts, not one per file. */
+type HostHealth = Map<string, number>;
+const FAILURES_BEFORE_SKIP = 2;
+
+async function download(fetcher: Fetcher, url: string, archivedBytes: number, health: HostHealth): Promise<{ bytes: Uint8Array } | { error: string }> {
+  const host = hostOf(url) ?? "";
+  if ((health.get(host) ?? 0) >= FAILURES_BEFORE_SKIP) return { error: `${host} is not answering; skipped after ${FAILURES_BEFORE_SKIP} failures in a row` };
+  let response: Awaited<ReturnType<Fetcher>>;
+  let bytes: Uint8Array;
   try {
-    const response = await fetcher(url, { headers: { "User-Agent": USER_AGENT } });
-    if (response.status < 200 || response.status > 299) return { error: `HTTP ${response.status}` };
-    const bytes = await response.bytes();
-    if (isHtml(bytes)) return { error: "the site answered with a web page instead of the file" };
-    return { bytes };
+    response = await fetcher(url, { headers: { "User-Agent": USER_AGENT } });
+    bytes = await response.bytes();
+    health.set(host, 0);
   } catch (error) {
+    health.set(host, (health.get(host) ?? 0) + 1);
     return { error: error instanceof Error ? error.message : String(error) };
   }
+  if (response.status < 200 || response.status > 299) return { error: `HTTP ${response.status}` };
+  if (/^text\/html\b/i.test(response.headers.get("content-type") ?? "") || isHtml(bytes)) return { error: "the site answered with a web page instead of the file" };
+  // A failed API call or an empty export, not a revision (NBG's JSON endpoints answer "[]" when they fail).
+  if (bytes.length < 100 && archivedBytes > 1_000) return { error: `suspiciously small answer (${bytes.length} bytes for a ${archivedBytes}-byte file)` };
+  return { bytes };
 }
 
 function compare(base: Omit<FileCheck, "status" | "detail">, archived: ValidatedSourceManifestRow, bytes: Uint8Array, renamed: boolean): FileCheck {
@@ -79,7 +91,8 @@ async function checkFile(
   row: UpdateRegisterRow,
   archived: ValidatedSourceManifestRow,
   fetcher: Fetcher,
-  pageFiles: () => Promise<Map<string, string[]> | { error: string }>,
+  pageFiles: () => Promise<Map<string, string[]>[] | { error: string }>,
+  health: HostHealth,
 ): Promise<FileCheck> {
   const url = archived.official_url_or_archive_url;
   const base = { dataset_id: row.dataset_id, source_id: archived.source_id, official_filename: archived.official_filename, archived_url: url, current_url: null as string | null };
@@ -89,26 +102,32 @@ async function checkFile(
   if (reason) return { ...base, status: "not_checked", detail: reason };
 
   if (!isGeostatMedia(url)) {
-    const result = await download(fetcher, url);
+    const result = await download(fetcher, url, archived.byte_size, health);
     if ("error" in result) return { ...base, current_url: url, status: "unreachable", detail: result.error };
     return compare({ ...base, current_url: url }, archived, result.bytes, false);
   }
 
-  const files = await pageFiles();
-  if ("error" in files) return { ...base, status: "unreachable", detail: `category page: ${files.error}` };
-  const candidates = files.get(normalizeFileName(archived.official_filename)) ?? files.get(normalizeFileName(url)) ?? [];
-  const ids = [...new Set(candidates.map(geostatMediaId))];
+  const pages = await pageFiles();
+  if ("error" in pages) return { ...base, status: "unreachable", detail: `category page: ${pages.error}` };
+  const archivedId = geostatMediaId(url);
+  const lookup = (files: Map<string, string[]>) => files.get(normalizeFileName(archived.official_filename)) ?? files.get(normalizeFileName(url)) ?? [];
+  // Yearly tables can share one file name across year pages: look only at the page(s) still listing the archived
+  // upload, when there is one. Media ids only grow, so a larger id there is a newer upload of the same table.
+  const ownPages = pages.filter(files => lookup(files).some(candidate => geostatMediaId(candidate) === archivedId));
+  const candidates = [...new Set((ownPages.length ? ownPages : pages).flatMap(lookup))];
+  const newer = ownPages.length ? candidates.filter(candidate => (geostatMediaId(candidate) ?? 0) > (archivedId ?? 0)) : candidates;
+  const ids = [...new Set(newer.map(geostatMediaId))];
+  if (ownPages.length && ids.length === 0) {
+    return { ...base, current_url: candidates.find(c => geostatMediaId(c) === archivedId) ?? null, status: "unchanged", detail: "same upload" };
+  }
   if (ids.length === 0) {
     // Press releases and publications are PDFs Geostat posts once, outside the topic's table list.
     if (/\.pdf$/i.test(archived.official_filename)) return { ...base, status: "not_checked", detail: "one-off publication (PDF), not on the topic page" };
     return { ...base, status: "not_listed", detail: "file name no longer on the category page" };
   }
-  // Yearly tables can share one file name across pages; the archived upload still being listed means no change.
-  const stillListed = candidates.find(candidate => geostatMediaId(candidate) === geostatMediaId(url));
-  if (stillListed) return { ...base, current_url: stillListed, status: "unchanged", detail: "same upload" };
   if (ids.length > 1) return { ...base, status: "not_listed", detail: `ambiguous: ${ids.join(", ")}` };
-  const current = candidates[0];
-  const result = await download(fetcher, current);
+  const current = newer[0];
+  const result = await download(fetcher, current, archived.byte_size, health);
   if ("error" in result) return { ...base, current_url: current, status: "unreachable", detail: result.error };
   return compare({ ...base, current_url: current }, archived, result.bytes, true);
 }
@@ -129,25 +148,26 @@ export async function checkSources(input: {
   today: string;
 }): Promise<SourceCheckReport> {
   const datasets: SourceCheckReport["datasets"] = [];
+  const health: HostHealth = new Map();
   for (const row of input.register) {
-    let pages: Promise<Map<string, string[]> | { error: string }> | undefined;
+    let pages: Promise<Map<string, string[]>[] | { error: string }> | undefined;
     // Each category page is fetched once per dataset, and only if a Geostat file needs it.
     const pageFiles = () => (pages ??= (async () => {
-      const merged = new Map<string, string[]>();
+      const perPage: Map<string, string[]>[] = [];
       for (const pageUrl of row.category_pages) {
         try {
           const response = await input.fetcher(pageUrl, { headers: { "User-Agent": USER_AGENT } });
           if (response.status !== 200) return { error: `HTTP ${response.status} for ${pageUrl}` };
           const html = new TextDecoder().decode(await response.bytes());
-          for (const [name, urls] of listGeostatFiles(html, pageUrl)) merged.set(name, [...new Set([...(merged.get(name) ?? []), ...urls])]);
+          perPage.push(listGeostatFiles(html, pageUrl));
         } catch (error) {
           return { error: `${pageUrl}: ${error instanceof Error ? error.message : String(error)}` };
         }
       }
-      return merged;
+      return perPage;
     })());
     const files: FileCheck[] = [];
-    for (const archived of input.archives.get(row.dataset_id) ?? []) files.push(await checkFile(row, archived, input.fetcher, pageFiles));
+    for (const archived of input.archives.get(row.dataset_id) ?? []) files.push(await checkFile(row, archived, input.fetcher, pageFiles, health));
     datasets.push({
       dataset_id: row.dataset_id,
       topic_en: row.topic_en,

@@ -23,11 +23,14 @@ export function geostatMediaId(url: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+const unescapeHtml = (text: string) =>
+  text.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+
 /** Normalized file name → every linked media URL on the page, in page order, rewritten to https://www.geostat.ge. */
 export function listGeostatFiles(html: string, pageUrl: string): Map<string, string[]> {
   const files = new Map<string, string[]>();
   for (const [, href] of html.matchAll(/href=["']([^"']*\/?media\/\d+\/[^"']+)["']/g)) {
-    const absolute = new URL(href, pageUrl);
+    const absolute = new URL(unescapeHtml(href), pageUrl);
     const url = `${ORIGIN}${absolute.pathname}`;
     const name = normalizeFileName(url);
     const urls = files.get(name) ?? [];
@@ -39,8 +42,6 @@ export function listGeostatFiles(html: string, pageUrl: string): Map<string, str
 
 export type CalendarEntry = { date: string; title: string };
 
-const unescapeHtml = (text: string) =>
-  text.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
 
 /** Every release on https://www.geostat.ge/en/calendar for `year`: month headings, then rows of day and title. */
 export function parseGeostatCalendar(html: string, year: number): CalendarEntry[] {

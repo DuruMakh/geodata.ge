@@ -82,6 +82,21 @@ describe("checkSources", () => {
     expect(requested).toEqual([PAGE]);
   });
 
+  test("a newer upload of the same name on the archived file's own page is downloaded and compared", async () => {
+    const newer = "https://www.geostat.ge/media/5/A.xlsx";
+    const { files } = await run([source("t", "https://geostat.ge/media/3/A.xlsx")],
+      { [PAGE]: page("https://geostat.ge/media/3/A.xlsx", "https://geostat.ge/media/5/A.xlsx"), [newer]: { body: NEW } });
+    expect(files[0]).toMatchObject({ status: "changed", current_url: newer });
+  });
+
+  test("the same name on another year's page does not count as a newer upload", async () => {
+    const page2 = "https://www.geostat.ge/en/modules/categories/327";
+    const fake = fakeFetcher({ [PAGE]: page("https://geostat.ge/media/3/Energy_ENG.xlsx"), [page2]: page("https://geostat.ge/media/9/Energy_ENG.xlsx") });
+    const report = await checkSources({ register: [register({ category_pages: [PAGE, page2] })], archives: new Map([["business", [source("t", "https://geostat.ge/media/3/Energy_ENG.xlsx")]]]),
+      calendar: [], fetcher: fake.fetcher, today: "2026-12-09" });
+    expect(report.datasets[0].files[0].status).toBe("unchanged");
+  });
+
   test("a Geostat PDF that is not on the topic page is a one-off publication, not checked", async () => {
     const { files } = await run([source("pr", "https://geostat.ge/media/70000/0708_200526_en.pdf")], { [PAGE]: page() });
     expect(files[0]).toMatchObject({ status: "not_checked", detail: expect.stringMatching(/one-off publication/) });
@@ -110,6 +125,20 @@ describe("checkSources", () => {
     expect(files[0].status).toBe("changed");
   });
 
+  test("an HTML content type is unreachable even without a doctype", async () => {
+    const url = "https://mof.ge/files/download/x.xlsx";
+    const fake: Fetcher = async () => ({ status: 200, headers: new Headers({ "content-type": "text/html; charset=utf-8" }), bytes: async () => new TextEncoder().encode("<!-- page --><div>moved</div>") });
+    const report = await checkSources({ register: [register({ dataset_id: "debt", discovery: "stable_url", category_pages: [] })], archives: new Map([["debt", [source("x", url)]]]), calendar: [], fetcher: fake, today: "2026-12-09" });
+    expect(report.datasets[0].files[0].status).toBe("unreachable");
+  });
+
+  test("a near-empty answer for a sizeable file is unreachable, not new data", async () => {
+    const url = "https://nbg.gov.ge/api/category-15.json";
+    const big = new Uint8Array(3030).fill(65);
+    const { files } = await run([source("j", url, "api-category-15.json", big)], { [url]: { body: "[]" } }, register({ dataset_id: "money", discovery: "stable_url", category_pages: [] }));
+    expect(files[0]).toMatchObject({ status: "unreachable", detail: expect.stringMatching(/2 bytes/) });
+  });
+
   test("a stable NBG URL with new bytes is changed", async () => {
     const url = "https://nbg.gov.ge/fm/stat/money-aggregates.xlsx";
     const { files } = await run([source("m", url)], { [url]: { body: NEW } }, register({ dataset_id: "money", discovery: "stable_url", category_pages: [] }));
@@ -123,6 +152,16 @@ describe("checkSources", () => {
     const rows = [register({ dataset_id: "debt", discovery: "stable_url", category_pages: [] }), register({ dataset_id: "money", discovery: "stable_url", category_pages: [] })];
     const report = await checkSources({ register: rows, archives: new Map([["debt", [source("a", dead)]], ["money", [source("b", fine)]]]), calendar: [], fetcher: fake.fetcher, today: "2026-12-09" });
     expect(report.datasets.map(d => [d.dataset_id, d.files[0].status])).toEqual([["debt", "unreachable"], ["money", "unchanged"]]);
+  });
+
+  test("after two failures in a row a host's remaining files are skipped", async () => {
+    const urls = [1, 2, 3, 4].map(n => `https://mof.ge/files/download/${n}.xlsx`);
+    const fake = fakeFetcher(Object.fromEntries(urls.map(u => [u, new Error("timeout")])));
+    const report = await checkSources({ register: [register({ dataset_id: "debt", discovery: "stable_url", category_pages: [] })], archives: new Map([["debt", urls.map((u, i) => source(`s${i}`, u))]]),
+      calendar: [], fetcher: fake.fetcher, today: "2026-12-09" });
+    expect(fake.requested).toEqual(urls.slice(0, 2));
+    expect(report.datasets[0].files.map(f => f.status)).toEqual(["unreachable", "unreachable", "unreachable", "unreachable"]);
+    expect(report.datasets[0].files[3].detail).toMatch(/not answering/);
   });
 
   test("attaches calendar releases near today", async () => {
