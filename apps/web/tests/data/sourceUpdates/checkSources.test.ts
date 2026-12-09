@@ -170,6 +170,27 @@ describe("checkSources", () => {
       calendar: [{ date: "2026-12-03", title: "Activities of Enterprises (III Quarter, 2026)" }, { date: "2026-03-06", title: "Activities of Enterprises (IV Quarter, 2025)" }], fetcher: fake.fetcher, today: "2026-12-09" });
     expect(report.datasets[0].releases).toEqual([{ date: "2026-12-03", title: "Activities of Enterprises (III Quarter, 2026)" }]);
   });
+
+  test("a manual dataset is not fetched: it is watched by hand", async () => {
+    const { files, requested, report } = await run([source("m", "https://www.mof.ge/images/File/budget.xlsx")], {}, register({ dataset_id: "expenditure", discovery: "manual", category_pages: [] }));
+    expect(files[0]).toMatchObject({ status: "not_checked", detail: "manual dataset: watched by hand" });
+    expect(requested).toEqual([]);
+    expect(report.datasets[0].summary).toBe("quiet");
+  });
+
+  test("a file taken out of a zip is checked through the zip, not compared with it", async () => {
+    const zip = "https://www.geostat.ge/media/81803/Permissions_ENG.zip";
+    const { files, requested } = await run([source("x", zip, "0503EN020102a_Permissions_ENG.xls")], { [PAGE]: page(zip) });
+    expect(files[0]).toMatchObject({ status: "not_checked", detail: "inside Permissions_ENG.zip; checked through the zip itself" });
+    expect(requested).toEqual([]);
+  });
+
+  test("reports the newest archive date of each dataset", async () => {
+    const older = { ...source("a", "https://geostat.ge/media/84658/0502EN0101_Turnover.xlsx"), retrieved_at: "2026-10-01" } as ValidatedSourceManifestRow;
+    const newer = { ...source("b", "https://geostat.ge/media/84658/0502EN0101_Turnover.xlsx"), retrieved_at: "2026-12-09" } as ValidatedSourceManifestRow;
+    const { report } = await run([older, newer], { [PAGE]: page("https://geostat.ge/media/84658/0502EN0101_Turnover.xlsx") });
+    expect(report.datasets[0].latest_retrieved_at).toBe("2026-12-09");
+  });
 });
 
 describe("politeFetcher", () => {

@@ -21,7 +21,7 @@ export function renderReportMarkdown(report: SourceCheckReport): string {
   section("Waiting for the owner's computer", byStatus(["needs_device"], false));
   const today = dayNumber(report.checked_at);
   section("Announced but not seen yet", report.datasets.filter(d => !d.files.some(f => f.status === "changed")).flatMap(d =>
-    d.releases.filter(r => dayNumber(r.date) <= today && today - dayNumber(r.date) <= 14).map(r => `- ${d.topic_en}: ${r.title}, ${r.date}`)));
+    d.releases.filter(r => dayNumber(r.date) <= today && today - dayNumber(r.date) <= 14 && !(d.latest_retrieved_at && d.latest_retrieved_at >= r.date)).map(r => `- ${d.topic_en}: ${r.title}, ${r.date}`)));
   lines.push(`${report.datasets.filter(d => d.summary === "quiet").length} datasets quiet.`);
   return `${lines.join("\n")}\n`;
 }

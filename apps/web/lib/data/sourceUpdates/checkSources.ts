@@ -27,10 +27,11 @@ export type DatasetSummary = "new" | "quiet" | "attention" | "waiting_on_device"
 
 export type SourceCheckReport = {
   checked_at: string;
-  datasets: { dataset_id: string; topic_en: string; summary: DatasetSummary; files: FileCheck[]; releases: CalendarEntry[] }[];
+  /** `latest_retrieved_at`: the newest archive date of the dataset's files, so a release already archived is not reported as unseen. */
+  datasets: { dataset_id: string; topic_en: string; summary: DatasetSummary; files: FileCheck[]; releases: CalendarEntry[]; latest_retrieved_at?: string }[];
 };
 
-const USER_AGENT = "fiscal.ge-source-checker/1.0 (+https://fiscal.ge/about)";
+export const USER_AGENT = "fiscal.ge-source-checker/1.0 (+https://fiscal.ge/about)";
 /** Sites that refuse cloud requests; their files are fetched through the owner's computer instead. */
 const DEVICE_ONLY_HOSTS = ["ssa.moh.gov.ge", "moh.gov.ge"];
 /** Archived copies and legal texts, not files a publisher updates in place. */
@@ -96,10 +97,16 @@ async function checkFile(
 ): Promise<FileCheck> {
   const url = archived.official_url_or_archive_url;
   const base = { dataset_id: row.dataset_id, source_id: archived.source_id, official_filename: archived.official_filename, archived_url: url, current_url: null as string | null };
+  if (row.discovery === "manual") return { ...base, status: "not_checked", detail: "manual dataset: watched by hand" };
   const host = hostOf(url);
   if (host && DEVICE_ONLY_HOSTS.some(h => host === h || host.endsWith(`.${h}`))) return { ...base, status: "needs_device", detail: `${host} blocks cloud requests` };
   const reason = notCheckedReason(url, archived.official_filename);
   if (reason) return { ...base, status: "not_checked", detail: reason };
+  // A table extracted from a zip has the zip's URL but the table's hash; the zip's own row checks the download.
+  const urlName = normalizeFileName(url);
+  if (urlName.endsWith(".zip") && !normalizeFileName(archived.official_filename).endsWith(".zip")) {
+    return { ...base, status: "not_checked", detail: `inside ${decodeURIComponent(url.split("/").at(-1) ?? "")}; checked through the zip itself` };
+  }
 
   if (!isGeostatMedia(url)) {
     const result = await download(fetcher, url, archived.byte_size, health);
@@ -167,13 +174,15 @@ export async function checkSources(input: {
       return perPage;
     })());
     const files: FileCheck[] = [];
-    for (const archived of input.archives.get(row.dataset_id) ?? []) files.push(await checkFile(row, archived, input.fetcher, pageFiles, health));
+    const archives = input.archives.get(row.dataset_id) ?? [];
+    for (const archived of archives) files.push(await checkFile(row, archived, input.fetcher, pageFiles, health));
     datasets.push({
       dataset_id: row.dataset_id,
       topic_en: row.topic_en,
       summary: summarize(files),
       files,
       releases: releasesNear(input.calendar, row.calendar_match, input.today, 14, 30),
+      latest_retrieved_at: archives.map(archived => archived.retrieved_at).filter(Boolean).sort().at(-1),
     });
   }
   return { checked_at: input.today, datasets };

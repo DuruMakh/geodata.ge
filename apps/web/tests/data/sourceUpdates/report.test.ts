@@ -28,6 +28,15 @@ describe("renderReportMarkdown", () => {
     expect(md).toMatch(/crimes\.xlsx — file name no longer on the category page/);
   });
 
+  test("does not list a release already archived on or after its date", () => {
+    const md = renderReportMarkdown({ checked_at: "2026-12-10", datasets: [
+      { dataset_id: "inflation", topic_en: "Inflation", summary: "quiet", files: [], latest_retrieved_at: "2026-12-09", releases: [{ date: "2026-12-03", title: "Consumer Price Index (November, 2026)" }] },
+      { dataset_id: "business", topic_en: "Business", summary: "quiet", files: [], latest_retrieved_at: "2026-11-01", releases: [{ date: "2026-12-03", title: "Activities of Enterprises" }] },
+    ] });
+    expect(md).not.toMatch(/Consumer Price Index/);
+    expect(md).toMatch(/Business: Activities of Enterprises, 2026-12-03/);
+  });
+
   test("lists a past release of a quiet dataset, not a future one", () => {
     const md = renderReportMarkdown(report);
     expect(md).toMatch(/Business: Activities of Enterprises \(III Quarter, 2026\), 2026-12-03/);

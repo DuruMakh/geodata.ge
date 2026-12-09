@@ -48,8 +48,8 @@ What each file status means:
 | `not_listed` | the file name is no longer on the category page (renamed, moved, or listed twice with neither the archived upload) |
 | `unreachable` | the site did not answer, answered with an error, or sent a web page instead of the file |
 | `needs_device` | the site blocks cloud requests (ssa.moh.gov.ge, moh.gov.ge); fetched through the owner's computer |
-| `not_checked` | not a file a publisher updates: archived web pages, web.archive.org and matsne copies, Geostat one-off PDF publications |
+| `not_checked` | not checked by the tool: archived web pages, web.archive.org and matsne copies, Geostat one-off PDF publications, tables extracted from a zip (the zip's own row is checked), and every file of a dataset whose register `discovery` is `manual` (watched by hand) |
 
 A dataset is **new** when any file changed, **needs attention** when a file is not listed or unreachable, **waiting for
 the owner's computer** when only blocked-site files remain, and **quiet** otherwise. The report also lists Geostat
-calendar releases from the last 14 days for quiet datasets ("announced but not seen yet").
+calendar releases from the last 14 days for datasets with no changed file and no archive dated on or after the release ("announced but not seen yet").

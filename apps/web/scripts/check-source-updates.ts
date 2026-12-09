@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { checkSources, politeFetcher, type FileCheck } from "../lib/data/sourceUpdates/checkSources";
+import { checkSources, politeFetcher, USER_AGENT, type FileCheck } from "../lib/data/sourceUpdates/checkSources";
 import { parseGeostatCalendar } from "../lib/data/sourceUpdates/geostat";
 import { readUpdateRegister } from "../lib/data/sourceUpdates/register";
 import { renderReportMarkdown } from "../lib/data/sourceUpdates/report";
@@ -41,7 +41,7 @@ export async function main(args: readonly string[]) {
   let calendar: ReturnType<typeof parseGeostatCalendar> = [];
   let calendarWarning = "";
   try {
-    const response = await fetcher(CALENDAR_URL);
+    const response = await fetcher(CALENDAR_URL, { headers: { "User-Agent": USER_AGENT } });
     if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
     calendar = parseGeostatCalendar(new TextDecoder().decode(await response.bytes()), Number(today.slice(0, 4)));
   } catch (error) {
