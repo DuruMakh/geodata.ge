@@ -1,0 +1,55 @@
+# How datasets are kept up to date
+
+Design: `docs/superpowers/specs/2026-12-09-automatic-data-updates-design.md`. This page owns the update register and
+the source checker. Neither changes any data on its own.
+
+## The update register
+
+`data/methodology/update-schedule.csv` has one row per methodology dataset (the ids in
+`LIVE_METHODOLOGY_IDS`). `npm run data:check-update-register`, part of `npm run data:validate`, fails when a
+dataset is missing or listed twice, a recipe is not an npm script, or a category page is not a Geostat category URL.
+
+| column | meaning |
+|---|---|
+| `dataset_id` | matches `dataset_id` in `data/methodology/source-archives/` |
+| `topic_en`, `topic_ka` | display names |
+| `publisher` | geostat / nbg / mof / treasury / pension_agency / ssa / imf / world_bank / mixed |
+| `frequency` | how often the publisher updates the files we use: monthly / quarterly / annual / irregular / closed |
+| `site_granularity` | what the site shows (annual / monthly); decides when a changed file changes the site |
+| `usual_release` | plain text, from the Geostat release calendar or the publisher's habit |
+| `calendar_match` | Geostat calendar title prefixes, `;`-separated |
+| `discovery` | `geostat_category` (current links read from the category pages), `stable_url`, `device_browser`, `manual` |
+| `category_pages` | Geostat category pages, English and Georgian, that list the dataset's files |
+| `recipe` | the npm scripts that rebuild the dataset's CSVs |
+| `handling` | `auto_prepare` (the daily run may prepare the update) or `notify_only` (budget documents, PDFs, mappings: reported only, prepared in a reviewed thread) |
+| `notes` | known quirks |
+
+## The source checker
+
+`npm run data:check-sources -- --out <dir> [--dataset <id>]...` (from `apps/web`) compares every archived official
+file with what its publisher serves now and writes `report.json` and a plain-English `report.md` into `<dir>`. It
+never writes to the repository. In a cloud session it restarts itself with `NODE_USE_ENV_PROXY=1` so Node's `fetch`
+uses the session proxy.
+
+How it finds the current file:
+
+- **Geostat** gives every re-upload a new `/media/<id>/` address and the old one stops working. The checker reads the
+  dataset's category pages once and looks the archived file name up there (case and URL-encoding ignored). The same
+  id means unchanged without downloading; a new id is downloaded and its SHA-256 compared with the archived one.
+- **Stable addresses** (NBG, Ministry of Finance, treasury, Pension Agency, World Bank) are downloaded and compared.
+- It is polite: one request at a time per site, at least one second apart, a 30-second timeout and one retry.
+
+What each file status means:
+
+| status | meaning |
+|---|---|
+| `unchanged` | same upload, or a re-upload with identical bytes |
+| `changed` | the publisher serves different bytes: new or revised data |
+| `not_listed` | the file name is no longer on the category page (renamed, moved, or listed twice with neither the archived upload) |
+| `unreachable` | the site did not answer, answered with an error, or sent a web page instead of the file |
+| `needs_device` | the site blocks cloud requests (ssa.moh.gov.ge, moh.gov.ge); fetched through the owner's computer |
+| `not_checked` | not a file a publisher updates: archived web pages, web.archive.org and matsne copies, Geostat one-off PDF publications |
+
+A dataset is **new** when any file changed, **needs attention** when a file is not listed or unreachable, **waiting for
+the owner's computer** when only blocked-site files remain, and **quiet** otherwise. The report also lists Geostat
+calendar releases from the last 14 days for quiet datasets ("announced but not seen yet").
