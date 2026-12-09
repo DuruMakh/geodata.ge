@@ -104,6 +104,12 @@ describe("checkSources", () => {
     expect(requested.filter(u => u !== PAGE)).toEqual([]);
   });
 
+  test("an XML data file is compared, not mistaken for a web page", async () => {
+    const url = "https://www.treasury.ge/Content/charts/newChart.xml";
+    const { files } = await run([source("x", url)], { [url]: { body: '<?xml version="1.0"?><chart/>' } }, register({ dataset_id: "tax-breaks-refunds", discovery: "stable_url", category_pages: [] }));
+    expect(files[0].status).toBe("changed");
+  });
+
   test("a stable NBG URL with new bytes is changed", async () => {
     const url = "https://nbg.gov.ge/fm/stat/money-aggregates.xlsx";
     const { files } = await run([source("m", url)], { [url]: { body: NEW } }, register({ dataset_id: "money", discovery: "stable_url", category_pages: [] }));

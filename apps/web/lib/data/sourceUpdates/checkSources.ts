@@ -44,7 +44,7 @@ const hostOf = (url: string) => {
   }
 };
 const isGeostatMedia = (url: string) => /(^|\.)geostat\.ge$/.test(hostOf(url) ?? "") && geostatMediaId(url) !== null;
-const isHtml = (bytes: Uint8Array) => /^\s*</.test(new TextDecoder().decode(bytes.subarray(0, 64)));
+const isHtml = (bytes: Uint8Array) => /^\s*<(!doctype html|html)\b/i.test(new TextDecoder().decode(bytes.subarray(0, 64)));
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 /** Why a source is not checked at all, or null when it should be. */
