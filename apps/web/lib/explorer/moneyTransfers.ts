@@ -4,6 +4,7 @@ import type { Presentation } from "../i18n/types";
 import { publicLabel } from "../i18n/labels";
 import { message } from "../i18n/messages";
 import { distinctSeriesColors, INK, stableSeriesColor } from "./colors";
+import { endYearTop, remainderValue } from "./endYearTop";
 import { unitFor, type ValueUnit } from "./format";
 import { resolveRange, type ResolvedPeriodRange } from "./periodRange";
 import { moneyTransfersCoverage, OTHER_COUNTRIES_ID, type MoneyTransfersState } from "./moneyTransfersState";
@@ -36,8 +37,7 @@ export function buildMoneyTransfersModel(data: ClientMoneyTransfersData, state: 
   const value = (id: string, year: number) => cells.get(`${id}:${year}`)?.valueUsd ?? null;
   const label = (entity: MoneyTransferEntity) => publicLabel(presentation.locale, entity.id, entity.labelKa, presentation.englishLabels);
   const total = data.entities.find(entity => entity.id === MONEY_TRANSFER_TOTAL_ID)!;
-  const top = data.entities.filter(entity => entity.kind === "country" && value(entity.id, range.end) !== null)
-    .sort((a, b) => value(b.id, range.end)! - value(a.id, range.end)! || label(a).localeCompare(label(b), presentation.locale)).slice(0, TOP_COUNTRIES);
+  const top = endYearTop(data.entities.filter(entity => entity.kind === "country"), id => value(id, range.end), TOP_COUNTRIES, label, presentation.locale, () => true);
   const topIds = new Set(top.map(entity => entity.id));
   const folded = data.entities.filter(entity => entity.id !== MONEY_TRANSFER_TOTAL_ID && !topIds.has(entity.id));
   const colorById = distinctSeriesColors([total, ...top].map(entity => entity.id).concat(OTHER_COUNTRIES_ID), moneyTransferColor);
@@ -45,7 +45,7 @@ export function buildMoneyTransfersModel(data: ClientMoneyTransfersData, state: 
   series.push({ id: OTHER_COUNTRIES_ID, label: message(presentation.messages, "external.money.otherCountries"), color: colorById[OTHER_COUNTRIES_ID] });
   const ids = series.map(item => item.id), selectedIds = ids.filter(id => state.selectedIds.includes(id));
   // Other countries is the all-country total less the top 10, so the list always adds up to the total.
-  const otherValue = (year: number) => { const all = value(MONEY_TRANSFER_TOTAL_ID, year); return all === null ? null : all - top.reduce((sum, entity) => sum + (value(entity.id, year) ?? 0), 0); };
+  const otherValue = (year: number) => remainderValue(value(MONEY_TRANSFER_TOTAL_ID, year), top.map(entity => value(entity.id, year)));
   const valuesByEntity = Object.fromEntries(ids.map(id => [id, Object.fromEntries(years.map(year => [year, id === OTHER_COUNTRIES_ID ? otherValue(year) : value(id, year)]))]));
   const partialMonths: Record<string, Record<number, number>> = {};
   for (const fact of cells.values()) {
