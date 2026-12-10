@@ -50,11 +50,11 @@ jobs:
           exit 1
       - run: npm run lint
       - run: npm run typecheck
-      # tests/data/trade/tradeRecipe.test.ts rebuilds the trade research package, whose Python reads workbooks with openpyxl.
+      # The recipe tests rebuild research packages in Python: trade reads workbooks with openpyxl, housing reads .xls with xlrd.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install openpyxl==3.1.5
+      - run: pip install openpyxl==3.1.5 xlrd==2.0.2
       - run: npm test
       - run: npm run data:validate
       # Nothing in this job may write into the repository. `git status --porcelain`

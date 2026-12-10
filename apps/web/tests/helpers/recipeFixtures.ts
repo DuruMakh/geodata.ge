@@ -45,9 +45,9 @@ let pythonReady = false;
  */
 function requirePython() {
   if (pythonReady) return;
-  const result = spawnSync("python3", ["-I", "-c", "import sys\nassert sys.version_info >= (3, 12), sys.version\nimport openpyxl"], { encoding: "utf8" });
+  const result = spawnSync("python3", ["-I", "-c", "import sys\nassert sys.version_info >= (3, 12), sys.version\nimport openpyxl\nimport xlrd"], { encoding: "utf8" });
   if (result.status !== 0) {
-    throw new Error(`The recipe tests need python3 3.12 or later with openpyxl (pip install openpyxl==3.1.5): ${result.error?.message ?? `${result.stdout}${result.stderr}`}`);
+    throw new Error(`The recipe tests need python3 3.12 or later with openpyxl and xlrd (pip install openpyxl==3.1.5 xlrd==2.0.2): ${result.error?.message ?? `${result.stdout}${result.stderr}`}`);
   }
   pythonReady = true;
 }
