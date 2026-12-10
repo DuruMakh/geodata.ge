@@ -70,7 +70,7 @@ describe("original-source inventory", () => {
     expect(rows.every((row) => row.path.startsWith("docs/Raw Data/Transport/geostat-transport-annual/official/"))).toBe(true);
     expect(rows.map((row) => row.path)).toEqual(expect.arrayContaining([
       "docs/Raw Data/Transport/geostat-transport-annual/official/H-1-Passenger-transport-demand_ENG.XLSX",
-      "docs/Raw Data/Transport/geostat-transport-annual/official/Length-of-road-Eng-2024.xls",
+      "docs/Raw Data/Transport/geostat-transport-annual/official/0504EN030301_Length-of-road-Eng-2025.xlsx",
       "docs/Raw Data/Transport/geostat-transport-annual/official/geostat-category-565-2026-10-20.html",
     ]));
   });

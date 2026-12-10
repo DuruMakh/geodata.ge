@@ -180,7 +180,7 @@ const CORE_DATA: LlmsLine[][] = [
     { href: "/explorer/transport/vehicle-age", name: "Vehicle age", text: "by age, thousands, 2017–2025." },
     { href: "/explorer/transport/passengers", name: "Passengers", text: "passenger-km and passengers, 2000–2025." },
     { href: "/explorer/transport/freight", name: "Freight", text: "tonne-km and goods carried, 2000–2025." },
-    { href: "/explorer/transport/regions", name: "Transport by region", text: "registered vehicles by region, 2017–2025; road length, 2011–2024." },
+    { href: "/explorer/transport/regions", name: "Transport by region", text: "registered vehicles by region, 2017–2025; road length, 2011–2025." },
     { href: "/explorer/demography", name: "Demography", text: "" },
     { href: "/explorer/demography/population", name: "Population", text: "on 1 January: Georgia, 2004–2026; regions and municipalities, 2015–2026. Bulk file: [Population CSV](https://fiscal.ge/downloads/data/population.csv)." },
     { href: "/explorer/demography/migration", name: "Migration", text: "by sex and citizenship, 2012–2025." },

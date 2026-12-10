@@ -2,7 +2,7 @@
   "status": "passed",
   "retrieved_at": "2026-12-10",
   "scope": "Annual research only: the road vehicle fleet by type, fuel and age (H-3, H-4), passenger and freight transport demand by mode (H-1, H-2), passengers and freight carried by railway, metro, airports, Georgian airlines and sea ports, registered vehicles by region, type, fuel, owner and age, and road length by region; yearly values to 2025 only, no quarters or part-year values, no percentage rows",
-  "primary_observation_count": 4301,
+  "primary_observation_count": 4353,
   "observations_by_measure": {
     "fleet": 486,
     "freight_tonnes": 89,
@@ -10,7 +10,7 @@
     "passenger_km_per_person": 26,
     "passengers": 69,
     "registered": 2632,
-    "road_km": 728,
+    "road_km": 780,
     "tonne_km": 115
   },
   "observations_by_source": {
@@ -24,7 +24,7 @@
     "geostat_transport_rail_goods": 40,
     "geostat_transport_rail_passengers": 24,
     "geostat_transport_registered": 2632,
-    "geostat_transport_roads": 728,
+    "geostat_transport_roads": 780,
     "geostat_transport_sea_freight": 24,
     "geostat_transport_sea_passengers": 6
   },
@@ -43,7 +43,7 @@
         "modes": "0.2",
         "regional": "0.2"
       },
-      "totals_compared": 1103
+      "totals_compared": 1120
     },
     "recorded_differences_parts_minus_total": {
       "fleet.buses by fuel:2020": "0.2",
@@ -148,8 +148,8 @@
     },
     {
       "source_id": "geostat_transport_roads",
-      "sha256": "F1F1C1275ABD3D0DF35ED9CB36856540253828168653E814E7F9223BEC67FE51",
-      "bytes": 47616,
+      "sha256": "BFFFD630DDFF9329FF4BE987E5B81B13B289495AA9055469DC5D0E694F6597A8",
+      "bytes": 40636,
       "passed": true
     },
     {

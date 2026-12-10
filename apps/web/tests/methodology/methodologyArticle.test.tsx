@@ -293,7 +293,7 @@ describe("transport methodology", () => {
     for (const statement of statements) expect(markup).toContain(statement);
     // Geostat's railway, air and sea metadata are linked, not archived.
     for (const pdf of ["79116/0527_200526_EN.PDF", "79115/0526_200526_EN.PDF", "79117/0532_200526_EN.PDF"]) expect(markup).toContain(`https://www.geostat.ge/media/${pdf}`);
-    for (const file of ["h-1-passenger-transport-demand_eng.xlsx", "number-of-registered-vehicles.xlsx", "length-of-road-eng-2024.xls", "geostat-category-565-2026-10-20.html.txt"]) {
+    for (const file of ["h-1-passenger-transport-demand_eng.xlsx", "number-of-registered-vehicles.xlsx", "0504en030301_length-of-road-eng-2025.xlsx", "geostat-category-565-2026-10-20.html.txt"]) {
       expect(markup).toContain(`/downloads/methodology/transport/files/${file}`);
     }
   });
