@@ -73,19 +73,28 @@ re-run on. The `year` coverage column is left to each topic's recipe. Run the na
 
 `cd apps/web && npm run data:change-report -- --base <git ref> [--out <file>]` compares every
 `data/imports/*.csv` in the working tree with its version at `<ref>`, row by row rather than line by line. A row is
-identified by its non-figure columns; figures (`value`, `amount_gel`, `index_100` and the like) and publication status
-columns are compared. `last_reviewed_at` and cell locators are ignored. The report lists:
+identified by its series, period and dimension columns (`year`, `period`, `series_id`, `indicator_id`, `entity_id`,
+`geography_id`, `sex`, `measure` and the like; the list is `KEY_COLUMNS` in
+`apps/web/lib/data/sourceUpdates/changeReport.ts`, and a test checks that every import file has a unique identity
+under it). Every other column is compared, so a new source, vintage, basis, label or figure is a change of the same
+row. `last_reviewed_at` and cell locators are ignored. The report lists:
 
 - rows added, with the periods or years they add;
-- values revised, largest first; a revision over 10% or a sign change is marked ⚠;
-- rows or files removed, under **STOP**: the command then exits 1, and nothing is released until the cause is known.
+- figures revised, largest first; a revision over 10%, a sign change or a blank filled is marked ⚠;
+- other columns that changed (source, vintage, label, status), with how many rows and a few examples;
+- under **STOP**: rows removed (named), files removed, and files that cannot be compared because two rows share an
+  identity or the identifying columns changed. Nothing is released until the cause is known.
+
+It exits 0 when there is no stop, 1 on a stop, and 2 when the report could not be made (an unknown base, a broken
+CSV). It runs from any folder inside the repository; `--out` paths are relative to the current folder.
 
 ## The daily run
 
 A scheduled task wakes the "Data updates" thread every day at 10:20 Tbilisi. Its session:
 
-1. Starts its branch fresh from `main` (`git fetch origin main && git checkout -B <its branch> origin/main`). An update
-   already waiting on the owner is the exception: it continues that branch and adds to it.
+1. Brings its branch up to date: `git fetch origin main`, then merges `origin/main` into the branch (a merged update
+   is already in `main`, so this keeps only what has not gone out yet: an update waiting on the owner, or archive
+   bookkeeping from earlier runs). After a merged release the branch is restarted from `origin/main`.
 2. Runs `npm run data:check-sources -- --out /tmp/check` (about 10 minutes).
 3. Nothing changed: ends without a message.
 4. For each dataset with changed files whose register `handling` is `auto_prepare`, it:
@@ -93,9 +102,12 @@ A scheduled task wakes the "Data updates" thread every day at 10:20 Tbilisi. Its
    - updates that topic's `source-archives` rows (URL, size, SHA-256, retrieved date);
    - runs the register's `recipe` commands.
    For `notify_only` datasets it only notes "a new <report> is out" with the link.
-5. Runs `npm run data:change-report -- --base origin/main`. If it reports no change in what the site shows, the
-   archive bookkeeping stays on the branch as housekeeping and goes out with the next real update. There is no
-   message in that case. A STOP is reported to the owner as blocked.
+5. Runs `npm run data:change-report -- --base origin/main --out ../../data/reports/updates/<YYYY-MM-DD>.md` and commits
+   the report with the update (spec §5.4). If it reports no change in what the site shows, the archive bookkeeping is
+   committed on the branch as housekeeping (so the next run does not download the same files again) and goes out with
+   the next real update; the report is not kept and there is no message. Housekeeping is not pushed on its own, so
+   when the session's machine has been replaced it is lost and the same files are simply downloaded again. Exit 1 (STOP) is reported to the owner as
+   blocked; exit 2 is a failure of the run itself and is fixed before anything else.
 6. A recipe that fails because the publisher changed the file's layout is repaired in the same branch and the repair
    is described in the message; if it cannot be repaired, the dataset is reported as blocked.
 7. Runs the narrow tests for the touched topics, `npm run data:validate`, and a local build, then takes screenshots of
