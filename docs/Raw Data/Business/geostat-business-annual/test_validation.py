@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
@@ -331,6 +332,45 @@ class NextYearTests(unittest.TestCase):
             one_more_year.update_archive_rows(root, {relative.as_posix(): data})
             with self.assertRaises(ValueError):
                 load_copy(root).build()
+
+
+    def test_a_new_year_whose_regions_fall_short_of_georgia_stops_the_run_naming_the_year(self):
+        # The next edition will print regions that fall short of Georgia, as every year since 2006 has: the run stops and names
+        # the year, for a person to record its difference in KNOWN_DIFFERENCES (business-annual.md, How this updates).
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            one_more_year.extend_root(root)
+            new_year = load_copy(root).survey_last_years()['turnover']
+            relative = Path(prepare.PACKAGE) / 'official/0502EN0101_Turnover.xlsx'
+            with ZipFile(root / relative) as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+                sheet = next(path for name, path in one_more_year._sheets(archive) if name.casefold().startswith('by region'))
+            xml = entries[sheet].decode('utf-8')
+            row = next(m for m in one_more_year.ROW.finditer(xml) if f'<v>{new_year}</v>' in (m.group(2) or ''))
+            last_region = [c for c in one_more_year.CELL.finditer(row.group(2)) if one_more_year._number(c.group(1), c.group(2)) is not None][-1]
+            value = one_more_year._number(last_region.group(1), last_region.group(2))
+            short = last_region.group(0).replace(f'<v>{last_region.group(2).split("<v>")[1].split("</v>")[0]}</v>', f'<v>{value - 50}</v>')
+            entries[sheet] = (xml[:row.start()] + row.group(0).replace(last_region.group(0), short) + xml[row.end():]).encode('utf-8')
+            data = one_more_year._write(entries)
+            (root / relative).write_bytes(data)
+            one_more_year.update_archive_rows(root, {relative.as_posix(): data})
+            with self.assertRaisesRegex(ValueError, r'The turnover regions do not add up to the total in %d as recorded' % new_year):
+                load_copy(root).build()
+
+    def test_fixture_workbooks_are_the_same_bytes_whenever_they_are_written(self):
+        with ZipFile(prepare.ROOT / 'official/0502EN0101_Turnover.xlsx') as archive:
+            entries = {name: archive.read(name) for name in archive.namelist()}
+
+        def written(now):
+            with mock.patch('time.time', return_value=now):
+                return one_more_year._write(entries)
+        self.assertEqual(written(1_000_000_000), written(1_700_000_000))
+
+    def test_the_independent_reader_derives_its_altered_values_from_the_rows(self):
+        # A negative control that writes a fixed figure stops detecting anything the year Geostat prints that figure.
+        script = (prepare.ROOT / 'verify_independent.mjs').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r"'\d{4,}\.\d+'", script), [])
 
 
 if __name__ == '__main__':

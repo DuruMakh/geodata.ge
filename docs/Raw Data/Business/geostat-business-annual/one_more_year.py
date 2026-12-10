@@ -23,7 +23,7 @@ import re
 import sys
 from decimal import Decimal
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 sys.dont_write_bytecode = True
 
@@ -117,7 +117,9 @@ def _write(entries):
     out = io.BytesIO()
     with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
         for name, data in entries.items():
-            archive.writestr(name, data)
+            info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))  # a fixed date: the fixture is the same bytes on every run
+            info.compress_type = ZIP_DEFLATED
+            archive.writestr(info, data)
     return out.getvalue()
 
 

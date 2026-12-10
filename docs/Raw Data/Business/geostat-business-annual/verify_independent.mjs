@@ -251,8 +251,12 @@ const turnover = at('business.turnover.total', lastSurvey('turnover')), large = 
 const tbilisi = at('business.active.region_tbilisi', lastFirm), section = at('business.births.sector_g', 2018);
 const unknown = at('business.active.sector_unknown', lastFirm), sectionS = at('business.active.sector_s', lastFirm);
 const profit = at('business.profit.total', lastSurvey('profit')), loss = at('business.loss.total', lastSurvey('loss'));
+// The altered and unrounded figures are the chosen row's own, one unit of its last printed decimal up and with a trailing zero,
+// so the controls stay meaningful whatever figure the row holds.
+const { published_value: printed } = observations[turnover], places = (printed.split('.')[1] ?? '').length;
+const altered = (Number(printed) + 10 ** -places).toFixed(places);
 const negative = {
-  altered_value_detected: detects(edit(turnover, { value: '253725.6', published_value: '253725.6' })),
+  altered_value_detected: detects(edit(turnover, { value: altered, published_value: altered })),
   omitted_row_detected: detects(observations.slice(1)),
   shifted_year_detected: detects(edit(turnover, { year: String(lastSurvey('turnover') - 1) })),
   neighbouring_column_detected: detects(edit(large, { source_cell: observations[large].source_cell.replace(/^[A-Z]+/, 'E') })),
@@ -264,7 +268,7 @@ const negative = {
     source_cell: observations[loss].source_cell, value: observations[loss].value, published_value: observations[loss].published_value })),
   section_row_read_as_unknown_detected: detects(edit(unknown, {
     source_cell: observations[sectionS].source_cell, value: observations[sectionS].value, published_value: observations[sectionS].published_value })),
-  unrounded_published_value_detected: detects(edit(turnover, { published_value: '253725.50' })),
+  unrounded_published_value_detected: detects(edit(turnover, { published_value: `${printed}${places ? '' : '.'}0` })),
 };
 
 const report = {
