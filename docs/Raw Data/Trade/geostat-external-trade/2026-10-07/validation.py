@@ -90,6 +90,15 @@ def validate_derivations(derived: list[dict],rows: list[dict],identities: list[d
         if Decimal(row['value_usd'])!=wanted: raise ValueError('derived_inputs: formula or input order differs')
     if keys!=set(expected): raise ValueError('coverage: approved derivations omitted')
 
+def archive_age_note(failure: dict,sources: dict) -> str:
+    """For a discrepancy between files archived on different days: which files are older than those they are compared
+    with. An older file may be an earlier edition: the package-only files (no source-archives row) are archived by hand."""
+    dates={i:sources[i]['retrieved_at'][:10] for i in {ref[0] for ref in json.loads(failure['source_refs'])} if i in sources}
+    if len(set(dates.values()))<2: return ''
+    newest=max(dates.values()); latest=', '.join(sorted(sources[i]['local_file'] for i,d in dates.items() if d==newest))
+    older='; '.join(f"{sources[i]['local_file']} (archived {d}) is older than {latest} (archived {newest})" for i,d in sorted(dates.items()) if d<newest)
+    return f' [{older}: archive its current edition first; a file with no source-archives row is archived by hand (docs/data-methodology/trade-annual.md, How this updates)]'
+
 def validate_observations(rows: list[dict],inventory: dict,identities: list[dict]) -> dict:
     coverage=check_coverage(rows,inventory)
     validate_units(rows)
@@ -135,7 +144,8 @@ def validate_observations(rows: list[dict],inventory: dict,identities: list[dict
     failures=[r for r in checks if r['status']=='fail']
     found={tuple(r[f] for f in ('check','flow','year','item_id')):r for r in failures}
     if set(found)!=set(known_by_key):
-        new=[f'{k} differs by USD {found[k]["difference_usd"]}' for k in sorted(set(found)-set(known_by_key))]
+        sources={r['source_id']:r for r in json.loads((ROOT/'full-source-manifest.json').read_text(encoding='utf-8'))}
+        new=[f'{k} differs by USD {found[k]["difference_usd"]}{archive_age_note(found[k],sources)}' for k in sorted(set(found)-set(known_by_key))]
         gone=[str(k) for k in sorted(set(known_by_key)-set(found))]
         raise ValueError('source_arithmetic: unexpected failure or changed source issue inventory'+(f'; new unresolved discrepancies (not accepted, review them): {"; ".join(new)}' if new else '')+(f'; recorded discrepancies no longer failing: {"; ".join(gone)}' if gone else ''))
     for failure in failures:

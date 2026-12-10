@@ -702,5 +702,18 @@ class ChangedEditionTests(PackageTests):
             with self.assertRaisesRegex(ValueError,'source_fingerprint: geostat_trade_ftrade-1995-2026 is not the file its source-archives row describes'):
                 archive.load_verified_sources(package)
 
+    def test_a_new_discrepancy_names_files_archived_before_those_they_are_compared_with(self):
+        validation=self.module('validation')
+        sources={r['source_id']:dict(r) for r in json.loads((ROOT/'full-source-manifest.json').read_text(encoding='utf-8'))}
+        four,six='geostat_trade_export-product-by-4-digit-2015-2026','geostat_trade_export-product-by-6-digit-2020-2026'
+        failure=dict(check='hs6_to_hs4_parent',source_refs=json.dumps([[four,'2020-2026','C7'],[six,'2020-2026','C9'],[six,'2020-2026','C10']]))
+        # The HS4 file refreshed through its source-archives row, the HS6 file (archived by hand, with no row) left as it was.
+        sources[four]['retrieved_at'],sources[six]['retrieved_at']='2027-01-20','2026-12-10T08:54:23Z'
+        note=validation.archive_age_note(failure,sources)
+        self.assertIn(f"{sources[six]['local_file']} (archived 2026-12-10) is older than {sources[four]['local_file']} (archived 2027-01-20)",note)
+        self.assertIn('no source-archives row',note)
+        sources[four]['retrieved_at']='2026-12-10'
+        self.assertEqual(validation.archive_age_note(failure,sources),'')
+
 if __name__ == '__main__':
     unittest.main()
