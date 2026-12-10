@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
+import { CENSUS_STEP } from "../../lib/data/demography/series";
 import { partsOf, placeColor, placeLabel, type DemographyPlace } from "../../lib/explorer/demographyAreas";
 import { buildPopulationHighlights, buildPopulationModel, placeYears, populationBasisKey, populationPlaceCrawlQueries } from "../../lib/explorer/demographyPopulation";
 import { buildPopulationWorkbookExportModel } from "../../lib/explorer/demographyPopulationWorkbook";
@@ -106,6 +107,8 @@ export function PopulationPlaceExplorer({
     matchesLabelQuery(seriesQuery, [candidate.nameKa, candidate.nameEn, regionOf(candidate)?.nameKa ?? "", regionOf(candidate)?.nameEn ?? ""]);
   const visible = listed.filter((candidate) => candidate.id === place.id || matches(candidate));
   const hasSelection = state.selectedIds.length > 0;
+  const breakLabel = t("breakLabel");
+  const rebase = formatInUnit(Math.round(CENSUS_STEP.residual / 1000) * 1000, UNIT_PERSONS);
   const placeRow = model.rows.find((row) => row.itemId === place.id) ?? null;
   const chart = (
     <EditorialLineChart
@@ -117,6 +120,7 @@ export function PopulationPlaceExplorer({
       formatTooltipValue={(value) => formatInUnit(value, UNIT_PERSONS)}
       formatPeriod={(period, kind) =>
         kind === "axis" ? String(period) : `${period} · ${message(messages, populationBasisKey(period))}`}
+      breaks={[{ year: CENSUS_STEP.toYear, label: breakLabel }]}
     />
   );
   const shareAction = hasSelection && model.hasData ? (
@@ -160,6 +164,7 @@ export function PopulationPlaceExplorer({
               ) : (
                 <>
                 {state.chartMode === "table" ? <ExplorerTable
+                  // The census re-base sentence is the note right under the chart panel, not repeated here (U26-12).
                   caption={`${t("tableCaption")} · ${model.range.start}–${model.range.end}`}
                   rows={model.rows.filter((row) => row.itemId !== place.id)}
                   totalRow={placeRow}
@@ -172,6 +177,8 @@ export function PopulationPlaceExplorer({
                   share={false}
                   showChangeColumn={false}
                   rowLabelsLocalized
+                  breakYears={[CENSUS_STEP.toYear]}
+                  breakLabel={breakLabel}
                   shareValueForYear={() => null}
                 /> : null}
                 {state.chartMode === "line" ? chart : null}
@@ -184,11 +191,18 @@ export function PopulationPlaceExplorer({
                 unit={thousandsUnit(locale)}
                 formatValue={(value) => formatInUnit(value, UNIT_PERSONS)}
               />
-              <RangeStrip years={allYears} range={state.range} onChange={state.setRange} />
+              {/* The strip draws its own rule. */}
+              <RangeStrip years={allYears} range={state.range} marker={{ year: CENSUS_STEP.toYear, label: breakLabel }} onChange={state.setRange} />
             </section>
             <div className="mt-5 max-w-[640px]">
               <SourceNote testId="population-source-note" action={shareAction}>{sourceNote}</SourceNote>
             </div>
+            <p
+              data-testid="population-census-note"
+              className="mt-5 max-w-[740px] border-l-2 border-[var(--accent)] bg-[var(--tint)] px-4 py-3 text-[13px] leading-[1.65] text-[var(--body)]"
+            >
+              {t("censusNote", { count: rebase })}
+            </p>
             {children}
           </>
         }

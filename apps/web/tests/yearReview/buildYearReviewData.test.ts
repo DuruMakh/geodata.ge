@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { chooseActivePublicFacts } from "../../lib/data/activeFacts";
+import { buildBreakRegister } from "../../lib/data/demography/breaks";
 import { loadServedDemographyData } from "../../lib/data/demography/importDemography";
 import {
   loadServedExplorerData,
@@ -95,6 +96,17 @@ describe("buildYearReviewData", () => {
     expect(at(data.budget.years, data.budget.population, 2025)).toBe(georgia2025.value);
     const { gdpFacts } = await loadServedExplorerData();
     expect(at(data.budget.years, data.budget.gdp, 2025)).toBe(gdpFacts.find((fact) => fact.year === 2025)!.gdpCurrentPricesGel);
+  });
+
+  test("the population break is the register's census recalculation, where the served population changes basis", async () => {
+    const { data } = await loadYearReviewData("ka");
+    const census = buildBreakRegister().find((row) => row.appliesTo.includes("demography.population_total"))!;
+    expect(data.budget.populationBreak).toBe(Number(census.referenceDate.slice(0, 4)));
+    const { facts } = await loadServedDemographyData();
+    const basis = (year: number) =>
+      facts.find((fact) => fact.seriesId === "demography.population_total" && fact.geographyId === "country.georgia" && fact.year === year)!.estimateBasis;
+    expect(basis(data.budget.populationBreak!)).toBe("census_based");
+    expect(basis(data.budget.populationBreak! - 1)).not.toBe("census_based");
   });
 
   test("spending types exclude the total and running-cost subtotal", async () => {

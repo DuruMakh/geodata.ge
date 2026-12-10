@@ -26,6 +26,7 @@ const expectActive = async (page: Page, name: string) => {
   await expect(list).toHaveAttribute("aria-activedescendant", id!);
 };
 /** The pyramid's axis labels: the drawing's text nodes that are a bare percent. */
+const percentTicks = (page: Page) => page.getByTestId("age-sex-pyramid-figure").locator("svg text").filter({ hasText: /^\d+(\.\d+)?%$/ });
 
 test.describe("the Age and sex page", () => {
   test("renders its three parts in order, with 2026 chosen in a picker of 23 years and no comparison", async ({ page }) => {
@@ -51,8 +52,8 @@ test.describe("the Age and sex page", () => {
     await expect(year).toHaveAttribute("aria-expanded", "true");
     await expect(yearGrid.getByRole("option")).toHaveCount(23);
     await expect(yearGrid.getByRole("option", { selected: true })).toHaveText("2026");
-    await expect(yearGrid.getByRole("option", { name: "2025", exact: true })).toBeVisible();
-    await expect(page.getByTestId("age-sex-year-select-panel")).not.toContainText("*");
+    await expect(yearGrid.getByRole("option", { name: "2025 (Census re-base)" })).toBeVisible();
+    await expect(page.getByTestId("age-sex-year-select-panel")).toContainText("* 2025 — Census re-base");
     await page.keyboard.press("Escape");
     const compare = page.getByTestId("age-sex-compare-select");
     await expect(compare).toHaveText("None");
@@ -194,10 +195,11 @@ test.describe("the Age and sex page", () => {
     await expect(page.getByTestId("age-sex-year-select")).toBeFocused();
   });
 
-  test("a grid opened by mouse shows the ring after the arrows, and Escape closes it", async ({ page }) => {
+  test("a grid opened by mouse shows the ring after the arrows, and a click on its footer keeps Escape working", async ({ page }) => {
     await page.goto(`${NATIONAL}#year=2010`);
     await expectAppReady(page);
     const list = await openPicker(page, "age-sex-year-select");
+    await page.getByTestId("age-sex-year-select-panel").getByText("* 2025 — Census re-base").click();
     await expect(list).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expectActive(page, "2011");
@@ -244,7 +246,7 @@ test.describe("the Age and sex page", () => {
     await expect(page).not.toHaveURL(/cmp=/);
   });
 
-  test("comparing any two years draws the outline and keeps both measures", async ({ page }) => {
+  test("comparing within one census basis draws the outline; across the re-base it keeps shares and says why", async ({ page }) => {
     await page.goto(`${NATIONAL}#year=2010`);
     await expectAppReady(page);
     await pick(page, "age-sex-compare-select", "2004");
@@ -254,27 +256,30 @@ test.describe("the Age and sex page", () => {
     await expect(page.getByTestId("age-sex-measure-persons")).not.toHaveAttribute("aria-disabled", "true");
 
     await pick(page, "age-sex-year-select", "2026");
-    await expect(page.getByTestId("pyramid-outline-left")).toBeAttached();
-    await expect(page.getByTestId("age-sex-compare-note")).toHaveCount(0);
-    await expect(page.getByTestId("age-sex-measure-persons")).not.toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("age-sex-compare-note")).toContainText("2026 and 2004");
+    await expect(page.getByTestId("age-sex-measure-persons")).toHaveAttribute("aria-disabled", "true");
 
     await pick(page, "age-sex-compare-select", "None");
     await expect(page.getByTestId("pyramid-outline-left")).toHaveCount(0);
+    await expect(page.getByTestId("age-sex-compare-note")).toHaveCount(0);
+    await expect(page.getByTestId("age-sex-measure-persons")).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  test("a saved link in people opens in people for any two years", async ({ page }) => {
+  test("a saved link across the re-base opens on shares, not people", async ({ page }) => {
     await page.goto(`${NATIONAL}#year=2026&cmp=2004&measure=persons`);
     await expectAppReady(page);
-    await expect(page.getByTestId("age-sex-pyramid-panel")).toHaveAttribute("data-measure", "persons");
-    await expect(page.getByTestId("age-sex-measure-persons")).not.toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("age-sex-pyramid-panel")).toHaveAttribute("data-measure", "share");
+    await expect(page.getByTestId("age-sex-measure-persons")).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByTestId("age-sex-year-select")).toHaveText("2026");
     await expect(page.getByTestId("age-sex-compare-select")).toHaveText("2004");
+    expect(await percentTicks(page).count()).toBeGreaterThan(2);
+    await expect(page.getByTestId("age-sex-pyramid-figure").locator("svg text").filter({ hasText: /thousand/i })).toHaveCount(0);
   });
 
-  test("the heat map's 2025 column carries no break label", async ({ page }) => {
+  test("the heat map carries the re-base label", async ({ page }) => {
     await page.goto(NATIONAL);
     await expectAppReady(page);
-    await expect(page.getByTestId("age-sex-heatmap").getByRole("columnheader", { name: "2025", exact: true })).toBeVisible();
+    await expect(page.getByTestId("age-sex-heatmap").getByRole("columnheader", { name: /^2025.*Census re-base/ })).toBeVisible();
   });
 
   test("the regional glance has no links, no tab stops and no arrows, but still ranks and searches", async ({ page }) => {

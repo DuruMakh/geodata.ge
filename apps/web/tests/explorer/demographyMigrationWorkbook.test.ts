@@ -35,9 +35,9 @@ describe("migration workbook", () => {
     expect(labels[7]).toBe("group::Departures");
     expect(labels.at(-1)).toBe("total::Net migration");
     expect(model.readable.rows).toHaveLength(15);
-    expect(model.readable.rows[0]!.valuesByYear).toEqual({ 2022: 200_173, 2023: 163_032 });
-    expect(model.readable.rows[7]!.valuesByYear).toEqual({ 2022: 111_216, 2023: 108_215 });
-    expect(model.readable.rows.at(-1)!.valuesByYear).toEqual({ 2022: 88_957, 2023: 54_817 });
+    expect(model.readable.rows[0]!.valuesByYear).toEqual({ 2022: 179_778, 2023: 205_857 });
+    expect(model.readable.rows[7]!.valuesByYear).toEqual({ 2022: 125_269, 2023: 245_064 });
+    expect(model.readable.rows.at(-1)!.valuesByYear).toEqual({ 2022: 54_509, 2023: -39_207 });
     expect(model.readable.subtitle).toContain("Other countries");
     expect(model.analysis.headers).toEqual(["Year", "Direction", "Citizenship", "Sex", "Persons", "Status"]);
     expect(model.analysis.rows).toHaveLength(2 * 2 * 6);

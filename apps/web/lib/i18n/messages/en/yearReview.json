@@ -179,6 +179,7 @@
   "yearReview.nDebt": "Debt: Ministry of Finance debt bulletins and strategy. Stock at the end of {from}–{to}; repayments for {projFrom}–{projTo} cover only existing debt.",
   "yearReview.nMun": "Municipalities: {year} actuals; per-resident figures are Fiscal.ge’s.",
   "yearReview.nPop": "Per resident: Geostat population on 1 January ({y}: {v}).",
+  "yearReview.nPopBreak": "Per resident: Geostat population on 1 January ({y}: {v}). On 1 January {b} Geostat re-based the population to the census, so per-resident figures before and after that date are on different bases and are not compared.",
   "yearReview.nGdp": "GDP: Geostat, at current prices; {prelim} GDP is preliminary. GDP follows SNA 1993 up to 2009 and SNA 2008 from 2010.",
   "yearReview.nRound": "Every 100 GEL: exactly 100 cells in whole GEL, rounded so that they always add up to 100.",
   "yearReview.nNominal": "All amounts are in current prices, not adjusted for inflation.",

@@ -95,14 +95,13 @@ export const COVERAGE = {
   marriageUnitsFrom: 2009,
 } as const;
 
-/**
- * Lineage of the 1 January population: Geostat's 2018 retro-projection through 2014, then its census-based estimates,
- * which it revised for 2016–2024 after the 2024 census so that the series runs on without a step.
- */
+/** Lineage of the 1 January population: Geostat's 2018 retro-projection, the 2014-census estimates, then the 2024 census. */
 export const RETRO_PROJECTION_THROUGH = 2014;
+export const CENSUS_BASED_FROM = 2025;
 
 export function populationEstimateBasis(year: number): EstimateBasis {
-  return year <= RETRO_PROJECTION_THROUGH ? "retro_projection" : "census_based";
+  if (year <= RETRO_PROJECTION_THROUGH) return "retro_projection";
+  return year >= CENSUS_BASED_FROM ? "census_based" : "pre_census";
 }
 
 /** The served series by family: the split of the canonical files and the grouping of the coverage report. */
@@ -135,6 +134,9 @@ export const FAMILIES = {
     SERIES.meanMarriageDuration,
   ],
 } as const;
+
+/** The 2025 census recalculation of the 1 January population: the one balancing residual the archive may hold. */
+export const CENSUS_STEP = { fromYear: 2024, toYear: 2025, referenceDate: "2025-01-01", residual: 225_922 } as const;
 
 /** The 19 age rows of the age table, in the order Geostat prints them. */
 export const AGE_GROUPS = [

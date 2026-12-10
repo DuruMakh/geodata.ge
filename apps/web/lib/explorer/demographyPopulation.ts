@@ -1,4 +1,4 @@
-import { SERIES, populationEstimateBasis } from "../data/demography/series";
+import { CENSUS_STEP, SERIES, populationEstimateBasis } from "../data/demography/series";
 import type { Locale } from "../i18n/types";
 import type { ClientDemographyObservation } from "../servedRows";
 import {
@@ -105,7 +105,25 @@ export function populationPlaceCrawlQueries(facts: readonly ClientDemographyObse
 
 /** The message key for the plain-language lineage of a 1 January population (foundation section 5, R6). */
 export function populationBasisKey(year: number) {
-  return populationEstimateBasis(year) === "retro_projection" ? "demography.basisRetro" : "demography.basisCensus";
+  const basis = populationEstimateBasis(year);
+  if (basis === "retro_projection") return "demography.basisRetro";
+  return basis === "census_based" ? "demography.basisCensus" : "demography.basisPre";
+}
+
+/**
+ * One series over the range for a sparkline, with a null where the census re-base falls between two of
+ * its years so the line is drawn in two segments (foundation section 5, R1).
+ */
+export function sparkValues(
+  years: readonly number[],
+  valueAt: (year: number) => number | null,
+): Array<number | null> {
+  const values: Array<number | null> = [];
+  for (const year of years) {
+    if (year === CENSUS_STEP.toYear && years.includes(CENSUS_STEP.fromYear)) values.push(null);
+    values.push(valueAt(year));
+  }
+  return values;
 }
 
 export type Figure = { place: DemographyPlace; value: number; trend: Array<number | null> };
@@ -176,7 +194,10 @@ function rankOf(group: readonly DemographyPlace[], id: string, valueOf: (id: str
 const fraction = (part: number | null, whole: number | null) =>
   part === null || whole === null || whole === 0 ? null : part / whole;
 
-/** The highlights describe one place, for the end year of the range. Nothing here is a change over time (foundation section 5, R4). */
+/**
+ * The highlights describe one place, for the end year of the range. Nothing here is a change over time,
+ * so nothing spans the census re-base (foundation section 5, R4).
+ */
 export function buildPopulationHighlights(
   model: PopulationModel,
   facts: readonly ClientDemographyObservation[],
@@ -196,8 +217,8 @@ export function buildPopulationHighlights(
   const densityAt = (id: string, atYear: number) => densityByCell.get(`${id}:${atYear}`) ?? null;
   const personsOf = (id: string) => valueAt(id, year);
   const densityOf = (id: string) => densityAt(id, year);
-  const trendOf = (id: string) => years.map((atYear) => valueAt(id, atYear));
-  const densityTrendOf = (id: string) => years.map((atYear) => densityAt(id, atYear));
+  const trendOf = (id: string) => sparkValues(years, (atYear) => valueAt(id, atYear));
+  const densityTrendOf = (id: string) => sparkValues(years, (atYear) => densityAt(id, atYear));
   const regions = places.filter((candidate) => candidate.level === "region");
   const municipalities = places.filter(
     (candidate) => candidate.level === "municipality" || candidate.id === TBILISI_PLACE_ID,

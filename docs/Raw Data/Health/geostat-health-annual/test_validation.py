@@ -126,11 +126,12 @@ class HealthPackageTests(unittest.TestCase):
 
     def test_display_rounding(self):
         rate = find(self.rows, 'health.death_rate.total', 2025)
-        self.assertEqual((rate['value'], rate['published_value'], rate['unit'], rate['source_number_format']), ('11.3', '11.3', 'per_1000_population', '#,##0.0'))
+        self.assertTrue(rate['value'].startswith('11.2605794'))
+        self.assertEqual((rate['published_value'], rate['unit'], rate['source_number_format']), ('11.3', 'per_1000_population', '#,##0.0'))
         self.assertEqual(find(self.rows, 'health.illness.respiratory', 2025)['published_value'], '500.359')
         self.assertEqual(find(self.rows, 'health.illness.respiratory', 2025)['value'], '500.35899999999998')  # the exact stored token
-        self.assertEqual(find(self.rows, 'health.death_rate.total', 2024, 'region.tbilisi')['value'], '9.5')  # December 2026 re-upload
-        self.assertEqual(find(self.rows, 'health.death_rate.total', 2024, 'region.tbilisi')['published_value'], '9.5')
+        self.assertEqual(find(self.rows, 'health.death_rate.total', 2024, 'region.tbilisi')['value'], '9.8000000000000007')
+        self.assertEqual(find(self.rows, 'health.death_rate.total', 2024, 'region.tbilisi')['published_value'], '9.8')
         self.assertEqual(find(self.rows, 'health.illness.infectious', 2002)['published_value'], '44.2')
         self.assertEqual(prepare.display('per_1000_population', '10.45', '#,##0.0'), '10.5')  # half up
         self.assertEqual(prepare.display('persons', '2.5', '#\\ ##0'), '3')

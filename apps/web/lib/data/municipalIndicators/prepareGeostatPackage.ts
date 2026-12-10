@@ -181,38 +181,23 @@ const MANIFEST_HEADERS = [
   "normalized_year_max",
   "notes",
 ] as const;
-// The population file is also Population's (demography) archived original: its address, date, size and fingerprint are
-// the ones that archive row records, so loading Geostat's re-upload of it needs no edit here.
-function archivedPopulationFile(): Pick<CsvRow, "retrieved_file_url" | "retrieved_at" | "sha256" | "bytes"> {
-  const archive = path.resolve(process.cwd(), "../../data/methodology/source-archives/demography.csv");
-  const row = parseCsv(readFileSync(archive, "utf8")).find(
-    (candidate) =>
-      candidate.repository_source_path ===
-      "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/01-population-by-self-governed-unit.xlsx",
-  );
-  if (!row) throw new Error("The population file has no archive row in data/methodology/source-archives/demography.csv");
-  return {
-    retrieved_file_url: row.official_url_or_archive_url,
-    retrieved_at: row.retrieved_at,
-    sha256: row.sha256.toUpperCase(),
-    bytes: row.byte_size,
-  };
-}
-
-const approvedSourceManifest = (): CsvRow[] => [
+const APPROVED_SOURCE_MANIFEST: CsvRow[] = [
   {
     source_id: POPULATION_SOURCE_ID,
     dataset_title: "Population as of 1 January by regions and self-governed units",
     publisher: "National Statistics Office of Georgia (Geostat)",
     role: "municipal population",
     source_page_url: "https://www.geostat.ge/en/modules/categories/41/population",
-    ...archivedPopulationFile(),
+    retrieved_file_url: "https://www.geostat.ge/media/78356/01-population-by-self-governed-unit.xlsx",
+    retrieved_at: REVIEW_DATE,
     local_file: "official/01-population-by-self-governed-unit.xlsx",
+    sha256: "8BD7A1B56E756E8D6BC92192095795B204B23FD18274AAFF39B78C0B0A487A57",
+    bytes: "34994",
     source_year_min: "1994",
     source_year_max: "2026",
     normalized_year_min: "2015",
     normalized_year_max: "2025",
-    notes: "Values from 2015 follow Geostat's recalculation after the 2024 census; normalized output includes the 64 canonical municipalities and preserves official values without estimates.",
+    notes: "2025 values were recalculated from the 2024 census; normalized output includes the 64 canonical municipalities and preserves official values without estimates.",
   },
   {
     source_id: GDP_SOURCE_ID,
@@ -299,9 +284,8 @@ function assertExactHeaders(
 }
 
 export function validateSourceManifestRows(rows: CsvRow[]) {
-  const approvedRows = approvedSourceManifest();
-  if (rows.length !== approvedRows.length) {
-    throw new Error(`Expected ${approvedRows.length} source-manifest rows`);
+  if (rows.length !== APPROVED_SOURCE_MANIFEST.length) {
+    throw new Error(`Expected ${APPROVED_SOURCE_MANIFEST.length} source-manifest rows`);
   }
 
   const seenIds = new Set<string>();
@@ -349,7 +333,7 @@ export function validateSourceManifestRows(rows: CsvRow[]) {
       throw new Error(`Invalid source-manifest year range for ${row.source_id}`);
     }
 
-    const approved = approvedRows.find(
+    const approved = APPROVED_SOURCE_MANIFEST.find(
       (candidate) => candidate.source_id === row.source_id,
     );
     if (!approved) throw new Error(`Unapproved source-manifest ID: ${row.source_id}`);

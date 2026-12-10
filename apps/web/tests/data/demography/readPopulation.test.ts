@@ -47,8 +47,8 @@ describe("population on 1 January", () => {
       lastReviewedAt: reviewDateToday(),
     });
     expect(at(population, GEORGIA, 2014)).toMatchObject({ value: "3716911", estimateBasis: "retro_projection" });
-    expect(at(population, GEORGIA, 2015)).toMatchObject({ value: "3721916", estimateBasis: "census_based" });
-    expect(at(population, GEORGIA, 2024)).toMatchObject({ value: "3894916", estimateBasis: "census_based" });
+    expect(at(population, GEORGIA, 2015)).toMatchObject({ value: "3721916", estimateBasis: "pre_census" });
+    expect(at(population, GEORGIA, 2024)).toMatchObject({ value: "3694608", estimateBasis: "pre_census" });
     expect(at(population, GEORGIA, 2025)).toMatchObject({ value: "3930428", estimateBasis: "census_based", sourceLocator: "1!AG5 [2025-01-01]" });
     expect(at(population, GEORGIA, 2026)).toMatchObject({ value: "3941103", estimateBasis: "census_based" });
   });
@@ -169,7 +169,7 @@ describe("age structure", () => {
     const expected: Record<number, [number, number, number]> = {
       2004: [774_246, 2_609_421, 554_049],
       2014: [685_299, 2_504_647, 526_965],
-      2024: [789_323, 2_443_677, 661_916],
+      2024: [721_620, 2_376_293, 596_695],
       2025: [773_322, 2_466_699, 690_407],
     };
 
@@ -191,7 +191,7 @@ describe("age structure", () => {
   test("flags the lineage of each year", () => {
     const basis = (year: number) => structure.find((row) => row.year === year)!.estimateBasis;
 
-    expect([basis(2014), basis(2015), basis(2024), basis(2025)]).toEqual(["retro_projection", "census_based", "census_based", "census_based"]);
+    expect([basis(2014), basis(2015), basis(2024), basis(2025)]).toEqual(["retro_projection", "pre_census", "pre_census", "census_based"]);
   });
 
   test("stops when the sex columns or the age rows move", () => {

@@ -1,4 +1,4 @@
-import { AGE_GROUPS, CENSUS_AGE_GROUPS, SERIES } from "../data/demography/series";
+import { AGE_GROUPS, CENSUS_AGE_GROUPS, CENSUS_STEP, SERIES } from "../data/demography/series";
 import type { ServedDemographyObservation } from "../data/demography/types";
 import type { ClientAgeFact } from "../servedRows";
 import { projectAgeObservation } from "./clientData";
@@ -150,6 +150,16 @@ export type AgeSexState = {
   compare: number | null;
   measure: AgeMeasure;
 };
+
+/** True when exactly one of the two years is on the census side of the 2025 re-base. */
+export function crossesBreak(a: number, b: number): boolean {
+  return a >= CENSUS_STEP.toYear !== b >= CENSUS_STEP.toYear;
+}
+
+/** Counts are not comparable across the re-base, so a comparison across it always shows shares. */
+export function effectiveMeasure(state: AgeSexState): AgeMeasure {
+  return state.compare !== null && crossesBreak(state.year, state.compare) ? "share" : state.measure;
+}
 
 function pick<T extends string>(allowed: readonly T[], value: string | null, fallback: T): T {
   return value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;

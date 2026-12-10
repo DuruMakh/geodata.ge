@@ -5,57 +5,57 @@
       "sourceId": "source.geostat_municipal_population",
       "role": "canonical_input",
       "localFile": "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/01-population-by-self-governed-unit.xlsx",
-      "sha256": "6987eede051a0a3b28ec7dc69890c2b1eb0a6759018c8152262c335b38947e26",
-      "bytes": 34538
+      "sha256": "8bd7a1b56e756e8d6bc92192095795b204b23fd18274aaff39b78c0b0a487a57",
+      "bytes": 34994
     },
     {
       "sourceId": "source.geostat_demography_population_age_sex",
       "role": "canonical_input",
       "localFile": "official/02-population-by-age-groups-and-sex.xlsx",
-      "sha256": "ba871983d77d2f6bd5cec8240856e4c71f89d8efe5afea8f096081315ee2ce47",
-      "bytes": 29856
+      "sha256": "24090597005b62bcba6ec966a4cbf6726e97f1c8fb03245404f8edf94a5770f1",
+      "bytes": 30302
     },
     {
       "sourceId": "source.geostat_demography_population_single_age",
       "role": "archived_not_served",
       "localFile": "official/02-1-population-by-age-and-sex.xlsx",
-      "sha256": "68da52cc5423cc4d1814b557dc7a605db05dbadad14a1f2569db730f6edcab32",
-      "bytes": 32857
+      "sha256": "bfdd598e88337464e56f6063fa34dd4e7b20c8912053106648a3d42eb06cd015",
+      "bytes": 33012
     },
     {
       "sourceId": "source.geostat_demography_density",
       "role": "canonical_input",
       "localFile": "official/03-density-by-regions.xlsx",
-      "sha256": "ed7bcff7d849f9ca4db7817f1307759c1b3dbdc70665de2262a95db65482ffed",
-      "bytes": 13600
+      "sha256": "77d29d84cb7530f4fb6294f17a768e220f02636d77debfc438509b5c17ac28b8",
+      "bytes": 13917
     },
     {
       "sourceId": "source.geostat_demography_population_mid_year",
       "role": "canonical_input",
       "localFile": "official/04-mid-year-population-by-self-governed-units.xlsx",
-      "sha256": "86560774aa49637d73feae9e3dd06f5e8e10181eeef4a1d7261de24ff30ea670",
-      "bytes": 35334
+      "sha256": "1b443df324a99d7036bbff3dffbc9a8a0ae4ef0c3e0f2ccace45626e440458d6",
+      "bytes": 35244
     },
     {
       "sourceId": "source.geostat_demography_median_age",
       "role": "validation_only",
       "localFile": "official/06-median-age-by-sex.xlsx",
-      "sha256": "dc9c52bb2a77f741e706ed36ea25ec7ecf0a4d16a645f8c8e71c3e1aaa2aa5a9",
-      "bytes": 10919
+      "sha256": "544d92189c9d853f5fe5b403bcaff04cb3f8e96b30739a783e706965d0d34571",
+      "bytes": 10942
     },
     {
       "sourceId": "source.geostat_demography_share_65_plus",
       "role": "validation_only",
       "localFile": "official/07-percentage-of-population-at-aged-65-and-over-by-sex.xlsx",
-      "sha256": "34946a3390636d3aa05db6158f9433414b2f7aac339aa0037cbc870a06b095bb",
-      "bytes": 10962
+      "sha256": "b0c48daf2f71f6cff246fa4a2fe8aa57c719db11c08f9d1911ae6ee85048541d",
+      "bytes": 11009
     },
     {
       "sourceId": "source.geostat_demography_age_dependency",
       "role": "validation_only",
       "localFile": "official/08-age-dependency-ratios.xlsx",
-      "sha256": "2445659c7654eb81d20484627de9198b2431d5a7d62aab08e06ea26956aba532",
-      "bytes": 12428
+      "sha256": "d5a8896e6882a379c5d9f5a80b853360e111bc09b0802f49f26fde2ebf3df24a",
+      "bytes": 12602
     },
     {
       "sourceId": "source.geostat_demography_births",
@@ -68,15 +68,15 @@
       "sourceId": "source.geostat_demography_crude_birth_rate",
       "role": "canonical_input",
       "localFile": "official/15-crude-birth-rate.xlsx",
-      "sha256": "c8db1854c0c706e8a4f4734a0ca1569f828a532df485c5e6d2d62159ce2d6ae0",
-      "bytes": 10484
+      "sha256": "9a22452c6363f3b55f43487811fbf9169e6d94b01432a0f8ad393f39d63c55db",
+      "bytes": 10365
     },
     {
       "sourceId": "source.geostat_demography_fertility",
       "role": "canonical_input",
       "localFile": "official/16-age-specific-fertility-rates-and-total-fertility-rate.xlsx",
-      "sha256": "9c1711349936ddd6f3ff127e14dfc6050864d481e7267dca1e1b177bc6ea8f50",
-      "bytes": 12284
+      "sha256": "86bf7dc84062e4356cd62626dcda9bbf0e9bb56a74e063e08b1dfa04413a75aa",
+      "bytes": 12201
     },
     {
       "sourceId": "source.geostat_demography_deaths",
@@ -96,8 +96,8 @@
       "sourceId": "source.geostat_demography_crude_death_rate",
       "role": "canonical_input",
       "localFile": "official/24-crude-death-rate.xlsx",
-      "sha256": "76c649d40c8f66fa4cad87c92c7e2217402bfbb4f80293b8801c62b2bb179bb6",
-      "bytes": 10450
+      "sha256": "76c2f5d4a152d7e0241c0a7582efbc59c7b2a12d41243fee1a5fed9e3cfce07e",
+      "bytes": 10249
     },
     {
       "sourceId": "source.geostat_demography_infant_mortality",
@@ -110,15 +110,15 @@
       "sourceId": "source.geostat_demography_life_tables",
       "role": "validation_only",
       "localFile": "official/27-life-tables.xlsx",
-      "sha256": "de3383badcec9298308cf52d5fa1ae26bef1b560984a14d98f12d3cc24b22927",
-      "bytes": 209379
+      "sha256": "023040e8160ab3c1a488ccdc0bf13dbe0e07a361cacfb310ec477f66dc245bef",
+      "bytes": 209318
     },
     {
       "sourceId": "source.geostat_demography_life_expectancy",
       "role": "canonical_input",
       "localFile": "official/28-life-expectancy-at-births-by-sex.xlsx",
-      "sha256": "14e627296e2bea10e93299bd1f02dac4a3245c8a78d172781489275c34c040a2",
-      "bytes": 11512
+      "sha256": "fc679c041fe6190848056081977afa8d0e17db103667176a5c02e918d70fb6d6",
+      "bytes": 11040
     },
     {
       "sourceId": "source.geostat_demography_natural_increase",
@@ -131,29 +131,29 @@
       "sourceId": "source.geostat_demography_natural_increase_rate",
       "role": "validation_only",
       "localFile": "official/30-natural-increase-rate.xlsx",
-      "sha256": "4df1f6ef05c1236ffcb0f9addfbc407be6569677011d604bba6dbbfd671a90f1",
-      "bytes": 10617
+      "sha256": "fad8ef27b29077a3f3f8b5cb399ff58d1b7dfb452e595539dc7dbe58511f95ad",
+      "bytes": 10393
     },
     {
       "sourceId": "source.geostat_demography_net_migration",
       "role": "canonical_input",
       "localFile": "official/31-net-migration.xlsx",
-      "sha256": "730c66aa3b33b430851b3b01c3763029e0371f30911cb30c10051e5caa8ea7f9",
-      "bytes": 11590
+      "sha256": "05aedd93e72ba63ab12b13feec8c46d6ce8870dadef3ece94fc7b87f65fa2196",
+      "bytes": 11440
     },
     {
       "sourceId": "source.geostat_demography_migration_age_sex",
       "role": "validation_only",
       "localFile": "official/32-number-of-immigrants-and-emigrants-by-age-and-sex.xlsx",
-      "sha256": "c4bd0b3cbbefd40fda2fc92e2917a57071c5a61e518d3fd1a7af7f90df3fcb24",
-      "bytes": 48277
+      "sha256": "222a1cf5430db5d44253282e34be1fdcad8d3afec43c355bf04c98ba7ab21cb1",
+      "bytes": 48483
     },
     {
       "sourceId": "source.geostat_demography_migration_citizenship",
       "role": "canonical_input",
       "localFile": "official/33-number-of-immigrants-and-emigrants-by-sex-and-citizenship.xlsx",
-      "sha256": "8d50172e140b562542b30c28dc00143f5d048a08f05a5e92ec772fe4152df632",
-      "bytes": 26060
+      "sha256": "6b7fc1d8714e3acacaa5167b8e7c424a3ddb2a13f9c60a95cbd700cd83bb20a0",
+      "bytes": 25694
     },
     {
       "sourceId": "source.geostat_demography_metadata_population",
@@ -236,22 +236,22 @@
       "sourceId": "source.geostat_demography_crude_marriage_rate",
       "role": "validation_only",
       "localFile": "official/39-Crude-marriage-rate.xlsx",
-      "sha256": "b446668bfff61f532ecafa5db4487f25f4c3ef7cb5409e814ea62dd0d9e3c7b3",
-      "bytes": 10373
+      "sha256": "8b5782eb07b961cfa5e85665a17ca59a57f473fc30ebe858e32a0b8274a411e3",
+      "bytes": 10355
     },
     {
       "sourceId": "source.geostat_demography_crude_marriage_rate_regions",
       "role": "validation_only",
       "localFile": "official/39-1-Crude-marriage-rate-by-regions.xlsx",
-      "sha256": "e9a239ab9937225b67c971bb536458a37618727a484bc427673647e0f330fc7c",
-      "bytes": 12538
+      "sha256": "45e96437d9f4398b22afeff88e97049532d4b96d6f551f9573ead4f69f796167",
+      "bytes": 12697
     },
     {
       "sourceId": "source.geostat_demography_mean_age_spouses",
       "role": "canonical_input",
       "localFile": "official/40-Mean-age-of-spouses.xlsx",
-      "sha256": "bfb10b773b1bb46fde8144462c5d57ef336b430e16c66559e23d496ec49a8d5b",
-      "bytes": 11737
+      "sha256": "9197bcc024a78fcea5569ecee765f07ed1604831403f21e007c962d7464b2d38",
+      "bytes": 11918
     },
     {
       "sourceId": "source.geostat_demography_divorces",
@@ -292,15 +292,15 @@
       "sourceId": "source.geostat_demography_crude_divorce_rate",
       "role": "validation_only",
       "localFile": "official/46-Crude-divorce-rate.xlsx",
-      "sha256": "6f0f2ddfd15fbebcc1ae9e276f87d941240e3494c95cce2441da18ac73fe731e",
-      "bytes": 10300
+      "sha256": "40d894d66839bea302cf79e66d7a61560eee9b4b1a85f3591c001c4540cf0800",
+      "bytes": 10160
     },
     {
       "sourceId": "source.geostat_demography_crude_divorce_rate_regions",
       "role": "validation_only",
       "localFile": "official/46-1-Crude-divorce-rate-by-regions.xlsx",
-      "sha256": "67db87f919cf4b5d7595c90df028dfe9f7e3acefa0bbe9337dbeeb86d8113b59",
-      "bytes": 12409
+      "sha256": "6f0f6115061b85513d5c62bb6c752afa9aeb681b3ebb0f371019d32916ca1987",
+      "bytes": 12348
     },
     {
       "sourceId": "source.geostat_demography_marriage_duration",
@@ -615,6 +615,10 @@
   "balancing": {
     "fromYear": 1994,
     "toYear": 2025,
+    "censusStep": {
+      "fromYear": 2024,
+      "residual": 225922
+    },
     "residuals": [
       {
         "fromYear": 1994,
@@ -738,7 +742,7 @@
       },
       {
         "fromYear": 2024,
-        "residual": 0
+        "residual": 225922
       },
       {
         "fromYear": 2025,
@@ -769,23 +773,23 @@
       "check": "crude_birth_rate",
       "firstYear": 2014,
       "lastYear": 2025,
-      "maxDeviation": 0.032003,
-      "at": "2022",
+      "maxDeviation": 0.027641,
+      "at": "2024",
       "bound": 0.05
     },
     {
       "check": "crude_death_rate",
       "firstYear": 2014,
       "lastYear": 2025,
-      "maxDeviation": 0.04845,
-      "at": "2023",
+      "maxDeviation": 0.046778,
+      "at": "2021",
       "bound": 0.05
     },
     {
       "check": "natural_increase_rate",
       "firstYear": 2014,
       "lastYear": 2025,
-      "maxDeviation": 0.049374,
+      "maxDeviation": 0.044536,
       "at": "2016",
       "bound": 0.05
     },
@@ -810,15 +814,15 @@
       "firstYear": 2014,
       "lastYear": 2025,
       "maxDeviation": 0.005,
-      "at": "2024",
+      "at": "2015",
       "bound": 0.005
     },
     {
       "check": "share_65_plus",
       "firstYear": 2004,
       "lastYear": 2026,
-      "maxDeviation": 0.049555,
-      "at": "2023 both sexes",
+      "maxDeviation": 0.049572,
+      "at": "2024 both sexes",
       "bound": 0.05
     },
     {
@@ -841,8 +845,8 @@
       "check": "old_age_dependency_ratio",
       "firstYear": 2004,
       "lastYear": 2026,
-      "maxDeviation": 0.049617,
-      "at": "2018 both sexes",
+      "maxDeviation": 0.049607,
+      "at": "2026 both sexes",
       "bound": 0.05
     },
     {
@@ -857,8 +861,8 @@
       "check": "population_density",
       "firstYear": 2014,
       "lastYear": 2026,
-      "maxDeviation": 0.05,
-      "at": "region.racha_lechkhumi_kvemo_svaneti 2018",
+      "maxDeviation": 0.049911,
+      "at": "region.mtskheta_mtianeti 2025",
       "bound": 0.05
     },
     {
@@ -866,23 +870,23 @@
       "firstYear": 2014,
       "lastYear": 2025,
       "maxDeviation": 0.005,
-      "at": "2024",
+      "at": "2015",
       "bound": 0.005
     },
     {
       "check": "crude_marriage_rate",
       "firstYear": 1994,
       "lastYear": 2025,
-      "maxDeviation": 0.05,
-      "at": "2018 region.kakheti",
+      "maxDeviation": 0.049886,
+      "at": "2011 region.kakheti",
       "bound": 0.05
     },
     {
       "check": "crude_divorce_rate",
       "firstYear": 1994,
       "lastYear": 2025,
-      "maxDeviation": 0.049648,
-      "at": "2024 region.samegrelo_zemo_svaneti",
+      "maxDeviation": 0.049953,
+      "at": "2023 region.tbilisi",
       "bound": 0.05
     }
   ]

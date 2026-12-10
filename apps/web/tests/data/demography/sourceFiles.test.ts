@@ -32,8 +32,8 @@ describe("demography source package", () => {
     const sources = await loadDemographySources(repositoryRoot);
     const { row, bytes } = sources.get("source.geostat_demography_density");
 
-    expect(row).toMatchObject({ role: "canonical_input", family: "E density", localFile: "official/03-density-by-regions.xlsx", bytes: 13_600, servedYearMin: 2014, servedYearMax: 2026, unit: "persons_per_km2" });
-    expect(bytes.length).toBe(13_600);
+    expect(row).toMatchObject({ role: "canonical_input", family: "E density", localFile: "official/03-density-by-regions.xlsx", bytes: 13_917, servedYearMin: 2014, servedYearMax: 2026, unit: "persons_per_km2" });
+    expect(bytes.length).toBe(13_917);
   });
 
   test("archives the 2024 census age table under a short name and serves only the census date", async () => {
@@ -83,8 +83,8 @@ describe("demography source package", () => {
   test("reuses the municipal table 01 capture byte for byte", async () => {
     const table01 = (await loadDemographySources(repositoryRoot)).get("source.geostat_municipal_population");
 
-    expect(table01.row.sha256).toBe("6987eede051a0a3b28ec7dc69890c2b1eb0a6759018c8152262c335b38947e26");
-    expect(table01.bytes.length).toBe(34_538);
+    expect(table01.row.sha256).toBe("8bd7a1b56e756e8d6bc92192095795b204b23fd18274aaff39b78c0b0a487a57");
+    expect(table01.bytes.length).toBe(34_994);
     expect(table01.row.localFile).toBe(
       "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/01-population-by-self-governed-unit.xlsx",
     );

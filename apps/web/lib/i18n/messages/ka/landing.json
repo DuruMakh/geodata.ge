@@ -178,7 +178,7 @@
   "landing.ageing.highest": "ყველაზე მაღალი",
   "landing.ageing.lowest": "ყველაზე დაბალი",
   "landing.ageing.pyramid.title": "მოსახლეობა ასაკისა და სქესის მიხედვით, % · {year} წლის 1 იანვარი",
-  "landing.ageing.pyramid.base": "{year} წლის სტრუქტურა",
+  "landing.ageing.pyramid.base": "{year} წლის სტრუქტურა (აღწერით გადათვლამდე)",
   "landing.ageing.pyramid.bothSexes": "ორივე სქესი",
   "landing.ageing.pyramid.then": "{year}-ში",
   "landing.ageing.pyramid.oldShare": "65 წლისა და უფროსი ასაკის წილი",

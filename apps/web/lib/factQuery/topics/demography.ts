@@ -10,7 +10,7 @@
 // pyramid's 0-4, the net migration of men and of women) are served as Fiscal.ge derivations. Build-time only: runtime code
 // never imports it (tests/factQuery/purity.test.ts).
 import { loadServedDemographyData } from "../../data/demography/importDemography";
-import { CENSUS_YEAR, SERIES } from "../../data/demography/series";
+import { CENSUS_STEP, SERIES } from "../../data/demography/series";
 import type { ServedDemographyObservation } from "../../data/demography/types";
 import { AGE_SEX_GROUPS, ageGroupLabel, ageSexCrawlStates, annualAgeFacts, censusAgeFactsForPlace, censusCrawlSettlements } from "../../explorer/demographyAgeSex";
 import { GEORGIA_PLACE_ID, placeIdForMunicipalityCode, type DemographyPlace } from "../../explorer/demographyAreas";
@@ -23,9 +23,10 @@ import { vitalFactsForPlace } from "../../explorer/demographyVital";
 import { loadPopulationBasics } from "../../explorer/populationBasics.server";
 import { message } from "../../i18n/messages";
 import type { Messages } from "../../i18n/types";
+import { loadTopicBreaks } from "./breaks";
 import { collectTopicDataset, span, type Cell, type Names, type SeriesSpec } from "./collect";
 import { placeEntity } from "./education";
-import type { TopicAdapter, TopicDatasetBuild, TopicEntity, TopicSeriesNote } from "./types";
+import type { TopicAdapter, TopicBreak, TopicDatasetBuild, TopicEntity, TopicSeriesNote } from "./types";
 
 /** The dimensions a reviewed demography row may carry besides its series, place and year. */
 type Dimensions = { sex?: string; ageGroup?: string; settlement?: string; citizenshipId?: string };
@@ -73,7 +74,7 @@ const plain = (text: string): Names => ({ ka: text, en: text });
 const JANUARY: TopicSeriesNote = { key: "definitions.topicJanuaryStock", values: {} };
 
 /** Population: each place's population over its page's years, and the density Georgia and the regions publish. */
-function buildPopulation(context: Context, clientFacts: Parameters<typeof placeYears>[0]): TopicDatasetBuild {
+function buildPopulation(context: Context, clientFacts: Parameters<typeof placeYears>[0], breaks: readonly TopicBreak[]): TopicDatasetBuild {
   const dataset = collectTopicDataset("demography-population", names(context, "populationTitle"));
   // Municipality 04 and the region of Tbilisi carry the same number; the page keeps one place for it.
   const population = new Map(context.served.filter((fact) => fact.seriesId === SERIES.populationTotal).map((fact) => [`${placeIdForMunicipalityCode(fact.geographyId)}:${fact.year}`, fact]));
@@ -87,11 +88,11 @@ function buildPopulation(context: Context, clientFacts: Parameters<typeof placeY
     const own = density.filter((fact) => fact.geographyId === place.id);
     if (own.length) dataset.add(entity, densitySpec, span(yearsOf(own)), (year) => context.index.published(context.index.row(SERIES.populationDensity, place.id, year)));
   }
-  return dataset.build([]);
+  return dataset.build(breaks);
 }
 
 /** Births and deaths: every place's births, deaths and natural increase, and Georgia's fertility and life expectancy. */
-function buildBirthsDeaths(context: Context): TopicDatasetBuild {
+function buildBirthsDeaths(context: Context, breaks: readonly TopicBreak[]): TopicDatasetBuild {
   const dataset = collectTopicDataset("demography-births-deaths", names(context, "birthsDeathsTitle"));
   const { index } = context;
   const vitalHeading = names(context, "vitalTitle");
@@ -118,11 +119,11 @@ function buildBirthsDeaths(context: Context): TopicDatasetBuild {
         years, (year) => index.published(index.row(line.seriesId, GEORGIA_PLACE_ID, year)));
     }
   }
-  return dataset.build([]);
+  return dataset.build(breaks);
 }
 
 /** Marriages and divorces: Georgia's nine rows under the page's headings, and every other place's two counts. */
-function buildMarriages(context: Context): TopicDatasetBuild {
+function buildMarriages(context: Context, breaks: readonly TopicBreak[]): TopicDatasetBuild {
   const dataset = collectTopicDataset("demography-marriages-divorces", names(context, "marriagesTitle"));
   const { index } = context;
   const [ka, en] = [marriagePageData(context.ka, context.served), marriagePageData(context.en, context.served)];
@@ -139,11 +140,11 @@ function buildMarriages(context: Context): TopicDatasetBuild {
       }, years, (year) => index.published(index.row(seriesId, place.id, year, { sex })));
     }
   }
-  return dataset.build([]);
+  return dataset.build(breaks);
 }
 
 /** Migration: Georgia's arrivals and departures by citizenship group, each sex the page offers, and the net. */
-function buildMigration(context: Context): TopicDatasetBuild {
+function buildMigration(context: Context, breaks: readonly TopicBreak[]): TopicDatasetBuild {
   const dataset = collectTopicDataset("demography-migration", names(context, "migrationTitle"));
   const { index } = context;
   const facts = migrationPageFacts(context.served);
@@ -172,7 +173,7 @@ function buildMigration(context: Context): TopicDatasetBuild {
     dataset.add(georgia, { seriesId: `${SERIES.netMigration}.${sex}`, indicatorId: SERIES.netMigration, label: joined(names(context, "netLabel"), sexName), heading: null, parentSeriesId: null, isTotal: false }, years,
       (year) => sex === "total" ? index.published(totalOf(SERIES.netMigration, year)) : index.summed([totalOf(SERIES.immigrants, year), totalOf(SERIES.emigrants, year)], [1, -1]));
   }
-  return dataset.build([]);
+  return dataset.build(breaks);
 }
 
 /**
@@ -180,7 +181,7 @@ function buildMigration(context: Context): TopicDatasetBuild {
  * by settlement, sex and age group of Georgia and of each region. Each sex (and settlement) is a heading; its age groups
  * are its series under its total.
  */
-function buildAgeSex(context: Context): TopicDatasetBuild {
+function buildAgeSex(context: Context, breaks: readonly TopicBreak[]): TopicDatasetBuild {
   const dataset = collectTopicDataset("demography-age-sex", names(context, "ageSexTitle"));
   const { index } = context;
   const sexes = [["male", "sexMale"], ["female", "sexFemale"], ["total", "totalHeader"]] as const;
@@ -206,25 +207,27 @@ function buildAgeSex(context: Context): TopicDatasetBuild {
         const totalId = `${SERIES.censusPopulationBySettlement}.${settlement}.${sex}`;
         for (const group of AGE_SEX_GROUPS) {
           dataset.add(entity, { seriesId: `${SERIES.censusPopulationByAge}.${settlement}.${sex}.${group}`, indicatorId: SERIES.censusPopulationByAge, label: plain(ageGroupLabel(group)), heading, parentSeriesId: totalId, isTotal: false },
-            [CENSUS_YEAR], (year) => index.published(index.row(SERIES.censusPopulationByAge, place.id, year, { sex, ageGroup: group, settlement })));
+            [CENSUS_STEP.fromYear], (year) => index.published(index.row(SERIES.censusPopulationByAge, place.id, year, { sex, ageGroup: group, settlement })));
         }
         dataset.add(entity, { seriesId: totalId, indicatorId: SERIES.censusPopulationBySettlement, label: total, heading, parentSeriesId: null, isTotal: true },
-          [CENSUS_YEAR], (year) => index.published(index.row(SERIES.censusPopulationBySettlement, place.id, year, { sex, settlement })));
+          [CENSUS_STEP.fromYear], (year) => index.published(index.row(SERIES.censusPopulationBySettlement, place.id, year, { sex, settlement })));
       }
     }
   }
-  return dataset.build([]);
+  return dataset.build(breaks);
 }
 
 export const demographyTopicAdapter: TopicAdapter = {
   family: "demography",
   sourceArchive: ["demography"],
   async build() {
-    const [{ facts: served }, ka, en] = await Promise.all([loadServedDemographyData(), loadPopulationBasics("ka"), loadPopulationBasics("en")]);
+    const [breaks, { facts: served }, ka, en] = await Promise.all([
+      loadTopicBreaks("demography-series-breaks.csv"), loadServedDemographyData(), loadPopulationBasics("ka"), loadPopulationBasics("en"),
+    ]);
     const context: Context = {
       served, index: rowIndex(served), ka: ka.presentation.messages, en: en.presentation.messages,
       places: ka.places.map((place) => ({ place, entity: placeEntity(place, en.places.find((candidate) => candidate.id === place.id)!) })),
     };
-    return [buildPopulation(context, ka.clientFacts), buildAgeSex(context), buildMigration(context), buildBirthsDeaths(context), buildMarriages(context)];
+    return [buildPopulation(context, ka.clientFacts, breaks), buildAgeSex(context, breaks), buildMigration(context, breaks), buildBirthsDeaths(context, breaks), buildMarriages(context, breaks)];
   },
 };

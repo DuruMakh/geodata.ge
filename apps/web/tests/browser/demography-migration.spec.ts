@@ -88,8 +88,8 @@ test("the hover readout lists all twelve rows as arrows: arrivals by size, then 
   const tooltip = page.getByTestId("stack-chart-tooltip");
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("2016");
-  await expect(tooltip).toContainText("+8,640");
-  await expect(tooltip).toContainText("60,565");
+  await expect(tooltip).toContainText("−8,060");
+  await expect(tooltip).toContainText("64,705");
   await expect(tooltip.locator("svg")).toHaveCount(12);
   await expect(tooltip.locator("svg.lucide-arrow-up")).toHaveCount(6);
   await expect(tooltip.locator("svg.lucide-arrow-down")).toHaveCount(6);
@@ -170,21 +170,21 @@ test("the sex tabs change the chart, the table and the key figures", async ({ pa
   await page.getByTestId("chart-mode-table").click();
   const totalRow = page.getByTestId("explorer-table").locator("tbody tr").last();
   await expect(totalRow).toContainText("Total");
-  await expect(totalRow).not.toContainText("163,032");
+  await expect(totalRow).not.toContainText("205,857");
 });
 
 test("the table shows arrivals, departures and net with a total row", async ({ page }) => {
   await page.goto(`/en${PATH}`);
   await ready(page);
   await page.getByTestId("chart-mode-table").click();
-  await expect(page.getByTestId("explorer-table")).toContainText("163,032");
+  await expect(page.getByTestId("explorer-table")).toContainText("205,857");
   const totalRow = page.getByTestId("explorer-table").locator("tbody tr").last();
   await expect(totalRow).toContainText("Total");
-  await expect(totalRow).toContainText("163,032");
+  await expect(totalRow).toContainText("205,857");
   await page.getByTestId("migration-direction-departures").click();
-  await expect(page.getByTestId("explorer-table")).toContainText("108,215");
+  await expect(page.getByTestId("explorer-table")).toContainText("245,064");
   await page.getByTestId("migration-direction-net").click();
-  await expect(page.getByTestId("explorer-table")).toContainText("54,817");
+  await expect(page.getByTestId("explorer-table")).toContainText("−39,207");
   await expect(page).toHaveURL(/dir=net/);
 });
 

@@ -13,6 +13,7 @@ export type YearReviewData = {
     receipts: (Category & { tax: boolean })[]; // revenue items, GEL, same years (null where absent)
     gdp: Values;                // GEL, current prices
     population: Values;         // persons on 1 January, demography.population_total, country.georgia
+    populationBreak: number | null; // first year of the census re-based population (demography break register); nothing per resident is compared across it
   };
   spendingTypes: { years: number[]; total: Values; types: Category[] }; // nominal GEL; types exclude spending_type.total and .expense
   taxBreaks: { years: number[]; vat: Values; income: Values; all: Values }; // GEL (served value is mln: ×1e6)

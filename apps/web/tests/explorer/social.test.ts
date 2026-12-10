@@ -221,10 +221,11 @@ test("counting changes mark the rows they touch", () => {
   const state = (selectedIds: string[]) => ({ mode: "line" as const, range: { kind: "all" as const }, selectedIds });
   expect(buildSocialPlaceModel("subsistence-allowance", GEORGIA, subsistence, state(["social.subsistence.families"]), breaks).breaks).toEqual([{ year: 2022, label: "newCounting" }]);
   // The share of people in receiving families inherits its count's break; registered families have none.
+  // A share also crosses the census recalculation of 1 January 2025, which first reaches the 2024 share (its divisor is 1 January 2025).
   const breakYears = (set: "pensions" | "subsistence-allowance", selectedIds: string[]) =>
     buildSocialPlaceModel(set, GEORGIA, socialPlaceFacts(set, GEORGIA, facts, extras()), state(selectedIds), breaks).breaks.map(item => item.year);
-  expect(breakYears("subsistence-allowance", ["social.subsistence.persons#share"])).toEqual([2022]);
-  expect(breakYears("pensions", ["social.pension.recipients#share"])).toEqual([]);
+  expect(breakYears("subsistence-allowance", ["social.subsistence.persons#share"])).toEqual([2022, 2024]);
+  expect(breakYears("pensions", ["social.pension.recipients#share"])).toEqual([2024]);
   expect(breakYears("pensions", ["social.pension.recipients"])).toEqual([]);
   expect(breakYears("subsistence-allowance", ["social.subsistence.persons"])).toEqual([2022]);
   expect(buildSocialPlaceModel("subsistence-allowance", GEORGIA, subsistence, state(["social.subsistence.registered_families"]), breaks).breaks).toEqual([]);

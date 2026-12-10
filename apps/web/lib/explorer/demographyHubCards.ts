@@ -4,6 +4,7 @@ import { message } from "../i18n/messages";
 import type { Presentation } from "../i18n/types";
 import { INK } from "./colors";
 import { GEORGIA_PLACE_ID } from "./demographyAreas";
+import { sparkValues } from "./demographyPopulation";
 import { DEMOGRAPHY_PAGES } from "./demographyRoutes";
 import { formatInUnit, formatShare, UNIT_PERSONS } from "./format";
 import { coverageRange } from "./coverageLabel";
@@ -22,7 +23,8 @@ export function buildDemographyHubCards(
     .sort((left, right) => left.year - right.year);
   const first = georgia[0];
   const last = georgia.at(-1);
-  const trend = georgia.length ? annualSeries(georgia) : [];
+  const span = first && last ? Array.from({ length: last.year - first.year + 1 }, (_, index) => first.year + index) : [];
+  const trend = sparkValues(span, (year) => georgia.find((fact) => fact.year === year)?.value ?? null);
   const net = facts.filter((fact) => fact.seriesId === SERIES.netMigration).sort((left, right) => left.year - right.year);
   const births = facts
     .filter((fact) => fact.seriesId === SERIES.liveBirths && fact.geographyId === GEORGIA_PLACE_ID)
@@ -39,6 +41,7 @@ export function buildDemographyHubCards(
     if (fact.ageGroup === "band_65_plus") year.old += fact.value;
     bandsByYear.set(fact.year, year);
   }
+  const shareByYear = new Map([...bandsByYear].map(([year, bands]) => [year, (bands.old / bands.all) * 100]));
   const oldShares = [...bandsByYear].sort(([left], [right]) => left - right).map(([year, bands]) => ({ year, share: (bands.old / bands.all) * 100 }));
   const signed = (value: number) => `${value > 0 ? "+" : ""}${formatInUnit(value, UNIT_PERSONS)}`;
   // What a count or share counts, the noun its footer used to carry (the headline's own label for the same figure).
@@ -65,7 +68,8 @@ export function buildDemographyHubCards(
       const [firstShare, lastShare] = [oldShares[0]!, oldShares.at(-1)!];
       return {
         ...card,
-        series: annualSeries(oldShares.map((entry) => ({ year: entry.year, value: entry.share }))),
+        // A gap, not a join, across the 2025 census re-base (DESIGN.md section 29).
+        series: sparkValues(oldShares.map((entry) => entry.year), (year) => shareByYear.get(year) ?? null),
         seriesColor: INK,
         footer: t("ageSexCardFooter", { year: lastShare.year, share: formatShare(lastShare.share / 100), first: firstShare.year, last: lastShare.year }),
         latest: { value: formatShare(lastShare.share / 100), period: String(lastShare.year), caption: caption("groups.headline.demography.age-sex") }, years: coverageRange(firstShare.year, lastShare.year),

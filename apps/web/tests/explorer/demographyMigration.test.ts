@@ -37,11 +37,11 @@ describe("buildMigrationModel", () => {
     const model = buildMigrationModel(facts, state());
     expect(model.allSelected).toBe(true);
     expect([model.totals.arrivals[2012], model.totals.departures[2012], model.totals.net[2012]]).toEqual([69_063, 90_584, -21_521]);
-    expect([model.totals.arrivals[2022], model.totals.departures[2022], model.totals.net[2022]]).toEqual([200_173, 111_216, 88_957]);
-    expect([model.totals.arrivals[2023], model.totals.departures[2023], model.totals.net[2023]]).toEqual([163_032, 108_215, 54_817]);
+    expect([model.totals.arrivals[2022], model.totals.departures[2022], model.totals.net[2022]]).toEqual([179_778, 125_269, 54_509]);
+    expect([model.totals.arrivals[2023], model.totals.departures[2023], model.totals.net[2023]]).toEqual([205_857, 245_064, -39_207]);
     expect([model.totals.arrivals[2025], model.totals.departures[2025], model.totals.net[2025]]).toEqual([131_501, 114_374, 17_127]);
-    expect(model.byDirection.arrivals["citizenship.russian_federation"][2022]).toBe(80_272);
-    expect(model.byDirection.arrivals["citizenship.ukraine"][2022]).toBe(20_825);
+    expect(model.byDirection.arrivals["citizenship.russian_federation"][2022]).toBe(62_304);
+    expect(model.byDirection.arrivals["citizenship.ukraine"][2022]).toBe(20_716);
   });
 
   it("equals Geostat's published net in every year when all groups are selected", () => {
@@ -66,7 +66,7 @@ describe("buildMigrationModel", () => {
   it("nets the selected groups only, and empty selection gives no totals", () => {
     const withoutRussia = buildMigrationModel(facts, state({ selectedIds: MIGRATION_GROUPS.filter((id) => id !== "citizenship.russian_federation") }));
     expect(withoutRussia.allSelected).toBe(false);
-    expect(withoutRussia.totals.net[2023]).toBe(30_142);
+    expect(withoutRussia.totals.net[2023]).toBe(-56_490);
     const none = buildMigrationModel(facts, state({ selectedIds: [] }));
     expect(none.totals.arrivals[2023]).toBeNull();
   });
@@ -81,12 +81,12 @@ describe("buildMigrationModel", () => {
 describe("buildMigrationIndicators", () => {
   it("describes the range's end year for the chosen sex and all groups, whatever is selected", () => {
     const all = buildMigrationIndicators(facts, state({ selectedIds: ["citizenship.turkey"] }));
-    expect(all).toMatchObject({ year: 2025, net: 17_127, cumulativeNet: 199_127, arrivals: 131_501, departures: 114_374 });
+    expect(all).toMatchObject({ year: 2025, net: 17_127, cumulativeNet: -26_795, arrivals: 131_501, departures: 114_374 });
     expect(all.foreignShare).toBeCloseTo(0.52797, 4);
     expect(all.sparks.arrivals).toHaveLength(14);
     const range = buildMigrationIndicators(facts, state({ range: { kind: "manual", start: 2021, end: 2023 } }));
-    expect(range).toMatchObject({ year: 2023, net: 54_817 });
-    expect(range.foreignShare).toBeCloseTo(0.60524, 4);
+    expect(range).toMatchObject({ year: 2023, net: -39_207 });
+    expect(range.foreignShare).toBeCloseTo(0.55359, 4);
     expect(buildMigrationIndicators(facts, state({ sex: "female" })).net).toBe(7_516);
   });
 });

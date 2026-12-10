@@ -50,7 +50,7 @@ describe("reading marriages and divorces", () => {
 
   test("reads the mid-year population to the half person, with the lineage of its year", () => {
     expect(at(SERIES.midYear, GEORGIA, 2025)).toMatchObject({ value: "3935765.5", unit: "persons", estimateBasis: "census_based" });
-    expect(at(SERIES.midYear, GEORGIA, 2024)?.estimateBasis).toBe("census_based");
+    expect(at(SERIES.midYear, GEORGIA, 2024)?.estimateBasis).toBe("pre_census");
     expect(at(SERIES.midYear, GEORGIA, 1994)?.estimateBasis).toBe("retro_projection");
   });
 

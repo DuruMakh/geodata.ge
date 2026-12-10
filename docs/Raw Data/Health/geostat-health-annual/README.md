@@ -4,7 +4,7 @@ Research package for the Fiscal.ge Health hub. Approved design: `docs/superpower
 
 ## Sources
 
-All come from Geostat, the National Statistics Office of Georgia, fetched with `curl -L` from the cloud workspace. The first set was retrieved on 2026-10-15; each workbook was fetched again from its `geostat.ge/media` link and its bytes matched the copy first saved in the project's source folder (`/mnt/project-files/health-sources/`). Geostat's later re-uploads replace a file's copy here and its row in `data/methodology/source-archives/health.csv`. Exact URLs, retrieval dates, SHA-256 hashes and byte sizes are in `source-manifest.csv` and `source-manifest.json`. The two page captures are archival and are not compared byte for byte.
+All were retrieved on 2026-10-15 from Geostat, the National Statistics Office of Georgia, with `curl -L` from the cloud workspace (the first request for `Main-characteristics-of-public-health.xlsx` was reset and succeeded on the retry). Each workbook was fetched again from its `geostat.ge/media` link and its bytes matched the copy first saved in the project's source folder (`/mnt/project-files/health-sources/`). Exact URLs, SHA-256 hashes and byte sizes are in `source-manifest.csv` and `source-manifest.json`. The two page captures are archival and are not compared byte for byte.
 
 - **Healthcare page** (`https://www.geostat.ge/en/modules/categories/54`): 21 workbooks in `official/`, capture `official/health-page.html` (`geostat_health_page`).
 - **Deaths page** (`https://www.geostat.ge/en/modules/categories/320`): 13 workbooks in `official/deaths/`, capture `official/deaths-page.html` (`geostat_deaths_page`).
@@ -26,10 +26,10 @@ Archived only: abortions, emergency care, children's illnesses, infectious disea
 ## Outputs
 
 - `health-annual.csv`: the 4,204 served observations. Columns: `year, indicator_id, area_id, value, published_value, unit, basis, value_status, source_id, source_sheet, source_cell, source_number_format`.
-  - `value` is the cell's exact stored decimal token (for example `500.35899999999998` and `10.199999999999999`). One cell is printed as text with footnote asterisks, `34***` (Georgia, pregnancy and childbirth deaths, 2021, `J20`): its `value` is `34` and the footnote is listed in `validation-report.json`.
+  - `value` is the cell's exact stored decimal token (for example `500.35899999999998` and `11.260579422224215`). One cell is printed as text with footnote asterisks, `34***` (Georgia, pregnancy and childbirth deaths, 2021, `J20`): its `value` is `34` and the footnote is listed in `validation-report.json`.
   - `published_value` is the value at the precision Geostat prints, after cutting the stored value to 15 significant digits as Excel does:
     - **Counts** (`persons`, `units`) follow their zero-decimal format (`0`, `#\ ##0`, `##\ ###`, `#,##0`), half up. A `General` cell shows the stored value. Every served count is a whole number.
-    - **The death rate** (`per_1000_population`) follows its `#,##0.0` format, half up. Geostat's December 2026 upload stores one-decimal values (Adjara 2015 is `10.199999999999999` and publishes as `10.2`); the earlier upload held unrounded doubles for some cells, which the same rule rounds.
+    - **The death rate** (`per_1000_population`) follows its `#,##0.0` format, half up. The cells hold unrounded doubles, so Georgia 2025 is `11.260579422224215` and publishes as `11.3`, and Racha-Lechkhumi and Kvemo Svaneti 2025 publishes as `19.7`.
     - **Figures in thousands** (`persons_thousand`, `units_thousand`, `visits_thousand`) keep the three decimals Geostat stores, which is one person, unit or visit: respiratory illness 2025 publishes as `500.359`, beds as `15.232` and visits as `16760.072`. Their cells carry `0.0` or `#\ ##0` formats that only trim the display, and the design spec's anchors (section 7) use the three-decimal figures. If the one-decimal display were wanted instead, the rule lives in `display()` in `prepare.py` and in `shown()` in `verify_independent.mjs`.
   - `unit` is `persons`, `persons_thousand`, `units`, `units_thousand`, `visits_thousand` or `per_1000_population`; `basis` is `actual`; `value_status` is `published`.
   - `area_id` is `georgia` or an existing `region.*` ID.

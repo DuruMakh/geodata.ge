@@ -1,7 +1,8 @@
+import { buildBreakRegister } from "../data/demography/breaks";
 import { FUNDED_PENSION_COUNTS, FUNDED_PENSION_MONEY, SOCIAL_AGE_BANDS, SOCIAL_GEORGIA, SOCIAL_PACKAGE_GROUPS, SOCIAL_PAYMENT_PROGRAMMES, type ClientSocialFact, type SocialSeriesBreak } from "../data/social/types";
 import type { ClientNationalGdpFact } from "./clientData";
 import { INK } from "./colors";
-import { perPopulation } from "./crime";
+import { CENSUS_BREAK, perPopulation } from "./crime";
 import { shareOfGdp } from "./debtExplorer";
 import { placeIdForMunicipalityCode } from "./demographyAreas";
 import { HEALTH_HUB_PATH } from "./health";
@@ -304,7 +305,7 @@ export type SocialSeriesModel = TopicSeriesModel<SocialSeriesDefinition & { deci
 /** `unit` and `heading` are the selection's (the list's first row's when nothing is selected). */
 export type SocialModel = {
   range: ResolvedPeriodRange; years: number[]; series: SocialSeriesModel[]; selected: SocialSeriesModel[]; unit: SocialUnit; heading: SocialHeading;
-  /** The counting changes inside the range that touch the selection: the chart draws a gap and a rule, the table marks the year. */
+  /** The counting changes inside the range that touch the selection (a share also crosses the census recalculation): the chart draws a gap and a rule, the table marks the year. */
   breaks: { year: number; label: "newCounting" }[];
 };
 
@@ -336,7 +337,10 @@ export function buildSocialSeriesModel(definitions: readonly SocialSeriesDefinit
   const selected = series.filter(s => state.selectedIds.includes(s.id));
   const lead = selected[0] ?? series[0];
   const selectedBases = new Set(state.selectedIds.map(baseId));
-  const years = breaks.filter(item => item.appliesTo.some(id => selectedBases.has(id))).map(breakYear).filter(year => year > model.range.start && year <= model.range.end);
+  // A share divides by the next 1 January's population, so the census recalculation of 1 January 2025 first reaches the 2024 share.
+  const census = buildBreakRegister().find(item => item.breakId === CENSUS_BREAK)!;
+  const censusYears = state.selectedIds.some(id => id.endsWith("#share")) ? [breakYear(census) - 1] : [];
+  const years = [...breaks.filter(item => item.appliesTo.some(id => selectedBases.has(id))).map(breakYear), ...censusYears].filter(year => year > model.range.start && year <= model.range.end);
   return {
     ...model, series, selected, unit: lead.unit, heading: lead.heading,
     breaks: [...new Set(years)].sort((a, b) => a - b).map(year => ({ year, label: "newCounting" as const })),

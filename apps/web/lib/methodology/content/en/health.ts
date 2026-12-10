@@ -77,7 +77,7 @@ export const HEALTH_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "36 originals from Geostat are available: 21 workbooks from Geostat’s Healthcare page, 13 from its Deaths page and captures of both pages. 11 workbooks supply the values on the pages; the others are kept for reference and no value is read from them. HTML pages download as text files. Excel follows the selected series and years and lists their source files."
+        "36 originals from Geostat, retrieved on 15 October 2026, are available: 21 workbooks from Geostat’s Healthcare page, 13 from its Deaths page and captures of both pages. 11 workbooks supply the values on the pages; the others are kept for reference and no value is read from them. HTML pages download as text files. Excel follows the selected series and years and lists their source files."
       ]
     }
   ],

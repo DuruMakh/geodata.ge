@@ -73,7 +73,7 @@ describe("validation of the reviewed archive", () => {
 
     expect(report.vintage).toBe("2026-10");
     expect(report.sources).toHaveLength(47);
-    expect(report.sources[0]).toMatchObject({ sourceId: "source.geostat_municipal_population", role: "canonical_input", bytes: 34_538 });
+    expect(report.sources[0]).toMatchObject({ sourceId: "source.geostat_municipal_population", role: "canonical_input", bytes: 34_994 });
     expect(report.sources.every((source) => /^[0-9a-f]{64}$/.test(source.sha256))).toBe(true);
     const coverage = (seriesId: string) => report.coverage.find((entry) => entry.seriesId === seriesId);
     expect(coverage("demography.population_total")).toEqual({ family: "population", seriesId: "demography.population_total", geographies: 76, firstYear: 2004, lastYear: 2026, rows: 923 });
@@ -100,13 +100,14 @@ describe("validation of the reviewed archive", () => {
     expect(censusSnapshot).toEqual({ units: 75, cellsChecked: 75 * 19 * 9, agreeingWithCensusUnitTable: 65 });
   });
 
-  test("balances the 1 January population over the whole archive with no residual, through the 2024 census", () => {
+  test("balances the 1 January population over the whole archive, with the census step the only residual", () => {
     const { balancing } = validateDemography({ observations, sources, geography, density, anomalies });
 
     expect(balancing.fromYear).toBe(1994);
     expect(balancing.toYear).toBe(2025);
     expect(balancing.residuals).toHaveLength(32);
-    expect(balancing.residuals.filter((entry) => entry.residual !== 0)).toEqual([]);
+    expect(balancing.residuals.filter((entry) => entry.residual !== 0)).toEqual([{ fromYear: 2024, residual: 225_922 }]);
+    expect(balancing.censusStep).toEqual({ fromYear: 2024, residual: 225_922 });
   });
 
   test("anchors 1 January 2025 to the census: +847 persons in total and every municipality within 1%", () => {
@@ -140,9 +141,9 @@ describe("validation of the reviewed archive", () => {
       "crude_divorce_rate",
     ]);
     for (const entry of rates) expect(entry.maxDeviation, entry.check).toBeLessThanOrEqual(entry.bound + 1e-9);
-    expect(observed("crude_birth_rate").maxDeviation).toBeCloseTo(0.032, 3);
-    expect(observed("crude_death_rate").maxDeviation).toBeCloseTo(0.048, 3);
-    expect(observed("natural_increase_rate").maxDeviation).toBeCloseTo(0.049, 3);
+    expect(observed("crude_birth_rate").maxDeviation).toBeCloseTo(0.028, 3);
+    expect(observed("crude_death_rate").maxDeviation).toBeCloseTo(0.047, 3);
+    expect(observed("natural_increase_rate").maxDeviation).toBeCloseTo(0.045, 3);
     expect(observed("net_migration_rate").maxDeviation).toBeCloseTo(0.048, 3);
     expect(observed("infant_mortality_rate").maxDeviation).toBeCloseTo(0.044, 3);
     expect(observed("total_fertility_rate")).toMatchObject({ bound: 0.005, maxDeviation: 0.005 });
@@ -206,10 +207,10 @@ describe("one corrupted case per stop condition", () => {
     expect(stop(() => prepare(second))).toBe("balancing_residual");
   });
 
-  test("a step at the census, which Geostat's revision removed", () => {
-    const step = editSource(sources, SOURCE_ID.netMigration, (sheet) => bump(sheet, "B35", 1));
+  test("a census step that moved", () => {
+    const moved = editSource(sources, SOURCE_ID.netMigration, (sheet) => bump(sheet, "B35", 1));
 
-    expect(stop(() => prepare(step))).toBe("balancing_residual");
+    expect(stop(() => prepare(moved))).toBe("census_residual_changed");
   });
 
   test("a municipality outside 1% of its census count", () => {
@@ -347,7 +348,7 @@ describe("validation of marriages and divorces", () => {
     for (const check of ["crude_marriage_rate", "crude_divorce_rate"]) {
       const entry = rates.find((rate) => rate.check === check)!;
       expect(entry, check).toMatchObject({ bound: 0.05, firstYear: 1994, lastYear: 2025 });
-      expect(entry.maxDeviation, check).toBeLessThanOrEqual(0.05);
+      expect(entry.maxDeviation, check).toBeLessThan(0.05);
     }
   });
 

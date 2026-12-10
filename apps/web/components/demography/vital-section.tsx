@@ -26,7 +26,7 @@ import { Download, persons, SECTION_CLASS, signedPersons } from "./demography-he
 const BIRTHS = SERIES_COLORS["vital.births"]!;
 const DEATHS = SERIES_COLORS["vital.deaths"]!;
 
-/** One place's registered births and deaths: the section every Population place page ends with. Counts only. */
+/** One place's registered births and deaths: the section every Population place page ends with. Counts only, so no census-break marker. */
 export function VitalSection({
   place,
   facts,

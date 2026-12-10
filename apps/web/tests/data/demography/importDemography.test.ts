@@ -40,7 +40,7 @@ describe("demography loader", () => {
     expect(facts.filter((row) => FAMILIES.marriage.includes(row.seriesId as never)).every((row) => row.estimateBasis === "registered")).toBe(true);
     expect(facts.filter((row) => FAMILIES.marriage.includes(row.seriesId as never))).toHaveLength(2_838);
     expect(at(SERIES.midYearPopulation, 2008)?.estimateBasis).toBe("retro_projection");
-    expect(at(SERIES.midYearPopulation, 2024)?.estimateBasis).toBe("census_based");
+    expect(at(SERIES.midYearPopulation, 2024)?.estimateBasis).toBe("pre_census");
     expect(at(SERIES.midYearPopulation, 2025)).toMatchObject({ value: "3935765.5", estimateBasis: "census_based" });
   });
 
@@ -50,17 +50,17 @@ describe("demography loader", () => {
   });
 
   test("reads the anchor values from the CSVs", () => {
-    expect(valueOf("country.georgia", 2024)).toBe("3894916");
+    expect(valueOf("country.georgia", 2024)).toBe("3694608");
     expect(valueOf("country.georgia", 2025)).toBe("3930428");
     expect(valueOf("country.georgia", 2026)).toBe("3941103");
     expect(valueOf("region.tbilisi", 2026)).toBe("1369356");
-    expect(valueOf("11", 2024)).toBe("16988"); // Khulo
+    expect(valueOf("11", 2024)).toBe("28250"); // Khulo before the re-base
     expect(valueOf("11", 2025)).toBe("16307");
-    expect(valueOf("06", 2024)).toBe("226443"); // Batumi
+    expect(valueOf("06", 2024)).toBe("183181"); // Batumi
     expect(valueOf("06", 2025)).toBe("236845");
-    expect(valueOf("country.georgia", 2024, SERIES.populationDensity)).toBe("68.1");
-    expect(valueOf("region.tbilisi", 2024, SERIES.populationDensity)).toBe("2592.2");
-    expect(valueOf("region.racha_lechkhumi_kvemo_svaneti", 2024, SERIES.populationDensity)).toBe("6.5");
+    expect(valueOf("country.georgia", 2024, SERIES.populationDensity)).toBe("64.6");
+    expect(valueOf("region.tbilisi", 2024, SERIES.populationDensity)).toBe("2495.9");
+    expect(valueOf("region.racha_lechkhumi_kvemo_svaneti", 2024, SERIES.populationDensity)).toBe("5.7");
   });
 
   test("normalises decimal text so the mirror can match it", () => {
@@ -232,6 +232,6 @@ describe("demography parity", () => {
 
   test("a migration row with a population basis is rejected", () => {
     const row = facts.find((fact) => fact.seriesId === SERIES.netMigration)!;
-    expect(() => assertDemographyParity(facts, facts.map((fact) => (fact === row ? { ...fact, estimateBasis: "census_based" as const } : fact)))).toThrow(/basis/);
+    expect(() => assertDemographyParity(facts, facts.map((fact) => (fact === row ? { ...fact, estimateBasis: "pre_census" as const } : fact)))).toThrow(/basis/);
   });
 });

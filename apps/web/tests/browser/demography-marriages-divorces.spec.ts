@@ -16,7 +16,7 @@ test.describe("marriages and divorces page", () => {
     for (const id of ["marriages", "divorces"]) await expect(page.locator(toggle(id))).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("series-heading")).toHaveText(["Number", "Average age at marriage", "Average age at divorce", "Marriage length"]);
     await expect(page.getByTestId("marriage-unit-label")).toHaveText("number");
-    // The published counts carry no break.
+    // The published counts carry no census break.
     await expect(page.getByTestId("chart-panel").getByTestId("chart-break")).toHaveCount(0);
     await page.goto(`${TEST_BASE_URL}${PATH}`);
     await ready(page);
@@ -24,7 +24,7 @@ test.describe("marriages and divorces page", () => {
     await expect(pressed(page)).toHaveCount(2);
   });
 
-  test("per 1,000 residents keeps the selection and draws no break", async ({ page }) => {
+  test("per 1,000 residents keeps the selection and marks the 2025 census recalculation", async ({ page }) => {
     await page.goto(`${TEST_BASE_URL}/en${PATH}`);
     await ready(page);
     await expect(page.getByTestId("marriage-measure-per1000")).toHaveAccessibleName("Per 1,000 residents");
@@ -32,7 +32,9 @@ test.describe("marriages and divorces page", () => {
     await expect(page).toHaveURL(/tab=per1000/);
     await expect(page.getByTestId("marriage-unit-label")).toHaveText("per 1,000 residents");
     await expect(pressed(page)).toHaveCount(2);
-    await expect(page.getByTestId("chart-panel").getByTestId("chart-break")).toHaveCount(0);
+    const breaks = page.getByTestId("chart-panel").getByTestId("chart-break");
+    await expect(breaks).toHaveCount(1);
+    await expect(breaks.first()).toContainText("Census re-base");
     // The headline stays on the published counts.
     await expect(page.getByTestId("marriage-latest")).toHaveText("2025: 22,285 marriages, 13,173 divorces");
   });

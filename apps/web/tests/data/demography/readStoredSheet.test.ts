@@ -48,13 +48,16 @@ describe("stored-value sheet reader", () => {
     expect(lifeExpectancy.published("B5", 1)).toBe("70.1");
     expect(lifeExpectancy.published("C5", 1)).toBe("66.0");
     expect(lifeExpectancy.published("D5", 1)).toBe("74.1");
-    expect(fertility.published("I35", 2)).toBe("1.64");
+    expect(fertility.published("I35", 2)).toBe("1.70");
     expect(fertility.published("I37", 2)).toBe("1.53");
   });
 
   test("drops digits Geostat stores below the decimals it displays, rounding half up on the decimal digits", () => {
+    const birthRate = table("source.geostat_demography_crude_birth_rate");
     const infantMortality = table("source.geostat_demography_infant_mortality");
 
+    expect(birthRate.number("B36")).toBe(9.621254111811286);
+    expect(birthRate.published("B36", 1)).toBe("9.6");
     expect(infantMortality.number("B26")).toBe(8.557106449053991);
     expect(infantMortality.published("B26", 1)).toBe("8.6");
     const ties = syntheticSheet({ B2: 0.25, B3: 2.675 });

@@ -52,14 +52,14 @@ describe("demography hub cards", () => {
     expect(card.footer).toBe("2025 · 22,285 marriages · 1994–2025");
   });
 
-  it("draw the population card from Georgia's series as one line", async () => {
+  it("draw the population card from Georgia's series with the census gap as a break in the line", async () => {
     const [{ facts }, presentation] = await Promise.all([loadServedDemographyData(), getPresentation("en", ["demography", "common", "groups"], [])]);
     const georgia = facts
       .filter((fact) => fact.seriesId === SERIES.populationTotal && fact.geographyId === "country.georgia")
       .sort((left, right) => left.year - right.year);
     const card = buildDemographyHubCards(facts, presentation)[0]!;
-    expect(card.series).toHaveLength(georgia.length);
-    expect(card.series!.filter((value) => value === null)).toHaveLength(0);
+    expect(card.series).toHaveLength(georgia.length + 1);
+    expect(card.series!.filter((value) => value === null)).toHaveLength(1);
     expect(card.series![0]).toBe(georgia[0]!.value);
     expect(card.series!.at(-1)).toBe(georgia.at(-1)!.value);
     expect(card.seriesColor).toBe(INK);
@@ -71,9 +71,9 @@ describe("demography hub cards", () => {
     const { facts } = await loadServedDemographyData();
     const presentation = await getPresentation("en", ["demography", "groups"], []);
     const card = buildDemographyHubCards(facts, presentation)[1]!;
-    // 23 years, one line.
-    expect(card.series).toHaveLength(23);
-    expect(card.series!.filter((value) => value === null)).toHaveLength(0);
+    // 23 years plus the gap that keeps the line from joining 2024 to 2025 across the census re-base.
+    expect(card.series).toHaveLength(24);
+    expect(card.series!.filter((value) => value === null)).toHaveLength(1);
     expect(card.series![0]).toBeCloseTo(14.07, 2);
     expect(card.series!.at(-1)).toBeCloseTo(18.08, 2);
     expect(card.seriesColor).toBe(INK);

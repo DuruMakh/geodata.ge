@@ -28,7 +28,9 @@ const presentation = {
     "demography.densityHeader": "Density (persons per km²)",
     "demography.basisHeader": "Basis",
     "demography.basisRetro": "re-estimated in 2018",
-    "demography.basisCensus": "based on the 2014 and 2024 censuses",
+    "demography.basisPre": "estimated before the 2024 census",
+    "demography.basisCensus": "based on the 2024 census",
+    "demography.breakLabel": "Census re-base",
     "demography.unitPersons": "persons, 1 January",
   },
 };
@@ -62,15 +64,16 @@ beforeAll(async () => {
 });
 
 describe("population workbook", () => {
-  test("Georgia over every year: sheets, columns and plain-language basis", () => {
+  test("Georgia over every year: sheets, columns, plain-language basis and the re-base flag", () => {
     const model = build();
     expect(model.filename).toBe("fiscal-demography-population-2004-2026-en.xlsx");
     expect(model.sheetNames).toEqual(["Summary", "Data", "Sources"]);
     expect(model.analysis.headers).toEqual(["Place", "Level", "Year", "Population (persons)", "Density (persons per km²)", "Basis", "Status"]);
     expect(model.analysis.rows[0]).toEqual(["Georgia", "Country", 2004, 3_937_716, null, "re-estimated in 2018", "Published"]);
     expect(model.analysis.rows.find((row) => row[2] === 2014)).toEqual(["Georgia", "Country", 2014, expect.any(Number), 65, "re-estimated in 2018", "Published"]);
-    expect(model.analysis.rows.find((row) => row[2] === 2015)![5]).toBe("based on the 2014 and 2024 censuses");
-    expect(model.analysis.rows.find((row) => row[2] === 2025)![5]).toBe("based on the 2014 and 2024 censuses");
+    expect(model.analysis.rows.find((row) => row[2] === 2024)![5]).toBe("estimated before the 2024 census");
+    expect(model.analysis.rows.find((row) => row[2] === 2025)![5]).toBe("based on the 2024 census · Census re-base");
+    expect(model.analysis.rows.find((row) => row[2] === 2026)![5]).toBe("based on the 2024 census");
     expect(model.analysis.numericFormats).toEqual({ 4: "#,##0", 5: "#,##0.0" });
     expect(model.readable.rows[0]).toMatchObject({ kind: "total", label: "Georgia", change: null });
     expect(model.readable.rows[0]!.valuesByYear[2025]).toBe(3_930_428);
@@ -199,7 +202,7 @@ describe("population workbook", () => {
     expect([...tooLong]).toEqual([]);
   });
 
-  test("the Summary sheet header names the places and the years and has no change column", async () => {
+  test("the Summary sheet header names the places, marks the census re-base on 2025 and has no change column", async () => {
     const model = build();
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await createWorkbookBuffer(model));
@@ -209,9 +212,41 @@ describe("population workbook", () => {
     const yearHeader = (year: number) => headers[model.readable.years.indexOf(year) + 1];
     expect(headers[0]).toBe("Place");
     expect(yearHeader(2024)).toBe("2024");
-    expect(yearHeader(2025)).toBe("2025");
+    expect(yearHeader(2025)).toBe("2025 · Census re-base");
     expect(yearHeader(2026)).toBe("2026");
     expect(headers.map((header) => String(header)).join(" ")).not.toMatch(/change/i);
+  });
+
+  // The 2025 column header carries the re-base label, which is longer than a year column: "2025 · Census re-base" is 21
+  // characters and "2025 · აღწერით გადათვლა" is 23, 15 of them Georgian letters. Excel hides the START of text that does
+  // not fit in a right-aligned cell next to a filled one, which here is the year itself. So the header row wraps and is two
+  // lines tall (the writer counts a line as 15 points), and each label must fit the lines it is given. The same estimate as
+  // the Data sheet test: Georgian letters weigh 1.2, a line holds the column's width minus a unit of padding, and the result
+  // is approximate, not a measurement of any one font. The 2025 header gets two lines, every other header one.
+  const TWO_LINES = 2 * 15;
+  test.each(["ka", "en"] as const)("the %s Summary sheet header wraps and every label fits its lines (Georgian script weighted, approximate)", async (locale) => {
+    const real = await getPresentation(locale, ["demography"], []);
+    const model = buildPopulationWorkbookExportModel(facts, places, DEFAULT_QUERY, real, sources, "https://fiscal.ge");
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(await createWorkbookBuffer(model));
+    const summary = workbook.getWorksheet(model.sheetNames[0])!;
+
+    // Place first, then one column per year; there is no change column.
+    const columns = model.readable.years.length + 1;
+    const rebaseColumn = model.readable.years.indexOf(2025) + 2;
+    expect(rebaseColumn).toBeGreaterThan(1);
+    const problems: string[] = [];
+    const height = summary.getRow(3).height ?? 0;
+    if (height < TWO_LINES) problems.push(`${locale}: the header row is ${height} high, two lines need ${TWO_LINES}`);
+    for (let column = 1; column <= columns; column += 1) {
+      const cell = summary.getCell(3, column);
+      if (cell.alignment?.wrapText !== true) problems.push(`${locale}: header cell ${column} "${cell.text}" does not wrap`);
+      const room = (summary.getColumn(column).width ?? 0) - 1;
+      const lines = column === rebaseColumn ? 2 : 1;
+      const length = weighted(cell.text);
+      if (length > lines * room) problems.push(`${locale}: header "${cell.text}" is ${length} long, ${lines} line(s) of ${room} hold ${lines * room}`);
+    }
+    expect(problems).toEqual([]);
   });
 
   // Wrapping is opt-in: headerLabels without `wrap` (what the inflation workbooks pass) is written as it always was.

@@ -37,7 +37,7 @@ const kpis = (placeId: string, locale: Locale = "en", range: PeriodRange = { kin
 describe("population key indicators", () => {
   test("Georgia: the hero and the three side figures", () => {
     const result = kpis(GEORGIA_PLACE_ID);
-    expect(result).toMatchObject({ heroLabel: "Population · Georgia", heroValue: "3,941,103", heroBasis: "1 January 2026 · based on the 2014 and 2024 censuses" });
+    expect(result).toMatchObject({ heroLabel: "Population · Georgia", heroValue: "3,941,103", heroBasis: "1 January 2026 · based on the 2024 census" });
     expect(result.side.map((kpi) => [kpi.label, kpi.value, kpi.unit, kpi.detail])).toEqual([
       ["Largest region", "1,369,356", "", `Tbilisi · ${formatShare(1_369_356 / 3_941_103)}`],
       ["Densest region", "2,715.7", "/km²", "Tbilisi"],
@@ -48,7 +48,7 @@ describe("population key indicators", () => {
   test("the four index tiles carry the density unit in the detail line", () => {
     const tiles = populationIndexKpis(kpis(GEORGIA_PLACE_ID), "persons per km²");
     expect(tiles).toEqual([
-      { label: "Population · Georgia", value: "3,941,103", detail: "1 January 2026 · based on the 2014 and 2024 censuses" },
+      { label: "Population · Georgia", value: "3,941,103", detail: "1 January 2026 · based on the 2024 census" },
       { label: "Largest region", value: "1,369,356", detail: `Tbilisi · ${formatShare(1_369_356 / 3_941_103)}` },
       { label: "Densest region", value: "2,715.7", detail: "Tbilisi · persons per km²" },
       { label: "Smallest municipality", value: "5,056", detail: "Lentekhi" },

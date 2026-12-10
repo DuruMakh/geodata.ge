@@ -17,8 +17,10 @@ export const STOP_CONDITIONS = [
   "unexpected_value",
   /** An exact identity (parts to whole, natural increase, migration) that does not hold. */
   "identity_failed",
-  /** A change in the 1 January population that births, deaths and net migration do not account for. */
+  /** A balancing residual other than the reviewed census step. */
   "balancing_residual",
+  /** The census step no longer equals the recalculation Geostat published. */
+  "census_residual_changed",
   /** The census count and the 1 January values disagree beyond the reviewed bounds. */
   "census_anchor",
   /** A published rate that no longer matches its counts within the published rounding. */

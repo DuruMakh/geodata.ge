@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CENSUS_STEP } from "../../lib/data/demography/series";
 import {
   ageSexCrawlStates,
   ageYears,
   annualPyramid,
   bandShares,
+  crossesBreak,
+  effectiveMeasure,
   heatmapRows,
   parseAgeSexHash,
   serializeAgeSexHash,
@@ -31,7 +34,7 @@ import { ChartShareButton } from "../explorer-shell/chart-share-button";
 import { CrawlTables, useCrawlModels } from "../explorer-shell/crawl-tables";
 import { useReplaceHash } from "../explorer-shell/use-replace-hash";
 import { HeatmapTable } from "../main-explorer/heatmap-table";
-import { SectionTitle, SegmentedTabs, SourceNote } from "../ui/editorial";
+import { Callout, SectionTitle, SegmentedTabs, SourceNote } from "../ui/editorial";
 import { YearPicker } from "../ui/year-picker";
 import { Download, SECTION_CLASS } from "./demography-helpers";
 import { PopulationPyramid } from "./population-pyramid";
@@ -71,6 +74,7 @@ export function AgeSexExplorer({
 
   const [first, last] = [years[0]!, years.at(-1)!];
   const update = (patch: Partial<AgeSexState>) => setState((previous) => ({ ...previous, ...patch }));
+  const breakLabel = t("breakLabel");
   const source = (
     <>
       {t("annualSource", { first, last })}{" "}
@@ -85,7 +89,8 @@ export function AgeSexExplorer({
   const pyramid = useMemo(() => annualPyramid(facts, state.year), [facts, state.year]);
   const comparePyramid = useMemo(() => (state.compare === null ? null : annualPyramid(facts, state.compare)), [facts, state.compare]);
   const compare = state.compare === null || comparePyramid === null ? null : { pyramid: comparePyramid, year: state.compare };
-  const measure = state.measure;
+  const crossing = state.compare !== null && crossesBreak(state.year, state.compare);
+  const measure = effectiveMeasure(state);
   const shares = bandShares(pyramid);
   const place = t("georgia");
   const date = String(state.year);
@@ -116,6 +121,8 @@ export function AgeSexExplorer({
             years={years}
             value={state.year}
             onChange={(year) => chooseYear(year!)}
+            markYear={CENSUS_STEP.toYear}
+            markLabel={breakLabel}
             testId="age-sex-year-select"
           />
           <YearPicker
@@ -124,6 +131,8 @@ export function AgeSexExplorer({
             value={state.compare}
             onChange={(year) => update({ compare: year })}
             noneLabel={t("compareNone")}
+            markYear={CENSUS_STEP.toYear}
+            markLabel={breakLabel}
             testId="age-sex-compare-select"
           />
           <SegmentedTabs<AgeMeasure>
@@ -132,10 +141,21 @@ export function AgeSexExplorer({
             onChange={(next) => update({ measure: next })}
             options={[
               { value: "share", label: "%", testId: "age-sex-measure-share" },
-              { value: "persons", label: t("measurePersons"), testId: "age-sex-measure-persons" },
+              {
+                value: "persons",
+                label: t("measurePersons"),
+                testId: "age-sex-measure-persons",
+                disabled: crossing,
+                title: crossing ? t("personsDisabled") : undefined,
+              },
             ]}
           />
         </div>
+        {crossing ? (
+          <div className="mt-4">
+            <Callout testId="age-sex-compare-note">{t("compareNote", { year: state.year, compare: state.compare! })}</Callout>
+          </div>
+        ) : null}
         <div className="mt-5" data-testid="age-sex-pyramid-panel" data-measure={measure}>
           <div className="mx-auto max-w-[640px]">
             <PopulationPyramid
@@ -175,6 +195,8 @@ export function AgeSexExplorer({
           maximum={heat.maximum}
           format={percent}
           scaleLabel={t("heatScale")}
+          breakYear={CENSUS_STEP.toYear}
+          breakLabel={breakLabel}
         />
         <div className="mt-[18px] max-w-[740px]"><SourceNote testId="age-sex-heatmap-source">{source}</SourceNote></div>
         <Download testId="age-sex-heatmap-excel-download" build={() => buildAgeYearWorkbookExportModel({ facts, sources, siteOrigin }, presentation)} />

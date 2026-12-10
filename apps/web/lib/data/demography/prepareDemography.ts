@@ -4,6 +4,7 @@ import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
 import { keepReviewDates } from "../reviewDates";
 import { loadReviewedAnomalies } from "./anomalies";
+import { buildBreakRegister } from "./breaks";
 import { parseCanonicalDemographyRows } from "./canonicalRows";
 import { loadCitizenships } from "./citizenship";
 import { groupMigrationByCitizenship, loadCitizenshipGroups } from "./citizenshipGroups";
@@ -34,6 +35,7 @@ const FILES = [
   { family: "midYear", file: "data/imports/demography-mid-year-annual.csv", dimensions: [] },
   { family: "marriage", file: "data/imports/demography-marriage-annual.csv", dimensions: ["sex"] },
 ] as const;
+const BREAKS_FILE = "data/imports/demography-series-breaks.csv";
 const REPORT_FILE = "data/reports/demography-validation.json";
 
 const DIMENSION: Record<(typeof FILES)[number]["dimensions"][number], (row: DemographyObservation) => string> = {
@@ -66,11 +68,8 @@ async function checkSourcesRegistered(repositoryRoot: string, observations: read
   }
 }
 
-/**
- * Reads every family from the archive and validates the whole. Throws a named stop before anything is written.
- * `acceptRevisions` keeps Geostat's changes to captured rows once a reviewer has read the revision stop's list.
- */
-export async function prepareDemography(repositoryRoot: string, { acceptRevisions = false } = {}) {
+/** Reads every family from the archive and validates the whole. Throws a named stop before anything is written. */
+export async function prepareDemography(repositoryRoot: string) {
   const [sources, geography, anomalies, citizenships, previousFiles] = await Promise.all([
     loadDemographySources(repositoryRoot),
     loadDemographyGeography(repositoryRoot),
@@ -108,8 +107,8 @@ export async function prepareDemography(repositoryRoot: string, { acceptRevision
     const years = row.role === "canonical_input" ? served.get(row.sourceId) : undefined;
     return years ? { ...row, servedYearMin: years.min, servedYearMax: years.max } : row;
   });
-  const report = validateDemography({ observations, sources: { ...sources, rows: stated }, geography, density, anomalies, previous, acceptRevisions });
-  return { observations, report, previousFiles, manifest: { file: manifestFile, text: manifest } };
+  const report = validateDemography({ observations, sources: { ...sources, rows: stated }, geography, density, anomalies, previous });
+  return { observations, report, breaks: buildBreakRegister(), previousFiles, manifest: { file: manifestFile, text: manifest } };
 }
 
 export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepareDemography>>) {
@@ -136,13 +135,18 @@ export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepa
     const kept = keepReviewDates(result.previousFiles.get(file) ?? null, headers, rows, { keyColumns: ["series_id", "geography_id", "year", ...dimensions] });
     artifacts.set(file, Buffer.from(serializeBomCsvRows([headers, ...kept]), "utf8"));
   }
+  const breaks = serializeBomCsvRows([
+    ["break_id", "applies_to", "reference_date", "reason", "source_note"],
+    ...result.breaks.map((row) => [row.breakId, row.appliesTo.join(";"), row.referenceDate, row.reason, row.sourceNote]),
+  ]);
+  artifacts.set(BREAKS_FILE, Buffer.from(breaks, "utf8"));
   artifacts.set(REPORT_FILE, Buffer.from(`${JSON.stringify(result.report, null, 2)}\n`, "utf8"));
   artifacts.set(result.manifest.file, Buffer.from(result.manifest.text, "utf8"));
   return artifacts;
 }
 
-export async function writeDemographyArtifacts(write: boolean, repositoryRoot = path.resolve(process.cwd(), "../.."), options: { acceptRevisions?: boolean } = {}) {
-  const result = await prepareDemography(repositoryRoot, options);
+export async function writeDemographyArtifacts(write: boolean, repositoryRoot = path.resolve(process.cwd(), "../..")) {
+  const result = await prepareDemography(repositoryRoot);
   const artifacts = buildDemographyArtifacts(result);
   for (const [relativePath, expected] of artifacts) {
     const target = path.join(repositoryRoot, relativePath);

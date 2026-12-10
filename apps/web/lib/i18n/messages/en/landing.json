@@ -178,7 +178,7 @@
   "landing.ageing.highest": "highest",
   "landing.ageing.lowest": "lowest",
   "landing.ageing.pyramid.title": "Population by age and sex, % · 1 January {year}",
-  "landing.ageing.pyramid.base": "Structure in {year}",
+  "landing.ageing.pyramid.base": "Structure in {year} (before the census re-base)",
   "landing.ageing.pyramid.bothSexes": "Both sexes",
   "landing.ageing.pyramid.then": "in {year}",
   "landing.ageing.pyramid.oldShare": "share aged 65 and over",

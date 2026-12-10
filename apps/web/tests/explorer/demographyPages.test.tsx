@@ -123,10 +123,11 @@ describe("population index page", () => {
     }
   });
 
-  it("shows density under the region rows and the density note under the map", async () => {
+  it("shows density under the region rows and the two notes under the map", async () => {
     const html = renderPageMarkup("en", await renderDemographyPopulationPage("en"));
     expect(html).toContain("2,715.7/km²");
     expect(html).toContain("142.5/km²");
+    expect(html).toContain("the map shows the latest year only");
     expect(html).toContain("504.24");
     expect(html).toContain("persons, 1 January 2026");
   });
@@ -390,7 +391,8 @@ describe("the place indexes' every-year tables", () => {
     const [inner] = indexTables(renderPageMarkup("en", await renderDemographyPopulationPage("en")));
     expect(captions(inner!)).toHaveLength(2);
     expect(captions(inner!)[0]).toMatch(/ · Published$/);
-    expect(inner).toContain("<th>2024</th><th>2025</th>");
+    // The census re-base is marked on its year, as on each place's own page.
+    expect(inner).toContain("<th>2025 · Census re-base</th>");
     expect(inner).toMatch(/<tr><th>Khulo<\/th><td>23,976<\/td>/);
   });
 

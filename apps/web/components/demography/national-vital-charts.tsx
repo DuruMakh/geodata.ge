@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SERIES } from "../../lib/data/demography/series";
+import { CENSUS_STEP, SERIES } from "../../lib/data/demography/series";
 import { ACCENT, INK, OTHER_COLOR, SERIES_COLORS } from "../../lib/explorer/colors";
 import { AGE_GROUPS, ageCurves, LIFE_SERIES, nationalYears, seriesByYear, UNIT_RATE_2 } from "../../lib/explorer/demographyNational";
 import { buildFertilityWorkbookExportModel, buildLifeWorkbookExportModel } from "../../lib/explorer/demographyNationalWorkbook";
@@ -46,6 +46,7 @@ export function NationalVitalCharts({
   const [lifeMode, setLifeMode] = useState<ChartMode>("line");
   const years = nationalYears(facts);
   const [first, last] = [years[0]!, years.at(-1)!];
+  const breaks = [{ year: CENSUS_STEP.toYear, label: t("breakLabel") }];
   const flat = (record: Record<number, number | null>) => years.map((year) => record[year] ?? null);
   const tfr = seriesByYear(facts, SERIES.totalFertilityRate);
   const curves = ageCurves(facts);
@@ -68,6 +69,7 @@ export function NationalVitalCharts({
       unit={UNIT_RATE_2}
       shareLabel=""
       formatTooltipValue={(value) => formatInUnit(value, UNIT_RATE_2)}
+      breaks={breaks}
       ariaLabel={t("tfrChartAria", { first, last })}
     />
   );
@@ -101,6 +103,7 @@ export function NationalVitalCharts({
       unit={UNIT_DENSITY}
       shareLabel=""
       formatTooltipValue={rate1}
+      breaks={breaks}
       ariaLabel={t("lifeChartAria", { first, last })}
     />
   );
@@ -124,6 +127,8 @@ export function NationalVitalCharts({
             unit={UNIT_RATE_2}
             share={false}
             showChangeColumn={false}
+            breakYears={[CENSUS_STEP.toYear]}
+            breakLabel={t("breakLabel")}
             shareValueForYear={() => null}
           />}
         </div>
@@ -151,6 +156,8 @@ export function NationalVitalCharts({
             unit={UNIT_DENSITY}
             share={false}
             showChangeColumn={false}
+            breakYears={[CENSUS_STEP.toYear]}
+            breakLabel={t("breakLabel")}
             shareValueForYear={() => null}
           /> : null}
           {ageMode === "line" ? (
@@ -188,6 +195,8 @@ export function NationalVitalCharts({
             unit={UNIT_DENSITY}
             share={false}
             showChangeColumn={false}
+            breakYears={[CENSUS_STEP.toYear]}
+            breakLabel={t("breakLabel")}
             shareValueForYear={() => null}
           />}
         </div>

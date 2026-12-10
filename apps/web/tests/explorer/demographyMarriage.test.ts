@@ -55,23 +55,23 @@ describe("marriages and divorces page model", () => {
 
     expect(Number(value("marriages").toFixed(1))).toBe(5.7);
     expect(Number(value("divorces").toFixed(1))).toBe(3.3);
-    expect(model).toMatchObject({ unitKey: "demography.marriageUnitPer1000", decimals: 1 });
+    expect(model).toMatchObject({ unitKey: "demography.marriageUnitPer1000", decimals: 1, breaks: [{ year: 2025, label: "newCounting" }] });
     expect(model.years[0]).toBe(1994);
   });
 
-  it("shows counts as published", () => {
+  it("shows counts as published, with no break", () => {
     const model = buildMarriageModel(georgia, state());
 
     expect(model.series.find((series) => series.id === "marriages")!.valuesByYear[2025]).toBe(22_285);
-    expect(model).toMatchObject({ unitKey: "demography.marriageUnitCount", decimals: 0 });
+    expect(model).toMatchObject({ unitKey: "demography.marriageUnitCount", decimals: 0, breaks: [] });
   });
 
-  it("leaves the ages unchanged per 1,000 residents, in years", () => {
+  it("leaves the ages unchanged per 1,000 residents, in years and with no break", () => {
     const ages = state({ measure: "per1000", selectedIds: ["age_first_marriage_male", "age_first_marriage_female"] });
     const model = buildMarriageModel(georgia, ages);
 
     expect(model.selected.find((series) => series.id === "age_first_marriage_female")!.valuesByYear[2025]).toBe(30.1);
-    expect(model).toMatchObject({ unitKey: "demography.marriageUnitYears", decimals: 1 });
+    expect(model).toMatchObject({ unitKey: "demography.marriageUnitYears", decimals: 1, breaks: [] });
   });
 
   it("divides by the same year's mid-year population, as Geostat's unrounded 2025 rate", () => {
