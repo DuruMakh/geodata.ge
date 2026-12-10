@@ -48,21 +48,24 @@ The six Gini IDs follow the workbook's numbered footnotes, quoted here:
 - a Georgia rate outside its urban and rural rates, or (absolute poverty) outside its female and male rates or the range of its three age groups;
 - under 40% above under 60% for any group and year;
 - international lines out of order ($3.0 ≤ $4.2 ≤ $8.3);
-- Georgia's absolute poverty for 2016–2025 not rounding to the page capture (22.0, 21.9, 20.1, 19.5, 21.3, 17.5, 15.6, 11.8, 9.4, 7.1);
-- Gini by total incomes for 2025 not rounding to 0.34, the figure in Geostat's 2025 release.
+- Georgia's absolute poverty not rounding to the page capture's table in any year both show (2016–2025 in this capture: 22.0, 21.9, 20.1, 19.5, 21.3, 17.5, 15.6, 11.8, 9.4, 7.1);
+- Gini by total incomes for 2025 not rounding to 0.34, the figure in Geostat's 2025 release;
+- a workbook that no longer starts in its first year (2004, Gini 2006), skips a year, or ends earlier than the observations published before, and a served row label or column heading that is renamed or repeated.
+
+Each workbook's last year is the last one its heading prints a figure for; a year added before its figures (empty or placeholders only) is not served. Source addresses and retrieval dates come from `data/methodology/source-archives/poverty.csv`.
 
 `verify_independent.mjs` re-reads the workbooks with SheetJS. It matches every row's value, its format rendering, its year heading and its printed label, and it requires every formatted numeric cell except the lari lines to be extracted. Its negative controls must detect an altered value, an omitted row, a shifted year, swapped groups and swapped relative lines.
 
 Run them with:
 
 ```
-python3 -B prepare.py --check && python3 -B -m unittest test_validation -v && node verify_independent.mjs
+python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs
 ```
 
 ## Notes
 
 - The absolute workbook labels 2015 as `2015*`, with the footnote "* Base year of calculating poverty line." The year is read as 2015, and the label is kept in `source_label`.
-- Geostat's metadata says Gini coefficients are available from 1997, but the published workbook starts in 2006. Only 2006–2025 is extracted, and no earlier year is taken from another source.
+- Geostat's metadata says Gini coefficients are available from 1997, but the published workbook starts in 2006. Only 2006 onwards is extracted, and no earlier year is taken from another source.
 - The survey was the Integrated Household Survey before 2017 and the Households Incomes and Expenditures Survey from 2017, with a sampling frame based on the 2014 census. Geostat's metadata (section 15.2) states "Data is comparable over time."
 - In 2025, Geostat gives a 95% confidence interval of 6.3–7.9% for absolute poverty (metadata section 13.2).
 - The 63 lari values of the international lines are not extracted. Household income and expenditure, regional data and the subsistence minimum are outside this package.
