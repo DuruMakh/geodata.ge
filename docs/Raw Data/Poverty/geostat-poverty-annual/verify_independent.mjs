@@ -78,17 +78,20 @@ function verify(rows) {
     if (meaning.year === Number(row.year) && meaning.indicator === row.indicator_id && meaning.group === row.group_id) matchedContext += 1;
     else failures.push(`${where}: context ${JSON.stringify(meaning)} != ${row.indicator_id}:${row.group_id}:${row.year}`);
   }
-  let numericCells = 0;
+  let numericCells = 0, servedCells = 0;
   for (const [sourceId, sheet] of Object.entries(sheets)) {
     for (const address of Object.keys(sheet).filter(key => !key.startsWith('!'))) {
       const cell = sheet[address];
       if (cell.t !== 'n' || cell.z === 'General') continue; // year headings and year labels carry the General format
       numericCells += 1;
       const lariLine = sourceId === 'geostat_poverty_international' && !/^Poverty headcount/.test(text(sheet, `A${XLSX.utils.decode_cell(address).r + 1}`));
-      if (!lariLine && !seen.has(`${sourceId}:${address}`)) failures.push(`${sourceId}:${address}: numeric cell not extracted`);
+      if (lariLine) continue;
+      servedCells += 1;
+      if (!seen.has(`${sourceId}:${address}`)) failures.push(`${sourceId}:${address}: numeric cell not extracted`);
     }
   }
-  if (rows.length !== 491) failures.push(`expected 491 observations, found ${rows.length}`);
+  // One observation per formatted numeric cell outside the lari lines (491 in the 2025 edition)
+  if (rows.length !== servedCells) failures.push(`expected ${servedCells} observations, found ${rows.length}`);
   return { failures, matchedValues, matchedDisplay, matchedContext, numericCells };
 }
 
