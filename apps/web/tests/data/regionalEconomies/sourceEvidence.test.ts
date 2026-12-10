@@ -39,9 +39,9 @@ describe("regional economy source evidence", () => {
 
     const national = evidence.manifest.sources[2];
     expect(await sha256(path.join(repositoryRoot, national.file))).toBe(
-      "21a576c9c20434a87bcb32047cd143eef2b8d3f3ff360442b420c76b0da27d34",
+      "d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842",
     );
-    expect((await fs.stat(path.join(repositoryRoot, national.file))).size).toBe(50_098);
+    expect((await fs.stat(path.join(repositoryRoot, national.file))).size).toBe(50_331);
   });
 
   test("maps exactly the eleven reviewed regional activity sheets", async () => {

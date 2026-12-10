@@ -11,9 +11,9 @@ export const GDP_SOURCE_ROOT = path.resolve(
   process.cwd(),
   "../../docs/Raw Data/Economy/gdp-overview",
 );
-const reviewed = "2026-09-11";
 import { validateGdpObservations } from "./validation";
 import { readVerifiedPackageFile } from "../sourcePackage";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 export { validateGdpObservations } from "./validation";
 
 type GdpSourceManifest = {
@@ -21,20 +21,16 @@ type GdpSourceManifest = {
     file: string;
     sha256: string;
     bytes: number;
-    preliminary_years?: number[];
   }[];
 };
 
-/**
- * Which Geostat years are still preliminary is a property of the archived
- * edition, so it is declared in the manifest beside the hash rather than
- * written into this script as a year.
- */
-export function geostatPreliminaryYears(manifest: GdpSourceManifest): Set<number> {
-  return new Set(manifest.files.flatMap((entry) => entry.preliminary_years ?? []));
-}
+const NATIONAL_GDP_CSV = "data/imports/national-gdp-annual-1996-2025.csv";
 
-export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
+export async function prepareGdpOverview(
+  sourceRoot = GDP_SOURCE_ROOT,
+  denominatorPath = path.resolve(process.cwd(), "../..", NATIONAL_GDP_CSV),
+) {
+  const reviewed = reviewDateToday();
   const manifest = JSON.parse(
     await fs.readFile(path.join(sourceRoot, "source-manifest.json"), "utf8"),
   ) as GdpSourceManifest;
@@ -45,7 +41,6 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
     buffers.set(path.basename(entry.file), bytes);
     sourceHashes[entry.file] = hash;
   }
-  const preliminary = geostatPreliminaryYears(manifest);
   const facts: GdpObservation[] = [];
   function add(
     seriesId: GdpSeriesId,
@@ -54,13 +49,14 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
     sourceId: string,
     sourceLocator: string,
     accountingStandard: GdpObservation["accountingStandard"] = null,
+    preliminary = false,
   ) {
     facts.push({
       seriesId,
       year,
       value,
       unit: GDP_SERIES[seriesId].unit,
-      status: accountingStandard && preliminary.has(year) ? "preliminary" : "published",
+      status: accountingStandard && preliminary ? "preliminary" : "published",
       accountingStandard,
       sourceId,
       sourceLocator,
@@ -119,8 +115,6 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
       if (!match) return;
       const year = Number(match[1]);
       if (year < first || (last !== null && year > last)) return;
-      if (preliminary.has(year) !== Boolean(match[2]))
-        throw new Error("Geostat preliminary header mismatch");
       fx[year] = Number(rows[fxRow][column]);
       for (const [id, row, scale] of mappings) {
         const raw = rows[row][column];
@@ -133,6 +127,8 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
           `source.geostat_national_gdp_${standard}`,
           `${name}!${XLSX.utils.encode_cell({ r: row, c: column })}`,
           standard,
+          // Geostat marks a preliminary year with an asterisk on the year header.
+          Boolean(match[2]),
         );
       }
     });
@@ -166,16 +162,10 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
       if (!Number.isFinite(fx[year]) || Math.abs(value(gel, year) / fx[year] - value(usd, year)) > 1)
         throw new Error(`Geostat currency mismatch ${year}`);
     }
-  const denominator = parse(
-    await fs.readFile(
-      path.resolve(
-        process.cwd(),
-        "../../data/imports/national-gdp-annual-1996-2025.csv",
-      ),
-      "utf8",
-    ),
-    { columns: true, bom: true },
-  ) as Record<string, string>[];
+  const denominator = parse(await fs.readFile(denominatorPath, "utf8"), {
+    columns: true,
+    bom: true,
+  }) as Record<string, string>[];
   for (const row of denominator)
     if (
       Math.round(value("nominal_gel", Number(row.year)) / 1e5) / 10 !==
@@ -200,8 +190,14 @@ export async function prepareGdpOverview(sourceRoot = GDP_SOURCE_ROOT) {
   };
 }
 
-export async function writeGdpOverviewArtifacts(write: boolean) {
-  const result = await prepareGdpOverview();
+export async function writeGdpOverviewArtifacts(
+  write: boolean,
+  repositoryRoot = path.resolve(process.cwd(), "../.."),
+) {
+  const result = await prepareGdpOverview(
+    path.join(repositoryRoot, "docs", "Raw Data", "Economy", "gdp-overview"),
+    path.join(repositoryRoot, NATIONAL_GDP_CSV),
+  );
   const headers = [
     "series_id",
     "year",
@@ -213,9 +209,12 @@ export async function writeGdpOverviewArtifacts(write: boolean) {
     "source_locator",
     "last_reviewed_at",
   ];
-  const csv = serializeBomCsvRows([
+  const csvPath = path.join(repositoryRoot, "data/imports/gdp-overview-annual.csv");
+  // Rows are stamped with today's review date; a row whose data did not change keeps the date it had.
+  const rows = keepReviewDates(
+    await fs.readFile(csvPath, "utf8").catch(() => null),
     headers,
-    ...result.facts.map((f) => [
+    result.facts.map((f) => [
       f.seriesId,
       f.year,
       f.value,
@@ -226,7 +225,9 @@ export async function writeGdpOverviewArtifacts(write: boolean) {
       f.sourceLocator,
       f.lastReviewedAt,
     ]),
-  ]);
+    { keyColumns: ["series_id", "year"] },
+  );
+  const csv = serializeBomCsvRows([headers, ...rows]);
   for (const [file, content] of [
     ["data/imports/gdp-overview-annual.csv", csv],
     [
@@ -234,7 +235,7 @@ export async function writeGdpOverviewArtifacts(write: boolean) {
       JSON.stringify(result.validation, null, 2) + "\n",
     ],
   ]) {
-    const target = path.resolve(process.cwd(), "../..", file);
+    const target = path.join(repositoryRoot, file);
     if (write) {
       await fs.mkdir(path.dirname(target), { recursive: true });
       await fs.writeFile(target, content);

@@ -16,7 +16,7 @@ Geostat is the authoritative publisher. Preparation reads three local, hash-veri
 | --- | --- | --- | ---: |
 | Regional GDP totals | `regional-GDP-ENG.xlsx` | `dd2042dff5e2c44b98b4bb140163b5736cf5a71f4683b9e6a359373907d59c35` | 13,871 |
 | Regional GDP by activity | `regional-GDP-by-activities-ENG.xlsx` | `88e337bd82a5232ea5260f011b11cb2d82c2cec5115fddbe92d14d1ff3945337` | 99,089 |
-| National validation | `03_GDP-at-Current-Prices.xlsx` | `21a576c9c20434a87bcb32047cd143eef2b8d3f3ff360442b420c76b0da27d34` | 50,098 |
+| National validation | `03_GDP-at-Current-Prices.xlsx` | `d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842` | 50,331 |
 
 The regional-total file is reused from the existing municipal research archive. The national workbook is reused from GDP overview. The activity workbook is preserved under `docs/Raw Data/Economy/regional-economies/sources/`. `source-manifest.json` records the original URLs, file roles, workbook sheets, capture date and source metadata URL. All regional workbooks state `Last update: 23.12.2025`; their annual columns end at 2024.
 

@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { testSnapshot } from "../../helpers/factQuerySnapshot";
+import { testSnapshot, withPreliminaryNewestGdpYear } from "../../helpers/factQuerySnapshot";
 import { CAVEAT_RULES } from "../../../lib/factQuery/caveats";
 import { SECTOR_QUERY_MEASURES } from "../../../lib/factQuery/economicSectorsSeries";
 import { GDP_QUERY_SERIES } from "../../../lib/factQuery/gdpSeries";
@@ -43,7 +43,10 @@ function expectRegistered(response: FactQueryResponse, label: string): Caveat[] 
 describe("caveats come only from the registered catalogue", () => {
   it("registers every caveat GDP emits across its whole coverage", () => {
     const years = Array.from(new Set(snapshot.gdpOverview.facts.map((fact) => fact.year))).sort((a, b) => a - b);
-    const caveats = expectRegistered(queryGdp(snapshot, { seriesIds: Object.keys(GDP_QUERY_SERIES), years }), "query_gdp");
+    const caveats = expectRegistered(
+      queryGdp(withPreliminaryNewestGdpYear(snapshot), { seriesIds: Object.keys(GDP_QUERY_SERIES), years }),
+      "query_gdp",
+    );
     // Not vacuous: the full range carries preliminary, SNA-break and World Bank cells.
     expect(caveats.map((caveat) => caveat.code).sort()).toEqual([
       "gdp_historical_method",

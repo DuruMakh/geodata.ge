@@ -5,8 +5,10 @@ import { I18nProvider } from "../../lib/i18n/provider";
 import { getMessages } from "../../lib/i18n/messages.server";
 import { prepareGdpOverview } from "../../lib/data/gdpOverview/prepareGdpOverview";
 import { sourceIdRangesBySeries } from "../../lib/explorer/clientData";
+import { markNewestGdpYearPreliminary } from "../helpers/factQuerySnapshot";
 it("renders centered four indicator controls and the existing chart", async () => {
-  const facts = (await prepareGdpOverview()).facts.map((f) => ({
+  // The newest Geostat year is marked preliminary here; the committed data has none once Geostat finalises it.
+  const facts = markNewestGdpYearPreliminary((await prepareGdpOverview()).facts).map((f) => ({
     ...f,
     value: Number(f.value),
   }));

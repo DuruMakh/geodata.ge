@@ -38,8 +38,11 @@ test("% of GDP divides by nominal GDP in USD, names preliminary GDP years and le
   const { buildCurrentAccountModel: build, facts } = await modules();
   const model = build(facts, gdp, { ...initial, unit: "gdp" }, presentation);
   expect(model.unit).toMatchObject({ divisor: 1, label: "% of GDP" });
-  expect(Math.abs(model.valuesById["ca.balance"][2025]! - -2.944768734150)).toBeLessThan(1e-6);
-  expect(model.preliminaryGdpYears).toEqual([2025]);
+  expect(Math.abs(model.valuesById["ca.balance"][2025]! - -2.841012628143)).toBeLessThan(1e-6);
+  expect(model.preliminaryGdpYears).toEqual([]);
+  // A year Geostat still marks preliminary is named.
+  const marked = gdp.map(row => row.year === 2025 ? { ...row, preliminary: true } : row);
+  expect(build(facts, marked, { ...initial, unit: "gdp" }, presentation).preliminaryGdpYears).toEqual([2025]);
   expect(build(facts, gdp, { ...initial, unit: "gdp", range: { kind: "manual", start: 2000, end: 2024 } }, presentation).preliminaryGdpYears).toEqual([]);
   const withoutGdp = build(facts, gdp.filter(row => row.year !== 2010), { ...initial, unit: "gdp" }, presentation);
   expect(withoutGdp.valuesById["ca.goods"][2010]).toBeNull();

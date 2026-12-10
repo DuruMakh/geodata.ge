@@ -17,3 +17,18 @@ import { loadPackagedSnapshot } from "../../lib/mcp/snapshot";
 export function testSnapshot(overrides: Partial<BuildSnapshotOptions> = {}): FactQuerySnapshot {
   return { ...loadPackagedSnapshot(), ...overrides };
 }
+
+/**
+ * GDP facts with the newest Geostat year marked preliminary, the state the GDP overview is in whenever Geostat has put an
+ * asterisk on its newest year. Tests of preliminary handling use this instead of the committed data, which has no
+ * preliminary year once Geostat finalises the last one.
+ */
+export function markNewestGdpYearPreliminary<T extends { year: number; status: string; accountingStandard: string | null }>(facts: readonly T[]): T[] {
+  const newest = Math.max(...facts.filter((fact) => fact.accountingStandard !== null).map((fact) => fact.year));
+  return facts.map((fact) => (fact.accountingStandard !== null && fact.year === newest ? { ...fact, status: "preliminary" } : fact));
+}
+
+/** The snapshot with the newest Geostat GDP year marked preliminary (see `markNewestGdpYearPreliminary`). */
+export function withPreliminaryNewestGdpYear(snapshot: FactQuerySnapshot): FactQuerySnapshot {
+  return { ...snapshot, gdpOverview: { ...snapshot.gdpOverview, facts: markNewestGdpYearPreliminary(snapshot.gdpOverview.facts) } };
+}

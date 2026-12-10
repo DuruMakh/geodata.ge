@@ -4,8 +4,9 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import * as XLSX from "xlsx";
 
-import { serializeBomCsv } from "../csvEscape";
+import { csvEscape, serializeBomCsv, serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import type {
   GdpAccountingStandard,
   NationalGdpFact,
@@ -24,46 +25,24 @@ type ManifestRow = {
   source_year_max: string;
 };
 
-const REVIEWED_AT = "2026-08-13";
 const TRANSFORMATION =
   "Published one-decimal million GEL multiplied by 1,000,000; no estimate.";
 const REPO_ROOT = path.resolve(process.cwd(), "../..");
-const PACKAGE_DIR = path.join(
-  REPO_ROOT,
-  "docs",
-  "Raw Data",
-  "GDP",
-  "national-nominal-gdp",
-);
-const STAGING_PATH = path.join(
-  REPO_ROOT,
-  "data",
-  "staging",
-  "national-gdp-source-facts-1996-2025.csv",
-);
-const CANONICAL_PATH = path.join(
-  REPO_ROOT,
-  "data",
-  "imports",
-  "national-gdp-annual-1996-2025.csv",
-);
-const REPORT_PATH = path.join(
-  REPO_ROOT,
-  "data",
-  "reports",
-  "national-gdp-annual-1996-2025-validation.json",
-);
 
-// Edition guards, not coverage: these three literals pin the two archived Geostat
-// workbooks and the reviewed canonical span. The refresh step in
-// docs/data-methodology/national-nominal-gdp.md updates them together with the
-// manifest hashes; nothing else in the pipeline may widen them silently.
-const EXPECTED_SOURCE_YEARS: Record<GdpAccountingStandard, [number, number]> = {
-  sna_1993: [1996, 2018],
-  sna_2008: [2010, 2025],
+// The CSV names keep the span they were first reviewed for. They are identifiers the
+// budget, debt, spending-type and GDP pipelines and the public source locators quote,
+// not a statement of coverage: the years come from the workbooks.
+const PACKAGE_PARTS = ["docs", "Raw Data", "GDP", "national-nominal-gdp"] as const;
+const STAGING_PARTS = ["data", "staging", "national-gdp-source-facts-1996-2025.csv"] as const;
+const CANONICAL_PARTS = ["data", "imports", "national-gdp-annual-1996-2025.csv"] as const;
+const REPORT_PARTS = ["data", "reports", "national-gdp-annual-1996-2025-validation.json"] as const;
+
+// First years do not move: they are the "first year unchanged" check and the accounting-standard
+// handoff. The last year of each workbook is read from its year headers.
+const FIRST_YEAR: Record<GdpAccountingStandard, number> = {
+  sna_1993: 1996,
+  sna_2008: 2010,
 };
-const EXPECTED_CANONICAL_YEARS = Array.from({ length: 30 }, (_, index) => 1996 + index);
-const EXPECTED_OVERLAP_YEARS = Array.from({ length: 9 }, (_, index) => 2010 + index);
 
 function sourceByteKey(standard: GdpAccountingStandard): "sna1993" | "sna2008" {
   return standard === "sna_1993" ? "sna1993" : "sna2008";
@@ -118,8 +97,6 @@ function extractSourceFacts(
   validateGdpWorkbookTitle(sheet, manifest.source_id);
   const marketPriceRow = findMarketPriceRow(sheet);
   const range = XLSX.utils.decode_range(sheet["!ref"] ?? "A1:A1");
-  const yearMin = Number(manifest.source_year_min);
-  const yearMax = Number(manifest.source_year_max);
   const rows: NationalGdpSourceFact[] = [];
 
   for (let column = range.s.c; column <= range.e.c; column += 1) {
@@ -130,7 +107,6 @@ function extractSourceFacts(
     if (!match) continue;
 
     const year = Number(match[1]);
-    if (year < yearMin || year > yearMax) continue;
     const sourceCell = XLSX.utils.encode_cell({ c: column, r: marketPriceRow });
     const cell = sheet[sourceCell];
     validatePublishedOneDecimal(cell, `${sourceSheet}!${sourceCell}`);
@@ -151,10 +127,14 @@ function extractSourceFacts(
     });
   }
 
-  const expectedCount = yearMax - yearMin + 1;
-  if (rows.length !== expectedCount) {
+  // The workbook's own year headers say what it covers: they must start at the
+  // pinned first year and run without a gap or a repeat.
+  const years = rows.map((row) => row.year);
+  const first = FIRST_YEAR[manifest.accounting_standard];
+  const expected = Array.from({ length: years.length }, (_, index) => first + index);
+  if (years.length === 0 || JSON.stringify(years) !== JSON.stringify(expected)) {
     throw new Error(
-      `${manifest.source_id} produced ${rows.length} annual rows; expected ${expectedCount}`,
+      `${manifest.source_id} annual columns must run from ${first} without a gap; found ${years.join(", ")}`,
     );
   }
   return rows;
@@ -171,31 +151,48 @@ export function validateNationalGdpSeries(
     sourceKeys.add(key);
   }
 
-  for (const [standard, [yearMin, yearMax]] of Object.entries(EXPECTED_SOURCE_YEARS)) {
+  const lastYear = {} as Record<GdpAccountingStandard, number>;
+  for (const [standard, yearMin] of Object.entries(FIRST_YEAR) as [GdpAccountingStandard, number][]) {
     const years = sourceFacts
       .filter((row) => row.accountingStandard === standard)
       .map((row) => row.year);
+    const yearMax = years.at(-1) ?? yearMin - 1;
     const expected = Array.from({ length: yearMax - yearMin + 1 }, (_, index) => yearMin + index);
-    if (JSON.stringify(years) !== JSON.stringify(expected)) {
-      throw new Error(`${standard} GDP source coverage must be ${yearMin}–${yearMax}`);
+    if (years.length === 0 || JSON.stringify(years) !== JSON.stringify(expected)) {
+      throw new Error(`${standard} GDP source coverage must be contiguous from ${yearMin}`);
     }
+    lastYear[standard] = yearMax;
   }
 
+  const handoff = FIRST_YEAR.sna_2008;
   const canonicalYears = canonicalFacts.map((row) => row.year);
-  if (JSON.stringify(canonicalYears) !== JSON.stringify(EXPECTED_CANONICAL_YEARS)) {
-    throw new Error("Canonical GDP coverage must contain each year from 1996–2025 exactly once");
+  const expectedCanonical = Array.from(
+    { length: lastYear.sna_2008 - FIRST_YEAR.sna_1993 + 1 },
+    (_, index) => FIRST_YEAR.sna_1993 + index,
+  );
+  if (JSON.stringify(canonicalYears) !== JSON.stringify(expectedCanonical)) {
+    throw new Error(
+      `Canonical GDP coverage must contain each year from ${FIRST_YEAR.sna_1993}–${lastYear.sna_2008} exactly once`,
+    );
   }
+  const sourceStatus = new Map(
+    sourceFacts.map((row) => [`${row.accountingStandard}:${row.year}`, row.status]),
+  );
   for (const row of canonicalFacts) {
-    const expectedStandard = row.year <= 2009 ? "sna_1993" : "sna_2008";
+    const expectedStandard = row.year < handoff ? "sna_1993" : "sna_2008";
     if (row.accountingStandard !== expectedStandard) {
       throw new Error(`Canonical GDP accounting-standard handoff is invalid for ${row.year}`);
     }
-    // Geostat publishes the newest year with an asterisk. The same refresh step
-    // moves this year and the manifest note that documents it.
-    const expectedStatus = row.year === 2025 ? "preliminary" : "final_as_published";
-    if (row.status !== expectedStatus) {
+    // Geostat marks a preliminary year with an asterisk on the year header: the
+    // canonical status is the workbook's, never a year written here.
+    if (row.status !== sourceStatus.get(`${row.accountingStandard}:${row.year}`)) {
       throw new Error(`Canonical GDP status is invalid for ${row.year}`);
     }
+  }
+  const preliminary = canonicalFacts.filter((row) => row.status === "preliminary").map((row) => row.year);
+  const finalYears = canonicalFacts.filter((row) => row.status !== "preliminary").map((row) => row.year);
+  if (preliminary.length > 0 && Math.min(...preliminary) <= Math.max(...finalYears)) {
+    throw new Error("Preliminary GDP years must be the newest years");
   }
 
   const standardsByYear = new Map<number, Set<GdpAccountingStandard>>();
@@ -208,18 +205,30 @@ export function validateNationalGdpSeries(
     .filter(([, standards]) => standards.size === 2)
     .map(([year]) => year)
     .sort((left, right) => left - right);
-  if (JSON.stringify(overlapYears) !== JSON.stringify(EXPECTED_OVERLAP_YEARS)) {
-    throw new Error("GDP source overlap must cover 2010–2018 exactly");
+  const expectedOverlap = Array.from(
+    { length: Math.max(0, lastYear.sna_1993 - handoff + 1) },
+    (_, index) => handoff + index,
+  );
+  if (JSON.stringify(overlapYears) !== JSON.stringify(expectedOverlap)) {
+    throw new Error(`GDP source overlap must cover ${handoff}–${lastYear.sna_1993} exactly`);
   }
   return overlapYears;
 }
 
 export async function prepareNationalGdp({
   write,
+  repositoryRoot = REPO_ROOT,
 }: {
   write: boolean;
+  repositoryRoot?: string;
 }): Promise<NationalGdpPreparationResult> {
-  const manifestText = await fs.readFile(path.join(PACKAGE_DIR, "source-manifest.csv"), "utf8");
+  const packageDir = path.join(repositoryRoot, ...PACKAGE_PARTS);
+  const stagingPath = path.join(repositoryRoot, ...STAGING_PARTS);
+  const canonicalPath = path.join(repositoryRoot, ...CANONICAL_PARTS);
+  const reportPath = path.join(repositoryRoot, ...REPORT_PARTS);
+  const manifestPath = path.join(packageDir, "source-manifest.csv");
+
+  const manifestText = await fs.readFile(manifestPath, "utf8");
   const manifestRows = parse(manifestText, {
     bom: true,
     columns: true,
@@ -234,7 +243,7 @@ export async function prepareNationalGdp({
   const extracted: NationalGdpSourceFact[] = [];
 
   for (const manifest of manifestRows) {
-    const workbookBytes = await fs.readFile(path.join(PACKAGE_DIR, manifest.local_file));
+    const workbookBytes = await fs.readFile(path.join(packageDir, manifest.local_file));
     const hash = createHash("sha256").update(workbookBytes).digest("hex").toUpperCase();
     if (workbookBytes.byteLength !== Number(manifest.bytes) || hash !== manifest.sha256) {
       throw new Error(`Reviewed source mismatch for ${manifest.source_id}`);
@@ -249,9 +258,11 @@ export async function prepareNationalGdp({
     (left, right) =>
       left.year - right.year || left.accountingStandard.localeCompare(right.accountingStandard),
   );
+  const handoff = FIRST_YEAR.sna_2008;
+  const reviewedToday = reviewDateToday();
   const canonicalFacts: NationalGdpFact[] = sourceFacts
     .filter((row) =>
-      row.year <= 2009
+      row.year < handoff
         ? row.accountingStandard === "sna_1993"
         : row.accountingStandard === "sna_2008",
     )
@@ -259,9 +270,82 @@ export async function prepareNationalGdp({
       ...row,
       gdpCurrentPricesGel: row.gdpCurrentPricesMillionGel * 1_000_000,
       transformation: TRANSFORMATION,
-      lastReviewedAt: REVIEWED_AT,
+      lastReviewedAt: reviewedToday,
     }));
   const overlapYears = validateNationalGdpSeries(sourceFacts, canonicalFacts);
+
+  // The manifest's year columns describe what the workbooks hold, so they follow the files.
+  const yearsOf = (standard: GdpAccountingStandard) =>
+    sourceFacts.filter((row) => row.accountingStandard === standard).map((row) => row.year);
+  const manifestColumns = Object.keys(manifestRows[0] ?? {});
+  const refreshedManifest = manifestRows.map((row) => {
+    const years = yearsOf(row.accounting_standard);
+    return {
+      ...row,
+      source_year_min: String(years[0]),
+      source_year_max: String(years.at(-1)),
+      selected_year_min: String(years[0]),
+      selected_year_max: String(
+        row.accounting_standard === "sna_1993" ? handoff - 1 : years.at(-1),
+      ),
+    };
+  });
+  const manifestContent = `${[
+    manifestColumns,
+    ...refreshedManifest.map((row) =>
+      manifestColumns.map((column) => row[column as keyof ManifestRow]),
+    ),
+  ]
+    .map((cells) => cells.map(csvEscape).join(","))
+    .join("\n")}\n`;
+
+  const stagingRows = sourceFacts.map((row) => ({
+    year: row.year,
+    gdp_current_prices_million_gel: row.gdpCurrentPricesMillionGel.toFixed(1),
+    accounting_standard: row.accountingStandard,
+    status: row.status,
+    source_id: row.sourceId,
+    source_sheet: row.sourceSheet,
+    source_cell: row.sourceCell,
+    source_unit: row.sourceUnit,
+  }));
+  const canonicalHeaders = [
+    "year",
+    "gdp_current_prices_million_gel",
+    "gdp_current_prices_gel",
+    "valuation",
+    "accounting_standard",
+    "status",
+    "source_id",
+    "source_sheet",
+    "source_cell",
+    "source_unit",
+    "transformation",
+    "last_reviewed_at",
+  ];
+  const previousCanonical = await fs.readFile(canonicalPath, "utf8").catch(() => null);
+  const canonicalCells = keepReviewDates(
+    previousCanonical,
+    canonicalHeaders,
+    canonicalFacts.map((row) => [
+      row.year,
+      row.gdpCurrentPricesMillionGel.toFixed(1),
+      row.gdpCurrentPricesGel,
+      "market_prices",
+      row.accountingStandard,
+      row.status,
+      row.sourceId,
+      row.sourceSheet,
+      row.sourceCell,
+      row.sourceUnit,
+      row.transformation,
+      row.lastReviewedAt,
+    ]),
+    { keyColumns: ["year"] },
+  );
+  canonicalFacts.forEach((fact, index) => {
+    fact.lastReviewedAt = String(canonicalCells[index]!.at(-1));
+  });
 
   const validation: NationalGdpValidationReport = {
     status: "PASS",
@@ -275,44 +359,26 @@ export async function prepareNationalGdp({
     overlapYears,
   };
 
-  const stagingRows = sourceFacts.map((row) => ({
-    year: row.year,
-    gdp_current_prices_million_gel: row.gdpCurrentPricesMillionGel.toFixed(1),
-    accounting_standard: row.accountingStandard,
-    status: row.status,
-    source_id: row.sourceId,
-    source_sheet: row.sourceSheet,
-    source_cell: row.sourceCell,
-    source_unit: row.sourceUnit,
-  }));
-  const canonicalRows = canonicalFacts.map((row) => ({
-    year: row.year,
-    gdp_current_prices_million_gel: row.gdpCurrentPricesMillionGel.toFixed(1),
-    gdp_current_prices_gel: row.gdpCurrentPricesGel,
-    valuation: "market_prices",
-    accounting_standard: row.accountingStandard,
-    status: row.status,
-    source_id: row.sourceId,
-    source_sheet: row.sourceSheet,
-    source_cell: row.sourceCell,
-    source_unit: row.sourceUnit,
-    transformation: row.transformation,
-    last_reviewed_at: row.lastReviewedAt,
-  }));
   const artifacts = [
     {
-      filePath: STAGING_PATH,
+      filePath: stagingPath,
       content: serializeBomCsv(Object.keys(stagingRows[0] ?? {}), stagingRows),
     },
     {
-      filePath: CANONICAL_PATH,
-      content: serializeBomCsv(Object.keys(canonicalRows[0] ?? {}), canonicalRows),
+      filePath: canonicalPath,
+      content: serializeBomCsvRows([canonicalHeaders, ...canonicalCells]),
     },
-    { filePath: REPORT_PATH, content: `${JSON.stringify(validation, null, 2)}\n` },
+    { filePath: reportPath, content: `${JSON.stringify(validation, null, 2)}\n` },
+    { filePath: manifestPath, content: manifestContent },
   ];
 
   if (write) {
-    await Promise.all(artifacts.map((artifact) => fs.writeFile(artifact.filePath, artifact.content, "utf8")));
+    await Promise.all(
+      artifacts.map(async (artifact) => {
+        await fs.mkdir(path.dirname(artifact.filePath), { recursive: true });
+        await fs.writeFile(artifact.filePath, artifact.content, "utf8");
+      }),
+    );
   } else {
     await Promise.all(
       artifacts.map((artifact) =>
