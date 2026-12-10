@@ -39,8 +39,9 @@ maintainer. Proposed, **not yet owner-adopted**, targets are availability review
 within two business days of official publication and a clean review/release within
 five business days after all four originals are available. Retain the last
 validated product vintage if the package is incomplete; report its actual lag.
-These are review targets, not service guarantees or authorization for an automated
-fetch, schedule or notification. See `docs/deployment.md` for operating evidence.
+These are review targets, not service guarantees. The daily run in `source-updates.md`
+finds new product files and prepares them; the owner approves every release. See
+`docs/deployment.md` for operating evidence.
 
 1. Archive all four new untouched Geostat editions in a new `<YYYY-MM>` vintage with their official URLs, byte sizes and hashes. Keep the earlier vintage recoverable in Git history.
 2. Run `npx tsx scripts/audit-inflation-products.ts --check` from `apps/web`; review any current-roster or name boundary and update `decisions.csv` with source names and reasons before preparing facts.

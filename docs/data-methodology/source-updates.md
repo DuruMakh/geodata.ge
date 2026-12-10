@@ -78,3 +78,56 @@ this updates" section.
 - NBG and Ministry of Finance (Phase 4 group c, design `docs/superpowers/specs/2026-12-10-phase4-nbg-mof-recipes-design.md`):
   money, external-flows (current account, foreign investment, money transfers, foreign debt and reserves),
   expenditure-types and tax-breaks-refunds. Debt stays `notify_only` because its inputs are PDF bulletins.
+
+## The change report
+
+`cd apps/web && npm run data:change-report -- --base <git ref> [--out <file>]` compares every
+`data/imports/*.csv` in the working tree with its version at `<ref>`, row by row rather than line by line. A row is
+identified by its series, period and dimension columns (`year`, `period`, `series_id`, `indicator_id`, `entity_id`,
+`geography_id`, `sex`, `measure` and the like; the list is `KEY_COLUMNS` in
+`apps/web/lib/data/sourceUpdates/changeReport.ts`, and a test checks that every import file has a unique identity
+under it). Every other column is compared, so a new source, vintage, basis, label or figure is a change of the same
+row. `last_reviewed_at` and cell locators are ignored. The report lists:
+
+- rows added, with the periods or years they add;
+- figures revised, largest first; a revision over 10%, a sign change or a blank filled is marked ⚠;
+- other columns that changed (source, vintage, label, status), with how many rows and a few examples;
+- under **STOP**: rows removed (named), files removed, and files that cannot be compared because two rows share an
+  identity or the identifying columns changed. Nothing is released until the cause is known.
+
+It exits 0 when there is no stop, 1 on a stop, and 2 when the report could not be made (an unknown base, a broken
+CSV). It runs from any folder inside the repository; `--out` paths are relative to the current folder.
+
+## The daily run
+
+A scheduled task wakes the "Data updates" thread every day at 10:20 Tbilisi. Its session:
+
+1. Brings its branch up to date: `git fetch origin main`, then merges `origin/main` into the branch (a merged update
+   is already in `main`, so this keeps only what has not gone out yet: an update waiting on the owner, or archive
+   bookkeeping from earlier runs). After a merged release the branch is restarted from `origin/main`.
+2. Runs `npm run data:check-sources -- --out /tmp/check` (about 10 minutes).
+3. Nothing changed: ends without a message.
+4. For each dataset with changed files whose register `handling` is `auto_prepare`, it:
+   - downloads the new files into the topic's archive folder (the latest version only, as the CPI rule says);
+   - updates that topic's `source-archives` rows (URL, size, SHA-256, retrieved date);
+   - runs the register's `recipe` commands.
+   For `notify_only` datasets it only notes "a new <report> is out" with the link.
+5. Runs `npm run data:change-report -- --base origin/main --out ../../data/reports/updates/<YYYY-MM-DD>.md` and commits
+   the report with the update (spec §5.4). If it reports no change in what the site shows, the archive bookkeeping is
+   committed on the branch as housekeeping (so the next run does not download the same files again) and goes out with
+   the next real update; the report is not kept and there is no message. Housekeeping is not pushed on its own, so
+   when the session's machine has been replaced it is lost and the same files are simply downloaded again. Exit 1 (STOP) is reported to the owner as
+   blocked; exit 2 is a failure of the run itself and is fixed before anything else.
+6. A recipe that fails because the publisher changed the file's layout is repaired in the same branch and the repair
+   is described in the message; if it cannot be repaired, the dataset is reported as blocked.
+7. Runs the narrow tests for the touched topics, `npm run data:validate`, and a local build, then takes screenshots of
+   the affected pages.
+8. Sends the owner one message: what changed in plain words (from the change report), the screenshots, and a decision
+   card: "Release it" / "Live preview first" / "Hold". Nothing is pushed before that choice. While a card waits, newer
+   changes join the same update.
+9. On "Release it": `npm run check` and `npm run build`, push, PR, CI, then merge in turn. It asks the coordinator for
+   the release slot first, and checks the live site after the release.
+
+Sources the cloud cannot reach (`needs_device` in the checker) are fetched with Claude's built-in browser on the
+owner's computer when it is connected; otherwise the message says "waiting for your computer" and the next run
+tries again.
