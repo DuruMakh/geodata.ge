@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildTradeServicesData } from "../../../lib/data/tradeServices/prepareTradeServices";
@@ -48,6 +49,13 @@ describe("services canonical validation and loading", () => {
     expect(() => validateTradeServicesData(result.data, missing, labels)).toThrow(/fingerprints missing/i);
     expect(() => validateTradeServicesData(result.data, result.report, { ...labels, "unrelated.new-label": "Unrelated new label" })).not.toThrow();
     expect(result.data.facts.some(f => f.valueUsd?.startsWith("-"))).toBe(true);
+  });
+  it("rejects a recorded hold whose flow is neither export nor import, even with its file fingerprint refreshed", () => {
+    const report = structuredClone(result.report); report.outsideScopeHolds[0].flow = "transit";
+    const holds = JSON.stringify({ status: "requires_publisher_resolution", issues: report.outsideScopeHolds }, null, 2) + "\n";
+    const holdsFile = Object.keys(report.inputSha256).find(name => name.endsWith("/unresolved-source-issues.json"))!;
+    report.inputSha256[holdsFile] = createHash("sha256").update(holds).digest("hex");
+    expect(() => validateTradeServicesData(result.data, report, labels)).toThrow(/hold fingerprint/i);
   });
   it("distinguishes numerical zero from unavailable amounts in parity", () => {
     const fact = { ...result.data.facts[0], valueUsd: "0" }, zero = { entities: result.data.entities, facts: [fact] };

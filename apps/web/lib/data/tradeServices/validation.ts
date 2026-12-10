@@ -32,7 +32,7 @@ export function validateTradeServicesData(data: TradeServicesData, report: Trade
   // The recorded holds are exactly the package's unresolved-source-issues file: country-versus-type-country comparisons
   // of a served country in a served year (the type-country table is not served).
   const holds = JSON.stringify({ status: "requires_publisher_resolution", issues: report.outsideScopeHolds }, null, 2) + "\n";
-  if (tradeServicesHash(holds) !== report.inputSha256[`${TRADE_SERVICES_RESEARCH}/unresolved-source-issues.json`] || report.outsideScopeHolds.some(hold => !report.years.includes(Number(hold.year)) || hold.status !== "fail" || hold.check !== "service_country_matches_joint" || hold.family !== "services" || entities.get(hold.item_id)?.kind !== "country")) throw new Error("Services outside-scope hold fingerprint mismatch");
+  if (tradeServicesHash(holds) !== report.inputSha256[`${TRADE_SERVICES_RESEARCH}/unresolved-source-issues.json`] || report.outsideScopeHolds.some(hold => !report.years.includes(Number(hold.year)) || hold.status !== "fail" || hold.check !== "service_country_matches_joint" || hold.family !== "services" || !["export", "import"].includes(hold.flow) || entities.get(hold.item_id)?.kind !== "country")) throw new Error("Services outside-scope hold fingerprint mismatch");
   const keys = new Set<string>(), sourceCells = new Set<string>(), facts = new Map(data.facts.map(f => [tradeServicesFactKey(f), f]));
   for (const f of data.facts) {
     const key = tradeServicesFactKey(f), entity = entities.get(f.entityId), index = TRADE_SERVICE_IDS.findIndex(id => id === f.entityId);

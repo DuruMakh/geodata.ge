@@ -129,6 +129,16 @@ describe("accepted annual services types and published country totals", () => {
     }
     await expect(buildTradeServicesData(directory, parsed)).rejects.toThrow(/hash|fingerprint|hold|source|inventory/i);
   }, 60_000);
+  it("rejects a recorded hold whose flow is neither export nor import", async () => {
+    const directory = await fixture();
+    const filename = path.join(directory, research, "unresolved-source-issues.json"), issues = JSON.parse(await fs.readFile(filename, "utf8"));
+    issues.issues[0].flow = "transit";
+    await fs.writeFile(filename, JSON.stringify(issues));
+    const reportFile = path.join(directory, research, "prepared-validation.json"), report = JSON.parse(await fs.readFile(reportFile, "utf8"));
+    report.input_sha256["unresolved-source-issues.json"] = hash(await fs.readFile(filename)); report.unresolved_source_issues = issues.issues;
+    await fs.writeFile(reportFile, JSON.stringify(report)); await refresh(directory, "prepared-validation.json");
+    await expect(buildTradeServicesData(directory, parsed)).rejects.toThrow(/outside-scope hold inventory changed: service_country_matches_joint transit /);
+  }, 60_000);
   it.each(["omitted country", "joint amount", "country dash as zero"])("rejects %s after refreshing the input fingerprint", async mutation => {
     const directory = await fixture();
     await mutateRows(directory, rows => {
