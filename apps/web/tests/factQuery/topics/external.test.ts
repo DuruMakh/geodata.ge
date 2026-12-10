@@ -163,7 +163,15 @@ describe("the dated point, the partial year and the sources over the tools", () 
   it("answers the dated debt point with its date, in query_indicators, compare, rank and the CSV, never as a whole year", () => {
     const point = (id: string) => csv["external-position-annual"]!.find((row) => row.indicator_id === id && !row.period_end.endsWith("-12-31"));
     const debt = point("ext_debt.total"), reserves = point("reserves.total");
-    // Right after NBG's December debt figure there is no dated point until the next quarter's file: nothing to date then.
+    if (reserves) {
+      const reservesYear = Number(reserves.year);
+      const text = toolResult(queryIndicators(snapshot, { datasetId: "external-reserves", seriesIds: ["reserves.total"], years: [reservesYear - 1, reservesYear] })).content[0]!.text;
+      expect(text).toContain(reserves.period_end);
+      const legend = text.split("\n").filter((line) => line.startsWith("external-reserves:reserves.total:usd_million"));
+      expect(legend.map((line) => line.split("\t")[0])).toEqual(["external-reserves:reserves.total:usd_million", `external-reserves:reserves.total:usd_million:date=${reserves.period_end}`]);
+      expect(comparison("external-reserves", "reserves.total", reservesYear - 1, reservesYear)).toMatchObject({ comparability: "limited", caveatIds: ["topic_dated_period"] });
+    }
+    // Right after NBG's December debt figure there is no dated debt point until the next quarter's file.
     if (!debt) return;
     const year = Number(debt.year), date = debt.period_end;
     const [latest, december] = [year, year - 1].map((year) => observations(queryIndicators(snapshot, { datasetId: "external-foreign-debt", seriesIds: ["ext_debt.total"], years: [year] }))[0]!);
@@ -178,14 +186,6 @@ describe("the dated point, the partial year and the sources over the tools", () 
     // Full review ai-client M1: the dated point's definition names its date, so its id does: one id, one text.
     expect(latest!.valueDefinitionId).toBe(`external-foreign-debt:ext_debt.total:usd_million:date=${date}`);
     expect(december!.valueDefinitionId).toBe("external-foreign-debt:ext_debt.total:usd_million");
-    if (reserves) {
-      const reservesYear = Number(reserves.year);
-      const text = toolResult(queryIndicators(snapshot, { datasetId: "external-reserves", seriesIds: ["reserves.total"], years: [reservesYear - 1, reservesYear] })).content[0]!.text;
-      expect(text).toContain(reserves.period_end);
-      const legend = text.split("\n").filter((line) => line.startsWith("external-reserves:reserves.total:usd_million"));
-      expect(legend.map((line) => line.split("\t")[0])).toEqual(["external-reserves:reserves.total:usd_million", `external-reserves:reserves.total:usd_million:date=${reserves.period_end}`]);
-      expect(comparison("external-reserves", "reserves.total", reservesYear - 1, reservesYear)).toMatchObject({ comparability: "limited", caveatIds: ["topic_dated_period"] });
-    }
     expect(change).toMatchObject({ comparability: "limited", caveatIds: ["topic_dated_period"] });
     expect(comparison("external-foreign-debt", "ext_debt.total", year - 2, year - 1)).toMatchObject({ comparability: "comparable", caveatIds: [] });
     const changes = rank(snapshot, { datasetId: "external-foreign-debt", dimension: "series", parentSeriesId: "ext_debt.total", measure: "value", metric: "percentage_change", fromYear: year - 1, toYear: year });

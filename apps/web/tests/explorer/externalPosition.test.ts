@@ -222,8 +222,9 @@ test("the Foreign debt % of GDP workbook has no 2026 column and cites the GDP so
   expect((await workbookFor("foreign-debt", "amount", ["ext_debt.total"], 2020, 2026)).sources.map(source => source.title)).toEqual(["nbg_gross_external_debt_bpm6"]);
 });
 
-test("the Georgian workbook names its 2026 column with the Georgian month", async () => {
+test("the Georgian workbook names a dated column with the Georgian month", async () => {
   const model = await workbookFor("foreign-debt", "amount", ["ext_debt.total"], 2024, 2026, "ka");
-  expect(model.readable.headerLabels!.columns).toEqual(["2024", "2025", "2026 (ივნ.)"]);
+  const point = pointOf("ext_debt.total");
+  expect(model.readable.headerLabels!.columns).toEqual(["2024", "2025", point?.year === 2026 ? externalPositionLatestLabel(point, (await presentation("ka")).messages) : "2026"]);
   expect(model.filename).toBe("fiscal-foreign-debt-2024-2026.xlsx");
 });
