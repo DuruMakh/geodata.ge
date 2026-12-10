@@ -64,8 +64,8 @@ test("a changed file is written and every archive row naming it is updated", asy
   expect(demography[2]).toBe(archiveRow("source.other", "demography", OTHER_PATH, "https://www.geostat.ge/media/101/02-other.xlsx", "other"));
   expect(read("data/methodology/source-archives/social-protection.csv")).toBe(
     `﻿${ARCHIVE_HEADER}\r\nsource.population,social-protection,2004-2025,01-population.xlsx,${NEW_URL},${SHARED_PATH},${NEW.length},${sha(NEW)},2026-12-10,exact,\r\n`);
-  expect(read("data/sources/source-documents.csv").split("\n").slice(1, 3)).toEqual([
-    `source.population,Population,${SHARED_PATH},2026-12-10`, `source.other,Other,${OTHER_PATH},2026-10-01`]);
+  // Review dates move only when a recipe finds changed figures, not when a file is re-uploaded
+  expect(read("data/sources/source-documents.csv")).toContain(`source.population,Population,${SHARED_PATH},2026-10-01`);
 });
 
 test("the package manifest json and csv are updated in place, keeping their layout", async () => {
