@@ -52,7 +52,7 @@ export function validateLabourFacts(facts: readonly LabourFact[], repositoryRoot
   for (const fact of facts) {
     const key = labourFactKey(fact);
     if (!LABOUR_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid labour identity: ${key}`);
-    if (!expected.has(key) || fact.year < contractOf(fact.indicatorId).firstYear || fact.year > 2025) throw new Error(`Labour observation outside the approved coverage: ${key}`);
+    if (!expected.has(key) || fact.year < contractOf(fact.indicatorId).firstYear) throw new Error(`Labour observation outside the approved coverage: ${key}`);
     if (seen.has(key)) throw new Error(`Duplicate labour observation: ${key}`);
     const contract = contractOf(fact.indicatorId);
     if (
