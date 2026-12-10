@@ -14,15 +14,15 @@
   },
   {
     "source_id": "geostat_science_rd_staff",
-    "dataset_title": "Persons working on R&D by status (R&D-Personal.xlsx)",
+    "dataset_title": "Persons working on R&D by status (RD-Personal.xlsx)",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/modules/categories/194/science",
-    "retrieved_file_url": "https://geostat.ge/media/74831/R%26D-Personal.xlsx",
-    "resolved_file_url": "https://www.geostat.ge/media/74831/R%26D-Personal.xlsx",
-    "retrieved_at": "2026-10-20T07:29:19Z",
-    "local_file": "official/R&D-Personal.xlsx",
-    "sha256": "7EB47C3EC9C8986C44D0B687300C56F71443A7A5AD2C5D981D252DBF6A0F2FFB",
-    "bytes": 13212,
+    "retrieved_file_url": "https://geostat.ge/media/83791/RD-Personal.xlsx",
+    "resolved_file_url": "https://www.geostat.ge/media/83791/RD-Personal.xlsx",
+    "retrieved_at": "2026-12-10",
+    "local_file": "official/RD-Personal.xlsx",
+    "sha256": "F707DCEB86CA578BFB859CAD9A6A7E0F0A6C95111E7743C3B0D63F515A348F8C",
+    "bytes": 12355,
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {

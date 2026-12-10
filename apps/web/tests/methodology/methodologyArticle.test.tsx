@@ -272,7 +272,7 @@ describe("science and culture methodology", () => {
     expect(markup).toContain(visitorDifferences);
     expect(markup).toContain("1,012");
     expect(markup).toContain("/downloads/methodology/science-culture/files/researchers.xlsx");
-    expect(markup).toContain("/downloads/methodology/science-culture/files/r-d-personal.xlsx");
+    expect(markup).toContain("/downloads/methodology/science-culture/files/rd-personal.xlsx");
     expect(markup).toContain("/downloads/methodology/science-culture/files/events.xls");
     expect(markup).toContain("/downloads/methodology/science-culture/files/mkvlevarebi.xlsx");
     expect(markup).toContain("/downloads/methodology/science-culture/files/geostat-category-615-2026-10-20.html.txt");

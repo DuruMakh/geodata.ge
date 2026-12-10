@@ -172,7 +172,7 @@ describe("original-source inventory", () => {
     expect(rows.every((row) => row.path.startsWith("docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/"))).toBe(true);
     expect(rows.filter((row) => row.path.includes("/official/ka/"))).toHaveLength(13);
     expect(rows.map((row) => row.path)).toEqual(expect.arrayContaining([
-      "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/R&D-Personal.xlsx",
+      "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/RD-Personal.xlsx",
       "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/ka/mkvlevarebi.xlsx",
       "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/geostat-category-194-2026-10-20.html",
       "docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/geostat-category-615-2026-10-20.html",
