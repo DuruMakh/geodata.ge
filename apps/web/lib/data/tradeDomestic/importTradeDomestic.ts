@@ -9,19 +9,32 @@ import { toClientTradeOverviewFact } from "../tradeOverview/importTradeOverview"
 import { TRADE_CHART_INDICATORS, tradePreliminaryYears, type ClientTradeOverviewFact, type TradeOverviewFact } from "../tradeOverview/types";
 import { packTradePartnerFacts, roundTradeFactsToWholeDollars, roundTradeTotalsToWholeDollars, type ClientTradePartnersData } from "../tradePartners/importTradePartners";
 import type { ClientTradeProductsData, ClientTradeProductFact } from "../tradeProducts/importTradeProducts";
+import { PRODUCT_SOURCE_BLOCK, tradeProductBlockAllows, type TradeProductSourceBlock } from "../tradeProducts/types";
 import { TRADE_DOMESTIC_DOCUMENT_IDS, TRADE_DOMESTIC_MEASURES, tradeDomesticFactKey, type TradeDomesticData, type TradeDomesticEntity, type TradeDomesticFact, type TradeDomesticAcceptance } from "./types";
 
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+/**
+ * The product block the domestic products are served from, read from the data: every product and product figure
+ * carries the latest product block's identity (first reviewed as 2020-2025; it keeps that name as it gains years), and
+ * every product year is one that block holds.
+ */
+function tradeDomesticProductBlock(data: TradeDomesticData): TradeProductSourceBlock {
+  const products = new Set(data.entities.filter(entity => entity.kind === "product").map(entity => entity.id)), facts = data.facts.filter(fact => products.has(fact.entityId));
+  const blocks = [...new Set([...data.entities.filter(entity => entity.kind === "product"), ...facts].map(row => row.sourceBlock))];
+  if (blocks.length !== 1 || blocks[0] !== PRODUCT_SOURCE_BLOCK || facts.some(fact => !tradeProductBlockAllows(PRODUCT_SOURCE_BLOCK, fact.year))) throw new Error(`Domestic product scope mismatch: products are served from one block, ${PRODUCT_SOURCE_BLOCK}, in its years (found ${blocks.join(", ") || "none"}; years ${[...new Set(facts.map(fact => fact.year))].sort().join(", ")})`);
+  return PRODUCT_SOURCE_BLOCK;
+}
 export function validateTradeDomesticData(data: TradeDomesticData, report: TradeDomesticAcceptance): void {
   const entities = new Map(data.entities.map(entity => [entity.id, entity])), keys = new Set<string>();
   if (entities.size !== data.entities.length || data.entities.filter(e => e.kind === "country").length !== report.countryEntities || data.entities.filter(e => e.kind === "product").length !== report.productEntities || !entities.has("goods.total")) throw new Error("Domestic catalogue coverage mismatch");
   for (const fact of data.facts) {
     const entity = entities.get(fact.entityId), refs = JSON.parse(fact.sourceRefs), key = tradeDomesticFactKey(fact);
     if (!entity || keys.has(key) || !TRADE_DOMESTIC_MEASURES.some(id => id === fact.indicatorId) || !report.years.includes(fact.year) || !new Decimal(fact.valueUsd).isFinite() || fact.unit !== "usd" || fact.basis !== "actual" || fact.valueStatus !== "numeric" || !["unspecified", "preliminary"].includes(fact.publicationStatus) || !TRADE_DOMESTIC_DOCUMENT_IDS[fact.sourceId] || refs[0]?.[0] !== fact.sourceId || refs.length !== (fact.indicatorId === "trade.reexports" ? 2 : 1)) throw new Error("Domestic canonical coverage/value/source mismatch");
-    if (entity.kind === "product" && (!report.productYears.includes(fact.year) || fact.indicatorId !== "trade.domestic_exports" || fact.sourceBlock !== "2020-2025")) throw new Error("Domestic product scope mismatch");
+    if (entity.kind === "product" && (!report.productYears.includes(fact.year) || fact.indicatorId !== "trade.domestic_exports")) throw new Error("Domestic product scope mismatch");
     if ((fact.indicatorId === "trade.reexports") !== (fact.role === "derived")) throw new Error("Domestic derivation role mismatch");
     keys.add(key);
   }
+  tradeDomesticProductBlock(data);
   if (data.facts.filter(f => f.role === "derived").length !== report.derivedObservations || data.facts.filter(f => f.role !== "derived").length !== report.primaryObservations) throw new Error("Domestic observation inventory mismatch");
 }
 export async function loadTradeDomesticData(): Promise<TradeDomesticData> {
@@ -57,7 +70,8 @@ export function toClientTradeDomesticData(data: TradeDomesticData, national: rea
   const allNational = roundTradeTotalsToWholeDollars([...national.filter(f => f.indicatorId === "trade.exports" && nationalYears.has(f.year)).map(toClientTradeOverviewFact), ...totals]);
   const nationalFacts = allNational.filter(f => f.indicatorId !== "trade.exports");
   const countryEntities = data.entities.filter(e => e.kind === "country"), countryIds = new Set(countryEntities.map(e => e.id));
-  const productEntities = data.entities.filter(e => e.kind === "product").map(e => ({ id: e.id, sourceBlock: "2020-2025" as const, code: e.code ?? "", labelKa: e.labelKa, sourceLabelEn: e.labelEn, categoryId: e.categoryId!, aliasesKa: e.aliasesKa, aliasesEn: e.aliasesEn }));
+  const sourceBlock = tradeDomesticProductBlock(data);
+  const productEntities = data.entities.filter(e => e.kind === "product").map(e => ({ id: e.id, sourceBlock, code: e.code ?? "", labelKa: e.labelKa, sourceLabelEn: e.labelEn, categoryId: e.categoryId!, aliasesKa: e.aliasesKa, aliasesEn: e.aliasesEn }));
   const indices = new Map(productEntities.map((e, index) => [e.id, index]));
   // Products with the remainder, and countries' domestic exports, each add up to the national total of a year.
   const productFacts = roundTradeFactsToWholeDollars(data.facts.filter(f => indices.has(f.entityId)).map((f): ClientTradeProductFact => [indices.get(f.entityId)!, f.year, 0, Number(f.valueUsd)]), ([, year]) => `${year}`, ([entity]) => productEntities[entity]!.id);
@@ -66,7 +80,7 @@ export function toClientTradeDomesticData(data: TradeDomesticData, national: rea
   return {
     national: allNational,
     countries: { entities: countryEntities.map(e => ({ id: e.id, kind: "country", sourceCode: e.code, labelKa: e.labelKa })), facts: roundTradeFactsToWholeDollars(packTradePartnerFacts(countryEntities, data.facts.filter(f => countryIds.has(f.entityId))), ([, year, measure]) => measure === domesticExports ? `${year}` : null, ([entity]) => countryEntities[entity]!.id), nationalFacts, measures: TRADE_DOMESTIC_MEASURES, ...tradePreliminaryYears(data.facts.filter(f => countryIds.has(f.entityId))) },
-    products: { entities: productEntities, years: productYears, facts: productFacts, nationalFacts: nationalFacts.filter(f => f.indicatorId === "trade.domestic_exports" && productYears.includes(f.year)), sourceBlock: "2020-2025", catalogueFingerprint: hash(JSON.stringify({ scope: "domestic-exports", entities: productEntities })), measures: ["trade.domestic_exports"], ...tradePreliminaryYears(data.facts.filter(f => indices.has(f.entityId))) },
+    products: { entities: productEntities, years: productYears, facts: productFacts, nationalFacts: nationalFacts.filter(f => f.indicatorId === "trade.domestic_exports" && productYears.includes(f.year)), sourceBlock, catalogueFingerprint: hash(JSON.stringify({ scope: "domestic-exports", entities: productEntities })), measures: ["trade.domestic_exports"], ...tradePreliminaryYears(data.facts.filter(f => indices.has(f.entityId))) },
     englishLabels: Object.fromEntries(data.entities.map(e => [e.id, e.labelEn])),
   };
 }
