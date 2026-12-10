@@ -160,9 +160,11 @@ KTOE_CELLS = ([('energy.supply.' + key, 'domestic supply', key) for key in ['tot
 LOSSES_LABELS = {'losses': (None, None), 'distribution losses': (2016, 2018)}
 
 
-# Geostat widened the third plant row of the 2025 workbook from "Wind Electricity Plants" to "Wind and Solar Electricity Plants"; the
-# row is the same one (production = thermal + hydro + wind-and-solar), so the older label stays accepted and the new one counts from 2025.
-WIND_LABELS = {'wind electricity plants': (None, None), 'wind and solar electricity plants': (2025, None)}
+# Geostat's 2025 workbook labels the third plant row "Wind and Solar Electricity Plants" (solar plants are counted in it from 2025; earlier
+# years are wind only). The row is the same one and its id stays; the label is pinned per year, so neither label is accepted in the other
+# label's years. WIND_AND_SOLAR_FIRST_YEAR is a past-year pin: 2025 is the first year Geostat printed the wider label.
+WIND_AND_SOLAR_FIRST_YEAR = 2025
+WIND_LABELS = {'wind electricity plants': (None, WIND_AND_SOLAR_FIRST_YEAR - 1), 'wind and solar electricity plants': (WIND_AND_SOLAR_FIRST_YEAR, None)}
 
 
 def _labels_for(table, year):
@@ -401,12 +403,13 @@ def check_title(sheet, title, year, file_name):
     raise ValueError(f'{file_name} has no title "{title}, {year}" in its first rows')
 
 
-PRELIMINARY_NOTE = re.compile(r'\b(preliminary|provisional)\b', re.I)
+# Geostat's footnote form is a cell that starts with a star: "* Preliminary data." Prose that merely contains the word is not a note.
+PRELIMINARY_NOTE = re.compile(r'\s*\*\s*(preliminary|provisional)\b', re.I)
 
 
 def has_preliminary_note(sheet):
     """Whether a balance workbook's sheet carries a note that its figures are preliminary; its year is then served as preliminary."""
-    return any(cell['kind'] in ('s', 'inlineStr') and PRELIMINARY_NOTE.search(str(cell['value'])) for row in sheet.values() for cell in row.values())
+    return any(cell['kind'] in ('s', 'inlineStr') and PRELIMINARY_NOTE.match(str(cell['value'])) for row in sheet.values() for cell in row.values())
 
 
 def _heading(sheet, kind, column):

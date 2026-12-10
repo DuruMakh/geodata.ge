@@ -26,7 +26,8 @@ if (balanceHeader.join() !== 'year,category_page_en,category_page_ka,aggregated_
 const BALANCE = balanceLines.map(([year, , , aggregated, electricity]) => ({ year: Number(year), aggregated, electricity }));
 const YEARS = BALANCE.map(row => row.year);
 if (YEARS.some((year, i) => year !== FIRST_BALANCE_YEAR + i)) throw new Error(`balance-years.csv is not a run of years from ${FIRST_BALANCE_YEAR}: ${YEARS}`);
-const PRELIMINARY_NOTE = /\b(preliminary|provisional)\b/i;
+// Geostat's footnote form is a cell that starts with a star ("* Preliminary data."); prose containing the word is not a note.
+const PRELIMINARY_NOTE = /^\s*\*\s*(preliminary|provisional)\b/i;
 const hasNote = sheet => Object.values(sheet).some(cell => cell && cell.t === 's' && PRELIMINARY_NOTE.test(String(cell.v)));
 /** The year a balance workbook prints in its title ("AGGREGATED ENERGY BALANCE OF GEORGIA, 2024"), found in its first rows. */
 const titleYear = (sheet, title) => {
@@ -69,9 +70,9 @@ const KTOE = [
 const KTOE_FINAL = { total: 'finalconsumption', industry: 'industry', transport: 'transport', commercial_public: 'commercialandpublicservices',
   households: 'residential', agriculture: 'agriculture/forestry/fishing', other_unspecified: 'notelsewherespecified(other)', non_energy: 'non-energyuse' };
 const ELECTRICITY_TOP = { 'electricity.production.total': 'production', 'electricity.imports': 'imports', 'electricity.exports': 'exports' };
-// Geostat widened the wind row to "Wind and Solar Electricity Plants" in its 2025 workbook: the same row, a wider label from that year.
+// Geostat counts solar plants in the wind row from 2025 and labels it "Wind and Solar Electricity Plants" then: the same row; each year accepts one label only.
 const ELECTRICITY_PLANT = { 'electricity.production.thermal': () => 'mathermalelectricityplants', 'electricity.production.hydro': () => 'mahydroelectricityplants',
-  'electricity.production.wind': year => (year >= 2025 ? ['windelectricityplants', 'windandsolarelectricityplants'] : 'windelectricityplants') };
+  'electricity.production.wind': year => (year >= 2025 ? 'windandsolarelectricityplants' : 'windelectricityplants') };
 const ELECTRICITY_FINAL = { total: 'finalconsumption', industry: 'industry', transport: 'transport', commercial_public: 'commercialandpublicservices',
   households: 'residential', agriculture: 'agriculture/forestry/fishing', other_unspecified: 'notelsewherespecified(other)' };
 const FOODS = [['wheat', 'Wheat'], ['maize', 'Maize'], ['potato', 'Potato'], ['vegetables', 'Vegetables'], ['grapes', 'Grapes'], ['meat', 'Meat'],

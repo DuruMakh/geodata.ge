@@ -356,6 +356,31 @@ class YearsComeFromTheFilesTests(unittest.TestCase):
         self.assertTrue(prepare.has_preliminary_note(noted))
         self.assertFalse(any(row['value_status'] == 'preliminary' for row in self.rows if row['indicator_id'].startswith(('energy.', 'electricity.'))))
 
+    def test_prose_containing_the_word_preliminary_is_not_a_note(self):
+        prose = {1: {'A': {'kind': 's', 'value': 'Production'}}, 90: {'A': {'kind': 's', 'value': 'Figures for earlier years were preliminary at the time.'}}}
+        self.assertFalse(prepare.has_preliminary_note(prose))
+        starred = {1: {'A': {'kind': 'inlineStr', 'value': '* Provisional data. Final data follow.'}}}
+        self.assertTrue(prepare.has_preliminary_note(starred))
+
+    def test_the_wind_row_label_is_pinned_to_its_years(self):
+        wind, wind_and_solar = 'wind electricity plants', 'wind and solar electricity plants'
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2024), {wind})
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2025), {wind_and_solar})
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2016), {wind})
+
+    def test_a_year_before_2025_carrying_the_wind_and_solar_label_stops_the_run(self):
+        sheet = {3: {'A': {'kind': 's', 'value': 'Transformation sector-production'}},
+                 4: {'A': {'kind': 's', 'value': 'Wind and Solar Electricity Plants'}}}
+        for year, label in ((2024, 'Wind Electricity Plants'), (2025, 'Wind and Solar Electricity Plants')):
+            sheet[4]['A']['value'] = label
+            self.assertEqual(prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, year), after='transformation sector-production'), 4)
+        sheet[4]['A']['value'] = 'Wind and Solar Electricity Plants'
+        with self.assertRaisesRegex(ValueError, 'Expected row'):
+            prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, 2024), after='transformation sector-production')
+        sheet[4]['A']['value'] = 'Wind Electricity Plants'
+        with self.assertRaisesRegex(ValueError, 'Expected row'):
+            prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, 2025), after='transformation sector-production')
+
     def test_a_file_that_is_not_the_one_its_archive_row_describes_stops_the_run(self):
         text, archived = prepare.archive_rows()
         path = f'{prepare.PACKAGE}/official/food-balance-sheets.xlsx'

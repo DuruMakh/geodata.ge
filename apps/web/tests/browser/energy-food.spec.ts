@@ -72,7 +72,7 @@ test("electricity keeps the wind gap before 2016 as a chart, not the empty callo
   // The panel names the unit; axis ticks carry numbers only.
   await expect(page.getByTestId("chart-panel").locator("svg").first()).not.toContainText("GWh");
   await page.getByTestId("chart-mode-table").click();
-  const wind = page.getByTestId("explorer-table").locator("tbody tr", { hasText: "Wind plants" });
+  const wind = page.getByTestId("explorer-table").locator("tbody tr", { hasText: "Wind and solar plants" });
   await expect(wind).toContainText("—");
   await expect(wind).not.toContainText(/\b0\.0\b/);
 });

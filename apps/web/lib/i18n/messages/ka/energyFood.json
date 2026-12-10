@@ -35,7 +35,7 @@
   "energyFood.series.electricity.production.total": "წარმოება",
   "energyFood.series.electricity.production.hydro": "ჰიდროელექტროსადგურები",
   "energyFood.series.electricity.production.thermal": "თბოელექტროსადგურები",
-  "energyFood.series.electricity.production.wind": "ქარის ელექტროსადგურები",
+  "energyFood.series.electricity.production.wind": "ქარის და მზის ელექტროსადგურები",
   "energyFood.series.electricity.imports": "იმპორტი",
   "energyFood.series.electricity.exports": "ექსპორტი",
   "energyFood.series.electricity.final.total": "საბოლოო მოხმარება",
