@@ -2,12 +2,16 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import Decimal from "decimal.js";
+import { parse } from "csv-parse/sync";
 import { strFromU8, unzipSync } from "fflate";
 import * as XLSX from "xlsx";
 import type { SectorDefinition } from "../economicSectors/types";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
-const YEARS = Array.from({ length: 15 }, (_, index) => 2010 + index);
+// The first year does not move: it is the "first year unchanged" check. The last year is whatever the files' year headers say.
+const FIRST_YEAR = 2010;
+const ARCHIVE_ROWS_PATH = "data/methodology/source-archives/regional-economies.csv";
+const METADATA_URL = /^https:\/\/www\.geostat\.ge\/media\/\d+\/[^\s/]+\.pdf$/i;
 
 export const REGIONAL_SOURCE_SHEETS = [
   ["Tbilisi", "region.tbilisi"],
@@ -50,14 +54,13 @@ export type RegionalSourceManifestEntry = {
   sheetNames: string[];
 };
 
+// The manifest names the archived files and the reviewed contracts. The years, Geostat's "Last update" date and the metadata
+// link are read from the files, and the retrieval date from the topic's source-archives rows.
 export type RegionalSourceManifest = {
-  capturedOn: string;
-  reviewedAt: string;
   sourcePage: string;
   classification: string;
   accountingStandard: string;
   unit: string;
-  metadataUrl: string;
   regionalAccountingToleranceGel: string;
   sources: RegionalSourceManifestEntry[];
 };
@@ -79,14 +82,28 @@ type ActivitySheet = {
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 const normalize = (value: unknown) => String(value ?? "").trim().replace(/\s+/g, " ");
 
+/** The year columns of a header row, which must run from the first year without a gap or a repeat. */
+function annualColumns(header: readonly unknown[], error: string): Map<number, number> {
+  const annual = new Map<number, number>();
+  header.forEach((cell, column) => {
+    if (/^\d{4}$/.test(String(cell))) annual.set(Number(cell), column);
+  });
+  const years = [...annual.keys()];
+  if (!years.length || !same(years, Array.from({ length: years.at(-1)! - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index))) {
+    throw new Error(error);
+  }
+  return annual;
+}
+
 function numericXmlByAddress(bytes: Buffer, sheetNumber: number, sheet: XLSX.WorkSheet) {
   const entries = unzipSync(bytes);
   const file = entries[`xl/worksheets/sheet${sheetNumber}.xml`];
   if (!file) throw new Error(`Missing worksheet XML: sheet${sheetNumber}`);
   const values = new Map<string, string>();
-  for (const match of strFromU8(file).matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)) {
+  // A self-closing empty cell (`<c r="Q3" s="13"/>`, as Geostat leaves after the last year) must not take the next cell's value.
+  for (const match of strFromU8(file).matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
     const address = /\br="([A-Z]+\d+)"/.exec(match[1])?.[1];
-    const value = /<v>([^<]+)<\/v>/.exec(match[2])?.[1];
+    const value = match[2] ? /<v>([^<]+)<\/v>/.exec(match[2])?.[1] : undefined;
     if (address && value !== undefined && sheet[address]?.t === "n") values.set(address, value);
   }
   return values;
@@ -116,8 +133,7 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
     manifest.classification !== "NACE Rev. 2 / GNC 006-2016" ||
     manifest.accountingStandard !== "sna_2008" ||
     manifest.unit !== "million_gel_current_prices" ||
-    manifest.regionalAccountingToleranceGel !== "0.01" ||
-    manifest.capturedOn !== "2026-09-10"
+    manifest.regionalAccountingToleranceGel !== "0.01"
   ) throw new Error("Unreviewed regional economy source contract");
   if (!same(manifest.sources.map((source) => source.role), ["regional_totals", "regional_activities", "national_validation"])) {
     throw new Error("Unexpected regional economy source roles");
@@ -132,6 +148,14 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
     }
     buffers.set(source.role, bytes);
   }
+
+  // The retrieval date of the files is recorded once, in the topic's source-archives rows.
+  const archived = parse(await fs.readFile(path.join(repositoryRoot, ARCHIVE_ROWS_PATH), "utf8"), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
+  const retrieved = manifest.sources
+    .filter((source) => source.role !== "national_validation")
+    .map((source) => archived.find((row) => row.repository_source_path === source.file)?.retrieved_at);
+  if (retrieved.some((date) => !date)) throw new Error("Every regional source needs a source-archives row with its retrieval date");
+  const capturedOn = retrieved.map(String).sort().at(-1)!;
 
   const sectorRegistry = JSON.parse(
     await fs.readFile(path.join(repositoryRoot, "data/taxonomy/economic-sectors.json"), "utf8"),
@@ -160,11 +184,7 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
     const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: null });
     const classification = normalize(sheet.A2?.v).replace("NACE rev. 2", "NACE rev. 2");
     if (classification !== "NACE rev. 2") throw new Error(`Regional classification mismatch: ${sheetName}`);
-    const annual = new Map<number, number>();
-    rows[1].forEach((header, column) => {
-      if (/^\d{4}$/.test(String(header))) annual.set(Number(header), column);
-    });
-    if (!same([...annual.keys()], YEARS)) throw new Error(`Regional activity coverage mismatch: ${sheetName}`);
+    const annual = annualColumns(rows[1], `Regional activity coverage mismatch: ${sheetName}`);
     const activities = sectors.map((sector, activityIndex) => {
       const row = activityIndex + 3;
       if (normalize(sheet[`A${row}`]?.v) !== sector.classificationCode || normalize(sheet[`B${row}`]?.v) !== sector.officialName) {
@@ -179,7 +199,7 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
     }
     const lastUpdateText = normalize(sheet.B28?.v);
     const lastUpdate = /^Last update: (\d{2}\.\d{2}\.\d{4})$/.exec(lastUpdateText)?.[1];
-    if (lastUpdate !== "23.12.2025" || normalize(sheet.B30?.v) !== manifest.metadataUrl) {
+    if (!lastUpdate || !METADATA_URL.test(normalize(sheet.B30?.v))) {
       throw new Error(`Regional metadata mismatch: ${sheetName}`);
     }
     const numericValues = numericXmlByAddress(activityBytes, index + 1, sheet);
@@ -207,16 +227,21 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
   const totalSheetName = totalBook.SheetNames[0];
   const totalSheet = totalBook.Sheets[totalSheetName];
   const totalRows = XLSX.utils.sheet_to_json<unknown[]>(totalSheet, { header: 1, defval: null });
-  const totalAnnual = new Map<number, number>();
-  totalRows[1].forEach((header, column) => {
-    if (/^\d{4}$/.test(String(header))) totalAnnual.set(Number(header), column);
-  });
-  if (!same([...totalAnnual.keys()], YEARS)) throw new Error("Regional total coverage mismatch");
+  const totalAnnual = annualColumns(totalRows[1], "Regional total coverage mismatch");
   REGIONAL_TOTAL_ROWS.forEach(([label], index) => {
     if (normalize(totalSheet[`A${index + 3}`]?.v) !== label) throw new Error(`Regional total row mismatch: A${index + 3}`);
   });
-  if (normalize(totalSheet.A14?.v) !== "GDP at market prices" || normalize(totalSheet.A16?.v) !== "Last update: 23.12.2025" || normalize(totalSheet.A18?.v) !== manifest.metadataUrl) {
+  const totalLastUpdate = /^Last update: (\d{2}\.\d{2}\.\d{4})$/.exec(normalize(totalSheet.A16?.v))?.[1];
+  if (normalize(totalSheet.A14?.v) !== "GDP at market prices" || !totalLastUpdate || !METADATA_URL.test(normalize(totalSheet.A18?.v))) {
     throw new Error("Regional total metadata mismatch");
+  }
+  // The two regional workbooks are one release: every sheet ends in the same year and carries one date and one metadata link.
+  const years = activitySheets[0].years;
+  if (!activitySheets.every((sheet) => same(sheet.years, years)) || !same([...totalAnnual.keys()], years)) {
+    throw new Error("Regional sources must cover the same years");
+  }
+  if (!activitySheets.every((sheet) => sheet.lastUpdate === totalLastUpdate && sheet.metadataUrl === normalize(totalSheet.A18?.v))) {
+    throw new Error("Regional sources must carry one release date and one metadata link");
   }
   const totalValues = numericXmlByAddress(totalBytes, 1, totalSheet);
   const totalRowByRegion = new Map<string, number>(
@@ -261,5 +286,5 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
     },
   };
 
-  return { manifest, sectors, activitySheets, totalSheet: totalSheetEvidence, nationalValidation };
+  return { manifest, capturedOn, years, sectors, activitySheets, totalSheet: totalSheetEvidence, nationalValidation };
 }

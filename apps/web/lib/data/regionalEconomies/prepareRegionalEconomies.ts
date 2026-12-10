@@ -1,8 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import Decimal from "decimal.js";
+import { parse } from "csv-parse/sync";
 import type { MunicipalRegion } from "../municipal/types";
 import { serializeBomCsvRows } from "../csvEscape";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import { shareOfRegionGdpPercent } from "./calculations";
 import { loadRegionalSourceEvidence } from "./sourceEvidence";
 import {
@@ -13,7 +15,15 @@ import { validateRegionalEconomyObservations } from "./validation";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const MEASURES = ["nominal", "share_of_region_gdp"] as const;
+const CANONICAL_PATH = "data/imports/regional-economies-annual.csv";
+const CANONICAL_HEADERS = [
+  "region_id", "series_id", "year", "measure", "value", "unit", "valuation",
+  "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at",
+];
 
+// Evidence for specific years: where the regional sheets and the national workbook were found to differ when they were
+// reviewed. A year listed here must keep exactly these differences; every other year, including each year Geostat adds,
+// must reconcile within `regionalAccountingToleranceGel`.
 const REVIEWED_NATIONAL_DIFFERENCES = [
   { year: 2020, seriesId: "sector.a", regionalMinusNationalMillionGel: "-45.000000000000721" },
   { year: 2020, seriesId: "sector.c", regionalMinusNationalMillionGel: "-34.999999999999393" },
@@ -56,6 +66,7 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
     ...evidence.sectors.map((sector) => sector.id),
   ].map((seriesId, index) => [seriesId, index]));
   const tolerance = new D(evidence.manifest.regionalAccountingToleranceGel);
+  const reviewedToday = reviewDateToday();
   const observations: RegionalEconomyObservation[] = [];
   const reconciliation: RegionalEconomyReconciliation[] = [];
 
@@ -93,7 +104,7 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
         status: "published",
         sourceId: "source.geostat_regional_gdp",
         sourceLocator: totalInput.locator,
-        lastReviewedAt: evidence.manifest.reviewedAt,
+        lastReviewedAt: reviewedToday,
       };
       observations.push(totalNominal, {
         ...totalNominal,
@@ -121,7 +132,7 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
           status: "published",
           sourceId: "source.geostat_regional_gdp_by_activity",
           sourceLocator: input.locator,
-          lastReviewedAt: evidence.manifest.reviewedAt,
+          lastReviewedAt: reviewedToday,
         };
         observations.push(nominal, {
           ...nominal,
@@ -187,21 +198,50 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
     (["taxes_on_products", "subsidies_on_products", "net_product_taxes"].indexOf(left.component) -
       ["taxes_on_products", "subsidies_on_products", "net_product_taxes"].indexOf(right.component)));
 
+  // An official row never disappears from the CSV: a year, region or series the files no longer carry stops the run.
+  const previousCsv = await fs.readFile(path.join(repositoryRoot, CANONICAL_PATH), "utf8").catch(() => null);
+  if (previousCsv !== null) {
+    const present = new Set(observations.map((row) => `${row.regionId}|${row.seriesId}|${row.year}|${row.measure}`));
+    const dropped = (parse(previousCsv, { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[])
+      .filter((row) => !present.has(`${row.region_id}|${row.series_id}|${row.year}|${row.measure}`));
+    if (dropped.length) {
+      throw new Error(`The new files no longer carry ${dropped.length} published observation(s), first ${dropped[0].region_id} ${dropped[0].series_id} ${dropped[0].year} ${dropped[0].measure}; no official row is removed`);
+    }
+  }
+  // Review dates move only with the data: an unchanged row keeps the date of the CSV it replaces.
+  const kept = keepReviewDates(
+    previousCsv,
+    CANONICAL_HEADERS,
+    observations.map((row) => [
+      row.regionId, row.seriesId, row.year, row.measure, row.value, row.unit, row.valuation,
+      row.priceBasis, row.calculation, row.status, row.sourceId, row.sourceLocator, row.lastReviewedAt,
+    ]),
+    { keyColumns: ["region_id", "series_id", "year", "measure"] },
+  );
+  observations.forEach((row, index) => { row.lastReviewedAt = String(kept[index].at(-1)); });
+  const reviewedAt = observations.reduce((latest, row) => (row.lastReviewedAt > latest ? row.lastReviewedAt : latest), "");
+
   const validation = validateRegionalEconomyObservations(observations, regions, evidence.sectors);
+  const reviewedYears = new Set<number>(REVIEWED_NATIONAL_DIFFERENCES.map((row) => row.year));
+  const publicationTolerance = tolerance.div(1_000_000);
   const nationalSectorPublicationDifferences = [];
-  for (const year of evidence.activitySheets[0].years) {
+  for (const year of evidence.years) {
     for (const activity of evidence.activitySheets[0].activities) {
       const regional = evidence.activitySheets.reduce(
         (sum, sheet) => sum.plus(sheet.cell(year, activity.row).value),
         new D(0),
       );
       const difference = regional.minus(evidence.nationalValidation.cell(year, activity.row).value);
-      if (difference.abs().gt("0.01")) {
-        nationalSectorPublicationDifferences.push({
-          year,
-          seriesId: activity.seriesId,
-          regionalMinusNationalMillionGel: difference.toFixed(),
-        });
+      if (reviewedYears.has(year)) {
+        if (difference.abs().gt("0.01")) {
+          nationalSectorPublicationDifferences.push({
+            year,
+            seriesId: activity.seriesId,
+            regionalMinusNationalMillionGel: difference.toFixed(),
+          });
+        }
+      } else if (difference.abs().gt(publicationTolerance)) {
+        throw new Error(`Regional/national sector publication difference in an unreviewed year: ${year} ${activity.seriesId} (${difference.toFixed()} million GEL)`);
       }
     }
   }
@@ -209,7 +249,7 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
     throw new Error("Regional/national sector publication differences changed");
   }
 
-  for (const year of evidence.activitySheets[0].years) {
+  for (const year of evidence.years) {
     const regionalTotal = evidence.activitySheets.reduce(
       (sum, sheet) => sum.plus(evidence.totalSheet.cell(sheet.regionId, year).value),
       new D(0),
@@ -226,12 +266,12 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
     reconciliation,
     report: {
       status: "PASS" as const,
-      capturedOn: evidence.manifest.capturedOn,
-      reviewedAt: evidence.manifest.reviewedAt,
-      coverage: { firstYear: 2010, lastYear: 2024, regions: regions.length, sectors: evidence.sectors.length },
+      capturedOn: evidence.capturedOn,
+      reviewedAt,
+      coverage: { firstYear: evidence.years[0], lastYear: evidence.years.at(-1)!, regions: regions.length, sectors: evidence.sectors.length },
       sourceCounts: {
-        regionalTotals: regions.length * 15,
-        regionalSectorAmounts: regions.length * evidence.sectors.length * 15,
+        regionalTotals: regions.length * evidence.years.length,
+        regionalSectorAmounts: regions.length * evidence.sectors.length * evidence.years.length,
         reconciliationRows: reconciliation.length,
       },
       validationCounts: validation.counts,
@@ -252,10 +292,7 @@ export function buildRegionalEconomyArtifacts(
   result: Awaited<ReturnType<typeof prepareRegionalEconomies>>,
 ) {
   const canonical = csv(
-    [
-      "region_id", "series_id", "year", "measure", "value", "unit", "valuation",
-      "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at",
-    ],
+    CANONICAL_HEADERS,
     result.observations.map((row) => [
       row.regionId, row.seriesId, row.year, row.measure, row.value, row.unit, row.valuation,
       row.priceBasis, row.calculation, row.status, row.sourceId, row.sourceLocator, row.lastReviewedAt,
@@ -276,7 +313,7 @@ export function buildRegionalEconomyArtifacts(
     ]),
   );
   return new Map<string, Buffer>([
-    ["data/imports/regional-economies-annual.csv", Buffer.from(canonical, "utf8")],
+    [CANONICAL_PATH, Buffer.from(canonical, "utf8")],
     ["data/staging/regional-economies-reconciliation.csv", Buffer.from(reconciliation, "utf8")],
     ["data/reports/regional-economies-validation.json", Buffer.from(`${JSON.stringify(result.report, null, 2)}\n`, "utf8")],
   ]);

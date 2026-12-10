@@ -1,11 +1,8 @@
 {
-  "capturedOn": "2026-09-10",
-  "reviewedAt": "2026-09-13",
   "sourcePage": "https://www.geostat.ge/index.php/en/modules/categories/23/gross-domestic-product-gdp",
   "classification": "NACE Rev. 2 / GNC 006-2016",
   "accountingStandard": "sna_2008",
   "unit": "million_gel_current_prices",
-  "metadataUrl": "https://www.geostat.ge/media/68649/0403_060225_EN.PDF",
   "regionalAccountingToleranceGel": "0.01",
   "sources": [
     {

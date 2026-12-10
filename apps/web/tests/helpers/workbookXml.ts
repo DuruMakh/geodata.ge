@@ -28,12 +28,15 @@ export function annualColumns(sheet: XLSX.WorkSheet): AnnualColumn[] {
   return columns;
 }
 
-/** The workbook with its one worksheet's XML replaced by `edit`'s result. */
-export function editWorkbookBytes(bytes: Buffer, edit: SheetEdit): Buffer {
-  const sheet = XLSX.read(bytes, { type: "buffer" });
-  const worksheet = sheet.Sheets[sheet.SheetNames[0]];
+/** The workbook with the XML of its worksheet(s) replaced by `edit`'s result: the first sheet, or the numbered `sheets`. */
+export function editWorkbookBytes(bytes: Buffer, edit: SheetEdit, sheets: readonly number[] = [1]): Buffer {
+  const book = XLSX.read(bytes, { type: "buffer" });
   const entries = unzipSync(bytes);
-  entries[SHEET_XML] = strToU8(edit(strFromU8(entries[SHEET_XML]), annualColumns(worksheet), XLSX.utils.decode_range(worksheet["!ref"]!).e.c));
+  for (const number of sheets) {
+    const worksheet = book.Sheets[book.SheetNames[number - 1]];
+    const name = `xl/worksheets/sheet${number}.xml`;
+    entries[name] = strToU8(edit(strFromU8(entries[name]), annualColumns(worksheet), XLSX.utils.decode_range(worksheet["!ref"]!).e.c));
+  }
   return Buffer.from(zipSync(entries));
 }
 
