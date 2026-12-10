@@ -45,9 +45,9 @@
       "sourceId": "source.geostat_national_gdp_sna_2008",
       "file": "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx",
       "originalFilename": "03_GDP-at-Current-Prices.xlsx",
-      "url": "https://geostat.ge/media/81052/03_GDP-at-Current-Prices.xlsx",
-      "sha256": "21a576c9c20434a87bcb32047cd143eef2b8d3f3ff360442b420c76b0da27d34",
-      "bytes": 50098,
+      "url": "https://www.geostat.ge/media/84068/03_GDP-at-Current-Prices.xlsx",
+      "sha256": "d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842",
+      "bytes": 50331,
       "sheetNames": ["GDP at current prices"]
     }
   ]
