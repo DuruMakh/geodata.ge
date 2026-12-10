@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "retrieved_at": "2026-10-20",
-  "scope": "Annual research only: the road vehicle fleet by type, fuel and age (H-3, H-4), passenger and freight transport demand by mode (H-1, H-2), passengers and freight carried by railway, metro, airports, Georgian airlines and sea ports, registered vehicles by region, type, fuel, owner and age, and road length by region; yearly values to 2025 only, no quarters, no 2026 values, no percentage rows",
+  "scope": "Annual research only: the road vehicle fleet by type, fuel and age (H-3, H-4), passenger and freight transport demand by mode (H-1, H-2), passengers and freight carried by railway, metro, airports, Georgian airlines and sea ports, registered vehicles by region, type, fuel, owner and age, and road length by region; yearly values to 2025 only, no quarters or part-year values, no percentage rows",
   "primary_observation_count": 4301,
   "observations_by_measure": {
     "fleet": 486,
@@ -51,7 +51,7 @@
     },
     "h3_and_h4_totals_equal": 104,
     "rows_nil_in_every_year_not_served": true,
-    "no_2026_or_quarter_values": true,
+    "no_part_year_or_quarter_values": true,
     "anchor_values": {
       "transport.fleet.cars:2025": "1650.0",
       "transport.fleet.cars:2000": "244.8",

@@ -6,15 +6,15 @@ import {
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
-const LAST_YEAR = 2025;
 const UNITS: Record<TransportMeasure, TransportFact["unit"]> = {
   fleet: "thousand_units", registered: "thousand_units", passenger_km: "million_passenger_km", passenger_km_per_person: "passenger_km_per_person",
   passengers: "thousand_passengers", tonne_km: "million_tonne_km", freight_tonnes: "thousand_tonnes", road_km: "km",
 };
-/** The years a registered-vehicles column is printed in; every other column is printed 2017-2025. */
-const REGISTERED_YEARS: Record<string, readonly number[]> = {
-  type_unknown: range(2022, 2025), fuel_diesel_gas: [2020, 2022, 2023, 2024, 2025], fuel_hybrid_gas: range(2022, 2025), fuel_hybrid_diesel: range(2022, 2025),
-};
+/** The first year a registered-vehicles column is printed in, and the years it skips; every other column is printed from 2017. */
+const REGISTERED_FROM: Record<string, number> = { type_unknown: 2022, fuel_diesel_gas: 2020, fuel_hybrid_gas: 2022, fuel_hybrid_diesel: 2022 };
+const REGISTERED_GAPS: Record<string, readonly number[]> = { fuel_diesel_gas: [2021] };
+/** The metro workbook's yearly sheet, named by the years it covers ("2012-2025 Y"). */
+const METRO_YEARLY = /^\d{4}-\d{4} Y$/;
 /** Parts may differ from the printed total by Geostat's rounding, in thousands (km for roads). */
 const TOLERANCE = { national: "0.1", modes: "0.2", regional: "0.2" } as const;
 /**
@@ -39,25 +39,29 @@ const registeredPart = (group: string) => {
   return group.slice(area.length + 1);
 };
 
-/** The years an indicator is served, as the research package's coverage.csv lists them (without unavailable years). */
-function servedYears(measure: TransportMeasure, group: string): number[] {
-  const years = (first: number, last = LAST_YEAR, without: readonly number[] = []) => range(first, last).filter(year => !without.includes(year));
+/**
+ * The years an indicator is served, as the research package's coverage.csv lists them (without unavailable years): from its
+ * first year to its closed series' end, or else to `last`, the last year of the table it is read from (at least the first year,
+ * so that a table without facts shows as missing).
+ */
+function servedYears(measure: TransportMeasure, group: string, last: number): number[] {
+  const years = (first: number, end = last, without: readonly number[] = []) => range(first, Math.max(first, end)).filter(year => !without.includes(year));
   switch (measure) {
     case "fleet":
       if (group.includes("_fuel_")) return years(group.endsWith("_hybrid_gas") ? 2022 : 2017);
       if (group.includes("_age_")) return years(2017);
-      return years(2000, LAST_YEAR, group === "special" ? [2004, 2005, 2006] : [2004, 2005]);
+      return years(2000, last, group === "special" ? [2004, 2005, 2006] : [2004, 2005]);
     case "passenger_km": case "passenger_km_per_person": return years(2000);
     case "tonne_km": return group === "sea" ? years(2000, 2012, [2009, 2010]) : years(2000);
     case "passengers": return years(group.startsWith("rail") ? 2018 : { metro: 2012, airlines: 2012, airports: 2015, seaports: 2020 }[group]!);
     case "freight_tonnes": return years(group.startsWith("rail") ? 2018 : group.startsWith("seaports") ? 2020 : group === "airlines" ? 2012 : 2015);
-    case "registered": return [...(REGISTERED_YEARS[registeredPart(group)] ?? years(2017))];
-    case "road_km": return range(2011, 2024);
+    case "registered": return years(REGISTERED_FROM[registeredPart(group)] ?? 2017, last, REGISTERED_GAPS[registeredPart(group)]);
+    case "road_km": return years(2011);
   }
 }
 
 /** The workbook and sheet an observation must come from. */
-function expectedSource(measure: TransportMeasure, group: string): { sourceId: string; sheet: string } {
+function expectedSource(measure: TransportMeasure, group: string): { sourceId: string; sheet: string | RegExp } {
   switch (measure) {
     case "fleet": return group.includes("_age_") ? { sourceId: "geostat_transport_fleet_age", sheet: "H-4" } : { sourceId: "geostat_transport_fleet_fuel", sheet: "H-3" };
     case "passenger_km": case "passenger_km_per_person": return { sourceId: "geostat_transport_passenger_demand", sheet: "H-1" };
@@ -65,7 +69,7 @@ function expectedSource(measure: TransportMeasure, group: string): { sourceId: s
     case "passengers":
       if (group.startsWith("rail")) return { sourceId: "geostat_transport_rail_passengers", sheet: "Number of passengers" };
       return {
-        metro: { sourceId: "geostat_transport_metro", sheet: "2012-2025 Y" },
+        metro: { sourceId: "geostat_transport_metro", sheet: METRO_YEARLY },
         airports: { sourceId: "geostat_transport_airports", sheet: "Passengers carried" },
         airlines: { sourceId: "geostat_transport_airlines", sheet: "Number of passengers by quarter" },
         seaports: { sourceId: "geostat_transport_sea_passengers", sheet: "Passenger" },
@@ -114,12 +118,33 @@ function sums(): { name: string; total: string; parts: string[]; tolerance: stri
   return checks.map(([label, total, parts, kind]) => ({ name: `${total} by ${label}`, total, parts, tolerance: TOLERANCE[kind] }));
 }
 
-/** Every key the serving package must contain, exactly once. */
-export function expectedTransportKeys(): Set<string> {
+/** The table (workbook and sheet) an indicator is read from. */
+const tableOf = (indicatorId: string) => {
+  const [, measure, group] = parts(indicatorId);
+  const { sourceId, sheet } = expectedSource(measure, group);
+  return `${sourceId}|${String(sheet)}`;
+};
+
+/**
+ * The last year of each table, as the facts reach it: Geostat updates its tables on different days, so each indicator is
+ * served to the last year of its own table.
+ */
+function lastYears(facts: readonly Pick<TransportFact, "indicatorId" | "year">[]): (indicatorId: string) => number {
+  const last = new Map<string, number>();
+  for (const { indicatorId, year } of facts) {
+    if (!TRANSPORT_INDICATORS.includes(indicatorId)) continue;
+    last.set(tableOf(indicatorId), Math.max(last.get(tableOf(indicatorId)) ?? year, year));
+  }
+  return indicatorId => last.get(tableOf(indicatorId)) ?? 0;
+}
+
+/** Every key the serving package must contain, exactly once, given the facts it serves (which set each table's last year). */
+export function expectedTransportKeys(facts: readonly Pick<TransportFact, "indicatorId" | "year">[]): Set<string> {
   const keys = new Set<string>();
+  const lastYear = lastYears(facts);
   for (const indicatorId of TRANSPORT_INDICATORS) {
     const [, measure, group] = parts(indicatorId);
-    for (const year of servedYears(measure, group)) keys.add(`${indicatorId}:${year}`);
+    for (const year of servedYears(measure, group, lastYear(indicatorId))) keys.add(`${indicatorId}:${year}`);
   }
   return keys;
 }
@@ -130,19 +155,20 @@ export function transportDisplayDecimals(indicatorId: string): 0 | 1 {
 }
 
 export function validateTransportFacts(facts: readonly TransportFact[]): void {
-  const expected = expectedTransportKeys();
+  const expected = expectedTransportKeys(facts);
+  const lastYear = lastYears(facts);
   const values = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = transportFactKey(fact);
     if (!TRANSPORT_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid transport identity: ${key}`);
     const [, measure, group] = parts(fact.indicatorId);
-    if (fact.year > LAST_YEAR) throw new Error(`Transport observation after 2025: ${key}`);
     if (!expected.has(key)) throw new Error(`Transport observation outside the approved coverage: ${key}`);
     if (values.has(key)) throw new Error(`Duplicate transport observation: ${key}`);
     const source = expectedSource(measure, group);
     // The owner sheet is named " type of owner ", with spaces.
+    const sheet = fact.sourceSheet.trim();
     if (fact.unit !== UNITS[measure] || fact.basis !== "actual" || fact.valueStatus !== "official" || fact.sourceId !== source.sourceId
-      || fact.sourceSheet.trim() !== source.sheet || !/^[A-Z]+\d+$/.test(fact.sourceCell) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt)) throw new Error(`Invalid transport source contract: ${key}`);
+      || (typeof source.sheet === "string" ? sheet !== source.sheet : !source.sheet.test(sheet)) || !/^[A-Z]+\d+$/.test(fact.sourceCell) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt)) throw new Error(`Invalid transport source contract: ${key}`);
     let value: Decimal;
     try { value = new D(fact.value); } catch { throw new Error(`Invalid transport value: ${key}`); }
     if (!value.isFinite() || value.lt(0) || value.decimalPlaces() > 30) throw new Error(`Transport value outside its range or database precision: ${key}`);
@@ -158,7 +184,7 @@ export function validateTransportFacts(facts: readonly TransportFact[]): void {
   for (const { name, total, parts: groups, tolerance } of sums()) {
     const recorded = KNOWN_DIFFERENCES[name] ?? {};
     const [, measure, group] = parts(`transport.${total}`);
-    for (const year of servedYears(measure, group)) {
+    for (const year of servedYears(measure, group, lastYear(`transport.${total}`))) {
       const found = groups.map(group => values.get(`transport.${group}:${year}`));
       if (found.every(value => value === undefined)) continue; // Geostat prints no breakdown for this year.
       const difference = found.reduce<Decimal>((sum, value) => sum.plus(value ?? 0), new D(0)).minus(values.get(`transport.${total}:${year}`)!);

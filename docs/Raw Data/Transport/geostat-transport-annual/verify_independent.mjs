@@ -13,24 +13,14 @@ const root = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(root, '../../../../apps/web/package.json'));
 const XLSX = require('xlsx');
 
-const FILES = {
-  geostat_transport_passenger_demand: 'official/H-1-Passenger-transport-demand_ENG.XLSX',
-  geostat_transport_freight_demand: 'official/H-2-Freight-transport-demand_ENG.XLSX',
-  geostat_transport_fleet_fuel: 'official/H-3.-Composition-of-road-motor-vehicle-fleet-by-fuel-type_ENG.xlsx',
-  geostat_transport_fleet_age: 'official/H-4.-Age-of-road-motor-vehicle-fleet_ENG.xlsx',
-  geostat_transport_rail_goods: 'official/0504EN030102_Goods-Transported-by-Railway.xlsx',
-  geostat_transport_rail_passengers: 'official/0504EN030103_Passengers-Transported-by-Railway.xlsx',
-  geostat_transport_metro: 'official/0504EN030105_Passengers-transported-by-Metro.xlsx',
-  geostat_transport_airlines: 'official/0504EN030201_Airlines-Registered-in-Georgia.xlsx',
-  geostat_transport_airports: 'official/0504EN030202_Airports-in-Georgia.xlsx',
-  geostat_transport_sea_passengers: 'official/0504EN030401_Passenger-carried-in-seaports-and-terminals.xlsx',
-  geostat_transport_sea_freight: 'official/0504EN030403_Volume-of-carried-freight-in-seaports-and-terminals.xlsx',
-  geostat_transport_registered: 'official/Number-of-Registered-Vehicles.xlsx',
-  geostat_transport_roads: 'official/Length-of-road-Eng-2024.xls',
-};
+const SERVED = ['geostat_transport_passenger_demand', 'geostat_transport_freight_demand', 'geostat_transport_fleet_fuel', 'geostat_transport_fleet_age',
+  'geostat_transport_rail_goods', 'geostat_transport_rail_passengers', 'geostat_transport_metro', 'geostat_transport_airlines', 'geostat_transport_airports',
+  'geostat_transport_sea_passengers', 'geostat_transport_sea_freight', 'geostat_transport_registered', 'geostat_transport_roads'];
+// The archived file of each served source, as the package manifest names it (Geostat renames a file when it adds a year).
+const FILES = Object.fromEntries(JSON.parse(readFileSync(join(root, 'source-manifest.json'), 'utf8'))
+  .filter(source => SERVED.includes(source.source_id)).map(source => [source.source_id, source.local_file]));
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
-const EXPECTED_TOTAL = 4301;
 
 // Written from the approved spec and the task brief, not from prepare.py.
 const UNIT_OF = {
@@ -102,31 +92,41 @@ const REGISTERED = {
 const FIXED_WIDTH = { ' type of owner ': 2, 'age of vehicle': 5 }; // Their year headings are wrong after 2021; blocks start at B.
 const ROAD_SUBHEADINGS = { '': 'total', _international: 'international road', _secondary: 'secondary road', _local: 'local road' };
 
-const range = (first, last = 2025) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
-/** Every served (indicator, year), from the spec's year ranges. */
-function expectedKeys() {
-  const keys = new Set();
-  const add = (id, years) => { for (const y of years) keys.add(`transport.${id}:${y}`); };
+/**
+ * Every served (indicator, year), from the spec's first years, gaps and closed series: each indicator runs to its closed end or
+ * else to the last year of the table (source and sheet) it is read from, the newest whole year Geostat prints there.
+ */
+function expectedKeys(rows) {
+  const keys = new Set(), tableOf = new Map(), lastOf = new Map();
+  for (const row of rows) {
+    const table = `${row.source_id}|${row.source_sheet}`;
+    if (!tableOf.has(row.indicator_id)) tableOf.set(row.indicator_id, table);
+    lastOf.set(table, Math.max(lastOf.get(table) ?? 0, Number(row.year)));
+  }
+  const add = (id, first, without = [], closed = undefined) => {
+    const last = closed ?? lastOf.get(tableOf.get(`transport.${id}`)) ?? first;
+    for (let y = first; y <= last; y += 1) if (!without.includes(y)) keys.add(`transport.${id}:${y}`);
+  };
   const fuels = { cars: ['petrol', 'petrol_gas', 'diesel', 'gas', 'electric', 'hybrid', 'hybrid_gas', 'unknown'], buses: ['petrol', 'petrol_gas', 'diesel', 'gas', 'electric', 'unknown'],
     trucks: ['petrol', 'petrol_gas', 'diesel', 'gas', 'electric', 'unknown'], special: ['petrol', 'petrol_gas', 'diesel', 'electric', 'unknown'] };
   for (const type of Object.keys(FLEET_SECTIONS)) {
-    add(`fleet.${type}`, range(2000).filter(y => ![2004, 2005, ...(type === 'special' ? [2006] : [])].includes(y)));
-    for (const fuel of fuels[type]) add(`fleet.${type}_fuel_${fuel}`, range(fuel === 'hybrid_gas' ? 2022 : 2017));
+    add(`fleet.${type}`, 2000, [2004, 2005, ...(type === 'special' ? [2006] : [])]);
+    for (const fuel of fuels[type]) add(`fleet.${type}_fuel_${fuel}`, fuel === 'hybrid_gas' ? 2022 : 2017);
     // The buses' unknown-age row is 0 in every year and is not served.
-    for (const band of ['up_to_2', 'up_to_5', 'up_to_10', 'over_10', ...(type === 'buses' ? [] : ['unknown'])]) add(`fleet.${type}_age_${band}`, range(2017));
+    for (const band of ['up_to_2', 'up_to_5', 'up_to_10', 'over_10', ...(type === 'buses' ? [] : ['unknown'])]) add(`fleet.${type}_age_${band}`, 2017);
   }
-  for (const mode of ['total', 'road', 'rail', 'metro', 'air', 'sea']) add(`passenger_km.${mode}`, range(2000));
-  add('passenger_km_per_person.total', range(2000));
-  for (const mode of ['total', 'road', 'rail', 'air']) add(`tonne_km.${mode}`, range(2000));
-  add('tonne_km.sea', [...range(2000, 2008), 2011, 2012]);
-  for (const id of ['rail', 'rail_domestic', 'rail_international']) add(`passengers.${id}`, range(2018));
-  add('passengers.metro', range(2012)); add('passengers.airlines', range(2012)); add('passengers.airports', range(2015)); add('passengers.seaports', range(2020));
-  for (const id of ['rail', 'rail_domestic', 'rail_exports', 'rail_imports', 'rail_transit']) add(`freight_tonnes.${id}`, range(2018));
-  for (const id of ['seaports', 'seaports_liquid', 'seaports_general', 'seaports_dry']) add(`freight_tonnes.${id}`, range(2020));
-  add('freight_tonnes.airlines', range(2012)); add('freight_tonnes.airports', range(2015));
-  const later = { _type_unknown: range(2022), _fuel_diesel_gas: [2020, ...range(2022)], _fuel_hybrid_gas: range(2022), _fuel_hybrid_diesel: range(2022) };
-  for (const area of Object.keys(AREAS)) for (const suffix of Object.keys(REGISTERED)) add(`registered.${area}${suffix}`, later[suffix] ?? range(2017));
-  for (const area of Object.keys(AREAS).filter(a => a !== 'region_unknown')) for (const suffix of Object.keys(ROAD_SUBHEADINGS)) add(`road_km.${area}${suffix}`, range(2011, 2024));
+  for (const mode of ['total', 'road', 'rail', 'metro', 'air', 'sea']) add(`passenger_km.${mode}`, 2000);
+  add('passenger_km_per_person.total', 2000);
+  for (const mode of ['total', 'road', 'rail', 'air']) add(`tonne_km.${mode}`, 2000);
+  add('tonne_km.sea', 2000, [2009, 2010], 2012);
+  for (const id of ['rail', 'rail_domestic', 'rail_international']) add(`passengers.${id}`, 2018);
+  add('passengers.metro', 2012); add('passengers.airlines', 2012); add('passengers.airports', 2015); add('passengers.seaports', 2020);
+  for (const id of ['rail', 'rail_domestic', 'rail_exports', 'rail_imports', 'rail_transit']) add(`freight_tonnes.${id}`, 2018);
+  for (const id of ['seaports', 'seaports_liquid', 'seaports_general', 'seaports_dry']) add(`freight_tonnes.${id}`, 2020);
+  add('freight_tonnes.airlines', 2012); add('freight_tonnes.airports', 2015);
+  const later = { _type_unknown: [2022], _fuel_diesel_gas: [2020, [2021]], _fuel_hybrid_gas: [2022], _fuel_hybrid_diesel: [2022] };
+  for (const area of Object.keys(AREAS)) for (const suffix of Object.keys(REGISTERED)) add(`registered.${area}${suffix}`, ...(later[suffix] ?? [2017]));
+  for (const area of Object.keys(AREAS).filter(a => a !== 'region_unknown')) for (const suffix of Object.keys(ROAD_SUBHEADINGS)) add(`road_km.${area}${suffix}`, 2011);
   return keys;
 }
 
@@ -218,7 +218,7 @@ function checkRow(row, sheet, number, index) {
     for (let n = number; n > headingRow && found === null; n -= 1) if (at(sheet, 0, n)?.t === 'n') found = at(sheet, 0, n).v;
     if (found !== year) problems.push(`row ${number} is in ${found}`);
   } else if (key === 'passengers.metro') {
-    if (row.source_sheet !== '2012-2025 Y' || !clean(at(sheet, index, 2)?.v).startsWith('Number of passengers')) problems.push('not the yearly passenger column');
+    if (!/^\d{4}-\d{4} Y$/.test(row.source_sheet) || !clean(at(sheet, index, 2)?.v).startsWith('Number of passengers')) problems.push('not the yearly passenger column');
     if (at(sheet, 0, number)?.v !== year) problems.push(`row ${number} is ${at(sheet, 0, number)?.v}`);
   } else if (measure === 'registered') {
     const area = AREA_IDS.find(id => group.startsWith(id));
@@ -262,7 +262,6 @@ function verify(rows) {
     const nil = cell.t === 's' && ['-', '_'].includes(clean(cell.v)) && !NIL_IS_GAP.has(row.source_id);
     if (cell.t !== 'n' && !nil) { failures.push(`${where}: ${row.source_sheet}!${row.source_cell} is ${cell.v}`); continue; }
     const stored = nil ? '0' : String(cell.v);
-    if (Number(row.year) > 2025) failures.push(`${where}: year after 2025`);
     const { row: number, index } = split(row.source_cell);
     for (const problem of checkRow(row, sheet, number, index)) failures.push(`${where}: ${problem}`);
     if (row.unit !== unit) failures.push(`${where}: unit ${row.unit}`);
@@ -272,12 +271,11 @@ function verify(rows) {
     else failures.push(`${where}: published ${row.published_value} is not ${row.value} rounded`);
     if (failures.length === before) contextMatched += 1;
   }
-  const expected = expectedKeys();
+  const expected = expectedKeys(rows);
   const missing = [...expected].filter(key => !seen.has(key));
   const extra = [...seen].filter(key => !expected.has(key));
   for (const key of missing.slice(0, 20)) failures.push(`${key}: missing`);
   for (const key of extra.slice(0, 20)) failures.push(`${key}: not in the spec's years`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
   return { failures, valuesMatched, roundingMatched, contextMatched };
 }
 
