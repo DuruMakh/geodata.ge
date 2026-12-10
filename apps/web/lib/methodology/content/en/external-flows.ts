@@ -175,8 +175,8 @@ export const EXTERNAL_FLOWS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "Three unedited NBG files retrieved on 10 October 2026 are available: money transfers by country, the balance of payments (BPM6), which is the source of Current account, and the external-sector statistics methodology. Five Geostat files retrieved the same day cover foreign direct investment: the quarterly totals, the country, sector and region tables and Geostat's metadata. Excel follows the chosen direction or breakdown, years and all selected series.",
-        "Two further unedited NBG files retrieved on 15 October 2026 are available: gross external debt by sector (ED-6, BPM6) and official reserve assets (OIR), together with NBG's file list for the external sector. Their Excel files follow the chosen measure, years and series, in million USD or % of GDP."
+        "Three unedited NBG files are available: money transfers by country, the balance of payments (BPM6), which is the source of Current account, and the external-sector statistics methodology. Five Geostat files cover foreign direct investment: the quarterly totals, the country, sector and region tables and Geostat's metadata. Excel follows the chosen direction or breakdown, years and all selected series.",
+        "Two further unedited NBG files are available: gross external debt by sector (ED-6, BPM6) and official reserve assets (OIR), together with NBG's file list for the external sector. Their Excel files follow the chosen measure, years and series, in million USD or % of GDP."
       ]
     }
   ],
