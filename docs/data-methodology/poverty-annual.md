@@ -28,8 +28,8 @@ All rows use `basis=actual` and `value_status=survey_estimate`. The package crea
 | Boundary | Handling |
 | --- | --- |
 | Survey change in 2017 | The Integrated Household Survey before 2017 and the Households Incomes and Expenditures Survey from 2017, with a sampling frame based on the 2014 census instead of the 2002 census. Geostat's metadata (section 15.2) states "Data is comparable over time", so no break is drawn. |
-| Gini before 2006 | Geostat's metadata says Gini coefficients are available from 1997, but the published workbook starts in 2006. Only 2006–2025 is extracted; no earlier year is taken from another source. |
-| International lines in 2025 | Geostat's file ends in 2024. 2025 is a gap, never zero. |
+| Gini before 2006 | Geostat's metadata says Gini coefficients are available from 1997, but the published workbook starts in 2006. Only 2006 onwards is extracted; no earlier year is taken from another source. |
+| International lines' latest year | Geostat's file ends a year before the other workbooks (2024 in the 2025 edition). The missing year is a gap, never zero. |
 | Lari values of the international lines | The 63 cells stay in the package and are not extracted. |
 | Coverage | All private households, excluding the occupied territories (Abkhazian Autonomous Republic and Tskhinvali region). In 2025, 13,341 households were interviewed. |
 
@@ -39,16 +39,16 @@ All rows use `basis=actual` and `value_status=survey_estimate`. The package crea
 
 ## Validation and evidence
 
-`python3 -B prepare.py --check` rebuilds every output in memory, compares the bytes with the saved files, and rejects:
+`python3 -I -B prepare.py --check` rebuilds every output in memory, compares the bytes with the saved files, and rejects:
 
 1. a duplicate, missing or extra observation, or a year outside each workbook's coverage;
 2. a published value that is not the stored value rounded to its format;
 3. a percent outside 0–100 or a Gini coefficient outside 0–1;
 4. a Georgia rate outside its urban and rural rates, or (absolute poverty) outside its female and male rates or the range of its three age groups;
 5. under 40% above under 60% for any group and year, and international lines out of order ($3.0 ≤ $4.2 ≤ $8.3);
-6. Georgia's absolute poverty for 2016–2025 not rounding to the page capture (22.0, 21.9, 20.1, 19.5, 21.3, 17.5, 15.6, 11.8, 9.4, 7.1), and the 2025 Gini by total incomes not rounding to 0.34.
+6. Georgia's absolute poverty not rounding to the page capture's table in any year both show (2016–2025 in the capture of 10 October 2026: 22.0, 21.9, 20.1, 19.5, 21.3, 17.5, 15.6, 11.8, 9.4, 7.1), and the 2025 Gini by total incomes not rounding to 0.34.
 
-Ten regression tests (`python3 -B -m unittest test_validation -v`) prove these rejections and that the `2015*` footnote is kept. `node verify_independent.mjs` re-reads the workbooks with SheetJS and separately written label tables. It matches all 491 stored values, each format rendering, year heading and printed label, and requires every formatted numeric cell except the 63 lari values to be extracted. Its negative controls detect an altered value, an omitted row, a shifted year, swapped groups and swapped relative lines.
+The regression tests (`python3 -I -B test_validation.py -v`) prove these rejections, that the `2015*` footnote is kept, and the update behaviour described in [How this updates](#how-this-updates). `node verify_independent.mjs` re-reads the workbooks with SheetJS and separately written label tables. It matches every stored value (491 in the 2025 edition), each format rendering, year heading and printed label, and requires every formatted numeric cell except the 63 lari values to be extracted. Its negative controls detect an altered value, an omitted row, a shifted year, swapped groups and swapped relative lines.
 
 ## Serving on the Poverty and inequality pages
 
@@ -63,6 +63,15 @@ Excel downloads hold Summary, Data and Sources sheets in the reader's language, 
 
 ## Statistical limitations and future use
 
-Every value is a survey estimate. Geostat gives a 95% confidence interval of 6.3–7.9% for the 2025 absolute poverty rate of 7.1% (metadata section 13.2); small changes and close differences between groups should not be presented as significant. Later integration must preserve annual frequency, the 2006 start of the Gini series, the 2024 end of the international lines and the survey-estimate status. Counts of poor people, changes in percentage points or regional poverty would each be a separately reviewed addition.
+Every value is a survey estimate. Geostat gives a 95% confidence interval of 6.3–7.9% for the 2025 absolute poverty rate of 7.1% (metadata section 13.2); small changes and close differences between groups should not be presented as significant. Later integration must preserve annual frequency, the 2006 start of the Gini series, the international lines' own end year and the survey-estimate status. Counts of poor people, changes in percentage points or regional poverty would each be a separately reviewed addition.
 
 Original sources: [Geostat Poverty and Gini Coefficients](https://www.geostat.ge/en/modules/categories/192/living-conditions), the four workbooks linked in the package README, the [poverty metadata](https://www.geostat.ge/media/79322/0702_250526_EN.PDF) and the [household survey metadata](https://www.geostat.ge/media/79320/0701_250526_EN.PDF).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `poverty` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs --write` in the package and then `npm run data:prepare-poverty` rebuild everything with no code edit:
+
+- Each workbook's years come from its own heading (years down for absolute poverty and Gini, years across for relative poverty and the international lines). The last year served is the last one whose cells print a figure; a year row or column Geostat adds before its figures (empty, or only `…`, `...` or `-`) is not counted. Each workbook keeps its own last year, so the international lines may end a year earlier, and every cross-check compares figures of one workbook in that workbook's years. The expected counts follow from the years found.
+- Addresses and retrieval dates come from the `poverty` rows of `data/methodology/source-archives/poverty.csv`; the page-capture check reads the capture's own table, so a recaptured page needs no edit. The capture is not refreshed by the checker (it is an archived web page).
+- The run stops when a workbook loses a year or a row it served before ("ends earlier than before"), when a year in the middle is missing or a workbook no longer starts in 2004 (Gini 2006), when a served row label or column heading changes or repeats, when a served cell is empty or a placeholder in a year that has other figures, when Georgia falls outside its groups, under 40% exceeds under 60%, or the international lines fall out of order, and when a revised figure no longer matches the page capture (2016–2025) or the 2025 Gini headline of 0.34.
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs.
