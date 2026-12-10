@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
 import * as XLSX from "xlsx";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
@@ -24,6 +26,35 @@ export async function copyRoot(
   }
   for (const relative of directories) await fs.mkdir(path.join(dir, relative), { recursive: true });
   return dir;
+}
+
+/**
+ * Makes `dir/apps/web` look like the web app to a package's `verify_independent.mjs`, which finds SheetJS through
+ * `../../../../apps/web`: an empty package.json and a link to this checkout's `node_modules`.
+ */
+export async function linkWebModules(dir: string) {
+  await fs.mkdir(path.join(dir, "apps/web"), { recursive: true });
+  await fs.writeFile(path.join(dir, "apps/web/package.json"), "{}");
+  await fs.symlink(path.resolve(process.cwd(), "node_modules"), path.join(dir, "apps/web/node_modules"), "dir");
+}
+
+/** Runs a command in `cwd` and throws, with its output, if it fails. */
+export function run(command: string, args: string[], cwd: string) {
+  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
+}
+
+/** The research package at `packageDir` (relative to `dir`) regenerated from its archived workbooks, as `python3 prepare.py` and `node verify_independent.mjs` do. */
+export function rebuildPackage(dir: string, packageDir: string) {
+  const directory = path.join(dir, packageDir);
+  run("python3", ["-I", path.join(directory, "prepare.py")], dir);
+  run("node", [path.join(directory, "verify_independent.mjs")], dir);
+}
+
+/** The rows of a canonical CSV under `dir`, each with its `indicator_id:year` key. */
+export async function csvRows(dir: string, csvFile: string): Promise<(Record<string, string> & { key: string })[]> {
+  const rows = parse(await fs.readFile(path.join(dir, csvFile)), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
+  return rows.map(row => ({ ...row, key: `${row.indicator_id}:${row.year}` }));
 }
 
 /**

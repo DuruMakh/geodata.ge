@@ -14,30 +14,7 @@ const UNITS: Record<HousingMeasure, HousingFact["unit"]> = {
   permits_count: "count", permits_area: "square_metres", completed_count: "count", completed_area: "square_metres",
   price_index: "index_2020", price_flat: "gel_per_square_metre", price_house: "gel_per_square_metre",
 };
-/**
- * The type columns of the by-type sheets: each year has those of the year before, except in the years listed here (types
- * gained, types lost); the research package's `TYPE_CHANGES`. Permits: holiday camps in 2022 and 2023 only, pre-schools lack
- * a column in 2008. Completed objects: no holiday-camps column, pre-schools lack one in 2006, 2009, 2011, 2012 and 2021.
- */
 type PermitsOrCompleted = "permits" | "completed";
-const FIRST_TYPE_COLUMNS: Record<PermitsOrCompleted, readonly string[]> = {
-  permits: HOUSING_TYPES.filter(type => type !== "holiday_camps"), completed: HOUSING_TYPES.filter(type => type !== "holiday_camps" && type !== "preschool"),
-};
-const TYPE_CHANGES: Record<PermitsOrCompleted, Record<number, readonly [readonly string[], readonly string[]]>> = {
-  permits: { 2008: [[], ["preschool"]], 2009: [["preschool"], []], 2022: [["holiday_camps"], []], 2024: [[], ["holiday_camps"]] },
-  completed: {
-    2007: [["preschool"], []], 2009: [[], ["preschool"]], 2010: [["preschool"], []], 2011: [[], ["preschool"]], 2013: [["preschool"], []],
-    2021: [[], ["preschool"]], 2022: [["preschool"], []],
-  },
-};
-function typeColumns(kind: PermitsOrCompleted, year: number): Set<string> {
-  let columns = new Set(FIRST_TYPE_COLUMNS[kind]);
-  for (let later = FIRST_YEAR + 1; later <= year; later++) {
-    const [gained, lost] = TYPE_CHANGES[kind][later] ?? [[], []];
-    columns = new Set([...columns, ...gained].filter(type => !lost.includes(type)));
-  }
-  return columns;
-}
 /** Completed objects: a region's residential cell is "…" (no data), number and area alike, although its total is printed. */
 const NO_RESIDENTIAL_YEARS: Record<string, readonly number[]> = {
   region_samegrelo_zemo_svaneti: [2006], region_kakheti: [2006], region_racha_lechkhumi_kvemo_svaneti: [2010, 2011],
@@ -76,13 +53,18 @@ export function housingLastYears(facts: readonly Pick<HousingFact, "indicatorId"
   return Object.fromEntries(HOUSING_MEASURES.map(measure => [measure, last.get(measure) ?? 0])) as HousingLastYears;
 }
 
-/** The years an indicator is served: from its first year to the last year of its measure, less the years the sheet prints no column or cell for. */
-function servedYears(measure: HousingMeasure, group: string, lastYears: HousingLastYears): number[] {
+/**
+ * The years an indicator is served: from its first year to the last year of its measure, less the years the sheet prints no column or
+ * cell for. Which type columns a by-type sheet prints is the research package's to say (it pins the years of the past and takes later
+ * sheets as printed, because Geostat drops a type column in a year with no buildings of that type): `typeKeys` holds the by-type
+ * keys, and the types must add up to the total in every year.
+ */
+function servedYears(indicatorId: string, measure: HousingMeasure, group: string, lastYears: HousingLastYears, typeKeys: ReadonlySet<string>): number[] {
   if (measure === "price_index") return range(INDEX_FIRST_YEAR, lastYears[measure]);
   if (isDistrictPrice(measure)) return range(DISTRICT_FIRST_YEAR, lastYears[measure]);
   const kind = measure.split("_")[0] as PermitsOrCompleted;
   const years = range(FIRST_YEAR, lastYears[measure]);
-  if (group.startsWith("type_")) return years.filter(year => typeColumns(kind, year).has(group.slice(5)));
+  if (group.startsWith("type_")) return years.filter(year => typeKeys.has(`${indicatorId}:${year}`));
   const missing = kind === "completed" && group.endsWith("_residential") ? NO_RESIDENTIAL_YEARS[group.replace(/_residential$/, "")] ?? [] : [];
   return years.filter(year => !missing.includes(year));
 }
@@ -99,11 +81,26 @@ function expectedSource(measure: HousingMeasure, group: string, year: number): {
 }
 
 /** Every key the serving package must contain, exactly once. */
-export function expectedHousingKeys(lastYears: HousingLastYears): Set<string> {
+export function expectedHousingKeys(lastYears: HousingLastYears, typeKeys: ReadonlySet<string>): Set<string> {
   const keys = new Set<string>();
   for (const indicatorId of HOUSING_INDICATORS) {
     const [, measure, group] = parts(indicatorId);
-    for (const year of servedYears(measure, group, lastYears)) keys.add(`${indicatorId}:${year}`);
+    for (const year of servedYears(indicatorId, measure, group, lastYears, typeKeys)) keys.add(`${indicatorId}:${year}`);
+  }
+  return keys;
+}
+
+const isTypeSeries = (indicatorId: string) => parts(indicatorId)[2].startsWith("type_");
+/** The keys (`indicator:year`) of the by-type series among some observations. */
+export function housingTypeKeys(rows: readonly Pick<HousingFact, "indicatorId" | "year">[]): Set<string> {
+  return new Set(rows.filter(row => isTypeSeries(row.indicatorId)).map(row => `${row.indicatorId}:${row.year}`));
+}
+/** The by-type keys the research package's `coverage.csv` lists: each indicator's years from its first to its last, less its unavailable years. */
+export function housingTypeKeysFromCoverage(coverage: readonly Record<string, string>[]): Set<string> {
+  const keys = new Set<string>();
+  for (const row of coverage.filter(row => isTypeSeries(row.indicator_id))) {
+    const unavailable = row.unavailable_years ? row.unavailable_years.split(";").map(Number) : [];
+    for (const year of range(Number(row.first_year), Number(row.last_year))) if (!unavailable.includes(year)) keys.add(`${row.indicator_id}:${year}`);
   }
   return keys;
 }
@@ -113,13 +110,17 @@ export function housingDisplayDecimals(indicatorId: string): 0 | 1 {
   return UNITS[parts(indicatorId)[1]] === "index_2020" ? 1 : 0;
 }
 
-export function validateHousingFacts(facts: readonly HousingFact[]): void {
+/**
+ * `packageTypeKeys` are the by-type keys of the research package's coverage (what its sheets print, as `housingTypeKeysFromCoverage` reads
+ * them); without it the facts' own by-type keys are accepted, as when a canonical file or the mirror is loaded.
+ */
+export function validateHousingFacts(facts: readonly HousingFact[], packageTypeKeys?: ReadonlySet<string>): void {
   const lastYears = housingLastYears(facts);
   // The number and the area of a table come from one workbook, and so do the two Tbilisi price sheets: they end in the same year.
   for (const [a, b] of [["permits_count", "permits_area"], ["completed_count", "completed_area"], ["price_flat", "price_house"]] as const) {
     if (lastYears[a] !== lastYears[b]) throw new Error(`Housing ${a} and ${b} end in different years`);
   }
-  const expected = expectedHousingKeys(lastYears);
+  const expected = expectedHousingKeys(lastYears, packageTypeKeys ?? housingTypeKeys(facts));
   const values = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = housingFactKey(fact);
@@ -150,7 +151,10 @@ export function validateHousingFacts(facts: readonly HousingFact[]): void {
       const sum = groups.reduce((total, group) => total.plus(values.get(`housing.${measure}.${group}:${year}`) ?? 0), new D(0));
       const difference = sum.minus(values.get(`housing.${measure}.total:${year}`)!);
       const failed = year in recorded ? difference.toString() !== recorded[year] : difference.abs().gt(tolerance);
-      if (failed) throw new Error(`The housing ${measure} ${kind}s do not add up to the total in ${year} as recorded`);
+      if (failed) {
+        const allowed = year in recorded ? `${recorded[year]} is recorded` : `at most ${tolerance} is allowed`;
+        throw new Error(`The housing ${measure} ${kind}s do not add up to the total in ${year}: parts minus total is ${difference.toString()}, ${allowed}. A difference above the tolerance is a failure to investigate in the files, not one to record.`);
+      }
     }
   };
   for (const measure of HOUSING_PERMIT_COMPLETED_MEASURES) {

@@ -11,7 +11,7 @@ import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from ".
 import type { CsvRecord } from "../csv";
 import { BUSINESS_CSV_HEADERS } from "../business/prepareBusiness";
 import { HOUSING_INDICATORS, HOUSING_PUBLIC_SOURCES, HOUSING_SOURCES, type HousingAcceptance, type HousingFact } from "./types";
-import { validateHousingFacts } from "./validation";
+import { housingTypeKeysFromCoverage, validateHousingFacts } from "./validation";
 
 const RESEARCH = "docs/Raw Data/Housing/geostat-housing-annual";
 export const HOUSING_CSV_HEADERS = BUSINESS_CSV_HEADERS;
@@ -81,7 +81,9 @@ export async function prepareHousingData(repositoryRoot: string, mode: "write" |
   const previousCsv = await readPreviousCsv(repositoryRoot, "data/imports/housing-annual.csv");
   const keyColumns = ["indicator_id", "year"];
   assertNoOfficialRowRemoved(previousCsv, HOUSING_CSV_HEADERS, factRows(), keyColumns, "The new files");
-  validateHousingFacts(facts);
+  // Which type columns each by-type sheet printed is the package's coverage: the years of the past are pinned there, later sheets taken as printed.
+  const coverage = parse(await fs.readFile(path.join(directory, "coverage.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[];
+  validateHousingFacts(facts, housingTypeKeysFromCoverage(coverage));
   // Review dates move only with the data: an unchanged row keeps the date of the CSV it replaces.
   const stamped = stampReviewDates(previousCsv, HOUSING_CSV_HEADERS, factRows(), keyColumns);
   facts.forEach((fact, index) => { fact.lastReviewedAt = stamped.dates[index]!; });

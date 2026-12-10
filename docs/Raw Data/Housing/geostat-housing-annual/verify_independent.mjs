@@ -18,7 +18,7 @@ const XLSX = require('xlsx');
 /** The workbook of a zip's folder whose name starts with the code: Geostat puts the years it covers into the name. */
 function member(folder, code) {
   const found = readdirSync(join(root, folder)).filter(name => name.startsWith(code) && name.endsWith('.xls'));
-  if (found.length !== 1) throw new Error(`Expected one ${code}*.xls in ${folder}, found ${found.length}`);
+  if (found.length !== 1) throw new Error(`Expected one ${code}*.xls in ${folder}, found ${found.length}: run prepare.py, which removes a copy left from an earlier edition`);
   return `${folder}/${found[0]}`;
 }
 const FILES = {
@@ -52,21 +52,38 @@ const TYPE_LABELS = {
   "children'sholidaycamp": 'holiday_camps', "children'sholidaycamps": 'holiday_camps', other: 'other',
 };
 const TYPE_IDS = [...new Set(Object.values(TYPE_LABELS))];
-// The types a by-type sheet prints in the first year, and the years in which that set changes (types gained, types lost); every other
-// year prints the set of the year before. Permits: holiday camps in 2022 and 2023 only, pre-schools lack a column in 2008. Completed:
-// no holiday camps ever; pre-schools lack a column in 2006, 2009, 2011, 2012 and 2021.
+// The types a by-type sheet printed in the years of the past: the first year's set, and the years in which it changed (types gained,
+// types lost); every other year prints the set of the year before. Permits: holiday camps in 2022 and 2023 only, pre-schools lack a
+// column in 2008. Completed: no holiday camps ever; pre-schools lack a column in 2006, 2009, 2011, 2012 and 2021. These pin the sheets
+// of 2006 to TYPE_PINNED_THROUGH; Geostat drops a type column in a year with no buildings of that type, so a later sheet is accepted
+// with the columns it prints (each heading must be a known type, and the types must add up to the total, which the package checks).
 const FIRST_TYPES = { permits: TYPE_IDS.filter(t => t !== 'holiday_camps'), completed: TYPE_IDS.filter(t => !['holiday_camps', 'preschool'].includes(t)) };
 const TYPE_CHANGES = {
   permits: { 2008: [[], ['preschool']], 2009: [['preschool'], []], 2022: [['holiday_camps'], []], 2024: [[], ['holiday_camps']] },
   completed: { 2007: [['preschool'], []], 2009: [[], ['preschool']], 2010: [['preschool'], []], 2011: [[], ['preschool']], 2013: [['preschool'], []], 2021: [[], ['preschool']], 2022: [['preschool'], []] },
 };
+const TYPE_PINNED_THROUGH = 2025;
 function typesIn(measure, year) {
+  if (year > TYPE_PINNED_THROUGH) return typesPrinted(`geostat_housing_${measure}_types`, year);
   let types = new Set(FIRST_TYPES[measure]);
   for (let y = FIRST_YEAR + 1; y <= year; y += 1) {
     const [gained, lost] = TYPE_CHANGES[measure][y] ?? [[], []];
     types = new Set([...types, ...gained].filter(t => !lost.includes(t)));
   }
   return types;
+}
+/** The types the sheet of `year` prints: the headings of its heading row (the row that holds the residential column). */
+function typesPrinted(source, year) {
+  const book = books[source];
+  const name = book.SheetNames.find(n => cleanText(n) === String(year));
+  const cells = Object.keys(book.Sheets[name]).filter(a => /^[A-Z]+\d+$/.test(a));
+  const header = cells.find(a => book.Sheets[name][a].t === 's' && TYPE_LABELS[typeKey(book.Sheets[name][a].v)] === 'residential');
+  const types = cells.filter(a => split(a).row === split(header).row && book.Sheets[name][a].t === 's').map(a => {
+    const type = TYPE_LABELS[typeKey(book.Sheets[name][a].v)];
+    if (type === undefined) throw new Error(`${source} ${name}: unknown heading ${book.Sheets[name][a].v}`);
+    return type;
+  });
+  return new Set(types);
 }
 const NO_RESIDENTIAL = { 'completed:region_samegrelo_zemo_svaneti': [2006], 'completed:region_kakheti': [2006], 'completed:region_racha_lechkhumi_kvemo_svaneti': [2010, 2011] };
 const DISTRICT_LABELS = {

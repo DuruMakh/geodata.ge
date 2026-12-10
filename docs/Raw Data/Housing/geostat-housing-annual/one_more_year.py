@@ -1,20 +1,27 @@
 """Test helper: the archived housing workbooks the recipe reads, with one more year, as Geostat would publish it next.
 
-Used by test_validation.py and the web app's housing tests to prove the recipe serves a new year with no code edit.
-Needs xlrd (the legacy .xls files are read with it, as prepare.py does).
+Used by test_validation.py and the web app's housing tests to prove the recipe serves a new year with no code edit. Needs
+xlrd (the legacy .xls files are read with it, as prepare.py does).
 
-The legacy .xls files cannot be written without another library, so each workbook that gains a year is written as an
-.xlsx under its own file name; prepare.py and SheetJS tell the format from the first bytes, not from the name.
+Why not `_tools/extra_year.py`, which the other packages' fixtures use: that helper copies the last year's column of an
+.xlsx and leaves every number as it is. Here the originals are legacy .xls files, which cannot be written without another
+library; the new year must keep every sum check true (Georgia = the sum of its regions, a sheet's types = its total, each by-type
+Total column = the regional figure), which a plain copy of the last year would not unless every number were left unchanged;
+a by-type workbook gains a sheet, not a column; and a price year is a group of quarter columns. So each workbook that gains a year
+is written as an .xlsx under its own file name (prepare.py and SheetJS tell the format from the first bytes, not from the name).
 
-Regional workbooks (permits, completed objects): a year column pair for the year after the last full year, inserted
-before the "2026 January-September" pair, which stays after it as the part year "<next year> January-March". Every
-number is the last year's times 1.1, rounded to a whole number; Georgia's total is then the sum of the regions.
-By-type workbooks: a sheet for the new year, every number the last sheet's times 1.1 rounded, each Total column the
-regional workbook's figure of the new year and the "Other" column of Georgia's row the remainder, so the types add up.
-Both zips are rebuilt with the new member. Price workbooks (index, Tbilisi districts): the fourth quarter of the year
-that has printed three, each value the third quarter's times 1.1 (the year becomes a full year).
+Regional workbooks (permits, completed objects): a year column pair for the year after the last full year, followed by a part-year
+pair headed "<next year + 1> January-March" (any part-year pair the file prints is replaced). Every number is the last year's
+times 1.1, rounded to a whole number; Georgia's total is then the sum of the regions.
+By-type workbooks: a sheet for the new year and a part-year sheet named "<next year + 1> January-March"; every number is the last
+sheet's times 1.1 rounded, each Total column is the regional workbook's figure of the new year and the "Other" column of Georgia's
+row takes the remainder, so the types add up. The workbook's member of each zip is renamed with the year range in its name (as
+Geostat does each year) and the old extracted copy is left in the folder, as unzipping over it would; both zips are rebuilt.
+Price workbooks (index, Tbilisi districts): a last year that prints fewer than four quarters gets the missing ones, a full last year
+gets a following year with four quarters; each value is the last printed quarter's (or the year's quarter's) times 1.1. With
+`price_year_to_q3` the new last year is cut back to its quarters I to III, a part year.
 
-    python3 -I one_more_year.py <repository root>    # rewrites the workbooks, the zips and their source-archives rows in place
+    python3 -I one_more_year.py <repository root> [--price-year-to-q3]    # rewrites the workbooks, the zips and their archive rows
 """
 
 import csv
@@ -24,6 +31,7 @@ import importlib.util
 import io
 import re
 import sys
+import tempfile
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -49,34 +57,20 @@ _shared = _prepare._shared
 
 # ---- A workbook as {sheet name: {row: {column letters: {'k': 'n' or 's', 'v': Decimal or str, 'f': number format}}}} ----------
 
-def _number(letters):
-    value = 0
-    for letter in letters:
-        value = value * 26 + ord(letter) - 64
-    return value
-
-
-def _letters(number):
-    out = ''
-    while number:
-        number, rest = divmod(number - 1, 26)
-        out = chr(65 + rest) + out
-    return out
+_number, _letters = _prepare.column_number, _prepare.column_letters  # one definition of column letters, the recipe's
 
 
 def read_book(data, name):
     """The sheets of an .xls or .xlsx workbook (given as bytes), cell by cell, numbers as exact decimals."""
     if data[:2] == b'PK':
-        path = Path(f'/tmp/_housing_fixture_{hashlib.sha256(data).hexdigest()}.xlsx')
-        path.write_bytes(data)
-        try:
+        with tempfile.TemporaryDirectory() as folder:  # the shared reader takes a path
+            path = Path(folder) / 'book.xlsx'
+            path.write_bytes(data)
             with ZipFile(path) as archive:
                 import xml.etree.ElementTree as ET
                 names = [s.get('name') for s in ET.fromstring(archive.read('xl/workbook.xml')).findall('x:sheets/x:sheet', _shared.NS)]
             return {sheet: {n: {c: {'k': 'n' if cell['kind'] == 'n' else 's', 'v': cell['value'], 'f': cell['format']} for c, cell in cells.items()}
                             for n, cells in _shared.read_sheet(path, sheet).items()} for sheet in names}
-        finally:
-            path.unlink()
     book = xlrd.open_workbook(file_contents=data, formatting_info=True)
     out = {}
     for worksheet in book.sheets():
@@ -148,41 +142,58 @@ def _scaled(cell, places=Decimal(1)):
 
 # ---- The regional workbooks ----------------------------------------------------------------------------------------------
 
+def _move_columns(rows, start, by):
+    """Shifts every cell in column `start` or further right by `by` columns."""
+    for number, cells in rows.items():
+        rows[number] = {_letters(_number(c) + (by if _number(c) >= start else 0)): cell for c, cell in cells.items()}
+
+
 def add_regional_year(data):
     """(new workbook bytes, {group: (count, area)} of the new year, the new year)."""
     book = read_book(data, 'regional')
     (name,) = book
     rows = book[name]
     head = next(n for n, cells in rows.items() if _text(cells.get('A')) == 'Region')
+    for column in sorted((_number(c) for c, cell in rows[head].items() if cell['k'] == 's' and c != 'A' and _prepare.PART_YEAR.fullmatch(_text(cell))),
+                         reverse=True):  # a part-year pair the file prints is replaced by the one written below
+        for cells in rows.values():
+            cells.pop(_letters(column), None)
+            cells.pop(_letters(column + 1), None)
+        _move_columns(rows, column + 2, -2)
     years = {_number(c): int(cell['v']) for c, cell in rows[head].items() if cell['k'] == 'n'}
-    part = next(_number(c) for c, cell in rows[head].items() if cell['k'] == 's' and c != 'A' and _prepare.PART_YEAR.fullmatch(_text(cell)))
     last_column, last_year = max(years.items())
-    for number, cells in rows.items():  # the part-year pair moves two columns right to make room
-        rows[number] = {_letters(_number(c) + (2 if _number(c) >= part else 0)): cell for c, cell in cells.items()}
-    count, area = _letters(part), _letters(part + 1)
-    rows[head][count] = {'k': 'n', 'v': Decimal(last_year + 1), 'f': rows[head][_letters(last_column)]['f']}
-    rows[head + 1][count], rows[head + 1][area] = dict(rows[head + 1][_letters(last_column)]), dict(rows[head + 1][_letters(last_column + 1)])
-    rows[head][_letters(part + 2)] = {**rows[head][_letters(part + 2)], 'v': re.sub(r'^\d{4}', str(last_year + 2), rows[head][_letters(part + 2)]['v'])}
-    rows[head][_letters(part + 2)]['v'] = rows[head][_letters(part + 2)]['v'].replace('September', 'March')
-    labels = {}
-    number = head + 2
+    first = last_column + 2
+    _move_columns(rows, first, 4)  # room for the new year's pair and the part-year pair after it
+    count, area, part_count, part_area = (_letters(first + i) for i in range(4))
+    last_count, last_area = _letters(last_column), _letters(last_column + 1)
+    rows[head][count] = {'k': 'n', 'v': Decimal(last_year + 1), 'f': rows[head][last_count]['f']}
+    rows[head][part_count] = {'k': 's', 'v': f'{last_year + 2} January-March', 'f': ''}
+    for column, source in ((count, last_count), (area, last_area), (part_count, last_count), (part_area, last_area)):
+        rows[head + 1][column] = dict(rows[head + 1][source])
+    labels, number = {}, head + 2
     while _text(rows.get(number, {}).get('A')):
-        for index, column in enumerate((count, area)):
-            rows[number][column] = _scaled(rows[number][_letters(last_column + index)])
+        for column, source in ((count, last_count), (area, last_area)):
+            rows[number][column] = _scaled(rows[number][source])
         labels[number] = _prepare.ROW_LABELS[_text(rows[number]['A'])]
         number += 1
     total = next(n for n, group in labels.items() if group == 'total')
     for column in (count, area):  # Georgia is the sum of its regions
         rows[total][column]['v'] = sum((rows[n][column]['v'] for n, group in labels.items() if group != 'total'), Decimal(0))
+    for n in labels:  # the part year: a quarter of the new year's figures
+        for column, source in ((part_count, count), (part_area, area)):
+            rows[n][column] = {**rows[n][source], 'v': (rows[n][source]['v'] / 4).quantize(Decimal(1), rounding=ROUND_HALF_UP)}
     return write_book(book), {group: (rows[n][count]['v'], rows[n][area]['v']) for n, group in labels.items()}, last_year + 1
 
 
 # ---- The by-type workbooks -----------------------------------------------------------------------------------------------
 
 def add_type_year(data, regional):
-    """The by-type workbook with a sheet for the year after its last, balanced to the regional figures of that year."""
+    """The by-type workbook with a sheet for the year after its last, balanced to the regional figures of that year, and after
+    it a part-year sheet; a part-year sheet the file prints is replaced."""
     book = read_book(data, 'types')
-    last = max(int(_shared.clean(name)) for name in book if re.fullmatch(r'\d{4}', _shared.clean(name)))
+    for name in [n for n in book if _prepare.PART_YEAR.fullmatch(_shared.clean(n))]:
+        del book[name]
+    last = max(int(_shared.clean(name)) for name in book)
     source = next(name for name in book if _shared.clean(name) == str(last))
     rows = {n: {c: dict(cell) for c, cell in cells.items()} for n, cells in book[source].items()}
     header = next(n for n, cells in rows.items() if any(_prepare.type_of(str(cell['v'])) == 'residential' for cell in cells.values()))
@@ -215,22 +226,34 @@ def add_type_year(data, regional):
         others = [c for type_id, c in column_of.items() if type_id != 'other' and c in row and row[c]['k'] == 'n']
         row[column_of['other']]['v'] = row[total_column]['v'] - sum((row[c]['v'] for c in others), Decimal(0))
     book[str(last + 1)] = rows
+    book[f'{last + 2} January-March'] = {n: {c: dict(cell) for c, cell in cells.items()} for n, cells in rows.items()}
     return write_book(book)
 
 
-def _replace_member(zip_bytes, code, member):
+def renamed_member(name, last_year):
+    """The member's name with the year range it carries moved one year on (Geostat names the range into the file)."""
+    return re.sub(rf'(\d{{4}})-{last_year}', lambda found: f'{found.group(1)}-{last_year + 1}', name)
+
+
+def _replace_member(zip_bytes, code, member, name=None):
+    """The zip with the member that starts with `code` replaced by `member`, under `name` (its folder kept) if one is given."""
     out = io.BytesIO()
     with ZipFile(io.BytesIO(zip_bytes)) as source, ZipFile(out, 'w', ZIP_DEFLATED) as target:
         for info in source.infolist():
-            data = source.read(info)
-            target.writestr(info.filename, member if info.filename.rsplit('/', 1)[-1].startswith(code) else data)
+            data, base = source.read(info), info.filename.rsplit('/', 1)[-1]
+            if base.startswith(code):
+                target.writestr(info.filename[:len(info.filename) - len(base)] + (name or base), member)
+            else:
+                target.writestr(info.filename, data)
     return out.getvalue()
 
 
 # ---- The price workbooks -------------------------------------------------------------------------------------------------
 
-def add_fourth_quarter(data, places):
-    """Every sheet whose last year prints three quarters gets the fourth: the third quarter's values times 1.1."""
+def add_price_year(data, places, price_year_to_q3=False):
+    """Every sheet's last year that prints fewer than four quarters gets the missing ones; a last year with four quarters is
+    followed by a new year with four. Each new value is the quarter before's (or the same quarter of the year before) times 1.1. With
+    `price_year_to_q3` the new last year is cut back to its quarters I to III."""
     book = read_book(data, 'prices')
     for rows in book.values():
         year_row = next(n for n, cells in rows.items() if sum(1 for cell in cells.values() if cell['k'] == 'n' and 1990 < cell['v'] < 2100) >= 3)
@@ -238,15 +261,26 @@ def add_fourth_quarter(data, places):
         years = {_number(c): int(cell['v']) for c, cell in rows[year_row].items() if cell['k'] == 'n' and 1990 < cell['v'] < 2100}
         start = max(years)
         columns = [c for c in sorted(rows[quarter_row], key=_number) if _number(c) >= start]
-        if [_text(rows[quarter_row][c]) for c in columns] != ['I', 'II', 'III']:
-            continue
-        new, third = _letters(_number(columns[-1]) + 1), columns[-1]
-        label = rows[quarter_row][third]['v']
-        rows[quarter_row][new] = {'k': 's', 'v': 'IV' + (' ' if label.endswith(' ') else ''), 'f': ''}
-        number = quarter_row + 1
+        data_rows, number = [], quarter_row + 1
         while _text(rows.get(number, {}).get('A')):
-            rows[number][new] = _scaled(rows[number][third], places)
+            data_rows.append(number)
             number += 1
+        if len(columns) < 4:  # a part year: each missing quarter follows the one before it
+            sources = [(_letters(_number(columns[-1]) + 1 + i), columns[-1] if i == 0 else _letters(_number(columns[-1]) + i), _prepare.QUARTERS[len(columns) + i])
+                       for i in range(4 - len(columns))]
+        else:  # a full year: a new year after it, each quarter the same quarter of the year before
+            first = _number(columns[-1]) + 1
+            rows[year_row][_letters(first)] = {**rows[year_row][_letters(start)], 'v': Decimal(years[start] + 1)}
+            sources = [(_letters(first + i), columns[i], _prepare.QUARTERS[i]) for i in range(4)]
+        for new, source, quarter in sources:
+            like = rows[quarter_row][source]['v']  # the label keeps the trailing space the sheet's labels have
+            rows[quarter_row][new] = {'k': 's', 'v': quarter + (' ' if like.endswith(' ') else ''), 'f': ''}
+            for n in data_rows:
+                if source in rows[n]:
+                    rows[n][new] = _scaled(rows[n][source], places)
+        if price_year_to_q3:
+            for cells in rows.values():
+                cells.pop(sources[-1][0], None)
     return write_book(book)
 
 
@@ -266,28 +300,32 @@ def update_archive_rows(root, changed):
     archive.write_bytes(b'\xef\xbb\xbf' + out.getvalue().encode('utf-8'))
 
 
-def extend_root(root):
-    """Rewrites the workbooks and zips under `root` (a repository layout) and the sha and size in their source-archives rows."""
+def extend_root(root, price_year_to_q3=False):
+    """Rewrites the workbooks and zips under `root` (a repository layout) as Geostat's next edition would be: the new files, the
+    archive rows of the files that are downloaded (the zips, the regional and price workbooks). The by-type workbook of each zip
+    is a new file under a new name, unzipped beside the old one; its own archive row is the recipe's to rewrite."""
     changed, package = {}, Path(root) / PACKAGE
 
     def write(relative, data):
         (package / relative).write_bytes(data)
         changed[(PACKAGE / relative).as_posix()] = data
 
-    regional = {}
+    regional, last_years = {}, {}
     for relative, measure in zip(REGIONAL_FILES, ('permits', 'completed')):
-        data, regional[measure], _ = add_regional_year((package / relative).read_bytes())
+        data, regional[measure], new_year = add_regional_year((package / relative).read_bytes())
+        last_years[measure] = new_year - 1
         write(relative, data)
     for zip_relative, (code, folder) in TYPE_FILES.items():
         measure = 'permits' if 'Permissions' in zip_relative else 'completed'
         member = next(p for p in (package / folder).glob(f'{code}*.xls'))
         data = add_type_year(member.read_bytes(), regional[measure])
-        write(member.relative_to(package).as_posix(), data)
-        write(zip_relative, _replace_member((package / zip_relative).read_bytes(), code, data))
+        name = renamed_member(member.name, last_years[measure])
+        (package / folder / name).write_bytes(data)  # unzipped over the folder: the old copy stays beside it
+        write(zip_relative, _replace_member((package / zip_relative).read_bytes(), code, data, name))
     for relative, places in PRICE_FILES.items():
-        write(relative, add_fourth_quarter((package / relative).read_bytes(), places))
+        write(relative, add_price_year((package / relative).read_bytes(), places, price_year_to_q3))
     update_archive_rows(root, changed)
 
 
 if __name__ == '__main__':
-    extend_root(sys.argv[1])
+    extend_root(sys.argv[1], price_year_to_q3='--price-year-to-q3' in sys.argv[2:])

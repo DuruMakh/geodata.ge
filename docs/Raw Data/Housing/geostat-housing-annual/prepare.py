@@ -2,8 +2,9 @@
 
 Reads the preserved files in official/ with xlrd (the .xls files) and the shared worksheet reader (the .xlsx files); needs
 xlrd 2.0.x. Never downloads sources or serves product data. Each source's URL and retrieval date come from its row in
-data/methodology/source-archives/housing.csv (matched by the file's repository path); the years served come from the files,
-never from this program: each table runs to its last complete year, and the part years Geostat prints beside it (a
+data/methodology/source-archives/housing.csv (matched by the file's repository path, or for a workbook inside a zip by its
+source ID: the zip is what Geostat published, so the workbook's row follows the zip's member, its name, size and hash included); the
+years served come from the files, never from this program: each table runs to its last complete year, and the part years Geostat prints beside it (a
 "2026 January-September" column pair, a sheet or a price year with fewer than four quarters) are not served. The .xlsx reader and CSV writer are reused from the unemployment
 package, as the business, money and household packages do. Every column is found by its printed heading and every row by the
 printed region, district or index name, never by position.
@@ -45,7 +46,7 @@ PERMITS_PAGE = 'https://www.geostat.ge/en/modules/categories/621/information-abo
 PRICES_PAGE = 'https://www.geostat.ge/en/modules/categories/698/residential-property-price-index'
 COST_PAGE = 'https://www.geostat.ge/en/modules/categories/655/construction-cost-index'
 # (source_id, title, page, local file). The URL, size, hash and retrieval date of each file are its source-archives row's. A
-# workbook inside a zip is found by the code that starts its name (0503EN020102c ...), because Geostat puts the years it covers
+# workbook inside a zip is the zip's member that starts with its code (0503EN020102c ...), because Geostat puts the years it covers
 # into the name and renames it each year: MEMBERS gives the folder of the unzipped members and the code of each.
 SOURCES = [
     ('geostat_housing_permits_regions', 'Permissions granted for construction by regions (0503EN020101)', PERMITS_PAGE,
@@ -88,16 +89,25 @@ MEMBERS = {'geostat_housing_permits_municipalities': ('geostat_housing_permits_z
            'geostat_housing_completed_types': ('geostat_housing_completed_zip', 'official/Completed_ENG', '0503EN020104b')}
 
 
-def member_file(source_id):
-    """The one workbook in the unzipped folder whose name starts with the source's code, whatever years the name carries."""
-    _, folder, code = MEMBERS[source_id]
-    found = sorted(path.name for path in (ROOT / folder).glob(f'{code}*.xls'))
-    if len(found) != 1:
-        raise ValueError(f'Expected one {code}*.xls in {folder}, found {found}')
-    return f'{folder}/{found[0]}'
+UNZIP = ('cd "docs/Raw Data/Housing/geostat-housing-annual/official" && unzip -oj Permissions_ENG.zip -d Permissions_ENG '
+         '&& unzip -oj Completed_ENG.zip -d Completed_ENG')
+FILE = {source[0]: source[3] for source in SOURCES if source[3]}
 
 
-FILE = {source[0]: source[3] or member_file(source[0]) for source in SOURCES}
+@functools.lru_cache(maxsize=None)
+def zip_member(source_id):
+    """(name, bytes) of the one workbook in the source's zip whose name starts with its code, whatever years the name carries."""
+    from zipfile import ZipFile
+    zip_source, _, code = MEMBERS[source_id]
+    with ZipFile(ROOT / FILE[zip_source]) as archive:
+        inside = [name for name in archive.namelist() if name.rsplit('/', 1)[-1].startswith(code) and not name.endswith('/')]
+        if len(inside) != 1:
+            raise ValueError(f'Expected one {code}* in {FILE[zip_source]}, found {inside}')
+        return inside[0].rsplit('/', 1)[-1], archive.read(inside[0])
+
+
+FILE.update({source_id: f'{folder}/{zip_member(source_id)[0]}' for source_id, (_, folder, _) in MEMBERS.items()})
+
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
 
 PERMITS_REGIONS, COMPLETED_REGIONS = 'geostat_housing_permits_regions', 'geostat_housing_completed_regions'
@@ -140,24 +150,36 @@ TYPE_HEADERS = {
     'sports': ['Sports buildings and grounds'], 'culture': ['Cultural establish-ments'], 'pharmacy': ['Chemist,s shop'],
     'holiday_camps': ["Children's holiday camps"], 'other': ['Other']}
 TYPE_IDS = list(TYPE_HEADERS)
-# How the by-type sheets' type columns change from one year to the next: every year has the columns of the year before, except
-# in the years listed here (types gained, types lost). So a new year's sheet must print the columns of the last one, and any
-# other change stops the run. Permits: holiday camps are a column in 2022 and 2023 only, pre-schools lack one in 2008. Completed:
-# no holiday-camps column ever; pre-schools lack one in 2006, 2009, 2011, 2012 and 2021.
+# The type columns of the by-type sheets of the past. Every year has the columns of the year before, except in the years listed
+# here (types gained, types lost); the sheets of 2006 to TYPE_PINNED_THROUGH must print exactly these. Geostat drops a type column
+# in a year with no buildings of that type, so a sheet after TYPE_PINNED_THROUGH is accepted with the columns it prints (a column's
+# heading must still be a known type) and the types must add up to the total, which a column missing with values in it does not.
+# Permits: holiday camps are a column in 2022 and 2023 only, pre-schools lack one in 2008. Completed: no holiday-camps column ever;
+# pre-schools lack one in 2006, 2009, 2011, 2012 and 2021.
 FIRST_TYPE_COLUMNS = {'permits': set(TYPE_IDS) - {'holiday_camps'}, 'completed': set(TYPE_IDS) - {'holiday_camps', 'preschool'}}
 TYPE_CHANGES = {
     'permits': {2008: ({}, {'preschool'}), 2009: ({'preschool'}, {}), 2022: ({'holiday_camps'}, {}), 2024: ({}, {'holiday_camps'})},
     'completed': {2007: ({'preschool'}, {}), 2009: ({}, {'preschool'}), 2010: ({'preschool'}, {}), 2011: ({}, {'preschool'}),
                   2013: ({'preschool'}, {}), 2021: ({}, {'preschool'}), 2022: ({'preschool'}, {})}}
+TYPE_PINNED_THROUGH = 2025
 
 
-def type_columns_expected(measure, year):
-    """The type columns the sheet of `year` prints: those of the year before, with the recorded changes of that year."""
+def type_columns_pinned(measure, year):
+    """The type columns the sheet of `year` must print, for a year through TYPE_PINNED_THROUGH: those of the year before, with the
+    recorded changes of that year. None for a later year."""
+    if year > TYPE_PINNED_THROUGH:
+        return None
     columns = set(FIRST_TYPE_COLUMNS[measure])
     for later in range(FIRST_YEAR + 1, year + 1):
         gained, lost = TYPE_CHANGES[measure].get(later, ({}, {}))
         columns = (columns | set(gained)) - set(lost)
     return columns
+
+
+def type_columns(measure, year):
+    """The type columns served for `year`: the pinned ones, or for a later year those its sheet prints."""
+    pinned = type_columns_pinned(measure, year)
+    return pinned if pinned is not None else set(type_sheet(BY_TYPE[measure], year)['columns'])
 
 
 # Completed objects: the residential cell of a region is "…" (no data) in these years, number and area alike, although the
@@ -423,9 +445,9 @@ def type_observations(measure):
     for year in range(FIRST_YEAR, last_year(measure) + 1):
         table = type_sheet(source_id, year)
         cells = sheet(source_id, table['name'])
-        expected = type_columns_expected(measure, year)
-        if set(table['columns']) != expected:
-            raise ValueError(f'Unexpected type columns in {table["name"]}: {sorted(set(table["columns"]) ^ expected)}')
+        pinned = type_columns_pinned(measure, year)
+        if pinned is not None and set(table['columns']) != pinned:
+            raise ValueError(f'Unexpected type columns in {table["name"]}: {sorted(set(table["columns"]) ^ pinned)}')
         for index, kind in enumerate(('count', 'area')):
             for type_id, column in table['columns'].items():
                 rows.append(observation(f'housing.{measure}_{kind}.type_{type_id}', year,
@@ -533,7 +555,7 @@ def expected_keys():
                          if year not in NO_RESIDENTIAL.get((measure, region), ())}
             for type_id in TYPE_IDS:
                 keys |= {(f'housing.{measure}_{kind}.type_{type_id}', year) for year in years
-                         if type_id in type_columns_expected(measure, year)}
+                         if type_id in type_columns(measure, year)}
     for group in INDEX_ROWS.values():
         keys |= {(f'housing.price_index.{group}', year) for year in range(INDEX_FIRST_YEAR, price_last_years()['price_index'] + 1)}
     for measure in DISTRICT_SHEETS.values():
@@ -606,7 +628,9 @@ def validate(rows):
             tolerance = TOLERANCE['count' if unit == 'count' else 'square_metres']
             failed = str(parts - total) != known[year] if year in known else abs(parts - total) > tolerance
             if failed:
-                raise ValueError(f'The {measure} {unit} {kind}s do not add up to the total in {year} as recorded')
+                allowed = f'{known[year]} is recorded' if year in known else f'at most {tolerance} is allowed'
+                raise ValueError(f'The {measure} {unit} {kind}s do not add up to the total in {year}: parts minus total is {parts - total}, '
+                                 f'{allowed}. A difference above the tolerance is a failure to investigate in the files, not one to record.')
 
     for measure in ('permits', 'completed'):
         years = range(FIRST_YEAR, last_year(measure) + 1)
@@ -632,69 +656,100 @@ def validate(rows):
     return {'by_type_totals_compared': type_totals_agree()}
 
 
-def archive_rows():
-    """The source-archives rows of this package's files, by the file's repository path, with the archive's own text kept."""
+def sync_members(write):
+    """Each workbook unzipped into official/ must be its zip's member, byte for byte: the zip is what the archive row describes,
+    the workbook is what is read. Another copy with the same code is left from an earlier edition (unzipping over the folder keeps
+    it): it is removed, or with `write` false reported."""
+    for source_id, (_, folder, code) in MEMBERS.items():
+        name, data = zip_member(source_id)
+        target = ROOT / FILE[source_id]
+        if not target.exists():
+            raise ValueError(f'{FILE[source_id]} is not unzipped from its zip; run: {UNZIP}')
+        if target.read_bytes() != data:
+            raise ValueError(f'{FILE[source_id]} is not the member of its zip with the code {code}; run: {UNZIP}')
+        for stale in sorted(path for path in (ROOT / folder).glob(f'{code}*') if path.name != name):
+            if not write:
+                raise ValueError(f'{stale.relative_to(ROOT).as_posix()} is a copy from an earlier edition of its zip; run prepare.py to remove it')
+            stale.unlink()
+
+
+def member_title(title, name):
+    """The Georgian title with the year range the member's name carries (Geostat renames it each year); unchanged if either has none."""
+    span = re.search(r'\d{4}-\d{4}', name)
+    return re.sub(r'\d{4}-\d{4}', span.group(), title) if span else title
+
+
+def archive_text(served):
+    """(the source-archives CSV as this recipe leaves it, {source ID: its row}): the year coverage of each served file and of the
+    zip it comes from rewritten from what was read, and the row of each workbook inside a zip rewritten from the zip's row and the
+    member itself (path, official file name, title's year range, size, hash, retrieval date and URL). Only a changed record's lines
+    are replaced; every other line is kept as it is."""
     text = ARCHIVE.read_text(encoding='utf-8-sig')
-    records = list(csv.DictReader(io.StringIO(text, newline='')))
-    return text, {record['repository_source_path']: record for record in records}
+    reader, rows, spans, start = csv.reader(io.StringIO(text, newline='')), [], [], 0
+    for row in reader:
+        rows.append(row)
+        spans.append((start, reader.line_num))
+        start = reader.line_num
+    header = rows[0]
+    records = {row[header.index('source_id')]: dict(zip(header, row)) for row in rows[1:]}
+    before = {source_id: dict(record) for source_id, record in records.items()}
+    coverage_of = {**served, **{MEMBERS[source_id][0]: years for source_id, years in served.items() if source_id in MEMBERS}}
+    for source_id, years in coverage_of.items():
+        records[source_id]['year'] = f'{min(years)}-{max(years)}'
+    for source_id in MEMBERS:
+        if source_id not in records or MEMBERS[source_id][0] not in records:
+            raise ValueError(f'{source_id} or its zip has no source-archives row')
+        name, data = zip_member(source_id)
+        zipped, record = records[MEMBERS[source_id][0]], records[source_id]
+        record.update({'repository_source_path': f'{PACKAGE}/{FILE[source_id]}', 'official_filename': name,
+                       'display_title_ka': member_title(record['display_title_ka'], name), 'byte_size': str(len(data)),
+                       'sha256': hashlib.sha256(data).hexdigest(), 'retrieved_at': zipped['retrieved_at'],
+                       'official_url_or_archive_url': zipped['official_url_or_archive_url']})
+    lines = re.split(r'(?<=\n)', text)
+    for index, row in enumerate(rows[1:], start=1):
+        record = records[row[header.index('source_id')]]
+        if record != before[record['source_id']]:
+            out = io.StringIO()
+            csv.writer(out, lineterminator='\n').writerow([record[name] for name in header])
+            lines[spans[index][0]] = out.getvalue()
+            for line in range(spans[index][0] + 1, spans[index][1]):
+                lines[line] = ''
+    return ''.join(lines), records
 
 
-def member_matches_zip(source_id):
-    """Whether the unzipped workbook is the zip's member with the same code, byte for byte: the zip is what the archive row
-    describes, the workbook is what is read."""
-    from zipfile import ZipFile
-    zip_source, _, code = MEMBERS[source_id]
-    with ZipFile(ROOT / FILE[zip_source]) as archive:
-        inside = [name for name in archive.namelist() if name.rsplit('/', 1)[-1].startswith(code) and not name.endswith('/')]
-        return len(inside) == 1 and archive.read(inside[0]) == (ROOT / FILE[source_id]).read_bytes()
-
-
-def manifest():
-    """One record per archived file: its URL and retrieval date from its source-archives row, its hash and size from the
-    file itself, which must be the file the row describes (a workbook inside a zip must also be that zip's member)."""
-    _, archived = archive_rows()
-    records = []
+def manifest(records):
+    """One record per archived file: its URL and retrieval date from its source-archives row, its hash and size from the file
+    itself, which must be the file the row describes (the row of a workbook inside a zip was written from the member itself)."""
+    manifest_records = []
     for source_id, title, page, _ in SOURCES:
         local_file = FILE[source_id]
-        row = archived.get(f'{PACKAGE}/{local_file}')
-        if row is None or row['source_id'] != source_id:
+        row = records.get(source_id)
+        if row is None or row['repository_source_path'] != f'{PACKAGE}/{local_file}':
             raise ValueError(f'{local_file} has no source-archives row for {source_id}')
         data = (ROOT / local_file).read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         if digest != row['sha256'] or len(data) != int(row['byte_size']):
             raise ValueError(f'{local_file} is not the file its source-archives row describes')
-        if source_id in MEMBERS and not member_matches_zip(source_id):
-            raise ValueError(f'{local_file} is not the member of its zip with the code {MEMBERS[source_id][2]}')
         url, capture = row['official_url_or_archive_url'], source_id in PAGE_CAPTURES
-        records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': page if capture else url.replace('https://geostat.ge/', 'https://www.geostat.ge/', 1),
-                        'retrieved_at': row['retrieved_at'], 'local_file': local_file, 'sha256': digest.upper(), 'bytes': len(data),
-                        'content_type': row['media_type'] + ('; charset=UTF-8' if capture else '')})
-    return records
-
-
-def archive_text(served):
-    """The source-archives CSV with the year coverage of each served file, and of the zip it comes from, rewritten from what was read."""
-    text, archived = archive_rows()
-    coverage_of = {**served, **{MEMBERS[source_id][0]: years for source_id, years in served.items() if source_id in MEMBERS}}
-    for source_id, years in coverage_of.items():
-        row = next(r for r in archived.values() if r['source_id'] == source_id)
-        coverage = f'{min(years)}-{max(years)}'
-        if row['year'] != coverage:
-            text = re.sub(rf'^(\ufeff?{re.escape(source_id)},{re.escape(row["dataset_id"])},){re.escape(row["year"])},', rf'\g<1>{coverage},', text, flags=re.M)
-    return text
+        manifest_records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
+                                 'retrieved_file_url': url, 'resolved_file_url': page if capture else url.replace('https://geostat.ge/', 'https://www.geostat.ge/', 1),
+                                 'retrieved_at': row['retrieved_at'], 'local_file': local_file, 'sha256': digest.upper(), 'bytes': len(data),
+                                 'content_type': row['media_type'] + ('; charset=UTF-8' if capture else '')})
+    return manifest_records
 
 
 def build(check=False):
+    sync_members(write=not check)
     rows = sorted(extract(), key=lambda r: (r['indicator_id'], r['year']))
     agreement = validate(rows)
-    sources = manifest()
     by_indicator, by_source, by_measure, served = defaultdict(list), defaultdict(int), defaultdict(int), defaultdict(list)
     for row in rows:
         served[row['source_id']].append(row['year'])
         by_indicator[row['indicator_id']].append(row['year'])
         by_source[row['source_id']] += 1
         by_measure[row['indicator_id'].split('.')[1]] += 1
+    archive, archived = archive_text(served)
+    sources = manifest(archived)
     coverage_rows = [{'indicator_id': i, 'first_year': min(y), 'last_year': max(y), 'observations': len(y),
                       'unavailable_years': ';'.join(str(year) for year in range(min(y), max(y) + 1) if year not in y)}
                      for i, y in sorted(by_indicator.items())]
@@ -729,7 +784,6 @@ def build(check=False):
         'coverage.csv': csv_bytes(coverage_rows, list(coverage_rows[0])),
         'validation-report.json': (json.dumps(report, indent=2) + '\n').encode('utf-8'),
     }
-    archive = archive_text(served)
     for name, content in outputs.items():
         target = ROOT / name
         if check:
@@ -737,10 +791,11 @@ def build(check=False):
                 raise ValueError(f'Generated file is stale: {name}')
         else:
             target.write_bytes(content)
+    current = ARCHIVE.read_text(encoding='utf-8-sig')
     if check:
-        if archive != archive_rows()[0]:
-            raise ValueError('The year coverage in the source-archives rows is stale')
-    elif archive != archive_rows()[0]:
+        if archive != current:
+            raise ValueError('The source-archives rows are stale (year coverage, files inside the zips); run prepare.py')
+    elif archive != current:
         ARCHIVE.write_bytes(b'\xef\xbb\xbf' + archive.encode('utf-8'))
     return report
 

@@ -1,14 +1,10 @@
-import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { afterEach, expect, test, vi } from "vitest";
-import { cellPattern } from "../../helpers/workbookXml";
-import { copyRoot } from "../../helpers/recipeFixtures";
+import { copyRoot, csvRows, linkWebModules, rebuildPackage, reviseCell, run, updateArchiveRow } from "../../helpers/recipeFixtures";
 import { assertBusinessParity, loadBusinessFacts, toClientBusinessFact } from "../../../lib/data/business/importBusiness";
 import { businessMirrorCreateRows, loadBusinessFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
@@ -187,37 +183,20 @@ async function copyBusinessRoot() {
     PACKAGE, "docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py", "docs/Raw Data/_tools/extra_year.py", "data/methodology/source-archives/business.csv",
     "data/imports/business-annual.csv", "data/imports/business-series-breaks.csv", "data/reports/business-validation.json",
   ]);
-  // verify_independent.mjs finds SheetJS through ../../../../apps/web.
-  await fs.mkdir(path.join(dir, "apps/web"), { recursive: true });
-  await fs.writeFile(path.join(dir, "apps/web/package.json"), "{}");
-  await fs.symlink(path.resolve(process.cwd(), "node_modules"), path.join(dir, "apps/web/node_modules"), "dir");
+  await linkWebModules(dir);
   return dir;
 }
 
-function run(command: string, args: string[], cwd: string) {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
-  if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
-}
-
-/** The research package regenerated from its archived workbooks, as `python3 prepare.py` and `node verify_independent.mjs` do. */
-function rebuildPackage(dir: string) {
-  const directory = path.join(dir, PACKAGE);
-  run("python3", ["-I", path.join(directory, "prepare.py")], dir);
-  run("node", [path.join(directory, "verify_independent.mjs")], dir);
-}
-
-async function csvRows(dir: string): Promise<(Record<string, string> & { key: string })[]> {
-  return (await readCsv(path.join(dir, "data/imports/business-annual.csv"))).map(row => ({ ...row, key: `${row.indicator_id}:${row.year}` }));
-}
+const CSV = "data/imports/business-annual.csv";
 
 test("business runs on a file with one more year, with no code edit", async () => {
-  const committed = await csvRows(root);
+  const committed = await csvRows(root, CSV);
   const dir = await copyBusinessRoot();
   run("python3", ["-I", path.join(dir, PACKAGE, "one_more_year.py"), dir], dir);
-  rebuildPackage(dir);
+  rebuildPackage(dir, PACKAGE);
   process.env.DATA_REVIEWED_AT = "2027-01-20";
   await prepareBusinessData(dir, "write");
-  const next = await csvRows(dir);
+  const next = await csvRows(dir, CSV);
   const series = new Set(committed.map(row => row.indicator_id));
   expect(next).toHaveLength(committed.length + series.size);
   const before = new Map(committed.map(row => [row.key, row]));
@@ -251,39 +230,20 @@ test("business re-run on unchanged files is byte-identical", async () => {
   await expect(prepareBusinessData(dir, "check")).resolves.toBeUndefined();
 }, 60_000);
 
-/** The workbook with one stored number replaced: `cell` of the named sheet. */
-function reviseCell(bytes: Buffer, sheetName: string, cell: string, value: string): Buffer {
-  const entries = unzipSync(bytes);
-  const workbook = strFromU8(entries["xl/workbook.xml"]), relations = strFromU8(entries["xl/_rels/workbook.xml.rels"]);
-  const id = new RegExp(`<sheet [^>]*name="${sheetName}"[^>]*r:id="([^"]+)"`).exec(workbook)![1];
-  const target = new RegExp(`<Relationship [^>]*Id="${id}"[^>]*Target="([^"]+)"|<Relationship [^>]*Target="([^"]+)"[^>]*Id="${id}"`).exec(relations)!;
-  const file = `xl/${(target[1] ?? target[2]).replace(/^\/?(xl\/)?/, "")}`;
-  const xml = strFromU8(entries[file]);
-  entries[file] = strToU8(xml.replace(cellPattern(cell), match => match.replace(/<v>[^<]*<\/v>/, `<v>${value}</v>`)));
-  return Buffer.from(zipSync(entries));
-}
-
 test("business moves a row's review date when Geostat revises a past value, and no other row's", async () => {
   const dir = await copyBusinessRoot();
-  const committed = await csvRows(root);
+  const committed = await csvRows(root, CSV);
   const target = committed.find(row => row.indicator_id === "business.profit.region_imereti" && row.year === "2015")!;
   const file = path.join(dir, PACKAGE, "official/0502EN0114_Profit-and-loss.xlsx");
   const revised = new Decimal(target.value).plus("0.1").toFixed();
   const bytes = reviseCell(await fs.readFile(file), target.source_sheet, target.source_cell, revised);
   await fs.writeFile(file, bytes);
   // The archive row of the file follows it, as the update tool leaves it.
-  const archive = path.join(dir, "data/methodology/source-archives/business.csv");
-  const text = (await fs.readFile(archive, "utf8")).split("\n").map(line => {
-    if (!line.includes("official/0502EN0114_Profit-and-loss.xlsx")) return line;
-    const cells = line.split(",");
-    const index = cells.findIndex(cell => /^[0-9a-f]{64}$/.test(cell));
-    return [...cells.slice(0, index - 1), String(bytes.length), createHash("sha256").update(bytes).digest("hex"), ...cells.slice(index + 1)].join(",");
-  }).join("\n");
-  await fs.writeFile(archive, text);
-  rebuildPackage(dir);
+  await updateArchiveRow(path.join(dir, "data/methodology/source-archives/business.csv"), `${PACKAGE}/official/0502EN0114_Profit-and-loss.xlsx`, bytes);
+  rebuildPackage(dir, PACKAGE);
   process.env.DATA_REVIEWED_AT = "2027-01-20";
   await prepareBusinessData(dir, "write");
-  const next = await csvRows(dir);
+  const next = await csvRows(dir, CSV);
   const before = new Map(committed.map(row => [row.key, row]));
   const moved = next.filter(row => row.last_reviewed_at !== before.get(row.key)!.last_reviewed_at);
   expect(moved.map(row => row.key)).toEqual([target.key]);

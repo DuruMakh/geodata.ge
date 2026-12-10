@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -6,7 +5,7 @@ import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
 import * as XLSX from "xlsx";
 import { afterEach, expect, test, vi } from "vitest";
-import { copyRoot, reviseCell, updateArchiveRow } from "../../helpers/recipeFixtures";
+import { copyRoot, csvRows, linkWebModules, rebuildPackage, reviseCell, run, updateArchiveRow } from "../../helpers/recipeFixtures";
 import { BUSINESS_REGIONS } from "../../../lib/data/business/types";
 import { assertHousingParity, loadHousingFacts, toClientHousingFact } from "../../../lib/data/housing/importHousing";
 import { housingMirrorCreateRows, loadHousingFactsFromMirror } from "../../../lib/db/mirrorRows";
@@ -16,7 +15,9 @@ import {
   HOUSING_DISTRICTS, HOUSING_INDICATORS, HOUSING_MEASURES, HOUSING_PUBLIC_SOURCES, HOUSING_REGIONS, HOUSING_SOURCES, HOUSING_TYPES,
   housingSourceDocumentId, type HousingFact, type HousingIndicator,
 } from "../../../lib/data/housing/types";
-import { expectedHousingKeys, housingDisplayDecimals, housingLastYears, validateHousingFacts } from "../../../lib/data/housing/validation";
+import {
+  expectedHousingKeys, housingDisplayDecimals, housingLastYears, housingTypeKeys, housingTypeKeysFromCoverage, validateHousingFacts,
+} from "../../../lib/data/housing/validation";
 
 const root = path.resolve(process.cwd(), "../..");
 const research = path.join(root, "docs/Raw Data/Housing/geostat-housing-annual");
@@ -71,7 +72,11 @@ test("the expected keys are the package's coverage, without its unavailable year
     const unavailable = row.unavailable_years ? row.unavailable_years.split(";").map(Number) : [];
     for (let year = Number(row.first_year); year <= Number(row.last_year); year++) if (!unavailable.includes(year)) keys.add(`${row.indicator_id}:${year}`);
   }
-  const expected = expectedHousingKeys(housingLastYears(await loadFacts()));
+  const facts = await loadFacts();
+  const coverage = await readCsv(path.join(research, "coverage.csv"));
+  // The by-type columns of each year are the package's to say (it pins the years of the past); the facts print the same.
+  expect(housingTypeKeysFromCoverage(coverage)).toEqual(housingTypeKeys(facts));
+  const expected = expectedHousingKeys(housingLastYears(facts), housingTypeKeysFromCoverage(coverage));
   expect(expected).toEqual(keys);
   expect(expected.has("housing.completed_count.region_kakheti_residential:2006")).toBe(false);
   expect(expected.has("housing.completed_count.region_kakheti:2006")).toBe(true);
@@ -206,37 +211,20 @@ async function copyHousingRoot() {
     PACKAGE, "docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py", "data/methodology/source-archives/housing.csv",
     "data/imports/housing-annual.csv", "data/reports/housing-validation.json",
   ]);
-  // verify_independent.mjs finds SheetJS through ../../../../apps/web.
-  await fs.mkdir(path.join(dir, "apps/web"), { recursive: true });
-  await fs.writeFile(path.join(dir, "apps/web/package.json"), "{}");
-  await fs.symlink(path.resolve(process.cwd(), "node_modules"), path.join(dir, "apps/web/node_modules"), "dir");
+  await linkWebModules(dir);
   return dir;
 }
 
-function run(command: string, args: string[], cwd: string) {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
-  if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
-}
-
-/** The research package regenerated from its archived workbooks, as `python3 prepare.py` and `node verify_independent.mjs` do. */
-function rebuildPackage(dir: string) {
-  const directory = path.join(dir, PACKAGE);
-  run("python3", ["-I", path.join(directory, "prepare.py")], dir);
-  run("node", [path.join(directory, "verify_independent.mjs")], dir);
-}
-
-async function csvRows(dir: string): Promise<(Record<string, string> & { key: string })[]> {
-  return (await readCsv(path.join(dir, "data/imports/housing-annual.csv"))).map(row => ({ ...row, key: `${row.indicator_id}:${row.year}` }));
-}
+const CSV = "data/imports/housing-annual.csv";
 
 test("housing runs on a file with one more year, with no code edit", async () => {
-  const committed = await csvRows(root);
+  const committed = await csvRows(root, CSV);
   const dir = await copyHousingRoot();
   run("python3", ["-I", path.join(dir, PACKAGE, "one_more_year.py"), dir], dir);
-  rebuildPackage(dir);
+  rebuildPackage(dir, PACKAGE);
   process.env.DATA_REVIEWED_AT = "2027-01-20";
   await prepareHousingData(dir, "write");
-  const next = await csvRows(dir);
+  const next = await csvRows(dir, CSV);
   // Every series that still runs gains its new year; permits of holiday camps ended in 2023.
   const series = new Set(committed.map(row => row.indicator_id));
   const running = [...series].filter(id => !id.includes("permits_") || !id.endsWith(".type_holiday_camps"));
@@ -254,6 +242,13 @@ test("housing runs on a file with one more year, with no code edit", async () =>
   expect(housingLastYears(asFacts(next))).toEqual(expectedYears);
   const acceptance = JSON.parse(await fs.readFile(path.join(dir, "data/reports/housing-validation.json"), "utf8"));
   expect(acceptance).toMatchObject({ status: "passed", observations: next.length, reviewedAt: "2027-01-20", years: { min: 2006, max: Math.max(...asFacts(committed).map(f => f.year)) + 1 } });
+  // Geostat renames each by-type workbook with its year range: the folder keeps one copy, and its archive row followed the zip with no hand edit.
+  const newest = String(Math.max(...asFacts(committed).map(f => f.year)) + 1);
+  const members = (await fs.readdir(path.join(dir, PACKAGE, "official/Permissions_ENG"))).filter(name => name.startsWith("0503EN020102c"));
+  expect(members).toEqual([`0503EN020102c_Permissions by type_ 2006-${newest} ENG.xls`]);
+  const archive = (await readCsv(path.join(dir, "data/methodology/source-archives/housing.csv"))).find(row => row.source_id === "geostat_housing_permits_types")!;
+  expect(archive).toMatchObject({ official_filename: members[0], repository_source_path: `${PACKAGE}/official/Permissions_ENG/${members[0]}` });
+  await expect(prepareHousingData(dir, "check")).resolves.toBeUndefined();
 }, 240_000);
 
 test("housing re-run on unchanged files is byte-identical", async () => {
@@ -272,37 +267,54 @@ test("housing re-run on unchanged files is byte-identical", async () => {
 
 const asHousingFacts = (rows: Record<string, string>[]) => rows.map(row => ({ year: Number(row.year), indicatorId: row.indicator_id }) as HousingFact);
 
-test("housing serves nothing for a part year: the columns of the year after the last full one stay unserved", async () => {
-  const committed = await csvRows(root);
+test("housing serves nothing for a part year, on files that print one", async () => {
+  const committed = await csvRows(root, CSV);
   const last = housingLastYears(asHousingFacts(committed));
-  // The files do print them: the regional workbooks a "<year> January-<month>" column pair, the price workbooks a year with three quarters.
-  for (const file of ["official/0503EN020101_Permissions.xls", "official/0503EN020103_Completed-objects.xls"]) {
-    const book = XLSX.read(await fs.readFile(path.join(research, file)), { type: "buffer" });
+  // The part years are built into the files, not read from the current edition's shape: the regional workbooks get a
+  // "<year> January-March" pair after the new year, the by-type workbooks a sheet of that name, the price year a third quarter at most.
+  const dir = await copyHousingRoot();
+  run("python3", ["-I", path.join(dir, PACKAGE, "one_more_year.py"), dir, "--price-year-to-q3"], dir);
+  rebuildPackage(dir, PACKAGE);
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  await prepareHousingData(dir, "write");
+  const next = await csvRows(dir, CSV);
+  const nextLast = housingLastYears(asHousingFacts(next));
+  expect(nextLast).toEqual({
+    permits_count: last.permits_count + 1, permits_area: last.permits_area + 1, completed_count: last.completed_count + 1, completed_area: last.completed_area + 1,
+    price_index: last.price_index, price_flat: last.price_flat, price_house: last.price_house,
+  });
+  const official = path.join(dir, PACKAGE, "official");
+  const text = (cell: XLSX.CellObject | undefined) => String(cell?.v ?? "").replace(/\s+/g, " ").trim();
+  for (const file of ["0503EN020101_Permissions.xls", "0503EN020103_Completed-objects.xls"]) {
+    const book = XLSX.read(await fs.readFile(path.join(official, file)), { type: "buffer" });
     const sheet = book.Sheets[book.SheetNames[0]]!;
-    const headings = Object.entries(sheet).filter(([address, cell]) => /^[A-Z]+2$/.test(address) && (cell as XLSX.CellObject).t === "s").map(([, cell]) => String((cell as XLSX.CellObject).v).replace(/\s+/g, " ").trim());
-    expect(headings.some(text => new RegExp(`^${last.permits_count + 1} January ?- ?[A-Z][a-z]+$`).test(text))).toBe(true);
+    const headings = Object.entries(sheet).filter(([address, cell]) => /^[A-Z]+2$/.test(address) && (cell as XLSX.CellObject).t === "s").map(([, cell]) => text(cell as XLSX.CellObject));
+    expect(headings).toContain(`${nextLast.permits_count + 1} January-March`);
   }
   for (const [file, sheetName, yearRow, measure] of [["RPPI-compared-to-2020-average.xlsx", "RPPI", 3, "price_index"], ["Residential-property-prices-in-Tbilisi-by-district.xlsx", "Flats", 4, "price_flat"]] as const) {
-    const sheet = XLSX.read(await fs.readFile(path.join(research, "official", file)), { type: "buffer" }).Sheets[sheetName]!;
-    const years = Object.entries(sheet).filter(([address, cell]) => new RegExp(`^[A-Z]+${yearRow}$`).test(address) && (cell as XLSX.CellObject).t === "n").map(([, cell]) => (cell as XLSX.CellObject).v as number);
-    expect(Math.max(...years)).toBe(last[measure] + 1);
+    const sheet = XLSX.read(await fs.readFile(path.join(official, file)), { type: "buffer" }).Sheets[sheetName]!;
+    const heading = Object.entries(sheet).find(([address, cell]) => new RegExp(`^[A-Z]+${yearRow}$`).test(address) && (cell as XLSX.CellObject).v === nextLast[measure] + 1)!;
+    const { c, r } = XLSX.utils.decode_cell(heading[0]);
+    expect([0, 1, 2, 3].map(offset => text(sheet[XLSX.utils.encode_cell({ c: c + offset, r: r + 1 })]))).toEqual(["I", "II", "III", ""]);  // three quarters printed, not four
   }
-  expect(committed.filter(row => Number(row.year) > Math.max(...Object.values(last)))).toEqual([]);
-});
+  const before = new Set(committed.map(row => row.key));
+  expect(next.filter(row => !before.has(row.key) && !/^housing\.(permits|completed)_/.test(row.indicator_id))).toEqual([]);  // no price row for the part year
+  expect(next.filter(row => Number(row.year) > nextLast[row.indicator_id.split(".")[1] as keyof typeof nextLast])).toEqual([]);
+}, 240_000);
 
 test("housing moves a row's review date when Geostat revises a past value, and no other row's", async () => {
   const dir = await copyHousingRoot();
-  const committed = await csvRows(root);
+  const committed = await csvRows(root, CSV);
   const target = committed.find(row => row.indicator_id === "housing.price_flat.district_didube" && row.year === "2024")!;
   const relative = `${PACKAGE}/official/Residential-property-prices-in-Tbilisi-by-district.xlsx`;
   const revised = new Decimal(target.value).plus("0.1").toFixed();
   const bytes = reviseCell(await fs.readFile(path.join(dir, relative)), target.source_sheet, target.source_cell, revised);
   await fs.writeFile(path.join(dir, relative), bytes);
   await updateArchiveRow(path.join(dir, "data/methodology/source-archives/housing.csv"), relative, bytes);
-  rebuildPackage(dir);
+  rebuildPackage(dir, PACKAGE);
   process.env.DATA_REVIEWED_AT = "2027-01-20";
   await prepareHousingData(dir, "write");
-  const next = await csvRows(dir);
+  const next = await csvRows(dir, CSV);
   const before = new Map(committed.map(row => [row.key, row]));
   const moved = next.filter(row => row.last_reviewed_at !== before.get(row.key)!.last_reviewed_at);
   expect(moved.map(row => row.key)).toEqual([target.key]);
@@ -320,7 +332,7 @@ test("housing stops when the new files no longer carry a published row", async (
   await expect(prepareHousingData(dir, "write")).rejects.toThrow(/no longer carry 1 published observation[\s\S]*no official row is removed/);
 }, 60_000);
 
-test("a new year's parts must reconcile in both directions, and its type columns follow the last year's", async () => {
+test("a new year's parts must reconcile in both directions, and its type columns are accepted as printed", async () => {
   const facts = (await loadFacts()).map(f => ({ ...f }));
   // A year nobody has recorded must reconcile within the tolerance, whether the regions fall short of Georgia or exceed it.
   const next = (measure: string) => facts.filter(f => f.indicatorId.startsWith(`housing.${measure}.`) && f.year === 2025).map(f => ({ ...f, year: 2026, sourceSheet: /type_|_residential/.test(f.indicatorId) ? "2026" : f.sourceSheet }));
@@ -332,10 +344,25 @@ test("a new year's parts must reconcile in both directions, and its type columns
   expect(() => validateHousingFacts(withNextYear(() => {}))).not.toThrow();
   expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.permits_count.region_guria", 2026), "-1"); }))).toThrow(/permits_count regions do not add up/);
   expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.permits_count.region_guria", 2026), "1"); }))).toThrow(/permits_count regions do not add up/);
-  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "2"); }))).toThrow(/completed_area regions do not add up/);
-  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "-2"); }))).toThrow(/completed_area regions do not add up/);
+  // Up to a square metre of area passes in a year nobody recorded; more is a failure that names the difference.
+  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "1"); }))).not.toThrow();
+  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "-1"); }))).not.toThrow();
+  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "2"); }))).toThrow(/completed_area regions do not add up to the total in 2026: parts minus total is 2, at most 1 is allowed/);
+  expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.completed_area.region_guria", 2026), "-2"); }))).toThrow(/completed_area regions do not add up to the total in 2026: parts minus total is -2/);
   expect(() => validateHousingFacts(withNextYear(rows => { plus(find(rows, "housing.permits_count.type_trade", 2026), "1"); }))).toThrow(/permits_count types do not add up/);
-  // A new year that gains a holiday-camps column (the permits sheets lost it after 2023) or drops one stops the run.
-  expect(() => validateHousingFacts(withNextYear(rows => { rows.push({ ...find(facts, "housing.permits_count.type_other", 2025), year: 2026, indicatorId: "housing.permits_count.type_holiday_camps" }); }))).toThrow(/outside the approved coverage/);
-  expect(() => validateHousingFacts(withNextYear(rows => { rows.splice(rows.findIndex(f => f.indicatorId === "housing.permits_count.type_hotels"), 1); }))).toThrow(/Incomplete/);
+  // Geostat leaves a type column out in a year with no buildings of that type: that passes when the types still add up, and fails when
+  // the missing column would have had values.
+  const withoutHotels = (moveToOther: boolean) => withNextYear(rows => {
+    const [hotels] = rows.splice(rows.findIndex(f => f.indicatorId === "housing.permits_count.type_hotels"), 1);
+    if (moveToOther) plus(find(rows, "housing.permits_count.type_other", 2026), hotels.value);
+  });
+  expect(() => validateHousingFacts(withoutHotels(true))).not.toThrow();
+  expect(() => validateHousingFacts(withoutHotels(false))).toThrow(/permits_count types do not add up/);
+  // A column gained with values breaks the add-up too; with the package's coverage as the reference an unlisted series stops the run first.
+  const withHolidayCamps = () => withNextYear(rows => { rows.push({ ...find(facts, "housing.permits_count.type_other", 2025), year: 2026, sourceSheet: "2026", indicatorId: "housing.permits_count.type_holiday_camps" }); });
+  expect(() => validateHousingFacts(withHolidayCamps())).toThrow(/permits_count types do not add up/);
+  const packageKeys = housingTypeKeys(withNextYear(() => {}));
+  expect(() => validateHousingFacts(withHolidayCamps(), packageKeys)).toThrow(/outside the approved coverage/);
+  expect(() => validateHousingFacts(withNextYear(() => {}), packageKeys)).not.toThrow();
+  expect(() => validateHousingFacts(withNextYear(() => {}), new Set([...packageKeys].filter(key => key !== "housing.permits_count.type_hotels:2026")))).toThrow(/outside the approved coverage/);
 });

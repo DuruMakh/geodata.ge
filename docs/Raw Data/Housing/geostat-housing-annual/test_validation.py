@@ -1,6 +1,7 @@
 """Regression tests for the annual Geostat housing and construction research package (stdlib unittest only)."""
 
 import csv
+import hashlib
 from collections import Counter, defaultdict
 from decimal import Decimal
 import importlib.util
@@ -125,7 +126,7 @@ class HousingPackageTests(unittest.TestCase):
             prepare.validate(patched(self.rows, 'housing.permits_count.region_guria', 2025, Decimal(10)))
         with self.assertRaisesRegex(ValueError, 'add up'):
             prepare.validate(patched(self.rows, 'housing.completed_count.type_trade', 2015, Decimal(10)))
-        with self.assertRaisesRegex(ValueError, 'add up'):
+        with self.assertRaisesRegex(ValueError, r'add up to the total in 2010: parts minus total is 10, at most 1 is allowed'):
             prepare.validate(patched(self.rows, 'housing.permits_area.region_adjara', 2010, Decimal(10)))
 
     def test_fourth_quarter_cells(self):
@@ -143,28 +144,6 @@ class HousingPackageTests(unittest.TestCase):
         self.assertEqual(find(self.rows, 'housing.price_index.total', 2020)['published_value'], '107.2')
         self.assertEqual(set(series(self.rows, 'housing.price_index.flats')), set(range(2020, last['price_index'] + 1)))
         self.assertEqual(set(series(self.rows, 'housing.price_flat.district_vake')), set(range(2021, last['price_flat'] + 1)))
-
-    def test_part_years_are_not_served(self):
-        # Review Focus 2: the files print columns of a year that is not finished; the yearly CSV gains nothing for it. Each is proved
-        # to be in the file, so a later edition without one does not turn this into a test of nothing.
-        for measure, source_id in prepare.REGIONAL.items():
-            name = prepare.sheet_names(source_id)[0]
-            heading = [cell['value'] for cell in next(cells for cells in prepare.sheet(source_id, name).values() if cells.get('A', {}).get('value') == 'Region').values()
-                       if cell['kind'] == 's' and prepare.PART_YEAR.fullmatch(prepare.clean(cell['value']))]
-            self.assertEqual(len(heading), 1, measure)
-            part_year = int(prepare.PART_YEAR.fullmatch(prepare.clean(heading[0])).group(1))
-            self.assertEqual(part_year, prepare.last_year(measure) + 1)
-            self.assertFalse([row for row in self.rows if row['indicator_id'].split('.')[1].startswith(measure) and row['year'] > prepare.last_year(measure)])
-        for measure, table_name, source_id, groups, columns in ((m, n, s, g, c) for m, n, s, g, c in prepare.price_tables()):
-            cells = prepare.sheet(source_id, table_name)
-            year_row = next(n for n, row in cells.items() if any(c['kind'] == 'n' and c['value'] == max(columns) + 1 for c in row.values()))
-            start = prepare.column_number(next(c for c, cell in cells[year_row].items() if cell['kind'] == 'n' and cell['value'] == max(columns) + 1))
-            quarters = [prepare.text(cells[year_row + 1].get(prepare.column_letters(n))) for n in range(start, start + 4)]
-            self.assertEqual(quarters, ['I', 'II', 'III', ''], measure)  # three quarters printed, not four
-            self.assertFalse([row for row in self.rows if row['indicator_id'].split('.')[1] == measure and row['year'] > max(columns)])
-        for source_id in (prepare.PERMITS_TYPES, prepare.COMPLETED_TYPES):
-            self.assertEqual(prepare.type_sheet_years(source_id), list(range(2006, LAST + 1)))
-        self.assertFalse([row for row in self.rows if row['year'] > LAST + 1])
 
     def test_regional_workbook_part_year_pair_not_served(self):
         # The regional workbooks print a "<year> January-<month>" column pair; it is read as a heading and never served.
@@ -200,11 +179,11 @@ class HousingPackageTests(unittest.TestCase):
         prepare.build(check=True)
 
     def test_type_columns_follow_the_recorded_changes(self):
-        # A year has the type columns of the year before, except where a change is recorded: so a new year must print the last one's.
+        # The sheets of the years through TYPE_PINNED_THROUGH print the recorded columns; a later sheet is accepted as printed.
         for measure in ('permits', 'completed'):
-            for year in range(2006, LAST + 1):
-                self.assertEqual(set(prepare.type_sheet(prepare.BY_TYPE[measure], year)['columns']), prepare.type_columns_expected(measure, year), (measure, year))
-            self.assertEqual(prepare.type_columns_expected(measure, LAST + 5), prepare.type_columns_expected(measure, LAST))
+            for year in range(2006, min(LAST, prepare.TYPE_PINNED_THROUGH) + 1):
+                self.assertEqual(set(prepare.type_sheet(prepare.BY_TYPE[measure], year)['columns']), prepare.type_columns_pinned(measure, year), (measure, year))
+            self.assertIsNone(prepare.type_columns_pinned(measure, prepare.TYPE_PINNED_THROUGH + 1))
 
     def test_unit_and_basis(self):
         units = defaultdict(set)
@@ -238,6 +217,40 @@ def copy_repository(root):
 OUTPUTS = ['source-manifest.csv', 'source-manifest.json', 'housing-annual.csv', 'coverage.csv', 'validation-report.json']
 
 
+def archive_records(path):
+    return {row['source_id']: row for row in csv.DictReader(path.read_text(encoding='utf-8-sig').splitlines())}
+
+
+def rewrite_member(root, source_id, change):
+    """Changes the by-type workbook of `source_id` in the copy (the member and the zip it comes from, whose row follows the zip)."""
+    package = load_copy(root)
+    zip_source, _, code = package.MEMBERS[source_id]
+    relative = Path(prepare.PACKAGE) / package.FILE[source_id]
+    book = one_more_year.read_book((root / relative).read_bytes(), 'types')
+    change(book)
+    data = one_more_year.write_book(book)
+    (root / relative).write_bytes(data)
+    zip_relative = Path(prepare.PACKAGE) / package.FILE[zip_source]
+    zipped = one_more_year._replace_member((root / zip_relative).read_bytes(), code, data)
+    (root / zip_relative).write_bytes(zipped)
+    one_more_year.update_archive_rows(root, {zip_relative.as_posix(): zipped})
+
+
+def drop_type_column(book, type_id, keep_total):
+    """Removes a type's column from the new year's sheet. With `keep_total` the Georgia rows' figures of that column move into the
+    'other' column first, so the types still add up: Geostat leaves a column out when there were no buildings of the type."""
+    sheet = book[str(LAST + 1)]
+    header = next(n for n, cells in sheet.items() if any(prepare.type_of(str(cell['v'])) == 'residential' for cell in cells.values()))
+    column = next(c for c, cell in sheet[header].items() if prepare.type_of(str(cell['v'])) == type_id)
+    other = next(c for c, cell in sheet[header].items() if prepare.type_of(str(cell['v'])) == 'other')
+    if keep_total:
+        georgia = next(n for n in sorted(sheet) if n > header and one_more_year._text(sheet[n].get('A')) == 'Georgia- total')
+        for number in (georgia, georgia + 1):
+            sheet[number][other]['v'] += sheet[number][column]['v']
+    for cells in sheet.values():
+        cells.pop(column, None)
+
+
 class NextYearTests(unittest.TestCase):
     def test_runs_on_a_file_with_one_more_year_with_no_code_edit(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -245,6 +258,8 @@ class NextYearTests(unittest.TestCase):
             archive = copy_repository(root)
             one_more_year.extend_root(root)
             before = {(row['indicator_id'], row['year']): row for row in prepare.extract()}
+            folder = root / Path(prepare.PACKAGE) / 'official/Permissions_ENG'
+            self.assertEqual(len(list(folder.glob('0503EN020102c*'))), 2)  # the old copy beside the new one, as unzipping over the folder leaves it
             package = load_copy(root)
             report = package.build()
             after = {(row['indicator_id'], row['year']): row for row in package.extract()}
@@ -264,6 +279,34 @@ class NextYearTests(unittest.TestCase):
             self.assertIn(f'geostat_housing_price_index,housing,2020-{LAST + 1},', text)
             self.assertIn(f'geostat_housing_tbilisi_prices,housing,2021-{LAST + 1},', text)
             self.assertIn(f'geostat_housing_completed_zip,housing,2006-{LAST + 1},', text)
+            package.build(check=True)
+
+    def test_a_member_geostat_renames_is_followed_without_a_hand_edit(self):
+        # The by-type workbook of each zip carries its year range in its name: the new file has a new name, the old copy is still
+        # in the folder, and the row of the member (path, official file name, title, size, hash, date, URL) follows the zip's member.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = copy_repository(root)
+            old_rows = archive_records(archive)
+            one_more_year.extend_root(root)
+            package = load_copy(root)
+            with self.assertRaisesRegex(ValueError, 'earlier edition'):
+                package.build(check=True)  # a check never deletes
+            package.build()
+            for source_id, zip_id, folder, code in (('geostat_housing_permits_types', 'geostat_housing_permits_zip', 'Permissions_ENG', '0503EN020102c'),
+                                                    ('geostat_housing_completed_types', 'geostat_housing_completed_zip', 'Completed_ENG', '0503EN020104b')):
+                new_name = f'{code}_{"Permissions" if "permits" in source_id else "Completed"} by type_ 2006-{LAST + 1} ENG.xls'
+                directory_of = root / Path(prepare.PACKAGE) / 'official' / folder
+                self.assertEqual([path.name for path in directory_of.glob(f'{code}*')], [new_name])
+                row, zipped = archive_records(archive)[source_id], archive_records(archive)[zip_id]
+                data = (directory_of / new_name).read_bytes()
+                self.assertEqual((row['official_filename'], row['repository_source_path'], row['byte_size'], row['sha256']),
+                                 (new_name, f'{prepare.PACKAGE}/official/{folder}/{new_name}', str(len(data)), hashlib.sha256(data).hexdigest()))
+                self.assertEqual((row['retrieved_at'], row['official_url_or_archive_url']), (zipped['retrieved_at'], zipped['official_url_or_archive_url']))
+                self.assertIn(f'2006-{LAST + 1}', row['display_title_ka'])
+                self.assertEqual(row['public_download_path'], old_rows[source_id]['public_download_path'])  # no public path changes
+            for source_id in ('geostat_housing_permits_quarterly', 'geostat_housing_permits_municipalities', 'geostat_housing_completed_quarterly'):
+                self.assertEqual(archive_records(archive)[source_id], old_rows[source_id], source_id)  # members that did not change keep their rows
             package.build(check=True)
 
     def test_re_run_on_unchanged_files_is_byte_identical(self):
@@ -293,50 +336,127 @@ class NextYearTests(unittest.TestCase):
     def test_a_workbook_that_is_not_its_zips_member_stops_the_run(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive = copy_repository(root)
-            relative = Path(prepare.PACKAGE) / 'official/Permissions_ENG' / prepare.member_file('geostat_housing_permits_types').rsplit('/', 1)[-1]
-            data = (root / relative).read_bytes() + b'\0'
-            (root / relative).write_bytes(data)
-            one_more_year.update_archive_rows(root, {relative.as_posix(): data})  # the row follows the file, the zip does not
+            copy_repository(root)
+            relative = Path(prepare.PACKAGE) / prepare.FILE['geostat_housing_permits_types']
+            (root / relative).write_bytes((root / relative).read_bytes() + b'\0')
             with self.assertRaisesRegex(ValueError, 'not the member of its zip'):
                 load_copy(root).build()
 
-    def test_a_member_is_found_by_its_code_when_geostat_renames_it(self):
+    def test_a_member_that_is_not_unzipped_stops_the_run_with_the_command(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive = copy_repository(root)
-            folder = root / Path(prepare.PACKAGE) / 'official/Permissions_ENG'
-            old = next(folder.glob('0503EN020102c*.xls'))
-            new = folder / '0503EN020102c_Permissions by type_ 2006-2026 ENG.xls'
-            old.rename(new)
-            old_path = (Path(prepare.PACKAGE) / 'official/Permissions_ENG' / old.name).as_posix()
-            text = archive.read_text(encoding='utf-8-sig').replace(old_path, (Path(prepare.PACKAGE) / 'official/Permissions_ENG' / new.name).as_posix())
-            archive.write_bytes(b'\xef\xbb\xbf' + text.replace(old.name, new.name).encode('utf-8'))
-            package = load_copy(root)
-            self.assertEqual(package.FILE['geostat_housing_permits_types'], f'official/Permissions_ENG/{new.name}')
-            package.build()
-            self.assertEqual((root / Path(prepare.PACKAGE) / 'housing-annual.csv').read_bytes(), (prepare.ROOT / 'housing-annual.csv').read_bytes())
+            copy_repository(root)
+            (root / Path(prepare.PACKAGE) / prepare.FILE['geostat_housing_completed_types']).unlink()
+            with self.assertRaisesRegex(ValueError, 'not unzipped.*unzip -oj'):
+                load_copy(root).build()
 
-    def test_a_new_year_whose_columns_differ_from_the_last_stops_the_run(self):
+    def test_a_new_year_with_a_type_column_left_out_for_want_of_buildings_runs(self):
+        # Geostat drops a type column when there were no buildings of that type: 9 of the 19 transitions so far. No code edit.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             copy_repository(root)
             one_more_year.extend_root(root)
-            relative = Path(prepare.PACKAGE) / prepare.member_file('geostat_housing_completed_types')
-            book = one_more_year.read_book((root / relative).read_bytes(), 'types')
-            sheet = book[str(LAST + 1)]
-            header = next(n for n, cells in sheet.items() if any(prepare.type_of(str(cell['v'])) == 'hotels' for cell in cells.values()))
-            column = next(c for c, cell in sheet[header].items() if prepare.type_of(str(cell['v'])) == 'hotels')
-            for cells in sheet.values():
-                cells.pop(column, None)
-            data = one_more_year.write_book(book)
-            (root / relative).write_bytes(data)
-            zip_relative = Path(prepare.PACKAGE) / 'official/Completed_ENG.zip'
-            zipped = one_more_year._replace_member((root / zip_relative).read_bytes(), '0503EN020104b', data)
-            (root / zip_relative).write_bytes(zipped)
-            one_more_year.update_archive_rows(root, {relative.as_posix(): data, zip_relative.as_posix(): zipped})
-            with self.assertRaisesRegex(ValueError, 'Unexpected type columns'):
+            rewrite_member(root, 'geostat_housing_completed_types', lambda book: drop_type_column(book, 'hotels', keep_total=True))
+            package = load_copy(root)
+            package.build()
+            keys = {(row['indicator_id'], row['year']) for row in package.extract()}
+            self.assertIn(('housing.completed_count.type_hotels', LAST), keys)
+            self.assertNotIn(('housing.completed_count.type_hotels', LAST + 1), keys)
+            self.assertIn(('housing.completed_count.type_trade', LAST + 1), keys)
+            package.build(check=True)
+
+    def test_a_new_year_that_loses_a_type_column_with_values_fails_the_add_up_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            one_more_year.extend_root(root)
+            rewrite_member(root, 'geostat_housing_completed_types', lambda book: drop_type_column(book, 'hotels', keep_total=False))
+            with self.assertRaisesRegex(ValueError, r'completed count types do not add up to the total in %d: parts minus total is -\d+' % (LAST + 1)):
                 load_copy(root).build()
+
+    def test_a_new_year_with_an_unknown_type_heading_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            one_more_year.extend_root(root)
+
+            def rename(book):
+                sheet = book[str(LAST + 1)]
+                header = next(n for n, cells in sheet.items() if any(prepare.type_of(str(cell['v'])) == 'residential' for cell in cells.values()))
+                column = next(c for c, cell in sheet[header].items() if prepare.type_of(str(cell['v'])) == 'hotels')
+                sheet[header][column]['v'] = 'Greenhouses'
+            rewrite_member(root, 'geostat_housing_completed_types', rename)
+            with self.assertRaisesRegex(ValueError, 'Unexpected heading'):
+                load_copy(root).build()
+
+    def test_the_pinned_years_keep_their_type_columns(self):
+        # A change in the columns of a year through TYPE_PINNED_THROUGH still stops the run: those years are checked, not accepted.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+
+            def drop(book):
+                sheet = book['2015']
+                header = next(n for n, cells in sheet.items() if any(prepare.type_of(str(cell['v'])) == 'residential' for cell in cells.values()))
+                column = next(c for c, cell in sheet[header].items() if prepare.type_of(str(cell['v'])) == 'hotels')
+                for cells in sheet.values():
+                    cells.pop(column, None)
+            rewrite_member(root, 'geostat_housing_completed_types', drop)
+            with self.assertRaisesRegex(ValueError, "Unexpected type columns in 2015: \\['hotels'\\]"):
+                load_copy(root).build()
+
+    def test_regions_one_square_metre_off_pass_and_a_larger_difference_is_a_failure_that_states_it(self):
+        def run(delta):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                copy_repository(root)
+                one_more_year.extend_root(root)
+                relative = Path(prepare.PACKAGE) / 'official/0503EN020101_Permissions.xls'
+                book = one_more_year.read_book((root / relative).read_bytes(), 'regional')
+                (name,) = book
+                rows = book[name]
+                head = next(n for n, cells in rows.items() if one_more_year._text(cells.get('A')) == 'Region')
+                column = next(c for c, cell in rows[head].items() if cell['k'] == 'n' and cell['v'] == LAST + 1)
+                area = one_more_year._letters(one_more_year._number(column) + 1)
+                total = next(n for n in rows if one_more_year._text(rows[n].get('A')) == 'Georgia- total')
+                rows[total][area]['v'] += delta
+                data = one_more_year.write_book(book)
+                (root / relative).write_bytes(data)
+                one_more_year.update_archive_rows(root, {relative.as_posix(): data})
+                return load_copy(root).build()
+        for delta in (1, -1):
+            self.assertEqual(run(delta)['status'], 'passed')
+        with self.assertRaisesRegex(ValueError, r'permits area regions do not add up to the total in %d: parts minus total is -2, at most 1 is allowed' % (LAST + 1)):
+            run(2)
+
+    def test_part_years_are_not_served(self):
+        # Review Focus 2, on files built here, not on the shape of the current edition: the regional workbooks print a
+        # "<year> January-March" column pair, the by-type workbooks a sheet of that name, the price workbooks a year with three quarters.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            one_more_year.extend_root(root, price_year_to_q3=True)
+            package = load_copy(root)
+            package.build()
+            rows = package.extract()
+            for measure, source_id in package.REGIONAL.items():
+                last = package.last_year(measure)
+                self.assertEqual(last, prepare.last_year(measure) + 1)
+                name = package.sheet_names(source_id)[0]
+                headings = [package.clean(cell['value']) for cell in next(cells for cells in package.sheet(source_id, name).values()
+                                                                          if package.text(cells.get('A')) == 'Region').values() if cell['kind'] != 'n']
+                self.assertIn(f'{last + 1} January-March', headings)
+                self.assertIn(f'{last + 1} January-March', package.sheet_names(package.BY_TYPE[measure]))
+                self.assertEqual(package.type_sheet_years(package.BY_TYPE[measure]), list(range(2006, last + 1)))
+                self.assertFalse([row for row in rows if row['indicator_id'].split('.')[1].startswith(measure) and row['year'] > last])
+            self.assertEqual(package.price_last_years(), prepare.price_last_years())  # the year cut back to three quarters is not served
+            for measure, table_name, source_id, groups, columns in package.price_tables():
+                cells = package.sheet(source_id, table_name)
+                year_row = next(n for n, row in cells.items() if any(c['kind'] == 'n' and c['value'] == max(columns) + 1 for c in row.values()))
+                start = package.column_number(next(c for c, cell in cells[year_row].items() if cell['kind'] == 'n' and cell['value'] == max(columns) + 1))
+                quarters = [package.text(cells[year_row + 1].get(package.column_letters(n))) for n in range(start, start + 4)]
+                self.assertEqual(quarters, ['I', 'II', 'III', ''], measure)  # three quarters printed, not four
+                self.assertFalse([row for row in rows if row['indicator_id'].split('.')[1] == measure and row['year'] > max(columns)])
 
     def test_workbooks_that_end_in_different_years_stop_the_run(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -344,15 +464,7 @@ class NextYearTests(unittest.TestCase):
             copy_repository(root)
             one_more_year.extend_root(root)
             # Geostat updated the regional workbook only: its by-type workbook still ends a year earlier.
-            relative = Path(prepare.PACKAGE) / prepare.member_file('geostat_housing_permits_types')
-            book = one_more_year.read_book((root / relative).read_bytes(), 'types')
-            del book[str(LAST + 1)]
-            data = one_more_year.write_book(book)
-            (root / relative).write_bytes(data)
-            zip_relative = Path(prepare.PACKAGE) / 'official/Permissions_ENG.zip'
-            zipped = one_more_year._replace_member((root / zip_relative).read_bytes(), '0503EN020102c', data)
-            (root / zip_relative).write_bytes(zipped)
-            one_more_year.update_archive_rows(root, {relative.as_posix(): data, zip_relative.as_posix(): zipped})
+            rewrite_member(root, 'geostat_housing_permits_types', lambda book: book.pop(str(LAST + 1)))
             with self.assertRaisesRegex(ValueError, 'print different years'):
                 load_copy(root).build()
 
