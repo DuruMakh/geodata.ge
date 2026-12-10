@@ -1,6 +1,6 @@
 // Independent Excel-cell comparison for the Geostat business statistics research package.
 // Reads the preserved workbooks with SheetJS (the web app's own dependency), not the Python XML reader, and
-// recomputes every one of the 4,643 values from its cell: the stored value, the rounding to the cell's number format,
+// recomputes every served value from its cell: the stored value, the rounding to the cell's number format,
 // the year (column A, the year block above it, or the sheet name), the printed column heading or row label, and the
 // table title. The label tables below are written separately from prepare.py. Writes independent-validation.json.
 import { createRequire } from 'node:module';
@@ -21,7 +21,6 @@ const FILES = {
 };
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
-const EXPECTED_TOTAL = 4643;
 
 // Written from the approved spec and the task brief, not from prepare.py.
 const SURVEY = {
@@ -63,18 +62,42 @@ const FIRM_HEADINGS = {
 const FIRM_UNITS = { active: 'enterprises', births: 'enterprises', deaths: 'enterprises', birth_rate: 'percent', death_rate: 'percent' };
 const PLACES = { gel_million: 1, persons: 0, enterprises: 0, percent: 1 };
 
-/** Every served (indicator, year), from the spec's year ranges. */
+/** The last annual year of a survey measure: the last year of the run of years in column A below the sector table's title. */
+function lastAnnualYear(measure) {
+  const { source, title } = SURVEY[measure];
+  const book = books[source];
+  const sheet = book.Sheets[book.SheetNames.find(name => /^by kind/i.test(name))];
+  const range = XLSX.utils.decode_range(sheet['!ref']);
+  let inTable = false, last = null;
+  for (let row = 1; row <= range.e.r + 1; row += 1) {
+    const a = sheet[`A${row}`];
+    if (!inTable) { inTable = clean(a?.v).toUpperCase().startsWith(title.replace(/ +/g, ' ')); continue; }
+    if (a?.t === 'n') last = a.v;
+    else if (last !== null && a === undefined) break; // the blank row under the annual table; quarters lie below it
+  }
+  if (last === null) throw new Error(`No annual years under ${title}`);
+  return last;
+}
+
+/** The first firm year (the spec's) and the last, read from the names of the by-activity sheets of Main-results. */
+function firmYears() {
+  const years = books.geostat_business_demography.SheetNames.map(name => /^By kind of ec\.\s*activity\s*-\s*(\d{4})$/.exec(name)?.[1]).filter(Boolean).map(Number);
+  return [2014, Math.max(...years)];
+}
+
+/** Every served (indicator, year), from the spec's first years and the last years the files print. */
 function expectedKeys() {
   const keys = new Set();
-  const add = (id, first, last, skip = []) => { for (let y = first; y <= last; y += 1) if (!skip.includes(y)) keys.add(`${id}:${y}`); };
+  const add = (id, first, last) => { for (let y = first; y <= last; y += 1) keys.add(`${id}:${y}`); };
+  const [firstFirm, lastFirm] = firmYears();
   for (const [measure, { first }] of Object.entries(SURVEY)) {
-    for (const group of Object.keys(SURVEY_HEADINGS)) add(`business.${measure}.${group}`, group.startsWith('region_') ? 2006 : first, 2025);
+    for (const group of Object.keys(SURVEY_HEADINGS)) add(`business.${measure}.${group}`, group.startsWith('region_') ? 2006 : first, lastAnnualYear(measure));
   }
   const sections = [...[...SECTION_LETTERS].map(letter => `sector_${letter.toLowerCase()}`), 'sector_unknown'];
-  for (const measure of ['active', 'births', 'deaths']) for (const group of [...Object.keys(DEMOGRAPHY_ROWS), ...sections]) add(`business.${measure}.${group}`, 2014, 2024);
+  for (const measure of ['active', 'births', 'deaths']) for (const group of [...Object.keys(DEMOGRAPHY_ROWS), ...sections]) add(`business.${measure}.${group}`, firstFirm, lastFirm);
   for (const group of ['total', ...sections]) {
-    add(`business.birth_rate.${group}`, 2014, 2024);
-    add(`business.death_rate.${group}`, 2014, 2024, group === 'total' ? [] : [2016, 2019]); // no death-rate column in those sheets
+    add(`business.birth_rate.${group}`, firstFirm, lastFirm);
+    add(`business.death_rate.${group}`, firstFirm, lastFirm);
   }
   return keys;
 }
@@ -214,7 +237,7 @@ function verify(rows) {
   const extra = [...seen].filter(key => !expected.has(key));
   for (const key of missing.slice(0, 20)) failures.push(`${key}: missing`);
   for (const key of extra.slice(0, 20)) failures.push(`${key}: not in the spec's years`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
+  if (rows.length !== expected.size) failures.push(`expected ${expected.size} observations, found ${rows.length}`);
   return { failures, valuesMatched, roundingMatched, contextMatched };
 }
 
@@ -223,16 +246,17 @@ const result = verify(observations);
 const detects = rows => verify(rows).failures.length > 0;
 const at = (indicator, yearValue) => observations.findIndex(row => row.indicator_id === indicator && row.year === String(yearValue));
 const edit = (index, change) => observations.map((row, i) => (i === index ? { ...row, ...change } : row));
-const turnover = at('business.turnover.total', 2025), large = at('business.turnover.size_large', 2020);
-const tbilisi = at('business.active.region_tbilisi', 2024), section = at('business.births.sector_g', 2018);
-const unknown = at('business.active.sector_unknown', 2024), sectionS = at('business.active.sector_s', 2024);
-const profit = at('business.profit.total', 2025), loss = at('business.loss.total', 2025);
+const lastSurvey = measure => lastAnnualYear(measure), lastFirm = firmYears()[1];
+const turnover = at('business.turnover.total', lastSurvey('turnover')), large = at('business.turnover.size_large', 2020);
+const tbilisi = at('business.active.region_tbilisi', lastFirm), section = at('business.births.sector_g', 2018);
+const unknown = at('business.active.sector_unknown', lastFirm), sectionS = at('business.active.sector_s', lastFirm);
+const profit = at('business.profit.total', lastSurvey('profit')), loss = at('business.loss.total', lastSurvey('loss'));
 const negative = {
   altered_value_detected: detects(edit(turnover, { value: '253725.6', published_value: '253725.6' })),
   omitted_row_detected: detects(observations.slice(1)),
-  shifted_year_detected: detects(edit(turnover, { year: '2024' })),
+  shifted_year_detected: detects(edit(turnover, { year: String(lastSurvey('turnover') - 1) })),
   neighbouring_column_detected: detects(edit(large, { source_cell: observations[large].source_cell.replace(/^[A-Z]+/, 'E') })),
-  quarter_row_detected: detects(edit(turnover, { source_cell: observations[turnover].source_cell.replace(/\d+$/, n => String(Number(n) + 2)) })),
+  quarter_row_detected: detects(edit(turnover, { source_cell: observations[turnover].source_cell.replace(/\d+$/, n => String(Number(n) + 2)) })), // two rows down is the part year's first quarter
   swapped_sheets_detected: detects(edit(large, { source_sheet: 'By region' })),
   wrong_region_row_detected: detects(edit(tbilisi, { source_cell: observations[tbilisi].source_cell.replace(/\d+$/, n => String(Number(n) + 1)) })),
   wrong_year_sheet_detected: detects(edit(section, { source_sheet: 'By kind of ec.activity - 2017' })),

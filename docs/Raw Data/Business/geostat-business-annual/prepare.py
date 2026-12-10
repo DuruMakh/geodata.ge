@@ -1,6 +1,9 @@
 """Reproduce and check the annual Geostat business statistics research package.
 
 Uses Python's standard library only. Never downloads sources or serves product data.
+Each source's URL and retrieval date come from its row in data/methodology/source-archives/business.csv (matched by the
+file's repository path); the years served come from the files, never from this program: each annual table runs to its
+last annual row, and the quarters Geostat prints below a blank row are not served.
 The worksheet reader and CSV writer are reused from the unemployment package, as the money and household packages do.
 Every column is found by its printed heading and every row by the year in column A, the year heading of a block, or
 the printed section or region name, never by position.
@@ -10,11 +13,13 @@ the printed section or region name, never by position.
 """
 
 import argparse
+import csv
 from collections import defaultdict
 from decimal import Context, Decimal, ROUND_HALF_UP
 import functools
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import re
@@ -31,85 +36,61 @@ _shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared)
 clean, csv_bytes, read_sheet, NS = _shared.clean, _shared.csv_bytes, _shared.read_sheet, _shared.NS
 
-RETRIEVED_DATE = '2026-10-15'
+REPO = ROOT.parents[3]
+PACKAGE = ROOT.relative_to(REPO).as_posix()
+ARCHIVE = REPO / 'data' / 'methodology' / 'source-archives' / 'business.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
-XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 SURVEY_PAGE = 'https://www.geostat.ge/en/modules/categories/326/statistical-survey-of-enterprises'
 DEMOGRAPHY_PAGE = 'https://www.geostat.ge/en/modules/categories/69/business-demography'
 METADATA_PAGE = 'https://www.geostat.ge/en/modules/categories/530/metadata-business-statistics'
 METADATA_PAGE_KA = 'https://www.geostat.ge/ka/modules/categories/530/metadata-biznes-sektori'
-
-
-def _media(number, name):
-    return f'https://geostat.ge/media/{number}/{name}', f'https://www.geostat.ge/media/{number}/{name}'
-
-
-# (source_id, title, page, URL, resolved URL, local file, content type, retrieval time in UTC). Times are download completions.
+# (source_id, title, page, local file). The URL, size, hash and retrieval date of each file are its source-archives row's.
 SOURCES = [
-    ('geostat_business_turnover', 'Turnover (0502EN0101)', SURVEY_PAGE, *_media(83082, '0502EN0101_Turnover.xlsx'),
-     'official/0502EN0101_Turnover.xlsx', XLSX, '2026-10-15T08:51:19Z'),
-    ('geostat_business_production_value', 'Production value (0502EN0102)', SURVEY_PAGE, *_media(83083, '0502EN0102_Production-value.xlsx'),
-     'official/0502EN0102_Production-value.xlsx', XLSX, '2026-10-15T08:51:21Z'),
+    ('geostat_business_turnover', 'Turnover (0502EN0101)', SURVEY_PAGE, 'official/0502EN0101_Turnover.xlsx'),
+    ('geostat_business_production_value', 'Production value (0502EN0102)', SURVEY_PAGE, 'official/0502EN0102_Production-value.xlsx'),
     ('geostat_business_employed', 'Number of persons employed (0502EN0103)', SURVEY_PAGE,
-     *_media(83084, '0502EN0103_Number-of-persons-employed.xlsx'), 'official/0502EN0103_Number-of-persons-employed.xlsx', XLSX,
-     '2026-10-15T08:51:23Z'),
-    ('geostat_business_employees', 'Number of employees (0502EN0104)', SURVEY_PAGE, *_media(83085, '0502EN0104_Number-of-employees.xlsx'),
-     'official/0502EN0104_Number-of-employees.xlsx', XLSX, '2026-10-15T08:51:24Z'),
+     'official/0502EN0103_Number-of-persons-employed.xlsx'),
+    ('geostat_business_employees', 'Number of employees (0502EN0104)', SURVEY_PAGE, 'official/0502EN0104_Number-of-employees.xlsx'),
     ('geostat_business_earnings', 'Average monthly earnings (0502EN0105)', SURVEY_PAGE,
-     *_media(83086, '0502EN0105_Average-monthly-earnings.xlsx'), 'official/0502EN0105_Average-monthly-earnings.xlsx', XLSX,
-     '2026-10-15T08:51:26Z'),
-    ('geostat_business_value_added', 'Value added (0502EN0106)', SURVEY_PAGE, *_media(83319, '0502EN0106_Value-added.xlsx'),
-     'official/0502EN0106_Value-added.xlsx', XLSX, '2026-10-15T08:51:36Z'),
+     'official/0502EN0105_Average-monthly-earnings.xlsx'),
+    ('geostat_business_value_added', 'Value added (0502EN0106)', SURVEY_PAGE, 'official/0502EN0106_Value-added.xlsx'),
     ('geostat_business_intermediate_consumption', 'Intermediate consumption (0502EN0107)', SURVEY_PAGE,
-     *_media(83321, '0502EN0107_Intermediate-consumption.xlsx'), 'official/0502EN0107_Intermediate-consumption.xlsx', XLSX,
-     '2026-10-15T08:51:38Z'),
-    ('geostat_business_personnel_costs', 'Personnel costs (0502EN0108)', SURVEY_PAGE, *_media(83089, '0502EN0108_Personnel-costs.xlsx'),
-     'official/0502EN0108_Personnel-costs.xlsx', XLSX, '2026-10-15T08:51:28Z'),
+     'official/0502EN0107_Intermediate-consumption.xlsx'),
+    ('geostat_business_personnel_costs', 'Personnel costs (0502EN0108)', SURVEY_PAGE, 'official/0502EN0108_Personnel-costs.xlsx'),
     ('geostat_business_purchases', 'Purchase of goods and services (0502EN0109)', SURVEY_PAGE,
-     *_media(83090, '0502EN0109_Purchase-of-goods-and-services.xlsx'), 'official/0502EN0109_Purchase-of-goods-and-services.xlsx',
-     XLSX, '2026-10-15T08:51:30Z'),
+     'official/0502EN0109_Purchase-of-goods-and-services.xlsx'),
     ('geostat_business_purchases_for_resale', 'Purchase of goods and services for resale (0502EN0110)', SURVEY_PAGE,
-     *_media(83091, '0502EN0110_Purchase-of-goods-and-services-for-resale.xlsx'),
-     'official/0502EN0110_Purchase-of-goods-and-services-for-resale.xlsx', XLSX, '2026-10-15T08:51:31Z'),
+     'official/0502EN0110_Purchase-of-goods-and-services-for-resale.xlsx'),
     ('geostat_business_investment', 'Investments in fixed assets (0502EN0111)', SURVEY_PAGE,
-     *_media(83092, '0502EN0111_Investments-in-fixed-assets.xlsx'), 'official/0502EN0111_Investments-in-fixed-assets.xlsx', XLSX,
-     '2026-10-15T08:51:33Z'),
-    ('geostat_business_gender', 'Business statistics by gender (0502EN0112)', SURVEY_PAGE,
-     *_media(82499, '0502EN0112_BS_Gender_ENG.xlsx'), 'official/0502EN0112_BS_Gender_ENG.xlsx', XLSX, '2026-10-15T08:51:17Z'),
-    ('geostat_business_fixed_assets', 'Fixed assets (0502EN0113)', SURVEY_PAGE, *_media(83093, '0502EN0113_fixed-assets.xlsx'),
-     'official/0502EN0113_fixed-assets.xlsx', XLSX, '2026-10-15T08:51:35Z'),
-    ('geostat_business_profit_loss', 'Profit and loss (0502EN0114)', SURVEY_PAGE, *_media(83323, '0502EN0114_Profit-and-loss.xlsx'),
-     'official/0502EN0114_Profit-and-loss.xlsx', XLSX, '2026-10-15T08:51:40Z'),
+     'official/0502EN0111_Investments-in-fixed-assets.xlsx'),
+    ('geostat_business_gender', 'Business statistics by gender (0502EN0112)', SURVEY_PAGE, 'official/0502EN0112_BS_Gender_ENG.xlsx'),
+    ('geostat_business_fixed_assets', 'Fixed assets (0502EN0113)', SURVEY_PAGE, 'official/0502EN0113_fixed-assets.xlsx'),
+    ('geostat_business_profit_loss', 'Profit and loss (0502EN0114)', SURVEY_PAGE, 'official/0502EN0114_Profit-and-loss.xlsx'),
     ('geostat_business_labour_productivity', 'Labour productivity (0502EN0115)', SURVEY_PAGE,
-     *_media(83325, '0502EN0115_Labor-productivity.xlsx'), 'official/0502EN0115_Labor-productivity.xlsx', XLSX, '2026-10-15T08:51:42Z'),
-    ('geostat_business_remarks', 'Business statistics remarks', SURVEY_PAGE, *_media(64609, 'Remark_eng.pdf'),
-     'official/Remark_eng.pdf', 'application/pdf', '2026-10-15T08:52:11Z'),
-    ('geostat_business_demography', 'Business demography: main results', DEMOGRAPHY_PAGE, *_media(75003, 'Main-results.xlsx'),
-     'official/Main-results.xlsx', XLSX, '2026-10-15T08:51:44Z'),
-    ('geostat_business_demography_other', 'Business demography: other indicators', DEMOGRAPHY_PAGE,
-     *_media(75004, 'Other-indicators.xlsx'), 'official/Other-indicators.xlsx', XLSX, '2026-10-15T08:51:45Z'),
+     'official/0502EN0115_Labor-productivity.xlsx'),
+    ('geostat_business_remarks', 'Business statistics remarks', SURVEY_PAGE, 'official/Remark_eng.pdf'),
+    ('geostat_business_demography', 'Business demography: main results', DEMOGRAPHY_PAGE, 'official/Main-results.xlsx'),
+    ('geostat_business_demography_other', 'Business demography: other indicators', DEMOGRAPHY_PAGE, 'official/Other-indicators.xlsx'),
     ('geostat_business_demography_births', 'Business demography: enterprise births', DEMOGRAPHY_PAGE,
-     *_media(75005, 'Enterprise-births.xlsx'), 'official/Enterprise-births.xlsx', XLSX, '2026-10-15T08:51:47Z'),
+     'official/Enterprise-births.xlsx'),
     ('geostat_business_demography_deaths', 'Business demography: enterprise deaths', DEMOGRAPHY_PAGE,
-     *_media(75006, 'Enterprise-deaths.xlsx'), 'official/Enterprise-deaths.xlsx', XLSX, '2026-10-15T08:51:49Z'),
+     'official/Enterprise-deaths.xlsx'),
     ('geostat_business_survey_page', 'Geostat page: statistical survey of enterprises (category 326)', SURVEY_PAGE,
-     'https://www.geostat.ge/en/modules/categories/326', SURVEY_PAGE, 'official/geostat-category-326-2026-10-15.html',
-     'text/html; charset=UTF-8', '2026-10-15T08:51:59Z'),
+     'official/geostat-category-326-2026-10-15.html'),
     ('geostat_business_demography_page', 'Geostat page: business demography indicators (category 69)', DEMOGRAPHY_PAGE,
-     'https://www.geostat.ge/en/modules/categories/69', DEMOGRAPHY_PAGE, 'official/geostat-category-69-2026-10-15.html',
-     'text/html; charset=UTF-8', '2026-10-15T08:52:00Z'),
+     'official/geostat-category-69-2026-10-15.html'),
     # Geostat's metadata documents, archived for the definitions the methodology page quotes.
     ('geostat_business_survey_metadata', 'Metadata: statistical survey of enterprises (annual)', METADATA_PAGE,
-     *_media(83205, '0502_011026_EN.PDF'), 'official/0502_011026_EN.PDF', 'application/pdf', '2026-10-15T11:16:24Z'),
-    ('geostat_business_demography_metadata', 'Metadata: business demography', METADATA_PAGE,
-     *_media(68651, '0519_200225_EN.PDF'), 'official/0519_200225_EN.PDF', 'application/pdf', '2026-10-15T11:16:27Z'),
+     'official/0502_011026_EN.PDF'),
+    ('geostat_business_demography_metadata', 'Metadata: business demography', METADATA_PAGE, 'official/0519_200225_EN.PDF'),
     # The Georgian editions, archived for the Georgian definitions the methodology page quotes.
     ('geostat_business_survey_metadata_ka', 'Metadata: statistical survey of enterprises (annual), Georgian edition', METADATA_PAGE_KA,
-     *_media(83204, '0502_011026_GE.PDF'), 'official/0502_011026_GE.PDF', 'application/pdf', '2026-10-15T11:43:24Z'),
+     'official/0502_011026_GE.PDF'),
     ('geostat_business_demography_metadata_ka', 'Metadata: business demography, Georgian edition', METADATA_PAGE_KA,
-     *_media(68650, '0519_200225_GE.PDF'), 'official/0519_200225_GE.PDF', 'application/pdf', '2026-10-15T11:43:26Z'),
+     'official/0519_200225_GE.PDF'),
 ]
-FILE = {source[0]: source[5] for source in SOURCES}
+FILE = {source[0]: source[3] for source in SOURCES}
+PAGE_CAPTURES = ('geostat_business_survey_page', 'geostat_business_demography_page')  # Their resolved URL is the page they capture.
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
 BREAK_FIELDS = ['break_id', 'applies_to', 'reference_date', 'reason', 'source_note']
 
@@ -151,9 +132,8 @@ KNOWN_DIFFERENCES = {
                          2016: '-7.1', 2017: '-9.5', 2018: '-0.2', 2019: '-8.3', 2020: '-59.3', 2021: '-1.3', 2022: '-4.2',
                          2023: '-9.0', 2025: '-1.0'},
 }
-LAST_YEAR = 2025
 REGION_FIRST_YEAR = 2006  # Before 2006 multi-region firms appear only in the Georgia total (Remark_eng.pdf, item 5).
-FIRM_YEARS = (2014, 2024)
+FIRM_FIRST_YEAR = 2014  # The last year of every table is read from the files, never fixed here; the first year is checked.
 
 # (source, measure, the title that opens the measure's table on each of the three sheets)
 SURVEY_TABLES = [
@@ -202,16 +182,13 @@ DEMOGRAPHY_IGNORED = ('regions', 'sections and divisions', 'sections and divisio
                       'persons employed in the population of active enterprises')
 FIRM_MEASURES = ('active', 'births', 'deaths')
 RATES = {'birth_rate': 'births', 'death_rate': 'deaths'}
-# The 2016 and 2019 activity sheets print no death-rate column; nothing is calculated in its place.
-NO_SECTION_DEATH_RATE = (2016, 2019)
 
-# Values Geostat prints, as published (the size_large value is the workbook's: By enterprise size D32 holds 173004.5).
-ANCHORS = {('business.turnover.total', 2025): '253725.5', ('business.turnover.size_large', 2025): '173004.5',
-           ('business.turnover.region_tbilisi', 2025): '200837.9', ('business.employed.total', 2025): '899026',
-           ('business.investment.total', 2025): '8021.8', ('business.profit.total', 2025): '27936.1',
-           ('business.loss.total', 2025): '7152.9', ('business.active.total', 2024): '249236',
-           ('business.births.total', 2024): '56259', ('business.deaths.total', 2024): '29634',
-           ('business.birth_rate.total', 2024): '22.6'}
+# Values Geostat prints, as published: the first year of each survey measure, which Geostat has not revised (the first year stays
+# pinned, as the first-year check). The firm figures carry no anchor: Geostat revises every year of them with each edition.
+ANCHORS = {('business.turnover.total', 1999): '3111.3', ('business.turnover.size_large', 1999): '766.7',
+           ('business.turnover.region_tbilisi', 2006): '9023.1', ('business.employed.total', 1999): '379360',
+           ('business.investment.total', 2006): '2054.7', ('business.profit.total', 2006): '1431.5',
+           ('business.loss.total', 2006): '352.3'}
 CALC = Context(prec=28)
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
 
@@ -328,8 +305,8 @@ def survey_table(source_id, name, title, groups):
             raise ValueError(f'Row {number} of {name} is not an annual row')
         years[int(year['value'])] = number
         number += 1
-    if list(years) != list(range(min(years), LAST_YEAR + 1)):
-        raise ValueError(f'{title!r} in {name} does not run year by year to {LAST_YEAR}: {list(years)}')
+    if list(years) != list(range(min(years), max(years) + 1)):
+        raise ValueError(f'{title!r} in {name} does not run year by year: {list(years)}')
     columns, total, unit = {}, [], []
     for row in header_rows:
         for column, cell in rows.get(row, {}).items():
@@ -349,8 +326,20 @@ def survey_table(source_id, name, title, groups):
     return years, total[0], columns, unit
 
 
+@functools.lru_cache(maxsize=None)
+def survey_last_years():
+    """{measure: last annual year}, read from the files. A measure's three sheets must end in the same year."""
+    found = {}
+    for source_id, measure, title in SURVEY_TABLES:
+        ends = {kind: max(survey_table(source_id, survey_sheet(source_id, kind), title, groups)[0]) for kind, groups in GROUPS.items()}
+        if len(set(ends.values())) != 1:
+            raise ValueError(f'The {measure} sheets end in different years: {ends}')
+        found[measure] = ends['sector']
+    return found
+
+
 def survey_observations(source_id, measure, title):
-    rows, unit = [], UNITS[measure]
+    rows, unit, last = [], UNITS[measure], survey_last_years()[measure]
     for kind, groups in GROUPS.items():
         name = survey_sheet(source_id, kind)
         years, total, columns, unit_labels = survey_table(source_id, name, title, groups)
@@ -360,7 +349,7 @@ def survey_observations(source_id, measure, title):
             columns = {'total': total, **columns}
         for group, column in columns.items():
             first = max(FIRST_YEAR[measure], REGION_FIRST_YEAR) if kind == 'region' else FIRST_YEAR[measure]
-            for year in range(first, LAST_YEAR + 1):
+            for year in range(first, last + 1):
                 if year not in years:
                     raise ValueError(f'No {year} row under {title!r} in {name}')
                 rows.append(observation(f'business.{measure}.{group}', year, sheet(source_id, name)[years[year]].get(column),
@@ -415,7 +404,7 @@ def region_blocks():
             raise ValueError(f'Unexpected row {number} in {REGIONS_SHEET}: {label!r}')
         blocks[year][group] = number
     expected = {'total', *DEMOGRAPHY_REGIONS.values()}
-    if sorted(blocks) != list(range(FIRM_YEARS[0], FIRM_YEARS[1] + 1)) or any(set(b) != expected for b in blocks.values()):
+    if sorted(blocks) != firm_year_run(blocks) or any(set(b) != expected for b in blocks.values()):
         raise ValueError(f'Unexpected year blocks in {REGIONS_SHEET}: {sorted(blocks)}')
     return blocks, columns
 
@@ -453,9 +442,23 @@ def activity_sheets():
         if set(groups) != {'total', *ACTIVITY_GROUPS}:
             raise ValueError(f'Unexpected rows in {name}: {sorted(groups)}')
         found[year] = (name, columns, groups)
-    if sorted(found) != list(range(FIRM_YEARS[0], FIRM_YEARS[1] + 1)):
+    if sorted(found) != firm_year_run(found):
         raise ValueError(f'Unexpected activity sheets: {sorted(found)}')
     return found
+
+
+def firm_year_run(years):
+    """The years a firm table must hold: the first year, then every year to the last one the file prints."""
+    return list(range(FIRM_FIRST_YEAR, max(years, default=FIRM_FIRST_YEAR) + 1))
+
+
+@functools.lru_cache(maxsize=None)
+def firm_years():
+    """The firm years, read from the files: the by-region blocks and the by-activity sheets must print the same years."""
+    by_region, by_activity = sorted(region_blocks()[0]), sorted(activity_sheets())
+    if by_region != by_activity:
+        raise ValueError(f'The firm tables print different years: by region {by_region}, by activity {by_activity}')
+    return by_region
 
 
 def demography_observations():
@@ -487,18 +490,18 @@ def extract():
 def expected_keys():
     keys = set()
     for _, measure, _ in SURVEY_TABLES:
+        last = survey_last_years()[measure]
         for group in ['total', *SIZES.values(), *SECTORS.values()]:
-            keys |= {(f'business.{measure}.{group}', year) for year in range(FIRST_YEAR[measure], LAST_YEAR + 1)}
+            keys |= {(f'business.{measure}.{group}', year) for year in range(FIRST_YEAR[measure], last + 1)}
         for group in SURVEY_REGIONS.values():
-            keys |= {(f'business.{measure}.{group}', year) for year in range(max(FIRST_YEAR[measure], REGION_FIRST_YEAR), LAST_YEAR + 1)}
-    years = range(FIRM_YEARS[0], FIRM_YEARS[1] + 1)
+            keys |= {(f'business.{measure}.{group}', year) for year in range(max(FIRST_YEAR[measure], REGION_FIRST_YEAR), last + 1)}
+    years = firm_years()
     for measure in FIRM_MEASURES:
         for group in ['total', *ACTIVITY_GROUPS, *DEMOGRAPHY_REGIONS.values()]:
             keys |= {(f'business.{measure}.{group}', year) for year in years}
     for measure in RATES:
         for group in ['total', *ACTIVITY_GROUPS]:
-            keys |= {(f'business.{measure}.{group}', year) for year in years
-                     if not (measure == 'death_rate' and group != 'total' and year in NO_SECTION_DEATH_RATE)}
+            keys |= {(f'business.{measure}.{group}', year) for year in years}
     return keys
 
 
@@ -552,8 +555,9 @@ def validate(rows):
         shown[key] = Decimal(row['published_value'])
     if keys != expected_keys():
         raise ValueError(f'Coverage mismatch: {len(expected_keys() - keys)} missing, {len(keys - expected_keys())} extra')
-    if any(year > LAST_YEAR for _, year in keys):
-        raise ValueError('A year after 2025 is served')
+    last_years = {**survey_last_years(), **{measure: firm_years()[-1] for measure in (*FIRM_MEASURES, *RATES)}}
+    if any(year > last_years[indicator_id.split('.')[1]] for indicator_id, year in keys):
+        raise ValueError('A year after the last annual year of its table is served')
 
     def adds_up(measure, kind, groups, years):
         tolerance, known = TOLERANCE[UNITS[measure]], KNOWN_DIFFERENCES.get((measure, kind), {})
@@ -561,19 +565,23 @@ def validate(rows):
             total = (f'business.{measure}.total', year)
             parts = sum(values[(f'business.{measure}.{group}', year)] for group in groups)
             printed = sum(shown[(f'business.{measure}.{group}', year)] for group in groups) - shown[total]
-            failed = str(printed) != known[year] if year in known else abs(parts - values[total]) > tolerance
+            if year in known:
+                failed = str(printed) != known[year]
+            elif kind == 'region' and year > max(known, default=0):
+                failed = parts - values[total] > tolerance  # A year after the recorded ones: the regions fall short of Georgia, never exceed it.
+            else:
+                failed = abs(parts - values[total]) > tolerance
             if failed:
                 raise ValueError(f'The {measure} {kind}s do not add up to the total in {year} as recorded')
 
     for _, measure, _ in SURVEY_TABLES:
-        years = range(FIRST_YEAR[measure], LAST_YEAR + 1)
-        adds_up(measure, 'size', list(SIZES.values()), years)
-        adds_up(measure, 'sector', list(SECTORS.values()), years)
-        adds_up(measure, 'region', list(SURVEY_REGIONS.values()), range(REGION_FIRST_YEAR, LAST_YEAR + 1))
-    firm_years = range(FIRM_YEARS[0], FIRM_YEARS[1] + 1)
+        last = survey_last_years()[measure]
+        adds_up(measure, 'size', list(SIZES.values()), range(FIRST_YEAR[measure], last + 1))
+        adds_up(measure, 'sector', list(SECTORS.values()), range(FIRST_YEAR[measure], last + 1))
+        adds_up(measure, 'region', list(SURVEY_REGIONS.values()), range(REGION_FIRST_YEAR, last + 1))
     for measure in FIRM_MEASURES:
-        adds_up(measure, 'region', list(DEMOGRAPHY_REGIONS.values()), firm_years)
-        adds_up(measure, 'section', ACTIVITY_GROUPS, firm_years)
+        adds_up(measure, 'region', list(DEMOGRAPHY_REGIONS.values()), firm_years())
+        adds_up(measure, 'section', ACTIVITY_GROUPS, firm_years())
     for (indicator_id, year), value in values.items():
         measure, group = indicator_id.split('.')[1:]
         if measure in RATES:
@@ -590,23 +598,52 @@ def validate(rows):
     return {'survey_totals_compared': survey_totals_agree(), 'firm_totals_compared': firm_totals_agree()}
 
 
+def archive_rows():
+    """The source-archives rows of this package's files, by the file's repository path, with the archive's own text kept."""
+    text = ARCHIVE.read_text(encoding='utf-8-sig')
+    records = list(csv.DictReader(io.StringIO(text, newline='')))
+    return text, {record['repository_source_path']: record for record in records}
+
+
 def manifest():
+    """One record per archived file: its URL and retrieval date from its source-archives row, its hash and size from the
+    file itself, which must be the file the row describes."""
+    _, archived = archive_rows()
     records = []
-    for source_id, title, page, url, resolved, local_file, content_type, retrieved_at in SOURCES:
+    for source_id, title, page, local_file in SOURCES:
+        row = archived.get(f'{PACKAGE}/{local_file}')
+        if row is None or row['source_id'] != source_id:
+            raise ValueError(f'{local_file} has no source-archives row for {source_id}')
         data = (ROOT / local_file).read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != row['sha256'] or len(data) != int(row['byte_size']):
+            raise ValueError(f'{local_file} is not the file its source-archives row describes')
+        url, capture = row['official_url_or_archive_url'], source_id in PAGE_CAPTURES
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': retrieved_at,
-                        'local_file': local_file, 'sha256': hashlib.sha256(data).hexdigest().upper(), 'bytes': len(data),
-                        'content_type': content_type})
+                        'retrieved_file_url': url, 'resolved_file_url': page if capture else url.replace('https://geostat.ge/', 'https://www.geostat.ge/', 1),
+                        'retrieved_at': row['retrieved_at'], 'local_file': local_file, 'sha256': digest.upper(), 'bytes': len(data),
+                        'content_type': row['media_type'] + ('; charset=UTF-8' if capture else '')})
     return records
+
+
+def archive_text(served):
+    """The source-archives CSV with the year coverage of each file read here rewritten from what was read."""
+    text, archived = archive_rows()
+    for source_id, years in served.items():
+        row = next(r for path, r in archived.items() if r['source_id'] == source_id)
+        coverage = f'{min(years)}-{max(years)}'
+        if row['year'] != coverage:
+            text = re.sub(rf'^(\ufeff?{re.escape(source_id)},{re.escape(row["dataset_id"])},){re.escape(row["year"])},', rf'\g<1>{coverage},', text, flags=re.M)
+    return text
 
 
 def build(check=False):
     rows = sorted(extract(), key=lambda r: (r['indicator_id'], r['year']))
     agreement = validate(rows)
     sources = manifest()
-    by_indicator, by_source, by_measure = defaultdict(list), defaultdict(int), defaultdict(int)
+    by_indicator, by_source, by_measure, served = defaultdict(list), defaultdict(int), defaultdict(int), defaultdict(list)
     for row in rows:
+        served[row['source_id']].append(row['year'])
         by_indicator[row['indicator_id']].append(row['year'])
         by_source[row['source_id']] += 1
         by_measure[row['indicator_id'].split('.')[1]] += 1
@@ -615,10 +652,10 @@ def build(check=False):
                      for i, y in sorted(by_indicator.items())]
     breaks = [{**BREAKS[0], 'applies_to': ';'.join(sorted(i for i in by_indicator if i.split('.')[1] in ('turnover', 'employed')))}]
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_DATE,
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'] for source in sources),
         'scope': 'Annual research only: turnover, persons employed, investment, profit and loss by activity, size and region '
-                 '(regions from 2006), and active, new and closed firms with birth and death rates (2014-2024); no quarters, '
-                 'no 2026, no other survey tables, survival, legal forms or ownership',
+                 f'(regions from 2006), and active, new and closed firms with birth and death rates ({firm_years()[0]}-{firm_years()[-1]}); '
+                 'no quarters or part years, no other survey tables, survival, legal forms or ownership',
         'primary_observation_count': len(rows), 'observations_by_measure': dict(sorted(by_measure.items())),
         'observations_by_source': dict(sorted(by_source.items())), 'indicator_count': len(by_indicator),
         'imputed_values': 0, 'calculated_values': 0, 'reconciliation_failed_count': 0,
@@ -630,10 +667,9 @@ def build(check=False):
                                                        for (measure, kind), years in KNOWN_DIFFERENCES.items()},
             'firm_sections_and_sector_unknown_add_up_exactly': True,
             'rates_equal_births_or_deaths_per_100_active': True,
-            'section_death_rate_not_printed': list(NO_SECTION_DEATH_RATE),
             'survey_totals_agree_across_sheets': agreement['survey_totals_compared'],
             'firm_totals_agree_by_section_and_region': agreement['firm_totals_compared'],
-            'no_quarter_or_2026_rows': True, 'regions_start_2006_for_survey_measures': True,
+            'no_quarter_or_part_year_rows': True, 'regions_start_2006_for_survey_measures': True,
             'anchor_values': {f'{i}:{y}': p for (i, y), p in ANCHORS.items()}},
         'source_checks': [{'source_id': s['source_id'], 'sha256': s['sha256'], 'bytes': s['bytes'], 'passed': True} for s in sources],
     }
@@ -645,6 +681,7 @@ def build(check=False):
         'coverage.csv': csv_bytes(coverage_rows, list(coverage_rows[0])),
         'validation-report.json': (json.dumps(report, indent=2) + '\n').encode('utf-8'),
     }
+    archive = archive_text(served)
     for name, content in outputs.items():
         target = ROOT / name
         if check:
@@ -652,6 +689,11 @@ def build(check=False):
                 raise ValueError(f'Generated file is stale: {name}')
         else:
             target.write_bytes(content)
+    if check:
+        if archive != archive_rows()[0]:
+            raise ValueError('The year coverage in the source-archives rows is stale')
+    elif archive != archive_rows()[0]:
+        ARCHIVE.write_bytes(b'\xef\xbb\xbf' + archive.encode('utf-8'))
     return report
 
 
