@@ -3,23 +3,23 @@ import { MONEY_BANKS_INDICATORS, MONEY_BANKS_LOAN_AREAS, MONEY_BANKS_LOAN_INDUST
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
-/** The published first and last year of each indicator (research package coverage.csv). */
-const FIRST_MAP_YEARS: Record<string, readonly [number, number]> = {
-  "money.m3": [1995, 2025], "money.m2": [1995, 2025], "money.m1": [1995, 2025], "money.m0": [1995, 2025],
-  "money.m3_to_gdp": [1996, 2025], "money.m2_to_gdp": [1996, 2025],
-  "loans.total": [2002, 2025], "loans.gel": [2002, 2025], "loans.fx": [2002, 2025],
-  "deposits.gel": [1996, 2025], "deposits.fx": [1996, 2025], "deposits.total": [1996, 2025],
-  "deposits.individuals": [2002, 2025], "deposits.legal_entities": [2015, 2025],
-  "loans.fx_share": [2002, 2025], "deposits.fx_share": [1996, 2025],
-  "rates.policy": [2008, 2025],
-  "rates.loans_total": [1996, 2025], "rates.loans_gel": [1996, 2025], "rates.loans_fx": [1996, 2025],
-  "rates.deposits_total": [1996, 2025], "rates.deposits_gel": [1996, 2025], "rates.deposits_fx": [1996, 2025],
-  "banks.npl_ratio": [2003, 2025], "banks.roa": [2001, 2025], "banks.roe": [2001, 2025],
-  "banks.capital_ratio": [2014, 2025], "banks.tier1_ratio": [2014, 2025],
+/** The first year NBG publishes each indicator (research package coverage.csv); the last year is the package's, read from NBG's files. */
+const FIRST_MAP_YEARS: Record<string, number> = {
+  "money.m3": 1995, "money.m2": 1995, "money.m1": 1995, "money.m0": 1995,
+  "money.m3_to_gdp": 1996, "money.m2_to_gdp": 1996,
+  "loans.total": 2002, "loans.gel": 2002, "loans.fx": 2002,
+  "deposits.gel": 1996, "deposits.fx": 1996, "deposits.total": 1996,
+  "deposits.individuals": 2002, "deposits.legal_entities": 2015,
+  "loans.fx_share": 2002, "deposits.fx_share": 1996,
+  "rates.policy": 2008,
+  "rates.loans_total": 1996, "rates.loans_gel": 1996, "rates.loans_fx": 1996,
+  "rates.deposits_total": 1996, "rates.deposits_gel": 1996, "rates.deposits_fx": 1996,
+  "banks.npl_ratio": 2003, "banks.roa": 2001, "banks.roe": 2001,
+  "banks.capital_ratio": 2014, "banks.tier1_ratio": 2014,
 };
 /** Loans by borrower and industry run from December 2003, except households and individual entrepreneurs, which start with the purposes and regions in December 2015. */
 const LOAN_FROM_2003 = new Set(["borrowers.total", "borrowers.businesses", "borrowers.people", ...MONEY_BANKS_LOAN_INDUSTRIES.map(industry => `borrowers.industry.${industry}`)]);
-const YEARS = Object.fromEntries(MONEY_BANKS_INDICATORS.map(id => [id, FIRST_MAP_YEARS[id] ?? [LOAN_FROM_2003.has(id) ? 2003 : 2015, 2025]])) as Record<MoneyBanksIndicator, readonly [number, number]>;
+const FIRST_YEARS = Object.fromEntries(MONEY_BANKS_INDICATORS.map(id => [id, FIRST_MAP_YEARS[id] ?? (LOAN_FROM_2003.has(id) ? 2003 : 2015)])) as Record<MoneyBanksIndicator, number>;
 /** Lari plus foreign-currency deposits, the two shares, each household purpose (its lari and foreign-currency blocks added) and each area's total loans: the only derived values. */
 const CALCULATED: readonly string[] = [
   "deposits.total", "deposits.individuals", "deposits.legal_entities", "loans.fx_share", "deposits.fx_share",
@@ -33,7 +33,7 @@ const SIGNED: readonly string[] = ["banks.roa", "banks.roe"];
 const TOLERANCE = new D("0.01");
 /** NBG rounds each loan figure on its own, so the loan detail sums hold within half a million lari. */
 const LOAN_TOLERANCE = new D("0.5");
-/** What NBG shows for 2025, as published. */
+/** What NBG shows for 2025, as published: a revision of one of these stops the recipe for review. */
 const ANCHORS: readonly (readonly [MoneyBanksIndicator, string])[] = [
   ["money.m3", "57680.2"], ["loans.total", "72453.0"], ["rates.policy", "8.00"], ["banks.npl_ratio", "2.5"], ["deposits.fx_share", "48.6"], ["loans.fx_share", "41.9"],
   ["borrowers.total", "69035.7"], ["borrowers.households", "37355.4"], ["loans_region.georgia.total", "71780.2"], ["loans_region.region_tbilisi.total", "52420.1"],
@@ -55,10 +55,10 @@ function sourceFor(indicatorId: MoneyBanksIndicator, year: number): string {
 }
 const unitFor = (indicatorId: string) => (indicatorId.startsWith("money.") && !indicatorId.endsWith("_to_gdp")) || /^(loans|deposits)\.(total|gel|fx|individuals|legal_entities)$/.test(indicatorId) || /^(borrowers|households|loans_region)\./.test(indicatorId) ? "gel_million" : "percent";
 
-/** Every key the serving package must contain, exactly once. */
-export function expectedMoneyBanksKeys(): Set<string> {
+/** Every key the serving package must contain, exactly once, when its last closed year is `lastYear`. */
+export function expectedMoneyBanksKeys(lastYear: number): Set<string> {
   const keys = new Set<string>();
-  for (const indicatorId of MONEY_BANKS_INDICATORS) for (const year of range(...YEARS[indicatorId])) keys.add(`${indicatorId}:${year}`);
+  for (const indicatorId of MONEY_BANKS_INDICATORS) for (const year of range(FIRST_YEARS[indicatorId], lastYear)) keys.add(`${indicatorId}:${year}`);
   return keys;
 }
 
@@ -68,7 +68,11 @@ export function moneyBanksDisplayDecimals(indicatorId: string): 1 | 2 {
 }
 
 export function validateMoneyBanksFacts(facts: readonly MoneyBanksFact[]): void {
-  const expected = expectedMoneyBanksKeys();
+  if (!facts.length) throw new Error("Money and banks facts are empty");
+  // Every indicator runs to the same last year: the package adds a year only when all of NBG's files hold its December.
+  const lastYear = Math.max(...facts.map(f => f.year));
+  const years = (indicatorId: MoneyBanksIndicator) => range(FIRST_YEARS[indicatorId], lastYear);
+  const expected = expectedMoneyBanksKeys(lastYear);
   const values = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = moneyBanksFactKey(fact);
@@ -91,29 +95,29 @@ export function validateMoneyBanksFacts(facts: readonly MoneyBanksFact[]): void 
   const missing = [...expected].filter(key => !values.has(key));
   if (missing.length) throw new Error(`Incomplete money and banks coverage: ${missing.length} missing, first ${missing[0]}`);
   const v = (indicatorId: string, year: number) => values.get(`${indicatorId}:${year}`)!;
-  for (const year of range(1995, 2025)) {
+  for (const year of years("money.m3")) {
     const [m0, m1, m2, m3] = ["money.m0", "money.m1", "money.m2", "money.m3"].map(id => v(id, year));
     if (m0.gt(m1) || m1.gt(m2) || m2.gt(m3)) throw new Error(`Money aggregates out of order: ${year}`);
   }
   // Total deposits are themselves lari plus foreign currency, so for them this restates the calculation; for loans it is an independent check.
-  for (const kind of ["loans", "deposits"]) for (const year of range(...YEARS[`${kind}.total` as MoneyBanksIndicator])) {
+  for (const kind of ["loans", "deposits"]) for (const year of years(`${kind}.total` as MoneyBanksIndicator)) {
     if (v(`${kind}.gel`, year).plus(v(`${kind}.fx`, year)).minus(v(`${kind}.total`, year)).abs().gt(TOLERANCE)) throw new Error(`Money and banks lari plus foreign currency differs from total ${kind}: ${year}`);
   }
-  for (const year of range(...YEARS["deposits.legal_entities"])) {
+  for (const year of years("deposits.legal_entities")) {
     if (v("deposits.individuals", year).plus(v("deposits.legal_entities", year)).minus(v("deposits.total", year)).abs().gt(TOLERANCE)) throw new Error(`Money and banks people plus companies differs from all deposits: ${year}`);
   }
-  for (const kind of ["loans", "deposits"]) for (const year of range(...YEARS[`${kind}.fx_share` as MoneyBanksIndicator])) {
+  for (const kind of ["loans", "deposits"]) for (const year of years(`${kind}.fx_share` as MoneyBanksIndicator)) {
     if (v(`${kind}.fx`, year).times(100).div(v(`${kind}.total`, year)).minus(v(`${kind}.fx_share`, year)).abs().gt("1e-9")) throw new Error(`Money and banks calculated share does not follow its amounts: ${kind}.fx_share:${year}`);
   }
   const near = (a: Decimal, b: Decimal) => a.minus(b).abs().lte(LOAN_TOLERANCE);
-  for (const year of range(...YEARS["borrowers.total"])) {
+  for (const year of years("borrowers.total")) {
     // Up to 2014 NBG splits loans into businesses and people; from 2015 into businesses and households, which are people plus individual entrepreneurs.
     const sectors = year < 2015 ? v("borrowers.businesses", year).plus(v("borrowers.people", year)) : v("borrowers.businesses", year).plus(v("borrowers.households", year));
     if (!near(sectors, v("borrowers.total", year))) throw new Error(`Money and banks borrowers do not add up to all loans: ${year}`);
     if (year >= 2015 && !near(v("borrowers.people", year).plus(v("borrowers.individual_entrepreneurs", year)), v("borrowers.households", year))) throw new Error(`Money and banks people and individual entrepreneurs do not add up to households: ${year}`);
     if (!near(MONEY_BANKS_LOAN_INDUSTRIES.reduce((sum, industry) => sum.plus(v(`borrowers.industry.${industry}`, year)), new D(0)), v("borrowers.businesses", year))) throw new Error(`Money and banks industries do not add up to businesses: ${year}`);
   }
-  for (const year of range(...YEARS["loans_region.georgia.total"])) {
+  for (const year of years("loans_region.georgia.total")) {
     for (const part of ["gel", "fx"] as const) {
       const regions = MONEY_BANKS_LOAN_AREAS.slice(1).reduce((sum, area) => sum.plus(v(loansRegionIndicator(area, part), year)), new D(0));
       if (!near(regions, v(loansRegionIndicator("georgia", part), year))) throw new Error(`Money and banks regions differ from Georgia: ${part}:${year}`);

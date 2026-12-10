@@ -148,7 +148,7 @@
     "data:check-crime": "tsx scripts/prepare-crime.ts --check",
     "data:prepare-labour": "tsx scripts/prepare-labour.ts --write",
     "data:check-labour": "tsx scripts/prepare-labour.ts --check",
-    "data:prepare-money": "tsx scripts/prepare-money-banks.ts --write",
+    "data:prepare-money": "python3 \"../../docs/Raw Data/Money/nbg-money-banks-annual/prepare.py\" && node \"../../docs/Raw Data/Money/nbg-money-banks-annual/verify_independent.mjs\" && tsx scripts/prepare-money-banks.ts --write",
     "data:check-money": "tsx scripts/prepare-money-banks.ts --check",
     "data:prepare-business": "tsx scripts/prepare-business.ts --write",
     "data:check-business": "tsx scripts/prepare-business.ts --check",

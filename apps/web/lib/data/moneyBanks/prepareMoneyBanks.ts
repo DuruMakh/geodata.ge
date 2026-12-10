@@ -8,15 +8,12 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import type { CsvRecord } from "../csv";
 import { MONEY_BANKS_INDICATORS, MONEY_BANKS_PUBLIC_SOURCES, MONEY_BANKS_SOURCES, type MoneyBanksAcceptance, type MoneyBanksFact, type MoneyBanksSeriesBreak } from "./types";
 import { validateMoneyBanksFacts } from "./validation";
 
 const RESEARCH = "docs/Raw Data/Money/nbg-money-banks-annual";
-export const REVIEWED_AT = "2026-10-11";
-/** The loan-detail workbooks (L3.10.1, LPR, LREG) were retrieved on 24 October 2026. */
-export const LOANS_DETAIL_REVIEWED_AT = "2026-10-24";
-export const reviewedAtFor = (indicatorId: string) => /^(borrowers|households|loans_region)\./.test(indicatorId) ? LOANS_DETAIL_REVIEWED_AT : REVIEWED_AT;
 export const MONEY_BANKS_CSV_HEADERS = ["year", "indicator_id", "value", "published_value", "unit", "basis", "value_status", "source_id", "source_sheet", "source_cell", "last_reviewed_at"];
 const BREAK_HEADERS = ["break_id", "applies_to", "reference_date", "reason", "source_note"];
 const BREAK_IDS = ["fsi_method_2022", "fsi_ifrs_2023", "loans_activity_2014", "loans_overdue_2015", "loans_sector_2022", "loans_microbanks_2025"];
@@ -49,8 +46,9 @@ function recompute(row: CsvRecord, numeric: Map<string, string>): Decimal {
 }
 
 /**
- * Promotes the research package's 1,547 observations into the canonical serving CSV. Every official
- * value is re-read from its archived workbook cell and every calculated value is recomputed from its inputs.
+ * Promotes the research package's observations into the canonical serving CSV. Every official
+ * value is re-read from its archived workbook cell and every calculated value is recomputed from its inputs. A row keeps
+ * its previous review date unless its data changed, so a re-run on unchanged files writes the same bytes.
  */
 export async function prepareMoneyBanksData(repositoryRoot: string, mode: "write" | "check"): Promise<void> {
   const directory = path.join(repositoryRoot, RESEARCH);
@@ -70,10 +68,11 @@ export async function prepareMoneyBanksData(repositoryRoot: string, mode: "write
       }
     });
   }
+  const rows = parse(await fs.readFile(path.join(directory, "money-banks-annual.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[];
   const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { status: string; primary_observation_count: number; reconciliation_failed_count: number; imputed_values: number };
   const independent = JSON.parse(await fs.readFile(path.join(directory, "independent-validation.json"), "utf8")) as { status: string };
-  if (report.status !== "passed" || report.primary_observation_count !== 1547 || report.reconciliation_failed_count !== 0 || report.imputed_values !== 0 || independent.status !== "passed") throw new Error("Money and banks research package validation has not passed");
-  const rows = parse(await fs.readFile(path.join(directory, "money-banks-annual.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[];
+  if (report.status !== "passed" || report.primary_observation_count !== rows.length || report.reconciliation_failed_count !== 0 || report.imputed_values !== 0 || independent.status !== "passed") throw new Error("Money and banks research package validation has not passed");
+  const today = reviewDateToday();
   const facts: MoneyBanksFact[] = rows.map(row => {
     const key = `${row.indicator_id}:${row.year}`;
     if (row.value_status === "official") {
@@ -82,12 +81,16 @@ export async function prepareMoneyBanksData(repositoryRoot: string, mode: "write
     return {
       year: Number(row.year), indicatorId: row.indicator_id as MoneyBanksFact["indicatorId"], value: row.value, publishedValue: row.published_value,
       unit: row.unit as MoneyBanksFact["unit"], basis: row.basis as "actual", valueStatus: row.value_status as MoneyBanksFact["valueStatus"],
-      sourceId: row.source_id, sourceSheet: row.source_sheet, sourceCell: row.source_cell, lastReviewedAt: reviewedAtFor(row.indicator_id),
+      sourceId: row.source_id, sourceSheet: row.source_sheet, sourceCell: row.source_cell, lastReviewedAt: today,
     };
   });
   validateMoneyBanksFacts(facts);
   facts.sort((a, b) => MONEY_BANKS_INDICATORS.indexOf(a.indicatorId) - MONEY_BANKS_INDICATORS.indexOf(b.indicatorId) || a.year - b.year);
-  const csv = serializeBomCsvRows([MONEY_BANKS_CSV_HEADERS, ...facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt])]);
+  const canonicalPath = path.join(repositoryRoot, "data/imports/money-banks-annual.csv");
+  const previous = await fs.readFile(canonicalPath, "utf8").catch(() => null);
+  const kept = keepReviewDates(previous, MONEY_BANKS_CSV_HEADERS, facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]), { keyColumns: ["year", "indicator_id"] });
+  kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[10]); });
+  const csv = serializeBomCsvRows([MONEY_BANKS_CSV_HEADERS, ...kept]);
   const breakRows = (parse(await fs.readFile(path.join(directory, "money-banks-series-breaks.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[]).map((row): MoneyBanksSeriesBreak => ({
     breakId: row.break_id, appliesTo: row.applies_to.split(";"), referenceDate: row.reference_date, reason: row.reason, sourceNote: row.source_note,
   }));
