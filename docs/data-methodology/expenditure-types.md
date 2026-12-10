@@ -60,6 +60,8 @@ The preparation fails unless every one of these holds:
 
 The per-year identity differences are in `data/reports/expenditure-types-validation.json`.
 
+Each row's `last_reviewed_at` moves only when its data changes: a run stamps the day's date (`DATA_REVIEWED_AT` overrides it) and an unchanged row keeps the date of the CSV it replaces, so a re-run on unchanged inputs writes the same bytes. The report's `reviewedAt` is the latest row date. The ten 2025 shares re-divided by the final 2025 GDP carry 2026-12-10; every other row keeps 2026-10-21.
+
 ## Reproduction
 
 From `apps/web`:
