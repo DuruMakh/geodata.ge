@@ -52,7 +52,7 @@ test("each page starts on its default selection, with coverage from the facts", 
   expect(scienceCultureDefaultSelection("theatres")).toEqual([sc("theatre_audience", "total")]);
   expect(museumAreaDefaultSelection("region_guria")).toEqual([sc("museum_visitors", "region_guria")]);
   expect(museumAreaDefaultSelection("georgia")).toEqual([sc("museum_visitors", "total")]);
-  expect(span(scienceCultureCoverage("research", facts, scienceCultureDefaultSelection("research")))).toEqual([2019, 2024]);
+  expect(span(scienceCultureCoverage("research", facts, scienceCultureDefaultSelection("research")))).toEqual([2019, 2025]);
   expect(span(scienceCultureCoverage("patents", facts, scienceCultureDefaultSelection("patents")))).toEqual([2016, 2025]);
   expect(span(scienceCultureCoverage("theatres", facts, scienceCultureDefaultSelection("theatres")))).toEqual([2006, 2025]);
   expect(span(scienceCultureCoverage("theatres", facts, [sc("theatre_staff", "total")]))).toEqual([2020, 2025]);
@@ -301,7 +301,7 @@ test("a Guria museums workbook is named for the area and cites only the by-regio
 test("a research workbook exports million GEL as stored and persons as whole numbers", async () => {
   const spending = sc("rd_spending", "total");
   const model = buildScienceCultureWorkbookExportModel({ ...base, facts, section: "research", labels: { [spending]: "Spending on research and development" }, state: state([spending]) }, await presentation());
-  expect(model.filename).toBe("fiscal-science-culture-research-2019-2024-en.xlsx");
+  expect(model.filename).toBe("fiscal-science-culture-research-2019-2025-en.xlsx");
   expect(model.readable.unitLabel).toBe("million GEL");
   expect(model.readable.numberFormat).toBe("#,##0.0");
   expect(model.readable.rows[0].label).toBe("Spending — Spending on research and development");
@@ -317,9 +317,9 @@ test("the hub has four cards with each default series' latest value and years", 
   expect(cards.map(card => card.href)).toEqual(SCIENCE_CULTURE_SECTIONS.map(section => section.href));
   expect(cards.map(card => card.title)).toEqual(["Research", "Patents", "Museums", "Theatres"]);
   // Visitors and theatre-goers are published in thousands: the cards say so, and name what each figure counts.
-  expect(cards.map(card => card.footer)).toEqual(["2024 · 14,046 · 2019–2024", "2025 · 79 · 2016–2025", "2025 · 2.0 million · 2005–2025", "2025 · 620.3 thousand · 2006–2025"]);
+  expect(cards.map(card => card.footer)).toEqual(["2025 · 14,390 · 2019–2025", "2025 · 79 · 2016–2025", "2025 · 2.0 million · 2005–2025", "2025 · 620.3 thousand · 2006–2025"]);
   expect(cards.map(card => card.latest?.caption)).toEqual(["Researchers", "Invention applications from Georgia", "Museum visitors", "Theatre-goers"]);
-  expect(cards.map(card => card.series!.length)).toEqual([6, 10, 21, 20]);
+  expect(cards.map(card => card.series!.length)).toEqual([7, 10, 21, 20]);
   expect(cards[3].series!.at(-1)).toBe(620.322);
   expect(cards.every(card => card.seriesColor === INK && !card.comingSoon)).toBe(true);
   expect(cards.map(card => card.index)).toEqual(["01", "02", "03", "04"]);
@@ -334,7 +334,7 @@ test("the workbook Sources sheet lists the eleven served Geostat workbooks, arch
     sourceId: "geostat_culture_museums_regions", years: Array.from({ length: 21 }, (_, i) => 2005 + i), title: "Main characteristics of museums (museum unions) and museum reserves by regions",
     organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/science-culture/files/main-charasteristics-of-museums-by-regions.xls", retrievedAt: "2026-10-20",
   });
-  expect(en.find(source => source.sourceId === "geostat_science_researchers")).toMatchObject({ years: [2019, 2020, 2021, 2022, 2023, 2024], downloadHref: "/downloads/methodology/science-culture/files/researchers.xlsx" });
+  expect(en.find(source => source.sourceId === "geostat_science_researchers")).toMatchObject({ years: [2019, 2020, 2021, 2022, 2023, 2024, 2025], downloadHref: "/downloads/methodology/science-culture/files/researchers.xlsx" });
   expect(en.every(source => source.downloadHref.startsWith("/downloads/methodology/science-culture/files/"))).toBe(true);
   const ka = await loadScienceCultureWorkbookSources("ka");
   expect(ka.find(source => source.sourceId === "geostat_culture_theatre_events")).toMatchObject({ title: "თეატრების მიერ გამართული ღონისძიებები", organization: "საქსტატი" });

@@ -164,9 +164,13 @@ class SciencePackageTests(unittest.TestCase):
         self.assertEqual(find(self.rows, ind('researchers', 'field_not_identified'), 2022)['value'], '0')
         self.assertEqual(find(self.rows, ind('researchers', 'degree_short_cycle'), 2019)['value'], '0')
         self.assertEqual(find(self.rows, ind('invention_patents', 'foreign'), 2018)['value'], '0')
+        row = find(self.rows, ind('invention_patents', 'foreign'), 2018)
+        self.assertEqual((row['source_sheet'], row['published_value']), ('1', '0'))
+        self.assertEqual(prepare.text(prepare.source_cell(row)), '-')
+        # The December 2026 researchers upload stores the same none as the number 0 printed "-".
         row = find(self.rows, ind('researchers', 'degree_short_cycle'), 2019)
         self.assertEqual((row['source_sheet'], row['source_cell'], row['published_value']), ('1', 'B9', '0'))
-        self.assertEqual(prepare.text(prepare.source_cell(row)), '-')
+        self.assertEqual(prepare.source_cell(row)['format'], prepare.DASH_FORMAT)
         last = max(series(self.rows, 'theatre_audience', 'total'))
         events = [row for row in self.rows if row['indicator_id'].startswith('science_culture.theatre_events.')]
         self.assertEqual(sorted({int(row['year']) for row in events}), list(range(2021, last + 1)))
@@ -352,12 +356,15 @@ class SciencePackageTests(unittest.TestCase):
     def test_one_more_year_is_served_without_code_changes(self):
         """Geostat's next edition: every served table (and the theatre table read for a cross-check) one year longer, the .xls
         ones too. Every series gains the next year, re-read from its new cell, with no code edit; every check still passes and no
-        earlier row moves."""
-        rows = self.rerun(extended(prepare.SERVED + [prepare.THEATRES_REGIONS]))
+        earlier row moves. An R&D staff table that ends before the researchers' is left as it is: its copied year would be paired
+        with the researchers' real one in the check that researchers and the other staff add up to all R&D staff."""
         before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+        last = {indicator: max(year for i, year in before if i == indicator) for indicator, _ in before}
+        lagging = [prepare.RD_STAFF] if last[ind('rd_staff', 'total')] < last[ind('researchers', 'total')] else []
+        rows = self.rerun(extended([source for source in prepare.SERVED + [prepare.THEATRES_REGIONS] if source not in lagging]))
         after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
         self.assertEqual({key: after[key] for key in before}, before)
-        last = {indicator: max(year for i, year in before if i == indicator) for indicator, _ in before}
+        last = {indicator: year for indicator, year in last.items() if not (lagging and indicator.startswith('science_culture.rd_staff.'))}
         self.assertEqual(set(after) - set(before), {(indicator, year + 1) for indicator, year in last.items()})
         for indicator, year in last.items():
             self.assertEqual(after[(indicator, year + 1)], before[(indicator, year)], indicator)
