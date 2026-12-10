@@ -71,12 +71,8 @@ export const SOURCE_ID = {
   crudeDivorceRateRegions: "source.geostat_demography_crude_divorce_rate_regions",
 } as const;
 
-/** The day the 2026-10 Geostat capture was reviewed; every observation carries it as `last_reviewed_at`. */
-export const REVIEWED_AT = "2026-10-01";
 /** The reference year of the census counts: one snapshot, counted on 14 November 2024. */
 export const CENSUS_YEAR = 2024;
-/** The day density and the citizenship groups were added after the audit; their rows carry it as `last_reviewed_at`. */
-export const EXTENSION_REVIEWED_AT = "2026-10-03";
 
 /** Where each series starts. These are decisions, not properties of the files; the end is whatever the file holds. */
 export const COVERAGE = {

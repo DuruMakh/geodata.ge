@@ -88,9 +88,9 @@ Geostat's annual tables, archived with the others: mid-year population by region
 
 `npm run data:prepare-demography` stops, naming the condition, at the first of these, and `data/reports/demography-validation.json` records the results:
 
-- Every archived file matches its manifest bytes and SHA-256; the municipal table 01 is the 2026-08-03 capture byte for byte; every carried source is registered; each canonical input's stated carried years equal the years its rows cover.
+- Every archived file matches its manifest bytes and SHA-256; the municipal table 01 is the municipal package's copy byte for byte; every carried source is registered; each canonical input's stated carried years equal the years its rows cover.
 - Municipality, region and Georgia values add up **exactly**; so do age groups and bands to the total, males and females to both sexes, Georgia in the population table to the age table, births minus deaths to natural increase, immigrants minus emigrants to net migration, citizenships to the total, the citizenship groups to the total and to both sexes, and the migration totals of tables 32 and 33.
-- The 1 January population balances with births, deaths and net migration in every transition 1994→1995 to 2025→2026, carried or not: the residual is 0 in 31 of 32, and the census step must equal exactly +225,922. Any other residual, or a moved census step, stops.
+- The 1 January population balances with births, deaths and net migration in every transition from 1994→1995 to the latest year, carried or not: the residual is 0 in every transition but the census step 2024→2025, which must equal exactly +225,922. Any other residual, or a moved census step, stops.
 - Census anchor: all 64 municipalities are within ±1% of their census count (median −0.14%, largest 0.82%).
 - Rates recomputed from counts: the crude birth rate, crude death rate, natural increase rate, net migration rate and infant mortality rate within 0.05 (observed up to 0.028, 0.047, 0.045, 0.048 and 0.044), the total fertility rate within 0.005, and the share aged 65+ and three dependency ratios from the carried age bands within 0.05 (observed 0.0496). Mid-year population is the 1 January value plus half of that year's natural increase and net migration; Geostat's 2008 value is 10,147.5 persons above that, unexplained and outside the carried years, so these checks run over the carried years. Life expectancy in the abridged table 27 is within 0.25 years of table 28 (observed 0.158, a method difference, reported and not corrected).
 - Age-specific fertility: five times the sum of the seven rates, per 1,000 women, equals the total fertility rate within the two decimals it is published at (observed 0.005); the rows hold Georgia only, 2014 onward, and Geostat's note dating the registered data must be present. The rates are stored at exactly one decimal.
@@ -105,7 +105,7 @@ A blank carried cell, text other than Geostat's `-` marker where a number belong
 
 After the 2014 census Geostat published retro-projected results for 1994–2014 in 2018, three to four years later, and the 2024 census recalculated 2025 only. 2015–2024 may be re-estimated at a date Geostat has not announced, so today's numbers are one version of the series. A changed value is a stop-and-review event with a readable list of the first 20 differences; the pipeline never silently overwrites history.
 
-Geostat releases vital events in late March and population and migration in April. To refresh: archive the new tables in a new `<YYYY-MM>` folder beside `2026-10` with their official URLs, byte sizes and hashes, and write its `source-manifest.csv` (including the carried years); run `npm run data:prepare-demography`, which stops on any revision; inspect the diff and the validation report; then run `npm run data:check-demography` and the repository checks.
+How a new release is loaded is in [How this updates](#how-this-updates).
 
 ## Delivery boundary
 
@@ -114,3 +114,12 @@ The Population pages ship first: the index `/explorer/demography/population` and
 ## Bulk file
 
 The population figures are published as one CSV, `/downloads/data/population.csv` (UTF-8 with a BOM, CRLF line ends), written by `npm run data:prepare-public-datasets` from `data/imports/demography-population-annual.csv`. Its columns, in order, are `series_id`, `geography_id`, `year`, `value`, `unit`, `estimate_basis`, `status`, `source_id`, `source_locator` and `last_reviewed_at`. It has 923 rows, every row of that file: `demography.population_total` for Georgia, the 11 regions and the municipality codes of the file, on 1 January, with `estimate_basis` keeping the census-break lineage (`retro_projection`, `pre_census`, `census_based`). It is sorted by year, then by the other columns in the order above, so the same inputs always give the same bytes. It leaves out every other demography file: density, migration, births and deaths, fertility, age structure, the 2024 census, marriages and the mid-year population are not in it. `source_locator` names the Geostat workbook cell as reviewed.
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `demography` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. The loading step replaces a re-uploaded original in place (in `docs/Raw Data/Demography/geostat-demography/2026-10/official/`, or in the municipal package for table 01) and updates its row in `data/methodology/source-archives/demography.csv` and the package manifest. `npm run data:prepare-demography` then rebuilds everything with no code edit:
+
+- Each table's years come from its own year headings; a trailing year heading with no values under it is ignored. A new whole year is added on its own, and the carried years in the package's `source-manifest.csv` are rewritten from the rows read.
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs and an unchanged manifest.
+- The run stops on any changed value, unit, lineage or source of a row already captured (see [Revisions and refresh](#revisions-and-refresh)), on any residual in the population balance other than the reviewed census step, and on every other check in [Validation](#validation). A re-estimate of past years therefore always stops for review, and so does a release that moves or removes the census step.
+- The validation-only tables (for example the rate and total tables and migration table 32) are not in the archive register, so the loading step does not refresh them; when Geostat revises a canonical table together with one of them, the identities between the two stop the run until the validation copy is replaced in the same review.

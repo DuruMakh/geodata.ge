@@ -5,6 +5,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 const SERIES = "demography.age_specific_fertility_rate";
 const SOURCE = "source.geostat_demography_fertility";
@@ -49,7 +50,7 @@ describe("age-specific fertility rates from Geostat's table 16", () => {
       status: "published",
       sourceId: SOURCE,
       sourceLocator: "1!C26 [2014]",
-      lastReviewedAt: "2026-10-03",
+      lastReviewedAt: reviewDateToday(),
       ageGroup: "mother_20_24",
     });
     expect(at("mother_under_20", 2025)).toMatchObject({ value: "12.4", sourceLocator: "1!B37 [2025]" });

@@ -115,19 +115,20 @@ export function validateHealthFacts(facts: readonly HealthFact[], repositoryRoot
   for (const id of HEALTH_SOURCES) if (!facts.some(f => f.sourceId === id)) throw new Error(`Health source missing from the serving package: ${id}`);
 
   const value = (indicator: string, area: string, year: number) => seen.get(`${indicator}:${area}:${year}`);
-  for (const year of range(2002, 2025)) {
+  const yearsOf = (indicator: string, area: string) => facts.filter(f => f.indicatorId === indicator && f.areaId === area).map(f => f.year);
+  for (const year of yearsOf("health.staff.doctors", "georgia")) {
     const parts = SPECIALITIES.reduce((sum, id) => sum.plus(value(id, "georgia", year)!), new D(0));
     if (!parts.eq(value("health.staff.doctors", "georgia", year)!)) throw new Error(`Health doctor specialities do not add up to doctors: ${year}`);
   }
   for (const area of HEALTH_AREAS) {
-    for (const year of range(2014, 2025)) {
+    for (const year of yearsOf("health.deaths.total", area)) {
       // Covid-19 has no value before 2020: it counts as 0 inside this check only.
       const causes = CAUSES.reduce((sum, id) => sum.plus(value(id, area, year) ?? 0), new D(0));
       if (!causes.eq(value("health.deaths.total", area, year)!)) throw new Error(`Health causes do not add up to all deaths: ${area} ${year}`);
     }
   }
   for (const indicator of ["health.deaths.total", ...CAUSES]) {
-    for (const year of range(2014, 2025)) {
+    for (const year of yearsOf(indicator, "georgia")) {
       const georgia = value(indicator, "georgia", year);
       if (georgia === undefined) continue;
       if (!REGIONS.reduce((sum, area) => sum.plus(value(indicator, area, year)!), new D(0)).eq(georgia)) throw new Error(`Health regions do not add up to Georgia: ${indicator} ${year}`);

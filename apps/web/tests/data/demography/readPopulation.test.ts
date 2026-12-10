@@ -6,6 +6,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell, unitCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 let sources: DemographySources;
 let geography: DemographyGeography;
@@ -43,7 +44,7 @@ describe("population on 1 January", () => {
       status: "published",
       sourceId: POPULATION,
       sourceLocator: "1!L5 [2004-01-01]",
-      lastReviewedAt: "2026-10-01",
+      lastReviewedAt: reviewDateToday(),
     });
     expect(at(population, GEORGIA, 2014)).toMatchObject({ value: "3716911", estimateBasis: "retro_projection" });
     expect(at(population, GEORGIA, 2015)).toMatchObject({ value: "3721916", estimateBasis: "pre_census" });

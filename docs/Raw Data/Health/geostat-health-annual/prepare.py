@@ -20,14 +20,15 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-RETRIEVED_AT = '2026-10-15'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'health.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 HTML = 'text/html; charset=UTF-8'
@@ -38,29 +39,29 @@ PLACEHOLDERS = ('…', '...', '-')  # Geostat's marks for "not published" and "n
 NUMBER = re.compile(r'-?\d+(\.\d+)?')
 MARKED = re.compile(r'(\d+)(\*+)')  # a number with footnote asterisks, such as "34***"
 
-# (Geostat media id, file name) in the order of the two source-url lists.
+# File names in the order of the two source-url lists. Their addresses and retrieval dates are in ARCHIVE.
 HEALTH_FILES = [
-    (81716, 'Main-characteristics-of-public-health.xlsx'), (81717, 'Number-of-physicians-by-occupations.xlsx'),
-    (81718, 'Number-of-paramedical-personnel-by-basic-specialities.xlsx'), (81719, 'Abortions.xlsx'),
-    (81720, 'Morbidity-with-acute-and-chronic-diseases-by-main-disease-groups.xlsx'),
-    (81721, 'Morbidity-of-children-(0-14-years-old)-with-acute-and-chronic-diseases.xlsx'),
-    (81722, 'Morbidity-caused-by-some-infectious-disease.xlsx'), (81723, 'Morbidity-of-patients-with-syphilis-and-gonorrheae.xlsx'),
-    (81724, 'Morbidity-of-patients-with-tuberculosis.xlsx'), (81725, 'Morbidity-of-patients-with-HIV-AIDS.xlsx'),
-    (81726, 'Emergent-Medical-Care.xlsx'), (81727, 'New-Cases-of-Anemia.xlsx'), (81728, 'New-Cases-of-Diabetes-Mellitus.xlsx'),
-    (81729, 'circulatory-system.xlsx'), (81730, 'respiratory-system.xlsx'), (81733, '16_Number-of-persons_medicines.xlsx'),
-    (81734, '17_The-cost-of-medicines.xlsx'), (81735, '18_The-number-of-beneficiaries-with-disabilities.xlsx'),
-    (81736, '19_Number-of-cases-services-of-persons-with-disabilities.xlsx'),
-    (81737, '20_Number-of-cases_services-of-persons-with-disabilities-by-Regions.xlsx'),
-    (81747, 'Number-of-Beneficiaries-Screened-for-Malignant-Neoplasms.xlsx'),
+    'Main-characteristics-of-public-health.xlsx', 'Number-of-physicians-by-occupations.xlsx',
+    'Number-of-paramedical-personnel-by-basic-specialities.xlsx', 'Abortions.xlsx',
+    'Morbidity-with-acute-and-chronic-diseases-by-main-disease-groups.xlsx',
+    'Morbidity-of-children-(0-14-years-old)-with-acute-and-chronic-diseases.xlsx',
+    'Morbidity-caused-by-some-infectious-disease.xlsx', 'Morbidity-of-patients-with-syphilis-and-gonorrheae.xlsx',
+    'Morbidity-of-patients-with-tuberculosis.xlsx', 'Morbidity-of-patients-with-HIV-AIDS.xlsx',
+    'Emergent-Medical-Care.xlsx', 'New-Cases-of-Anemia.xlsx', 'New-Cases-of-Diabetes-Mellitus.xlsx',
+    'circulatory-system.xlsx', 'respiratory-system.xlsx', '16_Number-of-persons_medicines.xlsx',
+    '17_The-cost-of-medicines.xlsx', '18_The-number-of-beneficiaries-with-disabilities.xlsx',
+    '19_Number-of-cases-services-of-persons-with-disabilities.xlsx',
+    '20_Number-of-cases_services-of-persons-with-disabilities-by-Regions.xlsx',
+    'Number-of-Beneficiaries-Screened-for-Malignant-Neoplasms.xlsx',
 ]
 DEATHS_FILES = [
-    (77871, '25-1-Infant-mortality-rate-by-regions-and-sex.xlsx'), (77874, '26-1-Under-5-mortality-rate-by-regions-andsex.xlsx'),
-    (78382, '24-1-Crude-death-rate-by-regions.xlsx'), (80758, '23-1-deaths-by-chapters-sex.xlsx'),
-    (80759, '23-2-deaths-by-chapters-regions.xlsx'), (80760, '23-3-deaths-by-chapters-urban-rural.xlsx'),
-    (80761, '23-4-deaths-by-chapters-age-sex.xlsx'), (80763, '23-6-Number-of-maternal-deaths-by-regions.xlsx'),
-    (80764, '23-7-Number-of-maternal-deaths-by-age-groups.xlsx'), (80765, '23-10-Deaths-from-suicide-by-regions-and-sex.xlsx'),
-    (80767, '23-11-Suicide-rate-by-sex.xlsx'), (81048, '23-5-deaths-by-causes-age-sex.xlsx'),
-    (83203, '23-8-Maternal--mortality-rate-by-regions.xlsx'),
+    '25-1-Infant-mortality-rate-by-regions-and-sex.xlsx', '26-1-Under-5-mortality-rate-by-regions-andsex.xlsx',
+    '24-1-Crude-death-rate-by-regions.xlsx', '23-1-deaths-by-chapters-sex.xlsx',
+    '23-2-deaths-by-chapters-regions.xlsx', '23-3-deaths-by-chapters-urban-rural.xlsx',
+    '23-4-deaths-by-chapters-age-sex.xlsx', '23-6-Number-of-maternal-deaths-by-regions.xlsx',
+    '23-7-Number-of-maternal-deaths-by-age-groups.xlsx', '23-10-Deaths-from-suicide-by-regions-and-sex.xlsx',
+    '23-11-Suicide-rate-by-sex.xlsx', '23-5-deaths-by-causes-age-sex.xlsx',
+    '23-8-Maternal--mortality-rate-by-regions.xlsx',
 ]
 SERVED = {  # file name -> source ID of the eleven workbooks whose cells are served
     'Number-of-physicians-by-occupations.xlsx': 'geostat_health_physicians',
@@ -81,20 +82,31 @@ def _slug(stem):
     return re.sub(r'[^a-z0-9]+', '_', stem.lower()).strip('_')
 
 
+def _archive():
+    """{local file: (official URL, retrieval date)} of every archived file, from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+    return {row['repository_source_path'].removeprefix(prefix): (row['official_url_or_archive_url'], row['retrieved_at']) for row in rows
+            if row['repository_source_path'].startswith(prefix)}
+
+
 def _sources():
-    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type)"""
+    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type, retrieved at). A workbook's resolved
+    URL is its archived address; the retrieved URL is the same link without "www.", the form Geostat's pages print."""
+    archive = _archive()
     out = []
     for files, folder, prefix, page in ((HEALTH_FILES, '', 'geostat_health_', HEALTH_PAGE), (DEATHS_FILES, 'deaths/', 'geostat_deaths_', DEATHS_PAGE)):
-        for media, name in files:
+        for name in files:
             stem = name.rsplit('.', 1)[0]
-            path = f'/media/{media}/{quote(name, safe="")}'
+            url, retrieved_at = archive[f'official/{folder}{name}']
             title = ' '.join(re.sub(r'(?<!\d)-|-(?!\d)|_', ' ', stem).split())  # "23-2 deaths by chapters regions", "(0-14 years old)"
             out.append((SERVED.get(name, prefix + _slug(stem)), title, page,
-                        f'https://geostat.ge{path}', f'{SITE}{path}', f'official/{folder}{name}', XLSX))
+                        url.replace('://www.', '://', 1), url, f'official/{folder}{name}', XLSX, retrieved_at))
     out += [('geostat_health_page', 'Healthcare (source page capture)', HEALTH_PAGE, HEALTH_PAGE, f'{HEALTH_PAGE}/healthcare',
-             'official/health-page.html', HTML),
+             'official/health-page.html', HTML, archive['official/health-page.html'][1]),
             ('geostat_deaths_page', 'Deaths (source page capture)', DEATHS_PAGE, DEATHS_PAGE, f'{DEATHS_PAGE}/deaths',
-             'official/deaths-page.html', HTML)]
+             'official/deaths-page.html', HTML, archive['official/deaths-page.html'][1])]
     return out
 
 
@@ -125,28 +137,32 @@ SPECIALITIES = [('internal', 'Internal medicine doctors (therapeutists)'), ('sur
                 ('tuberculosis', 'phthisiologists'), ('dermatovenereology', 'dermatovenerologists'), ('radiology', 'radiologists'),
                 ('rehabilitation', 'medical rehabilitation and sports medicine physicians'), ('dentistry', 'stomatologists'),
                 ('other', 'others')]
-NURSE_GROUPS = [('midwives', 'obstetricians', 2025), ('medical', 'medical nurses', 2025), ('doctor_assistants', "doctor's assistants", 2011),
+# The last element is the end year of a closed series (Geostat prints "…" after it), or None for a series that runs on.
+NURSE_GROUPS = [('midwives', 'obstetricians', None), ('medical', 'medical nurses', None), ('doctor_assistants', "doctor's assistants", 2011),
                 ('lab_assistants', "doctor's assistants-laboratory assistants", 2011), ('xray_assistants', 'X-ray-laboratory assistants', 2011),
                 ('other', 'others', 2011)]
-ILLNESS_GROUPS = [('infectious', 'infectious and parasitic diseases', 2002, 2025), ('cancer', 'neoplasms2)', 2002, 2025),
-                  ('blood', 'diseases of blood and blood forming organs', 2002, 2025),
-                  ('endocrine', 'diseases of endocrin system, digestion disorders, disorders of metabolism and immunity', 2002, 2025),
-                  ('mental', 'psychic and behavioural disorders', 2002, 2025),
+ILLNESS_GROUPS = [('infectious', 'infectious and parasitic diseases', 2002, None), ('cancer', 'neoplasms2)', 2002, None),
+                  ('blood', 'diseases of blood and blood forming organs', 2002, None),
+                  ('endocrine', 'diseases of endocrin system, digestion disorders, disorders of metabolism and immunity', 2002, None),
+                  ('mental', 'psychic and behavioural disorders', 2002, None),
                   ('nervous_sense_organs', 'diseases of the nervous system and sense organs3)', 2002, 2005),
-                  ('nervous', 'diseases of the nervous system', 2006, 2025), ('eye', 'diseases of the eye and adnexa', 2006, 2025),
-                  ('ear', 'diseases of the ear and mastoid process', 2006, 2025),
-                  ('circulatory', 'diseases of the circulatory system', 2002, 2025),
-                  ('respiratory', 'diseases of the respiratory system', 2002, 2025), ('digestive', 'diseases of the digestive organs', 2002, 2025),
-                  ('skin', 'diseases of the skin and subcutaneous tissue', 2002, 2025),
-                  ('musculoskeletal', 'diseases of musculosceletal system and connective tissue', 2002, 2025),
-                  ('urogenital', 'diseases of urogenital system', 2002, 2025),
-                  ('pregnancy', 'complications of pregnancy, childbirth and postnatal period4)', 2002, 2025),
-                  ('perinatal', 'certain conditions originated in the perinatal period4)', 2002, 2025),
-                  ('congenital', 'congenital malformations', 2002, 2025), ('injuries', 'injuries and poisonings', 2002, 2025)]
+                  ('nervous', 'diseases of the nervous system', 2006, None), ('eye', 'diseases of the eye and adnexa', 2006, None),
+                  ('ear', 'diseases of the ear and mastoid process', 2006, None),
+                  ('circulatory', 'diseases of the circulatory system', 2002, None),
+                  ('respiratory', 'diseases of the respiratory system', 2002, None), ('digestive', 'diseases of the digestive organs', 2002, None),
+                  ('skin', 'diseases of the skin and subcutaneous tissue', 2002, None),
+                  ('musculoskeletal', 'diseases of musculosceletal system and connective tissue', 2002, None),
+                  ('urogenital', 'diseases of urogenital system', 2002, None),
+                  ('pregnancy', 'complications of pregnancy, childbirth and postnatal period4)', 2002, None),
+                  ('perinatal', 'certain conditions originated in the perinatal period4)', 2002, None),
+                  ('congenital', 'congenital malformations', 2002, None), ('injuries', 'injuries and poisonings', 2002, None)]
 
 
 class Spec:
-    """Where one indicator lives: workbook, unit, served years, and its row (labelled, or a causes-of-death block row)."""
+    """Where one indicator lives: workbook, unit, served years, and its row (labelled, or a causes-of-death block row).
+    `years` is (first year, end year): the first year is fixed; the end year is set only for a closed series. An open series
+    runs to the last year its row prints a value for, so a year Geostat adds is served without code edits. Every year in
+    between must carry a value. `window` is the first year column read at all (earlier columns are another series)."""
 
     def __init__(self, source_id, unit, years, label=None, after=None, first=False, areas=(GEORGIA,), window=None):
         self.source_id, self.unit, self.years, self.label, self.after, self.first = source_id, unit, years, label, after, first
@@ -156,34 +172,34 @@ class Spec:
 def _specs():
     out = {}
     physicians, nurses, main = 'geostat_health_physicians', 'geostat_health_nurses', 'geostat_health_main'
-    out['health.staff.doctors'] = Spec(physicians, 'persons', (2002, 2025), 'Physicians, total')
+    out['health.staff.doctors'] = Spec(physicians, 'persons', (2002, None), 'Physicians, total')
     for name, label in SPECIALITIES:
-        out[f'health.staff.doctors_{name}'] = Spec(physicians, 'persons', (2002, 2025), label, after='of which:')
-    out['health.staff.nurses'] = Spec(nurses, 'persons', (2002, 2025), 'Total')
+        out[f'health.staff.doctors_{name}'] = Spec(physicians, 'persons', (2002, None), label, after='of which:')
+    out['health.staff.nurses'] = Spec(nurses, 'persons', (2002, None), 'Total')
     for name, label, last in NURSE_GROUPS:
         out[f'health.staff.nurses_{name}'] = Spec(nurses, 'persons', (2002, last), label, after='of which:')
-    out['health.facilities.hospitals'] = Spec(main, 'units', (2002, 2025), 'Number of hospitals and medical centers, unit')
+    out['health.facilities.hospitals'] = Spec(main, 'units', (2002, None), 'Number of hospitals and medical centers, unit')
     out['health.facilities.outpatient_clinics'] = Spec(
-        main, 'units', (2002, 2025), 'Number of medical institutions rendering out-patient services to population, unit')
-    out['health.facilities.beds'] = Spec(main, 'units_thousand', (2002, 2025), 'Number of hospital beds, thsd.')
+        main, 'units', (2002, None), 'Number of medical institutions rendering out-patient services to population, unit')
+    out['health.facilities.beds'] = Spec(main, 'units_thousand', (2002, None), 'Number of hospital beds, thsd.')
     out['health.visits.outpatient'] = Spec(
-        main, 'visits_thousand', (2002, 2025),
+        main, 'visits_thousand', (2002, None),
         'Number of visits in medical institutions rendering out-patient services to population (including prophylactics), thsd.')
     for name, label, first, last in ILLNESS_GROUPS:
         out[f'health.illness.{name}'] = Spec('geostat_health_morbidity_groups', 'persons_thousand', (first, last), label)
-    out['health.illness.tuberculosis'] = Spec('geostat_health_tuberculosis', 'persons', (2002, 2025), 'of which new cases', first=True)
-    out['health.illness.hiv'] = Spec('geostat_health_hiv', 'persons', (2002, 2025), 'of which new cases from total number', first=True)
-    out['health.illness.diabetes'] = Spec('geostat_health_diabetes', 'persons', (2016, 2025), 'Total')
-    out['health.illness.anaemia'] = Spec('geostat_health_anaemia', 'persons', (2016, 2025), 'Total')
-    out['health.illness.syphilis'] = Spec('geostat_health_sti', 'persons', (2002, 2025), 'syphilis', first=True)
-    out['health.illness.gonorrhoea'] = Spec('geostat_health_sti', 'persons', (2002, 2025), 'gonorrheae', first=True)
+    out['health.illness.tuberculosis'] = Spec('geostat_health_tuberculosis', 'persons', (2002, None), 'of which new cases', first=True)
+    out['health.illness.hiv'] = Spec('geostat_health_hiv', 'persons', (2002, None), 'of which new cases from total number', first=True)
+    out['health.illness.diabetes'] = Spec('geostat_health_diabetes', 'persons', (2016, None), 'Total')
+    out['health.illness.anaemia'] = Spec('geostat_health_anaemia', 'persons', (2016, None), 'Total')
+    out['health.illness.syphilis'] = Spec('geostat_health_sti', 'persons', (2002, None), 'syphilis', first=True)
+    out['health.illness.gonorrhoea'] = Spec('geostat_health_sti', 'persons', (2002, None), 'gonorrheae', first=True)
     areas = [area for _, area in AREAS_23_2]
-    out['health.deaths.total'] = Spec('geostat_deaths_by_cause_region', 'persons', (2014, 2025), areas=areas)
+    out['health.deaths.total'] = Spec('geostat_deaths_by_cause_region', 'persons', (2014, None), areas=areas)
     for numeral, cause in CHAPTERS:
-        out[f'health.deaths.{cause}'] = Spec('geostat_deaths_by_cause_region', 'persons', (2020 if cause == 'covid19' else 2014, 2025),
+        out[f'health.deaths.{cause}'] = Spec('geostat_deaths_by_cause_region', 'persons', (2020 if cause == 'covid19' else 2014, None),
                                              label=numeral, areas=areas)
-    out['health.death_rate.total'] = Spec('geostat_death_rate_region', 'per_1000_population', (2014, 2025), areas=areas,
-                                          window=(2014, 2025))  # 1994-2013 are retro-projections and are not served
+    out['health.death_rate.total'] = Spec('geostat_death_rate_region', 'per_1000_population', (2014, None), areas=areas,
+                                          window=(2014, None))  # 1994-2013 are retro-projections and are not served
     return out
 
 
@@ -430,16 +446,18 @@ def locate(indicator_id, area_id):
 @functools.lru_cache(maxsize=None)
 def _window_columns(source_id, window):
     columns = year_columns(sheet(source_id))
-    return {column: year for column, year in columns.items() if window is None or window[0] <= year <= window[1]}
+    return {column: year for column, year in columns.items() if window is None or year >= window[0]}
 
 
 def _window(spec):
     return _window_columns(spec.source_id, spec.window)
 
 
+@functools.lru_cache(maxsize=None)
 def cells_of(indicator_id, area_id):
-    """{year: cell} of the numeric cells inside the table's window, which must be exactly the served years.
-    Anything else in a year column must be empty or a Geostat placeholder."""
+    """{year: cell} of the numeric cells inside the table's window: every year from the spec's first year to its end year (a
+    closed series) or to the last year the row prints a value for. A missing year in between, or a value before the first or
+    after the end year, is an error. Anything else in a year column must be empty or a Geostat placeholder."""
     spec = SPECS[indicator_id]
     row = sheet(spec.source_id)[locate(indicator_id, area_id)]
     found = {}
@@ -452,14 +470,20 @@ def cells_of(indicator_id, area_id):
         elif cell['kind'] != 'n':
             raise ValueError(f'Unexpected cell content for {indicator_id} {area_id} {year}: {cell}')
         found[year] = cell
-    if set(found) != set(range(spec.years[0], spec.years[1] + 1)):
+    first, end = spec.years
+    if not found or sorted(found) != list(range(first, (end or max(found)) + 1)):
         raise ValueError(f'Coverage mismatch for {indicator_id} {area_id}: found {sorted(found)}')
     return found
 
 
+def served_years(indicator_id, area_id=GEORGIA):
+    """The years an indicator is served for in an area, as read from its workbook."""
+    return sorted(cells_of(indicator_id, area_id))
+
+
 def unavailable_years(indicator_id, area_id):
     spec = SPECS[indicator_id]
-    return sorted(set(_window(spec).values()) - set(range(spec.years[0], spec.years[1] + 1)))
+    return sorted(set(_window(spec).values()) - set(served_years(indicator_id, area_id)))
 
 
 def extract():
@@ -479,13 +503,15 @@ def extract():
 
 @functools.lru_cache(maxsize=None)
 def main_staff_thousands():
-    """{'doctors'|'nurses': {year: Decimal}} thousands from the main characteristics table, used only to check the staff totals."""
+    """{'doctors'|'nurses': {year: Decimal}} thousands from the main characteristics table, used only to check the staff totals.
+    A year column with no value in the row (empty or a placeholder) is left out."""
     source_id = 'geostat_health_main'
     rows = sheet(source_id)
     out = {}
     for key, label in (('doctors', 'Number of physicians of all specialties total, thsd.*'), ('nurses', 'Number of nurses total, thsd.*')):
         row = rows[find_row(rows, label)]
-        out[key] = {year: Decimal(cell_token(row.get(column))) for column, year in year_columns(rows).items()}
+        out[key] = {year: Decimal(cell_token(row[column])) for column, year in year_columns(rows).items()
+                    if column in row and clean(row[column]['value']) not in PLACEHOLDERS}
     return out
 
 
@@ -509,29 +535,32 @@ def validate(rows):
         if display(row['unit'], row['value'], row['source_number_format']) != row['published_value']:
             raise ValueError(f'Stored and published value disagree: {key}')
         by_key[key] = value
-    expected = {(indicator, area, year) for indicator, spec in SPECS.items() for area in spec.areas for year in range(spec.years[0], spec.years[1] + 1)}
+    expected = {(indicator, area, year) for indicator, spec in SPECS.items() for area in spec.areas for year in served_years(indicator, area)}
     if keys != expected:
         raise ValueError(f'Coverage mismatch: {len(expected - keys)} missing, {len(keys - expected)} extra')
 
     def v(indicator, area, year):
+        if (indicator, area, year) not in by_key:
+            raise ValueError(f'A breakdown cannot add up: {indicator} {area} has no {year} value')
         return by_key[(indicator, area, year)]
 
     thousands = main_staff_thousands()
-    for year in range(2002, 2026):
-        for key, label, indicator in (('doctors', 'Doctors', 'health.staff.doctors'), ('nurses', 'Nurses', 'health.staff.nurses')):
+    for key, label, indicator in (('doctors', 'Doctors', 'health.staff.doctors'), ('nurses', 'Nurses', 'health.staff.nurses')):
+        # Two workbooks: the check runs on every year both print (Geostat may update one table before the other)
+        for year in sorted(set(served_years(indicator)) & set(thousands[key])):
             if (thousands[key][year] * 1000).quantize(Decimal(1), rounding=ROUND_HALF_UP) != v(indicator, GEORGIA, year):
                 raise ValueError(f'{label} differ from the main characteristics table (thousands x 1,000): {year}')
+    for year in served_years('health.staff.doctors'):
         if sum(v(f'health.staff.doctors_{name}', GEORGIA, year) for name, _ in SPECIALITIES) != v('health.staff.doctors', GEORGIA, year):
             raise ValueError(f'Doctor specialities do not add up to doctors: {year}')
     areas = [area for _, area in AREAS_23_2]
     for area in areas:
-        for year in range(2014, 2026):
+        for year in served_years('health.deaths.total', area):
             # Covid-19 has no value before 2020: it counts as 0 inside this check only
             if sum(by_key.get((f'health.deaths.{cause}', area, year), Decimal(0)) for cause in CAUSES) != v('health.deaths.total', area, year):
                 raise ValueError(f'Causes do not add up to all deaths: {area} {year}')
     for indicator in ['total'] + CAUSES:
-        spec = SPECS[f'health.deaths.{indicator}']
-        for year in range(spec.years[0], spec.years[1] + 1):
+        for year in served_years(f'health.deaths.{indicator}'):
             if sum(v(f'health.deaths.{indicator}', area, year) for area in REGIONS) != v(f'health.deaths.{indicator}', GEORGIA, year):
                 raise ValueError(f'The 11 regions do not add up to Georgia: {indicator} {year}')
 
@@ -548,10 +577,10 @@ def validate(rows):
 
 def manifest():
     records = []
-    for source_id, title, page, url, resolved, local_file, content_type in SOURCES:
+    for source_id, title, page, url, resolved, local_file, content_type, retrieved_at in SOURCES:
         data = (ROOT / local_file).read_bytes()
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': RETRIEVED_AT,
+                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': retrieved_at,
                         'local_file': local_file, 'sha256': hashlib.sha256(data).hexdigest().upper(), 'bytes': len(data),
                         'content_type': content_type})
     return records
@@ -612,9 +641,35 @@ FAMILIES = {'staff': 'staff', 'facilities': 'facilities and visits', 'visits': '
             'deaths': 'deaths by cause', 'death_rate': 'death rate'}
 
 
+def _span(indicator_ids):
+    """'2002-2025': the first and last served year of a set of indicators, as the report states them."""
+    found = [year for indicator in indicator_ids for area in SPECS[indicator].areas for year in served_years(indicator, area)]
+    return f'{min(found)}-{max(found)}'
+
+
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year never
+    disappears without someone looking at why."""
+    previous = ROOT / 'health-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], line['area_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['area_id'], row['year']) for row in rows})
+    if not removed:
+        return
+    indicator, area, _ = removed[-1]
+    last = max((row['year'] for row in rows if (row['indicator_id'], row['area_id']) == (indicator, area)), default=None)
+    committed = max(year for i, a, year in before if (i, a) == (indicator, area))
+    if last is None or last < committed:
+        raise ValueError(f'Official rows removed: {len(removed)}; {indicator} {area} now ends in {last}, earlier than the committed {committed}')
+    raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}')
+
+
 def build(check=False):
     rows = extract()
     validate(rows)
+    assert_no_row_removed(rows)
     sources = manifest()
     breaks = series_breaks()
     years = defaultdict(list)
@@ -628,10 +683,12 @@ def build(check=False):
               for row in rows if reread(row['source_id'], row['source_sheet'], row['source_cell'])['kind'] == 's']
     coverage_rows = [{'indicator_id': i, 'area_id': a, 'first_year': min(y), 'last_year': max(y), 'observations': len(y),
                       'unavailable_years': _ranges(unavailable_years(i, a))} for (i, a), y in sorted(years.items())]
+    healthcare = [indicator for indicator in SPECS if not indicator.startswith(('health.deaths.', 'health.death_rate.'))]
+    deaths, staff = _span(['health.deaths.total', 'health.death_rate.total']), _span(['health.staff.doctors', 'health.staff.nurses'])
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_AT,
-        'scope': 'Annual research only: Geostat healthcare tables 2002-2025 (staff, facilities, visits, illness) and causes of death and '
-                 'death rates by region 2014-2025; no derived values and no serving',
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'] for source in sources),
+        'scope': f'Annual research only: Geostat healthcare tables {_span(healthcare)} (staff, facilities, visits, illness) and causes of death and '
+                 f'death rates by region {deaths}; no derived values and no serving',
         'primary_observation_count': len(rows), 'observations_by_family': dict(sorted(families.items())),
         'observations_by_source': dict(sorted(counts.items())), 'indicators': len(SPECS), 'areas': 12,
         'footnote_marked_cells': marked, 'placeholder_cells_in_served_values': 0, 'imputed_values': 0, 'calculated_values': 0, 'reconciliation_failed_count': 0,
@@ -639,7 +696,7 @@ def build(check=False):
                    'a "…", "..." or "-" cell is never served as a value; anything but a number or one of these in a year column fails',
                    'published value equals the stored value at the precision Geostat prints (see README)',
                    'every row equals a fresh read of its source cell, number format, row label and year heading',
-                   'doctors and nurses equal the main characteristics thousands x 1,000, every year 2002-2025',
+                   f'doctors and nurses equal the main characteristics thousands x 1,000, every year {staff}',
                    'the 14 doctor specialities add up to doctors, every year',
                    'causes of death (chapters I-XIX and XXII) add up to all deaths for Georgia and each region, every year',
                    'the 11 regions add up to Georgia for all deaths and for each cause, every year',

@@ -3,7 +3,8 @@ import { ageBands } from "./calculations";
 import type { DemographyGeography } from "./geography";
 import { findYearColumns, readStoredSheet } from "./readStoredSheet";
 import { readUnitTable } from "./readUnitTable";
-import { AGE_BANDS, AGE_GROUPS, COVERAGE, populationEstimateBasis, REVIEWED_AT, SERIES, SOURCE_ID } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { AGE_BANDS, AGE_GROUPS, COVERAGE, populationEstimateBasis, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources, Sex } from "./types";
 
@@ -27,7 +28,7 @@ export function readPopulation(sources: DemographySources, geography: Demography
     status: "published",
     sourceId: row.sourceId,
     sourceLocator: `${sheet.name}!${cell.refs.join("+")} [${cell.year}-01-01]`,
-    lastReviewedAt: REVIEWED_AT,
+    lastReviewedAt: reviewDateToday(),
   }));
 }
 
@@ -93,7 +94,7 @@ export function readAgeStructure(sources: DemographySources): DemographyObservat
     status: "published",
     sourceId: row.sourceId,
     sourceLocator: `${sheet.name}!${locator} [${year}-01-01]`,
-    lastReviewedAt: REVIEWED_AT,
+    lastReviewedAt: reviewDateToday(),
     sex,
     ageGroup,
   });

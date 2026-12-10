@@ -3,7 +3,8 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import type { CitizenshipMap } from "./citizenship";
-import { EXTENSION_REVIEWED_AT, SERIES } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { SERIES } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, Sex } from "./types";
 
@@ -115,7 +116,7 @@ export function groupMigrationByCitizenship(published: readonly DemographyObserv
             status: "published",
             sourceId: parts[0]!.sourceId,
             sourceLocator: `${cells[0]!.sheet}!${cells.map((cell) => cell.ref).join("+")} [${year}]`,
-            lastReviewedAt: EXTENSION_REVIEWED_AT,
+            lastReviewedAt: reviewDateToday(),
             sex,
             citizenshipId: group,
           });
