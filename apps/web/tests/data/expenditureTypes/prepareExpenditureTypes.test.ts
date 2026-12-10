@@ -103,7 +103,7 @@ test("a changed share gets a new review date, unchanged rows keep theirs, and a 
   const committed = (await fs.readFile(path.join(dir, csvPath), "utf8")).trim().split("\n").slice(1).map(line => line.split(","));
   // Geostat revises 2024 GDP: the ten 2024 shares move, every amount and every other year stays.
   const gdpPath = path.join(dir, "data/imports/national-gdp-annual-1996-2025.csv");
-  await fs.writeFile(gdpPath, (await fs.readFile(gdpPath, "utf8")).replace(/^(2024,[^,]*,)(\d+)/m, (_, head: string, gel: string) => `${head}${BigInt(gel) + 1000000000n}`));
+  await fs.writeFile(gdpPath, (await fs.readFile(gdpPath, "utf8")).replace(/^(2024,[^,]*,)(\d+)/m, (_, head: string, gel: string) => `${head}${BigInt(gel) + BigInt(1000000000)}`));
   const previous = process.env.DATA_REVIEWED_AT;
   try {
     process.env.DATA_REVIEWED_AT = "2027-01-20";

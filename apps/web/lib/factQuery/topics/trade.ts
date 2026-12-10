@@ -7,7 +7,7 @@
 // years and values come from the pages' own data and models (toClientTrade*Data, the crawl states and
 // buildTrade{Overview,Partners,Products}Model): the whole US dollars the pages and their workbooks carry, unit `usd`,
 // where the workbooks print million or billion USD as a display scale. Products serves the HS4 block the page shows
-// (2020–2025). Total trade, balance and re-exports are Fiscal.ge's sums of the published flows: status "derived", citing
+// (its years, from 2020). Total trade, balance and re-exports are Fiscal.ge's sums of the published flows: status "derived", citing
 // both upstream workbooks. A product or partner with no value in a flow is not a series of that flow. Build-time only:
 // runtime code never imports it (tests/factQuery/purity.test.ts).
 import { loadServedTradeCompositionData, toClientTradeCompositionData } from "../../data/tradeComposition/importTradeComposition";
@@ -19,10 +19,10 @@ import { loadServedTradeProductsData, toClientTradeProductsData, type ClientTrad
 import { PRODUCT_SOURCE_BLOCK } from "../../data/tradeProducts/types";
 import { loadServedTradeServicesData, toClientTradeServicesData } from "../../data/tradeServices/importTradeServices";
 import { GEORGIA_PLACE_ID } from "../../explorer/demographyAreas";
-import { buildTradeOverviewModel } from "../../explorer/tradeOverview";
+import { buildTradeOverviewModel, tradePreliminary } from "../../explorer/tradeOverview";
 import { tradeOverviewCrawlStates } from "../../explorer/tradeOverviewState";
 import { buildTradePartnersModel } from "../../explorer/tradePartners";
-import { tradePartnersCrawlStates } from "../../explorer/tradePartnersState";
+import { tradePartnersCrawlStates, tradePartnersTotalId } from "../../explorer/tradePartnersState";
 import { buildTradeProductsModel, tradeProductLabel } from "../../explorer/tradeProducts";
 import { TRADE_PRODUCT_TOTAL_ID, tradeProductsCrawlStates } from "../../explorer/tradeProductsState";
 import { publicLabel } from "../../i18n/labels";
@@ -64,12 +64,15 @@ function sourcesByCell(rows: readonly { entityId: string; indicatorId: string; y
   return sources;
 }
 
-/** A value the page's model carries, in whole or exact US dollars as the page receives it; a missing one is no cell. */
-function cellOf(context: Context, entityId: string, measure: TradeChartIndicator, year: number, value: number | null | undefined): Cell | undefined {
+/**
+ * A value the page's model carries, in whole or exact US dollars as the page receives it; a missing one is no cell. A
+ * figure the page marks preliminary (Geostat's starred year, `tradePreliminary`) keeps that basis.
+ */
+function cellOf(context: Context, entityId: string, measure: TradeChartIndicator, year: number, value: number | null | undefined, preliminary: boolean): Cell | undefined {
   if (value === null || value === undefined) return undefined;
   const sourceIds = context.sources.get(`${entityId}:${measure}:${year}`);
   if (!sourceIds) throw new Error(`Trade: no reviewed row for ${entityId} ${measure} ${year}`);
-  return { value, unit: "usd", sourceIds, status: DERIVED.has(measure) ? "derived" : "official" };
+  return { value, unit: "usd", sourceIds, status: DERIVED.has(measure) ? "derived" : "official", ...(preliminary ? { basis: "preliminary" as const } : {}) };
 }
 
 /** Adds a series once: the national figure a page's overview and its breakdowns share is the overview's. One with no value in any year is not served. */
@@ -84,11 +87,12 @@ function addSeries(dataset: Dataset, added: Set<string>, entity: TopicEntity, se
  * of its measure's breakdowns, where the page has them.
  */
 function addOverview(context: Context, dataset: Dataset, added: Set<string>, facts: readonly ClientTradeOverviewFact[], nationalId: string, label: (id: TradeChartIndicator) => (presentation: Presentation) => string) {
+  const preliminary = tradePreliminary({ nationalFacts: facts });
   for (const state of tradeOverviewCrawlStates(facts)) {
     const model = buildTradeOverviewModel(facts, state, context.ka);
     for (const id of model.selectedIds) {
       addSeries(dataset, added, georgia(context), id, { label: both(context, label(id)), heading: null, parentSeriesId: null, isTotal: true }, model.years,
-        (year) => cellOf(context, nationalId, id, year, model.valuesByIndicator[id][year]));
+        (year) => cellOf(context, nationalId, id, year, model.valuesByIndicator[id][year], preliminary(id, year)));
     }
   }
 }
@@ -103,20 +107,21 @@ function addPartners(context: Context, presentations: Presentations, dataset: Da
   const entities = new Map(data.entities.map((entity) => [entity.id, entity]));
   for (const state of tradePartnersCrawlStates(data)) {
     const model = buildTradePartnersModel(data, state, context.ka);
+    const preliminary = tradePreliminary({ nationalFacts: data.nationalFacts, preliminaryYears: data.preliminaryYears, totalId: tradePartnersTotalId(data), measure: state.measure });
     const measure = both(presentations, names.measure(state.measure));
     for (const id of model.selectedIds) {
       const entity = entities.get(id);
       const values = model.valuesByEntity[id]!;
       if (!entity) {
         addSeries(dataset, added, georgia(context), state.measure, { label: both(presentations, names.total), heading: measure, parentSeriesId: null, isTotal: true }, model.years,
-          (year) => cellOf(context, nationalId, state.measure, year, values[year]));
+          (year) => cellOf(context, nationalId, state.measure, year, values[year], preliminary(id, year)));
         continue;
       }
       const kind = both(presentations, names.kind(entity));
       addSeries(dataset, added, georgia(context), `${state.measure}.${id}`, {
         label: both(presentations, (presentation) => publicLabel(presentation.locale, id, entity.labelKa, presentation.englishLabels)),
         heading: { ka: `${measure.ka} · ${kind.ka}`, en: `${measure.en} · ${kind.en}` }, parentSeriesId: state.measure, isTotal: false,
-      }, model.years, (year) => cellOf(context, id, state.measure, year, values[year]));
+      }, model.years, (year) => cellOf(context, id, state.measure, year, values[year], preliminary(id, year)));
     }
   }
 }
@@ -126,17 +131,18 @@ function addProducts(context: Context, presentations: Presentations, dataset: Da
   const entities = new Map(data.entities.map((entity) => [entity.id, entity]));
   for (const state of tradeProductsCrawlStates(data)) {
     const model = buildTradeProductsModel(data, state, context.ka);
+    const preliminary = tradePreliminary({ nationalFacts: data.nationalFacts, preliminaryYears: data.preliminaryYears, totalId: TRADE_PRODUCT_TOTAL_ID, measure: state.measure });
     const head = both(presentations, heading(state.measure));
     for (const id of model.selectedIds) {
       const entity = entities.get(id);
       const values = model.valuesByEntity[id]!;
       if (id === TRADE_PRODUCT_TOTAL_ID) {
         addSeries(dataset, added, georgia(context), state.measure, { label: both(presentations, trade("partners.total")), heading: head, parentSeriesId: null, isTotal: true }, model.years,
-          (year) => cellOf(context, GOODS, state.measure, year, values[year]));
+          (year) => cellOf(context, GOODS, state.measure, year, values[year], preliminary(id, year)));
         continue;
       }
       addSeries(dataset, added, georgia(context), `${state.measure}.${id}`, { label: both(presentations, (presentation) => tradeProductLabel(entity!, presentation, data)), heading: head, parentSeriesId: state.measure, isTotal: false },
-        model.years, (year) => cellOf(context, id, state.measure, year, values[year]));
+        model.years, (year) => cellOf(context, id, state.measure, year, values[year], preliminary(id, year)));
     }
   }
 }
