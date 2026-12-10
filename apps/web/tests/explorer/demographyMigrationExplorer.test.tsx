@@ -53,7 +53,7 @@ describe("MigrationExplorer", () => {
     expect(html).toContain("Net migration · 2025");
     expect(html).toContain("+17,127");
     expect(html).toContain("More people arrived than left.");
-    expect(html).toContain("2012–2025 in total: −26,795");
+    expect(html).toContain("2012–2025 in total: +199,127");
     expect(html).toContain("131,501");
     expect(html).toContain("114,374");
     expect(html).toContain("52.8%");
@@ -81,7 +81,7 @@ describe("MigrationExplorer", () => {
     expect(highlights).toContain("lucide-arrow-up");
     expect(highlights).toContain("lucide-arrow-down");
     // The neutral sentence and the cumulative figure share one paragraph.
-    expect(highlights).toMatch(/More people arrived than left\.\s*2012–2025 in total: −26,795/);
+    expect(highlights).toMatch(/More people arrived than left\.\s*2012–2025 in total: \+199,127/);
     expect(highlights).toContain("2012: 69,063");
     expect(highlights).toContain("2012: 90,584");
     expect(highlights).not.toContain(">2025</p>");

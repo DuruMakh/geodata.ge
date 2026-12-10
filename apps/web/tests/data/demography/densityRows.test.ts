@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { loadDensityRows, type DensityRows } from "../../../lib/data/demography/densityRows";
 import { loadDemographyGeography, type DemographyGeography } from "../../../lib/data/demography/geography";
 import { readPopulation } from "../../../lib/data/demography/readPopulation";
-import { readStoredSheet } from "../../../lib/data/demography/readStoredSheet";
+import { findYearColumns, readStoredSheet } from "../../../lib/data/demography/readStoredSheet";
 import { loadDemographySources } from "../../../lib/data/demography/sourceFiles";
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import { cleanUpTempRoots, copyPreparationInputs, repositoryRoot } from "./helpers";
@@ -76,20 +76,22 @@ describe("density table row mapping", () => {
     await expect(loadEdited((lines) => lines.map((line) => (line.startsWith("Kakheti,") ? line.replace(",11375,", ",-5,") : line)))).rejects.toThrow(/invalid/);
   });
 
-  test("reproduces Geostat's own unrounded 2022 densities from the 1 January 2022 population", async () => {
-    // 2022 is the one column Geostat stores unrounded, so it proves the areas were derived, not guessed.
+  test("reproduces every density Geostat publishes from the 1 January population, within the one decimal it prints", async () => {
+    // Geostat now stores every density rounded, so each area must fit every year's printed value at once.
     const sources = await loadDemographySources(repositoryRoot);
     const population = readPopulation(sources, geography);
     const sheet = readStoredSheet(sources.get("source.geostat_demography_density").bytes, "1");
-    const column = "AD"; // 2022 under the reviewed header: B is 1994
-
-    expect(sheet.yearAt(`${column}4`)).toBe(2022);
+    const columns = findYearColumns(sheet, 4);
+    let checked = 0;
     for (const label of rows.labels) {
       const { geographyId, areaKm2 } = rows.resolve(label);
       if (geographyId === null) continue;
-      const stored = sheet.number(`${column}${sheet.findRow(label)}`)!;
-      const people = Number(population.find((row) => row.geographyId === geographyId && row.year === 2022)!.value);
-      expect(Math.abs(people / areaKm2! - stored) / stored, label).toBeLessThan(1e-7);
+      for (const row of population.filter((entry) => entry.geographyId === geographyId && entry.year >= 2015)) {
+        const stored = sheet.number(sheet.ref(columns.get(row.year)![0]!, sheet.findRow(label)))!;
+        expect(Math.abs(Number(row.value) / areaKm2! - stored), `${label} ${row.year}`).toBeLessThanOrEqual(0.05);
+        checked += 1;
+      }
     }
+    expect(checked).toBe(12 * 12);
   });
 });

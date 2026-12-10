@@ -11,8 +11,6 @@ import {
   bandShares,
   censusAgeFactsForPlace,
   censusPyramid,
-  crossesBreak,
-  effectiveMeasure,
   heatmapRows,
   parseAgeSexHash,
   serializeAgeSexHash,
@@ -70,7 +68,7 @@ describe("the annual pyramid", () => {
 
   it("reads the three bands and the sex ratio", () => {
     const old = (year: number) => bandShares(annualPyramid(annual, year)).old.toFixed(1);
-    expect([2004, 2024, 2025, 2026].map(old)).toEqual(["14.1", "16.2", "17.6", "18.1"]);
+    expect([2004, 2024, 2025, 2026].map(old)).toEqual(["14.1", "17.0", "17.6", "18.1"]);
     const latest = bandShares(annualPyramid(annual, 2026));
     expect(latest.young.toFixed(1)).toBe("19.0");
     expect(latest.working.toFixed(1)).toBe("62.9");
@@ -137,16 +135,8 @@ describe("the hash", () => {
     expect(parseAgeSexHash("#measure=bogus&pyramid=x&bands=y", years)).toEqual(parseAgeSexHash("", years));
   });
 
-  it("forces shares across the census break", () => {
-    const within = parseAgeSexHash("#year=2010&cmp=2004&measure=persons", years);
-    expect(within).toMatchObject({ year: 2010, compare: 2004, measure: "persons" });
-    expect(effectiveMeasure(within)).toBe("persons");
-    const across = parseAgeSexHash("#year=2026&cmp=2004&measure=persons", years);
-    expect(across.measure).toBe("persons");
-    expect(effectiveMeasure(across)).toBe("share");
-    expect(crossesBreak(2024, 2025)).toBe(true);
-    expect(crossesBreak(2025, 2026)).toBe(false);
-    expect(crossesBreak(2004, 2024)).toBe(false);
+  it("keeps persons for any two years", () => {
+    expect(parseAgeSexHash("#year=2026&cmp=2004&measure=persons", years)).toMatchObject({ year: 2026, compare: 2004, measure: "persons" });
   });
 
   it("round-trips and serializes the default state to nothing", () => {

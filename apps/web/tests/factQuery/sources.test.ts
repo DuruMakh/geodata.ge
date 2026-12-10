@@ -218,10 +218,10 @@ describe("public source resolution", () => {
       const source = snapshot.sources.find((s) => s.sourceId === "source.geostat_municipal_population");
 
       expect(source?.documents[0]?.officialUrl).toBe(
-        "https://www.geostat.ge/media/78356/01-population-by-self-governed-unit.xlsx",
+        "https://www.geostat.ge/media/83943/01-population-by-self-governed-unit.xlsx",
       );
       expect(source?.documents[0]?.sha256).toBe(
-        "8bd7a1b56e756e8d6bc92192095795b204b23fd18274aaff39b78c0b0a487a57",
+        "6987eede051a0a3b28ec7dc69890c2b1eb0a6759018c8152262c335b38947e26",
       );
     });
 
@@ -241,9 +241,9 @@ describe("public source resolution", () => {
       const density = demography.find((source) => source.sourceId === "source.geostat_demography_density");
       expect(density?.documents).toHaveLength(1);
       expect(density?.documents[0]).toMatchObject({
-        officialUrl: "https://geostat.ge/media/78361/03-density-by-regions.xlsx",
-        sha256: "77d29d84cb7530f4fb6294f17a768e220f02636d77debfc438509b5c17ac28b8",
-        byteSize: 13917,
+        officialUrl: "https://www.geostat.ge/media/83948/03-density-by-regions.xlsx",
+        sha256: "ed7bcff7d849f9ca4db7817f1307759c1b3dbdc70665de2262a95db65482ffed",
+        byteSize: 13600,
         years: Array.from({ length: 13 }, (_, index) => 2014 + index),
       });
       const censusAge = snapshot.sources.find((source) => source.sourceId === "source.geostat_census2024_population_by_age_settlement");

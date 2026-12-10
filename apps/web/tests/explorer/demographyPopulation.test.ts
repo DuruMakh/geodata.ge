@@ -21,7 +21,6 @@ import {
   placeYears,
   populationBasisKey,
   rankPlaces,
-  sparkValues,
   type PopulationQuery,
 } from "../../lib/explorer/demographyPopulation";
 import { getPresentation } from "../../lib/i18n/presentation.server";
@@ -201,7 +200,7 @@ describe("population model", () => {
     expect(result.series.map((line) => line.id)).toEqual([GEORGIA_PLACE_ID]);
     expect(result.series[0]!.vals.at(-1)).toBe(3_941_103);
     expect(result.rows[0]).toMatchObject({ itemId: GEORGIA_PLACE_ID, kaLabel: "Georgia" });
-    expect(result.rows[0]!.valuesByYear[2024]).toBe(3_694_608);
+    expect(result.rows[0]!.valuesByYear[2024]).toBe(3_894_916);
     expect(result.hasData).toBe(true);
   });
 
@@ -244,8 +243,8 @@ describe("population model", () => {
     expect([2004, 2014, 2015, 2024, 2025, 2026].map(populationBasisKey)).toEqual([
       "demography.basisRetro",
       "demography.basisRetro",
-      "demography.basisPre",
-      "demography.basisPre",
+      "demography.basisCensus",
+      "demography.basisCensus",
       "demography.basisCensus",
       "demography.basisCensus",
     ]);
@@ -337,7 +336,7 @@ describe("highlights", () => {
     expect(result.municipalityCount).toBe(places.filter((p) => p.regionId === "region.imereti").length);
   });
 
-  test("Batumi in 2026 is second of 64 and Khulo at the end of 2024 is before the re-base", () => {
+  test("Batumi in 2026 is second of 64 and Khulo at the end of 2024 is Geostat's revised figure", () => {
     const batumi = highlights("06");
     if (batumi?.kind !== "municipality") throw new Error("expected the municipality highlights");
     expect(batumi.persons).toBe(246_267);
@@ -346,10 +345,10 @@ describe("highlights", () => {
 
     const result = highlights("11", { range: { kind: "manual", start: 2015, end: 2024 } });
     if (result?.kind !== "municipality") throw new Error("expected the municipality highlights");
-    expect(result.persons).toBe(28_250);
-    expect(result.shareOfRegion).toBeCloseTo(28_250 / population("region.adjara", 2024)!, 10);
+    expect(result.persons).toBe(16_988);
+    expect(result.shareOfRegion).toBeCloseTo(16_988 / population("region.adjara", 2024)!, 10);
     expect(result.regionPersons).toBe(population("region.adjara", 2024));
-    expect(result.shareOfGeorgia).toBeCloseTo(28_250 / 3_694_608, 10);
+    expect(result.shareOfGeorgia).toBeCloseTo(16_988 / 3_894_916, 10);
     expect(result.region?.id).toBe("region.adjara");
   });
 
@@ -373,15 +372,10 @@ describe("highlights", () => {
     expect(buildPopulationHighlights(wide, facts, places, "11")?.place.id).toBe("11");
   });
 
-  test("a trend is two segments across the re-base and one without it", () => {
-    const across = highlights(GEORGIA_PLACE_ID, { range: { kind: "manual", start: 2015, end: 2026 } })!;
-    expect(across.trend).toHaveLength(13);
-    expect(across.trend[9]).toBe(3_694_608);
-    expect(across.trend[10]).toBeNull();
-    expect(across.trend[11]).toBe(3_930_428);
-    const after = highlights(GEORGIA_PLACE_ID, { range: { kind: "manual", start: 2025, end: 2026 } })!;
-    expect(after.trend).toEqual([3_930_428, 3_941_103]);
-    expect(sparkValues([2023, 2024], (year) => year)).toEqual([2023, 2024]);
+  test("a trend is one line through 2024 and 2025", () => {
+    const trend = highlights(GEORGIA_PLACE_ID, { range: { kind: "manual", start: 2015, end: 2026 } })!.trend;
+    expect(trend).toHaveLength(12);
+    expect(trend.slice(9)).toEqual([3_894_916, 3_930_428, 3_941_103]);
   });
 });
 
