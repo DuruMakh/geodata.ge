@@ -168,9 +168,10 @@ assign the named maintainer. Proposed targets, **not yet adopted guarantees**, a
 review within two business days of official publication and a clean review/release
 within five business days after all twelve required originals are available.
 Product inflation is a separately reviewed package; record its actual lag rather
-than treating the headline release as proof every original is ready. This adds no
-automated fetch, schedule or notification. Operations ownership and evidence gaps
-are recorded in `docs/deployment.md`.
+than treating the headline release as proof every original is ready. Since
+December 2026 the daily run in `source-updates.md` finds each release and prepares
+it; the owner approves every release. Operations ownership and evidence gaps are
+recorded in `docs/deployment.md`.
 
 Geostat publishes on the 2nd–5th. 1) Download the twelve files into a new vintage folder and write its `source-manifest.csv` and `README.md`. 2) Delete the previous vintage folder (retention below). 3) Update the six Geostat paths in `source-documents.csv` and, in the methodology archive CSV (`data/methodology/source-archives/inflation.csv`), each row's `repository_source_path`, `byte_size`, `sha256`, `retrieved_at` and note; `public_download_path` stays the same. 4) `npm run data:prepare-inflation`. 5) Review the diff: exactly one new month per series. 6) Commit; the standard pipeline imports and deploys. No automated fetching. Categories need no extra step: the same `yoy` and `mom` files carry them, so `prepare-inflation` rewrites `cpi-categories-monthly.csv` in the same run. The weights file is not part of the monthly refresh (see the annual refresh above).
 
