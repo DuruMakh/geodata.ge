@@ -13,10 +13,10 @@ const gdp = gdpRows.filter(row => row.series_id === "nominal_usd").map(row => ({
 const initial: CurrentAccountState = { tab: "balance", unit: "usd", mode: "line", range: { kind: "all" }, selectedIds: ["ca.balance"] };
 const modules = async () => ({ ...await import("../../lib/explorer/currentAccount"), facts: toClientCurrentAccountFacts(await loadCurrentAccountFacts()) });
 
-test("the Balance tab reads net values for 2000–2025 and its parts add up to the balance", async () => {
+test("the Balance tab reads net values from 2000 to the last year and its parts add up to the balance", async () => {
   const { buildCurrentAccountModel: build, facts } = await modules();
   const model = build(facts, gdp, initial, presentation);
-  expect(model.years[0]).toBe(2000); expect(model.years.at(-1)).toBe(2025);
+  expect(model.years[0]).toBe(2000); expect(model.years.at(-1)).toBe(Math.max(...facts.map(f => f.year)));
   expect(model.series.map(s => s.label)).toEqual(Object.values(series));
   expect(model.unit.label).toBe("billion USD");
   expect(model.valuesById["ca.balance"][2025]).toBeCloseTo(-1123241112.31, 1);

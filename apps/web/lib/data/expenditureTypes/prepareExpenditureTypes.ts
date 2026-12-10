@@ -84,7 +84,7 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
   const tolerance = new D(manifest.identityToleranceMillionGel);
   const today = reviewDateToday();
   const facts: SectorObservation[] = [];
-  // A new Ministry year waits for Geostat's GDP of that year (shares of GDP); see docs/data-methodology/expenditure-types.md.
+  // A new Ministry year waits for Geostat's GDP of that year (shares of GDP): the recipe stops on a year without it; see docs/data-methodology/expenditure-types.md.
   const identities = years.map(year => {
     const amount = (id: string) => cell(source.rows[id], year).value;
     const fixedCapital = cell(source.controlRows.consumptionOfFixedCapital, year).value;

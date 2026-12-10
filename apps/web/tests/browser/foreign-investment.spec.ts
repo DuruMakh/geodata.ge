@@ -94,5 +94,6 @@ test("Excel follows the tab and selection and links the untouched Geostat origin
     expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(source.sha256);
   }
   const dataset = JSON.parse(await page.getByTestId("explorer-dataset-json-ld").textContent() ?? "{}");
-  expect(dataset.temporalCoverage).toBe("1996/2025");
+  const served = parse(await readFile("../../data/imports/foreign-investment-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
+  expect(dataset.temporalCoverage).toBe(`1996/${Math.max(...served.map(row => Number(row.year)))}`);
 });
