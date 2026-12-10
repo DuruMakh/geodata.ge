@@ -79,9 +79,9 @@ describe("the indexes", () => {
   });
 
   it("Kindergartens: children in public kindergartens, in both languages", async () => {
-    expect(latest(await index("kindergartens"))).toBe("2025/26: 130,337 children, 1,717 public kindergartens");
+    expect(latest(await index("kindergartens"))).toBe("2026/27: 120,422 children, 1,731 public kindergartens");
     const ka = await index("kindergartens", "ka");
-    expect(latest(ka)).toBe("2025/26: 130,337 ბავშვი 1,717 საჯარო ბაღში");
+    expect(latest(ka)).toBe("2026/27: 120,422 ბავშვი 1,731 საჯარო ბაღში");
     expect(ka).toContain('href="/explorer/education/kindergartens/region/tbilisi"');
   });
 
@@ -145,12 +145,12 @@ describe("place pages", () => {
   it("Kindergartens: Tbilisi's page starts in 2017/18, with children, staff and kindergartens", async () => {
     const html = await place({ kind: "region", id: "tbilisi" }, "kindergartens");
     expect(html).toContain('data-testid="education-place-kindergartens"');
-    expect(latest(html)).toBe("2025/26: 48,912 children · Tbilisi");
+    expect(latest(html)).toBe("2026/27: 46,239 children · Tbilisi");
     expect(count(html, /data-testid="series-row"/g)).toBe(3);
     expect(html).toContain("2017/18");
     expect(html).not.toContain("2016/17");
     const ka = await place({ kind: "region", id: "tbilisi" }, "kindergartens", "ka");
-    expect(latest(ka)).toBe("2025/26: 48,912 ბავშვი · თბილისი");
+    expect(latest(ka)).toBe("2026/27: 46,239 ბავშვი · თბილისი");
   });
 
   it("has the section and place as its title", async () => {

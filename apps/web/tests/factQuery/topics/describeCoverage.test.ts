@@ -53,7 +53,7 @@ describe("describe_coverage lists the topic datasets", () => {
     expect(found.datasets.map((entry) => entry.datasetId)).toEqual(["education-kindergartens"]);
     const staff = found.series?.find((entry) => entry.seriesId === "education.kg_staff.total");
     expect(staff).toEqual(expect.objectContaining({ headingKa: "პერსონალი", headingEn: "Staff", unit: "persons", level: "total" }));
-    expect(staff?.years).toEqual([2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]);
+    expect(staff?.years).toEqual([2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
     expect(found.entities?.map((entity) => entity.entityId)).toEqual(expect.arrayContaining(["country.georgia", "region.tbilisi"]));
     expect(found.breaks).toEqual([expect.objectContaining({ breakId: "kindergarten_staff_2020", seriesIds: ["education.kg_staff.total"], referenceDate: "2020-09-01", reasonEn: expect.stringContaining("2020/21") })]);
     expect(found.bulkUrl).toBe("https://fiscal.ge/downloads/data/topics/education-kindergartens.csv");

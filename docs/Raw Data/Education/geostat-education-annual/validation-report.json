@@ -2,14 +2,14 @@
   "status": "passed",
   "retrieved_at": "2026-12-10",
   "scope": "Annual research only: schools, pupils and teachers for Georgia (national tables 01 and 06) and by region, municipality and kept unit (table 11); public kindergartens, children and staff by place; university students, admissions and graduates by level, ownership, sex and field; vocational admissions and graduates by sex and field. No grades, ages, dropouts, enrolment rates, exam results, doctoral students, professors or institutions by region.",
-  "primary_observation_count": 9201,
+  "primary_observation_count": 9429,
   "observations_by_measure": {
     "he_admitted": 240,
     "he_graduates": 240,
     "he_students": 240,
-    "kg_children": 684,
-    "kg_staff": 684,
-    "kindergartens": 684,
+    "kg_children": 760,
+    "kg_staff": 760,
+    "kindergartens": 760,
     "pupils": 1665,
     "pupils_national": 81,
     "schools": 1746,
@@ -19,7 +19,7 @@
   },
   "observations_by_source": {
     "geostat_education_higher": 720,
-    "geostat_education_kindergartens": 2052,
+    "geostat_education_kindergartens": 2280,
     "geostat_education_municipal": 5827,
     "geostat_education_schools_national": 162,
     "geostat_education_teachers_national": 62,
@@ -27,7 +27,7 @@
   },
   "indicator_count": 105,
   "series_count": 712,
-  "unavailable_cells": 207,
+  "unavailable_cells": 210,
   "imputed_values": 0,
   "calculated_values": 0,
   "reconciliation_failed_count": 0,
@@ -69,18 +69,7 @@
         "schools, pupils, teachers (total, women, men), kindergartens, kg_children, kg_staff: municipalities and kept units = region row; regions + Abkhazia AR = Georgia row"
       ]
     },
-    "recorded_mismatches_parts_minus_total": [
-      {
-        "check": "education.kg_children.total region.samegrelo_zemo_svaneti",
-        "year": 2024,
-        "difference": "-400"
-      },
-      {
-        "check": "education.kg_children.total georgia",
-        "year": 2024,
-        "difference": "400"
-      }
-    ],
+    "recorded_mismatches_parts_minus_total": [],
     "vocational_current_fields_shortfall_total_minus_current": {
       "vet_admitted": {
         "2019": "5696",
@@ -135,8 +124,8 @@
     },
     {
       "source_id": "geostat_education_kindergartens",
-      "sha256": "123A2537C542D712A9FACBEB19C4FDF91DEF81378F0E55EB301EE43D6B3FA789",
-      "bytes": 25135,
+      "sha256": "5571D84D03041D127A2D50B547686EDB191E12B457C8EA16B77FECD4B6316482",
+      "bytes": 26786,
       "passed": true
     },
     {

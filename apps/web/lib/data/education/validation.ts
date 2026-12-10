@@ -32,10 +32,7 @@ const UNITS: Record<EducationMeasure, EducationFact["unit"]> = {
   kg_children: "persons", kg_staff: "persons", he_students: "persons", he_admitted: "persons", he_graduates: "persons", vet_admitted: "persons", vet_graduates: "persons",
 };
 /** Geostat's own printed sums that differ from their parts, as reviewed in data/mappings/education/known-differences.csv (prepare checks the two agree). */
-export const EDUCATION_KNOWN_DIFFERENCES: readonly { check: string; year: number; difference: string }[] = [
-  { check: "education.kg_children.total region.samegrelo_zemo_svaneti", year: 2024, difference: "-400" },
-  { check: "education.kg_children.total georgia", year: 2024, difference: "400" },
-];
+export const EDUCATION_KNOWN_DIFFERENCES: readonly { check: string; year: number; difference: string }[] = [];
 /** What Geostat prints, as published. */
 const ANCHORS: readonly (readonly [string, string, number, string])[] = [
   ["education.schools.total", EDUCATION_GEORGIA, 2025, "2292"], ["education.schools.private", EDUCATION_GEORGIA, 2025, "206"],

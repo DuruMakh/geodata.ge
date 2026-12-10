@@ -65,7 +65,7 @@ test("each page starts on its default selection, with coverage from the facts", 
   expect(educationPlaceDefaultSelection("schools", "region.guria")).toEqual(["education.pupils.total"]);
   expect(span(educationPlaceCoverage("schools", "region.guria", facts, ["education.pupils.total"]))).toEqual([2005, 2026]);
   expect(educationPlaceDefaultSelection("kindergartens", "region.tbilisi")).toEqual(["education.kg_children.total"]);
-  expect(span(educationPlaceCoverage("kindergartens", "region.tbilisi", facts, ["education.kg_children.total"]))).toEqual([2017, 2025]);
+  expect(span(educationPlaceCoverage("kindergartens", "region.tbilisi", facts, ["education.kg_children.total"]))).toEqual([2017, 2026]);
 });
 
 test("Universities lists 16 rows under each of three headings, Vocational 12 under each of two, and only the first total is the reference", () => {
@@ -183,8 +183,8 @@ test("the Schools and Kindergartens indexes rank the latest year's places, Georg
   // Every registry code is on the map, Tbilisi (04) as a city marker with the region's value.
   expect([schools.map.shapes.length, schools.map.markers.length]).toEqual([60, 5]);
   const kindergartens = buildEducationIndexModel("kindergartens", facts, regions, municipalities);
-  expect(kindergartens.year).toBe(2025);
-  expect(kindergartens.country).toMatchObject({ id: "country.georgia", valueGel: 130337 });
+  expect(kindergartens.year).toBe(2026);
+  expect(kindergartens.country).toMatchObject({ id: "country.georgia", valueGel: 120422 });
   expect(kindergartens.municipalities).toHaveLength(64);
 });
 
@@ -392,9 +392,9 @@ test("the hub has four cards: Georgia's headline series with their latest school
   expect(cards.map(card => card.href)).toEqual(EDUCATION_SECTIONS.map(section => section.href));
   expect(cards.map(card => card.title)).toEqual(["Schools", "Kindergartens", "Universities", "Vocational colleges"]);
   expect(cards.map(card => card.footer)).toEqual([
-    "2026/27 · 640.3 thousand · 2000/01–2026/27", "2025/26 · 130,337 · 2017/18–2025/26", "2025/26 · 195,426 · 2010/11–2025/26", "2025 · 19,690 · 2013–2025",
+    "2026/27 · 640.3 thousand · 2000/01–2026/27", "2026/27 · 120,422 · 2017/18–2026/27", "2025/26 · 195,426 · 2010/11–2025/26", "2025 · 19,690 · 2013–2025",
   ]);
-  expect(cards.map(card => card.series?.length)).toEqual([27, 9, 16, 13]);
+  expect(cards.map(card => card.series?.length)).toEqual([27, 10, 16, 13]);
   expect(cards[0].series!.at(-1)).toBe(640300);
   expect(cards.map(card => card.index)).toEqual(["01", "02", "03", "04"]);
   expect(cards.every(card => card.seriesColor === INK && !card.comingSoon)).toBe(true);
