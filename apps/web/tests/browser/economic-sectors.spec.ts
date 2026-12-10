@@ -36,7 +36,8 @@ test("four national highlights ignore chart selection and measure and explain mi
   await expect(highlights).toBeVisible();
   await expect(highlights.locator('[data-testid^="sector-highlight-"]')).toHaveCount(4);
   await expect(highlights).toContainText("2025");
-  await expect(highlights).toContainText("Preliminary");
+  // Geostat's November 2026 revision made 2025 final: no year is marked preliminary.
+  await expect(highlights).not.toContainText("Preliminary");
   await expect(page.getByTestId("sector-highlight-largest")).toContainText("Wholesale and retail trade");
   const before = await highlights.innerText();
   await page.getByTestId("series-toggle-all").click();
@@ -205,7 +206,7 @@ test("sector source notes and metadata name the correct dataset",async({page})=>
   await expect(page.getByTestId("source-label")).not.toContainText("World Bank");
   await page.getByTestId("chart-mode-table").click();
   await expect(page.getByTestId("explorer-table").locator("caption")).toContainText("bn GEL");
-  await expect(page.getByTestId("explorer-table")).toContainText("Preliminary");
+  await expect(page.getByTestId("explorer-table")).not.toContainText("Preliminary");
 });
 
 test("range drags and arrow keys replace history; only measure and view add entries", async ({ page }) => {

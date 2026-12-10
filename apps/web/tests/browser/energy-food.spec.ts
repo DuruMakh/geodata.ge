@@ -21,7 +21,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 1440]) {
       await expect(page.locator('[data-testid="series-row-toggle"][aria-pressed="true"]')).toHaveCount(1);
       // Energy use states the latest final use.
       if (prefix && section === "energy-use") {
-        await expect(page.getByTestId("energy-food-latest")).toHaveText("Final energy use · 2024: 5,456.7");
+        await expect(page.getByTestId("energy-food-latest")).toHaveText("Final energy use · 2025: 5,617.5");
         await expect(page.getByTestId("series-status")).toContainText("1 / 7");
       }
     }
@@ -32,7 +32,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 1440]) {
 test("energy supply defaults to domestic supply and states the latest supply and imports", async ({ page }) => {
   await page.goto("/en/explorer/energy-food/energy-supply");
   await ready(page);
-  await expect(page.getByTestId("energy-food-latest")).toHaveText("Energy supply · 2024: 5,914.5 · imports 5,099.0");
+  await expect(page.getByTestId("energy-food-latest")).toHaveText("Energy supply · 2025: 6,103.1 · imports 5,610.4");
   await expect(page.locator(toggle("energy.supply.total"))).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(toggle("energy.production.total"))).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByTestId("series-status")).toContainText("1 / 4");
@@ -65,7 +65,7 @@ test("electricity supply 2023 is negative in the table (Review Focus 3)", async 
 test("electricity keeps the wind gap before 2016 as a chart, not the empty callout (Review Focus 4)", async ({ page }) => {
   await page.goto("/en/explorer/energy-food/electricity#start=2013&end=2015&sel=electricity.production.total,electricity.production.wind");
   await ready(page);
-  await expect(page.getByTestId("energy-food-latest")).toHaveText("Electricity production · 2024: 14,234.1 GWh · imports 2,301.8 · exports 2,121.7");
+  await expect(page.getByTestId("energy-food-latest")).toHaveText("Electricity production · 2025: 13,837.6 GWh · imports 2,427.7 · exports 1,381.3");
   await expect(page.locator(toggle("electricity.production.wind"))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("no-selection-callout")).toHaveCount(0);
   await expect(page.getByTestId("chart-panel").locator("svg").first()).toBeVisible();

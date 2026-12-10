@@ -63,12 +63,11 @@ test("jobs reads in thousand people", async ({ page }) => {
   await expect(page.getByTestId("series-heading")).toHaveText(["Firm size", "Industry"]);
 });
 
-test("a section death rate Geostat did not publish is a dash in the table, never zero", async ({ page }) => {
+test("the section death rates of 2016 and 2019, gaps until Geostat's December 2026 edition, are in the table", async ({ page }) => {
   await page.goto("/explorer/business/firms#view=table&sel=business.death_rate.sector_c");
   await ready(page);
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "percent");
-  for (const year of [2016, 2019]) await expect(await cell(page, "დამამუშავებელი მრეწველობა", year)).toHaveText("—");
-  await expect(await cell(page, "დამამუშავებელი მრეწველობა", 2017)).toHaveText(/^\d+\.\d%$/);
+  for (const year of [2016, 2017, 2019]) await expect(await cell(page, "დამამუშავებელი მრეწველობა", year)).toHaveText(/^\d+\.\d%$/);
 });
 
 test("investment and profit has no measure switch and its search opens the nested rows", async ({ page }) => {
@@ -193,10 +192,10 @@ test("the Guria page: picker, neighbours, the one list, the language switch and 
   await expect(page.getByTestId("business-latest")).toHaveText(/^ბრუნვა · 2025: 1\.\d მლრდ ₾ · გურია$/);
   await expect(page.getByTestId("business-unit-label")).toHaveText("მლნ ₾");
   await expect(page.locator('[data-series-id="business.turnover.region_guria"]')).toContainText("1,078.7");
-  // No measure switch: money, jobs and firms are one list under three headings, each naming its unit; the firm counts,
-  // which end a year earlier, name their year and show it unticked.
+  // No measure switch: money, jobs and firms are one list under three headings, each naming its unit; the firm counts
+  // end in the same year as the survey (2025), so their heading names no year of its own, and show it unticked.
   await expect(page.locator('[data-testid^="business-area-measure-"]')).toHaveCount(0);
-  await expect(page.getByTestId("series-heading")).toHaveText(["ბრუნვა, ინვესტიციები, მოგება და ზარალი · მლნ ₾", "დასაქმებულები · ათასი ადამიანი", "საწარმოების რაოდენობა · 2024"]);
+  await expect(page.getByTestId("series-heading")).toHaveText(["ბრუნვა, ინვესტიციები, მოგება და ზარალი · მლნ ₾", "დასაქმებულები · ათასი ადამიანი", "საწარმოების რაოდენობა"]);
   await expect(page.locator('[data-series-id="business.births.region_guria"]').first()).not.toContainText("—");
   await expect(page.locator('[data-testid="series-row-toggle"][aria-pressed="true"]')).toHaveCount(1);
   await expect(page.locator(pressed("business.turnover.region_guria"))).toHaveAttribute("aria-pressed", "true");
