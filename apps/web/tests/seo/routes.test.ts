@@ -629,8 +629,9 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
     const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
     expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
-    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
-    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
+    // All data is dated by its newest page, whichever group it is in.
+    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers, gdp, sectors, expenditure, regional, business, housing,
+      trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position, inflation, inflationProducts, money));
   });
 
   it("includes both Products routes with their own review date", async () => {
