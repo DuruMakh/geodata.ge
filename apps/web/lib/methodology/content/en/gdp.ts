@@ -43,7 +43,7 @@ export const GDP_METHODOLOGY_CONTENT: MethodologyContent = {
       title: "Methodology and sources",
       paragraphs: [
         "World Bank published annual series. Early historical reconstruction details are not specified in the source metadata.",
-        "Geostat. SNA 1993 through 2009; SNA 2008 from 2010. 2025 is preliminary.",
+        "Geostat. SNA 1993 through 2009; SNA 2008 from 2010. Geostat finalised 2025 in its revision of 13 November 2026.",
         "Original observations are preserved; there is no source splicing or custom rebasing of real GDP. Nominal values use the currencies published by Geostat.",
       ],
     },
@@ -52,7 +52,7 @@ export const GDP_METHODOLOGY_CONTENT: MethodologyContent = {
       kind: "limitations",
       title: "Limitations",
       paragraphs: [
-        "2025 Geostat data are preliminary, with revision scheduled for 16 November 2026. USD values at current prices also reflect exchange-rate movements.",
+        "Geostat revised and finalised 2025 on 13 November 2026; the next revision is announced for 15 November 2027. USD values at current prices also reflect exchange-rate movements.",
       ],
     },
     {
