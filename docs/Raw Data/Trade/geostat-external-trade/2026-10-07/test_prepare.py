@@ -633,9 +633,10 @@ class NewEditionTests(PackageTests):
 
 class StarredYearTests(PackageTests):
     """How a starred year column is read, on copies of the overview workbook alone."""
-    def overview(self,directory: Path,data: bytes):
+    def overview(self,directory: Path,data: bytes,tables: list | None=None):
+        """The overview's layouts refreshed on `data` from `tables` (the reviewed ones by default), and its rows."""
         layouts=self.module('layouts'); model=self.module('model')
-        tables=[t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national']
+        tables=tables or [t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national']
         (directory/'official').mkdir(exist_ok=True); (directory/'official/FTrade_1995-2026.xlsx').write_bytes(data)
         sources={tables[0]['source_id']:{'local_file':'official/FTrade_1995-2026.xlsx'}}
         refreshed=layouts.refresh_layouts(sources,tables,directory)
@@ -649,7 +650,8 @@ class StarredYearTests(PackageTests):
             year=max(tables[0]['year_columns'],key=int)
             self.assertEqual(tables[0]['preliminary_years'],[year])
             self.assertEqual({r['publication_status'] for r in rows if r['year']==year},{'preliminary'})
-            tables,rows=self.overview(Path(directory),one_more_year.complete_starred_year(original,final=True))
+            # A later edition prints the year without its star; the layouts the January run wrote are the reviewed ones now.
+            tables,rows=self.overview(Path(directory),one_more_year.complete_starred_year(original,final=True),tables)
             self.assertEqual(max(tables[0]['year_columns'],key=int),year)
             self.assertNotIn('preliminary_years',tables[0])
             self.assertEqual({r['publication_status'] for r in rows},{'unspecified'})

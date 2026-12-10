@@ -154,6 +154,10 @@ def refresh_table(table: dict,cells: dict[str,Cell],path: Path,sheet: str,sheet_
         cell = cells.get(expected['cell'],EMPTY)
         if row<header_row and isinstance(cell.value,str) and title_matches(expected['value'],cell.value) and expected['format']==cell.number_format:
             header_cells.append(dict(expected,value=cell.value)); continue
+        heading = YEAR.match(str(expected['value'])) if row==header_row else None
+        if heading and heading.group(2) and found.get(int(heading.group(1)))==(column,False):
+            # Geostat dropped the star of a preliminary year: the same year in the same column, now unstarred.
+            header_cells.append(snapshot(expected['cell'],cell)); continue
         if not same_cell(expected,cell):
             raise ValueError(f'source_layout: {where} header {expected["cell"]} reads {text(cell)!r}, reviewed {expected["value"]!r}; review the new layout')
         header_cells.append(expected)
