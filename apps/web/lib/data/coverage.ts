@@ -2,6 +2,22 @@ export function inclusiveYears(startYear: number, endYear: number): number[] {
   return Array.from({ length: endYear - startYear + 1 }, (_, index) => startYear + index);
 }
 
+/**
+ * The years a check compares two tables in (two workbooks, or a workbook and another topic's served file): every year either
+ * carries from the later of their first years to the earlier of their last years. One table may start later or run ahead at
+ * the end (Geostat updates one before the other), but no shared year, or a year inside that span that only one carries, stops.
+ */
+export function sharedYears(label: string, first: Iterable<number>, second: Iterable<number>): number[] {
+  const [a, b] = [[...new Set(first)], [...new Set(second)]];
+  const [start, end] = [Math.max(Math.min(...a), Math.min(...b)), Math.min(Math.max(...a), Math.max(...b))];
+  const years = [...new Set([...a, ...b])].filter(year => year >= start && year <= end).sort((x, y) => x - y);
+  const missing = years.filter(year => !a.includes(year) || !b.includes(year));
+  if (years.length === 0 || missing.length > 0) {
+    throw new Error(`${label}: the two tables ${years.length === 0 ? "share no year" : `differ in years they carry: ${missing.join(", ")}`}`);
+  }
+  return years;
+}
+
 export const APP_START_YEAR = 2004;
 export const APP_END_YEAR = 2025;
 export const REVENUE_START_YEAR = 2005;

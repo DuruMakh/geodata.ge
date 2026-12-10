@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
@@ -159,6 +160,19 @@ class HealthPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Nurses'):
             prepare.validate(altered(self.rows, 'health.staff.nurses', 2025, str(nurses[2025] + 1)))
 
+    def test_staff_table_gaps_stop(self):
+        # The main characteristics table may be a year behind the staff table, but not miss a middle year or every year.
+        thousands = prepare.main_staff_thousands()
+        last = max(thousands['doctors'])
+        for printed, stops in ((set(thousands['doctors']) - {last}, False), (set(thousands['doctors']) - {2010}, True), (set(), True)):
+            edited = {'doctors': {year: thousands['doctors'][year] for year in printed}, 'nurses': thousands['nurses']}
+            with mock.patch.object(prepare, 'main_staff_thousands', lambda: edited):
+                if stops:
+                    with self.assertRaisesRegex(ValueError, 'Doctors: the staff table and the main characteristics table'):
+                        prepare.validate(self.rows)
+                else:
+                    prepare.validate(self.rows)
+
     def test_causes_add_up(self):
         for area in [GEORGIA] + REGIONS:
             total = self.values('health.deaths.total', area)
@@ -184,18 +198,19 @@ class HealthPackageTests(unittest.TestCase):
         with (REPOSITORY / 'data/imports/demography-vital-annual.csv').open(encoding='utf-8-sig', newline='') as handle:
             population = {(line['geography_id'], int(line['year'])): Decimal(line['value'])
                           for line in csv.DictReader(handle) if line['series_id'] == 'demography.deaths'}
-        # Population serves Georgia for 2014-2025 but the regions only for 2015-2025: compare every pair that exists
-        checked, missing = 0, []
-        for row in self.rows:
-            if row['indicator_id'] == 'health.deaths.total':
-                geography = 'country.georgia' if row['area_id'] == GEORGIA else row['area_id']
-                if (geography, row['year']) not in population:
-                    missing.append((row['area_id'], row['year']))
-                    continue
-                self.assertEqual(population[(geography, row['year'])], Decimal(row['value']), f"{row['area_id']} {row['year']}")
+        # Compared in the years both carry: Population may start later (the regions only from 2015) or be a year behind (its
+        # updates may be held), but a year inside that span that only one carries, or no shared year, fails
+        checked = 0
+        for area in [GEORGIA, *REGIONS]:
+            served = self.values('health.deaths.total', area)
+            other = {year: value for (geography, year), value in population.items() if geography == ('country.georgia' if area == GEORGIA else area)}
+            first, last = max(min(served), min(other, default=0)), min(max(served), max(other, default=0))
+            years = sorted(year for year in {*served, *other} if first <= year <= last)
+            self.assertTrue(years and all(year in served and year in other for year in years), f'{area}: {sorted(served)} / {sorted(other)}')
+            for year in years:
+                self.assertEqual(other[year], served[year], f'{area} {year}')
                 checked += 1
-        self.assertEqual(checked, 12 * len(self.years('health.deaths.total')) - 11)
-        self.assertEqual(missing, [(area, 2014) for area in sorted(REGIONS)])
+        self.assertGreaterEqual(checked, 12 * 11)
 
     def test_icd10_split(self):
         years = lambda indicator: sorted(row['year'] for row in self.rows if row['indicator_id'] == indicator)  # noqa: E731

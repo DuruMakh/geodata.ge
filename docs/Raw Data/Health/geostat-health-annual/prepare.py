@@ -546,8 +546,14 @@ def validate(rows):
 
     thousands = main_staff_thousands()
     for key, label, indicator in (('doctors', 'Doctors', 'health.staff.doctors'), ('nurses', 'Nurses', 'health.staff.nurses')):
-        # Two workbooks: the check runs on every year both print (Geostat may update one table before the other)
-        for year in sorted(set(served_years(indicator)) & set(thousands[key])):
+        # Two workbooks: one may be a year ahead (Geostat may update one table before the other), but a year inside the shared
+        # span that only one prints, or no shared year, stops
+        served, printed = set(served_years(indicator)), set(thousands[key])
+        start, end = max(min(served, default=0), min(printed, default=0)), min(max(served, default=0), max(printed, default=0))
+        years = sorted(year for year in served | printed if start <= year <= end)
+        if not years or any(year not in served or year not in printed for year in years):
+            raise ValueError(f'{label}: the staff table and the main characteristics table do not print the same years')
+        for year in years:
             if (thousands[key][year] * 1000).quantize(Decimal(1), rounding=ROUND_HALF_UP) != v(indicator, GEORGIA, year):
                 raise ValueError(f'{label} differ from the main characteristics table (thousands x 1,000): {year}')
     for year in served_years('health.staff.doctors'):

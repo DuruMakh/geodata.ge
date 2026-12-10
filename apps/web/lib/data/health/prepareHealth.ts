@@ -7,6 +7,7 @@ import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { sharedYears } from "../coverage";
 import type { CsvRecord } from "../csv";
 import { readWorkbookCells, type WorkbookCell } from "../energyFood/prepareEnergyFood";
 import {
@@ -33,8 +34,9 @@ function cellToken(cell: WorkbookCell | undefined, sheetCells: Map<string, Workb
 
 /**
  * Doctors and nurses equal the main characteristics table's thousands x 1,000 in every year both tables print, once
- * that product is rounded to whole persons (the stored thousands carry double-precision noise). The table's two staff
- * rows are read only for this check; none of their cells is served.
+ * that product is rounded to whole persons (the stored thousands carry double-precision noise). Two workbooks: one may be a
+ * year ahead of the other (Geostat may update one table before the other), but a year inside the shared span that only one
+ * prints, or no shared year, stops. The table's two staff rows are read only for this check; none of their cells is served.
  */
 function assertStaffTotalsMatchMain(facts: readonly HealthFact[], cells: Map<string, WorkbookCell>) {
   const sheet = facts.find(f => f.sourceId === "geostat_health_main")!.sourceSheet;
@@ -53,12 +55,14 @@ function assertStaffTotalsMatchMain(facts: readonly HealthFact[], cells: Map<str
   for (const [label, indicatorId] of [["Number of physicians of all specialties total, thsd.*", "health.staff.doctors"], ["Number of nurses total, thsd.*", "health.staff.nurses"]] as const) {
     const rows = addresses.filter(a => /^A\d+$/.test(a) && collapse(at(a)?.text ?? "") === label);
     if (rows.length !== 1) throw new Error(`Health main characteristics row not found exactly once: ${label}`);
-    for (const [column, year] of yearColumns) {
+    const tokens = new Map([...yearColumns].flatMap(([column, year]) => {
       const token = at(`${column}${rowOf(rows[0])}`)?.token;
-      const fact = facts.find(f => f.indicatorId === indicatorId && f.areaId === "georgia" && f.year === year);
-      // Two workbooks: the check runs on every year both print (Geostat may update one table before the other).
-      if (token === undefined || !fact) continue;
-      if (!new Decimal(token).times(1000).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).eq(fact.value)) {
+      return token === undefined ? [] : [[year, token] as const];
+    }));
+    const served = facts.filter(f => f.indicatorId === indicatorId && f.areaId === "georgia");
+    for (const year of sharedYears(`Health ${indicatorId} and the main characteristics table`, tokens.keys(), served.map(f => f.year))) {
+      const fact = served.find(f => f.year === year)!;
+      if (!new Decimal(tokens.get(year)!).times(1000).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).eq(fact.value)) {
         throw new Error(`Health staff total differs from the main characteristics table (thousands x 1,000): ${indicatorId} ${year}`);
       }
     }

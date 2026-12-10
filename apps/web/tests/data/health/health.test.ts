@@ -9,6 +9,7 @@ import { assertHealthParity, loadHealthBreaks, loadHealthFacts, loadServedHealth
 import { healthMirrorCreateRows, loadHealthFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
 import { HEALTH_AREAS, HEALTH_INDICATORS, HEALTH_PUBLIC_SOURCES, HEALTH_RESEARCH_DIRECTORY, HEALTH_SOURCES, HEALTH_UNITS, type HealthFact, type HealthSeriesBreak } from "../../../lib/data/health/types";
+import { sharedYears } from "../../../lib/data/coverage";
 import { HEALTH_CSV_HEADERS, prepareHealthData } from "../../../lib/data/health/prepareHealth";
 import { expectedHealthKeys, healthDisplayDecimals, healthPublishedValue, validateHealthFacts } from "../../../lib/data/health/validation";
 
@@ -58,17 +59,33 @@ test("the series breaks are the package's four counting changes, copied as is", 
   expect(breaks.every(b => b.appliesTo.every(id => (HEALTH_INDICATORS as readonly string[]).includes(id)))).toBe(true);
 });
 
-test("all-deaths values equal the Population page's deaths where both exist", () => {
-  const population = new Map(records(path.join(root, "data/imports/demography-vital-annual.csv")).filter(row => row.series_id === "demography.deaths").map(row => [`${row.geography_id}:${row.year}`, row.value]));
+test("all-deaths values equal the Population page's deaths in the years both carry", () => {
+  const population = records(path.join(root, "data/imports/demography-vital-annual.csv")).filter(row => row.series_id === "demography.deaths");
+  const deaths = loadFacts().filter(f => f.indicatorId === "health.deaths.total");
   let checked = 0;
-  for (const fact of loadFacts().filter(f => f.indicatorId === "health.deaths.total")) {
-    const other = population.get(`${fact.areaId === "georgia" ? "country.georgia" : fact.areaId}:${fact.year}`);
-    if (other === undefined) continue; // the Population pages serve no regional 2014
-    expect(new Decimal(other).eq(fact.value), `${fact.areaId} ${fact.year}`).toBe(true);
-    checked += 1;
+  for (const areaId of new Set(deaths.map(f => f.areaId))) {
+    const other = new Map(population.filter(row => row.geography_id === (areaId === "georgia" ? "country.georgia" : areaId)).map(row => [Number(row.year), row.value]));
+    const served = new Map(deaths.filter(f => f.areaId === areaId).map(f => [f.year, f.value]));
+    // Population may start later (no regional 2014) or be a year behind (its updates may be held), but not skip a year in between.
+    for (const year of sharedYears(`${areaId} deaths`, served.keys(), other.keys())) {
+      expect(new Decimal(other.get(year)!).eq(served.get(year)!), `${areaId} ${year}`).toBe(true);
+      checked += 1;
+    }
   }
-  const years = new Set(loadFacts().filter(f => f.indicatorId === "health.deaths.total").map(f => f.year)).size;
-  expect(checked).toBe(12 * years - 11);
+  expect(checked).toBeGreaterThanOrEqual(12 * 11);
+});
+
+describe("two tables are compared in the years both carry", () => {
+  test("one table may start later or be a year ahead", () => {
+    expect(sharedYears("t", [2014, 2015, 2016, 2017], [2015, 2016])).toEqual([2015, 2016]);
+  });
+  test.each([
+    ["a middle year only one carries", [2015, 2016, 2017], [2015, 2017]],
+    ["no shared year", [2015, 2016], [2017, 2018]],
+    ["a table that lost every value", [2015, 2016], []],
+  ])("%s stops", (_, first, second) => {
+    expect(() => sharedYears("t", first, second)).toThrow(/^t: the two tables/);
+  });
 });
 
 describe("the published value rule", () => {
