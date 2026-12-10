@@ -1,11 +1,10 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import Decimal from "decimal.js";
 import * as XLSX from "xlsx";
 import { afterEach, describe, expect, test } from "vitest";
-import { cellText, editWorkbookBytes, appendYear, setCell, type SheetEdit } from "../../helpers/workbookXml";
+import { cellText, appendYear, setCell, type SheetEdit } from "../../helpers/workbookXml";
+import { copyRoot as copyRootOf, workbookEditor } from "../../helpers/recipeFixtures";
 import {
   buildRegionalEconomyArtifacts,
   prepareRegionalEconomies,
@@ -118,18 +117,12 @@ afterEach(async () => {
 });
 
 async function copyRoot() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "regional-economies-"));
-  temporary.push(dir);
   const manifest = JSON.parse(await fs.readFile(path.join(repositoryRoot, manifestPath), "utf8"));
-  for (const relative of [
+  return copyRootOf(temporary, repositoryRoot, "regional-economies-", [
     manifestPath, "data/taxonomy/municipal-regions.json", "data/taxonomy/economic-sectors.json",
     "data/methodology/source-archives/regional-economies.csv", ...OUTPUTS,
     ...manifest.sources.map((source: { file: string }) => source.file),
-  ]) {
-    await fs.mkdir(path.dirname(path.join(dir, relative)), { recursive: true });
-    await fs.copyFile(path.join(repositoryRoot, relative), path.join(dir, relative));
-  }
-  return dir;
+  ]);
 }
 
 const ROLE_SHEETS: Record<string, number[]> = {
@@ -137,17 +130,7 @@ const ROLE_SHEETS: Record<string, number[]> = {
   regional_activities: Array.from({ length: 11 }, (_, index) => index + 1),
   national_validation: [1],
 };
-
-/** Edits the worksheet XML of one archived workbook in the copy and records its new size and hash in the copy's manifest. */
-async function editWorkbook(dir: string, role: string, edit: SheetEdit) {
-  const manifestFile = path.join(dir, manifestPath);
-  const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
-  const entry = manifest.sources.find((source: { role: string }) => source.role === role);
-  const bytes = editWorkbookBytes(await fs.readFile(path.join(dir, entry.file)), edit, ROLE_SHEETS[role]);
-  await fs.writeFile(path.join(dir, entry.file), bytes);
-  Object.assign(entry, { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
-  await fs.writeFile(manifestFile, JSON.stringify(manifest));
-}
+const editWorkbook = workbookEditor(manifestPath, "sources", (role) => ROLE_SHEETS[role]!);
 
 const letter = (annual: { column: number }[]) => XLSX.utils.encode_col(annual.at(-1)!.column);
 
@@ -155,12 +138,12 @@ const letter = (annual: { column: number }[]) => XLSX.utils.encode_col(annual.at
  * Geostat publishes one more year: both regional workbooks gain a column (last year's figures times 1.1) and the national
  * workbook's column for that year is set to the same figures, so the regions still add up to the nation.
  */
-async function addRegionalYear(dir: string) {
+async function addRegionalYear(dir: string, lastYear: number) {
   await editWorkbook(dir, "regional_totals", appendYear());
   await editWorkbook(dir, "regional_activities", appendYear());
   await editWorkbook(dir, "national_validation", (xml, annual) => {
     const byYear = new Map(annual.map((entry) => [entry.year, XLSX.utils.encode_col(entry.column)]));
-    const from = byYear.get(2024)!, to = byYear.get(2025)!;
+    const from = byYear.get(lastYear)!, to = byYear.get(lastYear + 1)!;
     for (let row = 3; row <= 26; row++) {
       xml = setCell(xml, `${to}${row}`, `<c r="${to}${row}"><v>${new Decimal(cellText(xml, `${from}${row}`)).mul("1.1").toFixed()}</v></c>`);
     }
@@ -172,7 +155,8 @@ describe("regional economies recipe on files that change", () => {
   test("regional economies runs on a file with one more year, with no code edit", async () => {
     const before = await prepareRegionalEconomies(repositoryRoot);
     const dir = await copyRoot();
-    await addRegionalYear(dir);
+    const lastYear = before.report.coverage.lastYear;
+    await addRegionalYear(dir, lastYear);
 
     process.env.DATA_REVIEWED_AT = "2027-01-20";
     const after = await prepareRegionalEconomies(dir);
@@ -180,19 +164,19 @@ describe("regional economies recipe on files that change", () => {
     // 11 regions x (total + 20 activities) x (amount + share) new observations, and 11 x 3 reconciliation rows.
     expect(after.observations).toHaveLength(before.observations.length + 11 * 21 * 2);
     expect(after.reconciliation).toHaveLength(before.reconciliation.length + 11 * 3);
-    expect(after.report.coverage).toMatchObject({ firstYear: 2010, lastYear: 2025 });
-    expect(after.report.sourceCounts).toMatchObject({ regionalTotals: 176, regionalSectorAmounts: 3_520 });
+    expect(after.report.coverage).toMatchObject({ firstYear: before.report.coverage.firstYear, lastYear: lastYear + 1 });
+    expect(after.report.sourceCounts).toMatchObject({ regionalTotals: before.report.sourceCounts.regionalTotals + 11, regionalSectorAmounts: before.report.sourceCounts.regionalSectorAmounts + 11 * 20 });
     const key = (row: { regionId: string; seriesId: string; year: number; measure: string }) => `${row.regionId}|${row.seriesId}|${row.year}|${row.measure}`;
-    const earlier = after.observations.filter((row) => row.year <= 2024);
+    const earlier = after.observations.filter((row) => row.year <= lastYear);
     expect(earlier.map((row) => [key(row), row.value, row.lastReviewedAt])).toEqual(
       before.observations.map((row) => [key(row), row.value, row.lastReviewedAt]),
     );
-    const added = after.observations.filter((row) => row.year === 2025);
-    expect(added).toHaveLength(462);
+    const added = after.observations.filter((row) => row.year === lastYear + 1);
+    expect(added).toHaveLength(11 * 21 * 2);
     expect(added.every((row) => row.status === "published" && row.lastReviewedAt === "2027-01-20")).toBe(true);
     expect(after.report.reviewedAt).toBe("2027-01-20");
     // The new year is held to the same reconciliation as every other.
-    await expect(writeRegionalEconomyArtifacts(true, dir)).resolves.toMatchObject({ coverage: { lastYear: 2025 } });
+    await expect(writeRegionalEconomyArtifacts(true, dir)).resolves.toMatchObject({ coverage: { lastYear: lastYear + 1 } });
     await expect(writeRegionalEconomyArtifacts(false, dir)).resolves.toBeDefined();
   });
 
@@ -221,12 +205,7 @@ describe("regional economies recipe on files that change", () => {
       }
       return xml;
     };
-    const manifest = JSON.parse(await fs.readFile(path.join(dir, manifestPath), "utf8"));
-    const activities = manifest.sources.find((source: { role: string }) => source.role === "regional_activities");
-    const tbilisi = editWorkbookBytes(await fs.readFile(path.join(dir, activities.file)), move([[3, 1], [4, -1]]), [1]);
-    await fs.writeFile(path.join(dir, activities.file), tbilisi);
-    Object.assign(activities, { sha256: createHash("sha256").update(tbilisi).digest("hex"), bytes: tbilisi.length });
-    await fs.writeFile(path.join(dir, manifestPath), JSON.stringify(manifest));
+    await editWorkbook(dir, "regional_activities", move([[3, 1], [4, -1]]), [1]);
     await editWorkbook(dir, "national_validation", move([[3, 1], [4, -1]]));
 
     process.env.DATA_REVIEWED_AT = "2027-01-20";
@@ -267,13 +246,8 @@ describe("regional economies recipe on files that change", () => {
 
   test("rejects sheets that carry different release dates", async () => {
     const dir = await copyRoot();
-    const manifest = JSON.parse(await fs.readFile(path.join(dir, manifestPath), "utf8"));
-    const activities = manifest.sources.find((source: { role: string }) => source.role === "regional_activities");
     // B28 holds "Last update: DD.MM.YYYY" on the Tbilisi sheet.
-    const edited = editWorkbookBytes(await fs.readFile(path.join(dir, activities.file)), (xml) => setCell(xml, "B28", `<c r="B28" t="inlineStr"><is><t>Last update: 01.01.2026</t></is></c>`), [1]);
-    await fs.writeFile(path.join(dir, activities.file), edited);
-    Object.assign(activities, { sha256: createHash("sha256").update(edited).digest("hex"), bytes: edited.length });
-    await fs.writeFile(path.join(dir, manifestPath), JSON.stringify(manifest));
+    await editWorkbook(dir, "regional_activities", (xml) => setCell(xml, "B28", `<c r="B28" t="inlineStr"><is><t>Last update: 01.01.2026</t></is></c>`), [1]);
     await expect(prepareRegionalEconomies(dir)).rejects.toThrow(/one release date/);
   });
 });

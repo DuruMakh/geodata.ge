@@ -1,0 +1,72 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import Decimal from "decimal.js";
+import * as XLSX from "xlsx";
+import { annualColumns, cellText, editWorkbookBytes, sheetXmlOf, type SheetEdit } from "./workbookXml";
+
+/**
+ * Scaffolding the Geostat economy recipe tests share: a temporary copy of the archived package, edits of one archived
+ * workbook that keep the copy's manifest honest, and the figures a "one more year" fixture has to add elsewhere.
+ */
+
+/** A temporary root holding copies of `files` (files or folders, relative to `repositoryRoot`) and empty `directories`. */
+export async function copyRoot(
+  temporary: string[], repositoryRoot: string, prefix: string, files: readonly string[], directories: readonly string[] = [],
+) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
+  temporary.push(dir);
+  for (const relative of files) {
+    await fs.mkdir(path.dirname(path.join(dir, relative)), { recursive: true });
+    await fs.cp(path.join(repositoryRoot, relative), path.join(dir, relative), { recursive: true });
+  }
+  for (const relative of directories) await fs.mkdir(path.join(dir, relative), { recursive: true });
+  return dir;
+}
+
+/**
+ * Edits the worksheet XML of one archived workbook in a copy and records its new size and hash in the copy's manifest.
+ * `entries` names the manifest array that lists the files (`files` or `sources`); `sheets` are the numbered worksheets
+ * to edit, the first by default (a per-role default may be given, a call's own list wins).
+ */
+export function workbookEditor<Role extends string = string>(
+  manifestPath: string, entries: "files" | "sources" = "files", defaultSheets: (role: Role) => readonly number[] = () => [1],
+) {
+  return async function editWorkbook(dir: string, role: Role, edit: SheetEdit, sheets: readonly number[] = defaultSheets(role)) {
+    const manifestFile = path.join(dir, manifestPath);
+    const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
+    const entry = manifest[entries].find((candidate: { role: string }) => candidate.role === role);
+    const bytes = editWorkbookBytes(await fs.readFile(path.join(dir, entry.file)), edit, sheets);
+    await fs.writeFile(path.join(dir, entry.file), bytes);
+    Object.assign(entry, { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
+    await fs.writeFile(manifestFile, JSON.stringify(manifest));
+  };
+}
+
+/**
+ * Appends the GDP of the year `workbook` has just gained (its row `gdpRow`, in millions of GEL) to a CSV copy, the way
+ * the recipe that owns that CSV would have; `line` builds the row from the year and the amount in GEL.
+ */
+export async function appendGdpYear(
+  dir: string, workbook: string, gdpRow: number, csvPath: string, line: (year: number, gdpGel: string) => string, sheetName?: string,
+) {
+  const bytes = await fs.readFile(path.join(dir, workbook));
+  const book = XLSX.read(bytes, { type: "buffer" });
+  const last = annualColumns(book.Sheets[sheetName ?? book.SheetNames[0]!]!).at(-1)!;
+  const gdp = new Decimal(cellText(sheetXmlOf(bytes), `${XLSX.utils.encode_col(last.column)}${gdpRow}`)).mul(1000000).toFixed();
+  await fs.appendFile(path.join(dir, csvPath), line(last.year, gdp));
+}
+
+/**
+ * The latest year named by a quarter column (`I 27`, `IV 26*`) in the workbook's header row. The files carry quarters of
+ * the year after the last annual figure; a recipe must leave them out of the yearly series.
+ */
+export async function latestQuarterYear(workbook: string): Promise<number> {
+  const book = XLSX.read(await fs.readFile(workbook), { type: "buffer" });
+  const sheet = book.Sheets[book.SheetNames[0]!]!;
+  const years = Object.entries(sheet).filter(([key]) => /^[A-Z]+2$/.test(key))
+    .map(([, cell]) => /^[IV]+\s+(\d\d)\*?$/.exec(String((cell as XLSX.CellObject).v).trim())?.[1])
+    .filter((value): value is string => value !== undefined).map(value => 2000 + Number(value));
+  return Math.max(...years);
+}

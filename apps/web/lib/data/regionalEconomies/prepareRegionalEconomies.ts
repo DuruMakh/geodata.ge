@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import Decimal from "decimal.js";
-import { parse } from "csv-parse/sync";
 import type { MunicipalRegion } from "../municipal/types";
 import { serializeBomCsvRows } from "../csvEscape";
-import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from "../recipeRows";
 import { shareOfRegionGdpPercent } from "./calculations";
 import { loadRegionalSourceEvidence } from "./sourceEvidence";
 import {
@@ -199,27 +199,17 @@ export async function prepareRegionalEconomies(repositoryRoot: string) {
       ["taxes_on_products", "subsidies_on_products", "net_product_taxes"].indexOf(right.component)));
 
   // An official row never disappears from the CSV: a year, region or series the files no longer carry stops the run.
-  const previousCsv = await fs.readFile(path.join(repositoryRoot, CANONICAL_PATH), "utf8").catch(() => null);
-  if (previousCsv !== null) {
-    const present = new Set(observations.map((row) => `${row.regionId}|${row.seriesId}|${row.year}|${row.measure}`));
-    const dropped = (parse(previousCsv, { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[])
-      .filter((row) => !present.has(`${row.region_id}|${row.series_id}|${row.year}|${row.measure}`));
-    if (dropped.length) {
-      throw new Error(`The new files no longer carry ${dropped.length} published observation(s), first ${dropped[0].region_id} ${dropped[0].series_id} ${dropped[0].year} ${dropped[0].measure}; no official row is removed`);
-    }
-  }
+  const previousCsv = await readPreviousCsv(repositoryRoot, CANONICAL_PATH);
+  const rowOf = (row: (typeof observations)[number]) => [
+    row.regionId, row.seriesId, row.year, row.measure, row.value, row.unit, row.valuation,
+    row.priceBasis, row.calculation, row.status, row.sourceId, row.sourceLocator, row.lastReviewedAt,
+  ];
+  const keyColumns = ["region_id", "series_id", "year", "measure"];
+  assertNoOfficialRowRemoved(previousCsv, CANONICAL_HEADERS, observations.map(rowOf), keyColumns, "The new files");
   // Review dates move only with the data: an unchanged row keeps the date of the CSV it replaces.
-  const kept = keepReviewDates(
-    previousCsv,
-    CANONICAL_HEADERS,
-    observations.map((row) => [
-      row.regionId, row.seriesId, row.year, row.measure, row.value, row.unit, row.valuation,
-      row.priceBasis, row.calculation, row.status, row.sourceId, row.sourceLocator, row.lastReviewedAt,
-    ]),
-    { keyColumns: ["region_id", "series_id", "year", "measure"] },
-  );
-  observations.forEach((row, index) => { row.lastReviewedAt = String(kept[index].at(-1)); });
-  const reviewedAt = observations.reduce((latest, row) => (row.lastReviewedAt > latest ? row.lastReviewedAt : latest), "");
+  const stamped = stampReviewDates(previousCsv, CANONICAL_HEADERS, observations.map(rowOf), keyColumns);
+  observations.forEach((row, index) => { row.lastReviewedAt = stamped.dates[index]!; });
+  const reviewedAt = stamped.reviewedAt;
 
   const validation = validateRegionalEconomyObservations(observations, regions, evidence.sectors);
   const reviewedYears = new Set<number>(REVIEWED_NATIONAL_DIFFERENCES.map((row) => row.year));

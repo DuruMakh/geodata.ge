@@ -2,15 +2,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import Decimal from "decimal.js";
-import { parse } from "csv-parse/sync";
 import { strFromU8, unzipSync } from "fflate";
 import * as XLSX from "xlsx";
 import type { SectorDefinition } from "../economicSectors/types";
+import { capturedOnFromArchive } from "../recipeRows";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 // The first year does not move: it is the "first year unchanged" check. The last year is whatever the files' year headers say.
 const FIRST_YEAR = 2010;
-const ARCHIVE_ROWS_PATH = "data/methodology/source-archives/regional-economies.csv";
 const METADATA_URL = /^https:\/\/www\.geostat\.ge\/media\/\d+\/[^\s/]+\.pdf$/i;
 
 export const REGIONAL_SOURCE_SHEETS = [
@@ -150,12 +149,7 @@ export async function loadRegionalSourceEvidence(repositoryRoot: string) {
   }
 
   // The retrieval date of the files is recorded once, in the topic's source-archives rows.
-  const archived = parse(await fs.readFile(path.join(repositoryRoot, ARCHIVE_ROWS_PATH), "utf8"), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
-  const retrieved = manifest.sources
-    .filter((source) => source.role !== "national_validation")
-    .map((source) => archived.find((row) => row.repository_source_path === source.file)?.retrieved_at);
-  if (retrieved.some((date) => !date)) throw new Error("Every regional source needs a source-archives row with its retrieval date");
-  const capturedOn = retrieved.map(String).sort().at(-1)!;
+  const capturedOn = await capturedOnFromArchive(repositoryRoot, manifest.sources.filter((source) => source.role !== "national_validation").map((source) => source.file));
 
   const sectorRegistry = JSON.parse(
     await fs.readFile(path.join(repositoryRoot, "data/taxonomy/economic-sectors.json"), "utf8"),

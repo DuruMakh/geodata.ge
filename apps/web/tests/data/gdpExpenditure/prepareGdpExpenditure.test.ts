@@ -7,7 +7,8 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { afterEach, expect, test } from "vitest";
 import { prepareGdpExpenditure, writeGdpExpenditureArtifacts } from "../../../lib/data/gdpExpenditure/prepareGdpExpenditure";
 import { readCsvRecords } from "../../../lib/data/csv";
-import { annualColumns, appendYear, cellText, editWorkbookBytes, setCell, sheetXmlOf, type SheetEdit } from "../../helpers/workbookXml";
+import { appendYear, cellText, setCell, type SheetEdit } from "../../helpers/workbookXml";
+import { appendGdpYear, copyRoot as copyRootOf, latestQuarterYear, workbookEditor } from "../../helpers/recipeFixtures";
 import * as XLSX from "xlsx";
 
 const root = path.resolve(process.cwd(), "../..");
@@ -111,27 +112,14 @@ const ROLES = { nominal: "08_GDP-by-use-categories.xlsx", growth: "09_Real-GDP-g
 const OUTPUTS = ["data/imports/gdp-expenditure-annual.csv", "data/reports/gdp-expenditure-validation.json"];
 
 async function copyRoot() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "gdp-expenditure-real-"));
-  temporary.push(dir);
   const manifest = JSON.parse(await fs.readFile(path.join(root, manifestPath), "utf8"));
-  for (const relative of ["data/taxonomy/gdp-expenditure.json", "data/imports/economic-sectors-annual.csv", "data/imports/gdp-expenditure-annual.csv", "data/methodology/source-archives/gdp-expenditure.csv", manifestPath, ...manifest.files.map((f: { file: string }) => f.file)]) {
-    await fs.mkdir(path.dirname(path.join(dir, relative)), { recursive: true });
-    await fs.copyFile(path.join(root, relative), path.join(dir, relative));
-  }
-  await fs.mkdir(path.join(dir, "data/reports"), { recursive: true });
-  return dir;
+  return copyRootOf(temporary, root, "gdp-expenditure-real-", [
+    "data/taxonomy/gdp-expenditure.json", "data/imports/economic-sectors-annual.csv", "data/imports/gdp-expenditure-annual.csv",
+    "data/methodology/source-archives/gdp-expenditure.csv", manifestPath, ...manifest.files.map((f: { file: string }) => f.file),
+  ], ["data/reports"]);
 }
 
-/** Edits the worksheet XML of one archived workbook in the copy and records its new size and hash in the copy's manifest. */
-async function editWorkbook(dir: string, role: keyof typeof ROLES, edit: SheetEdit) {
-  const manifestFile = path.join(dir, manifestPath);
-  const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
-  const entry = manifest.files.find((f: { role: string }) => f.role === role);
-  const bytes = editWorkbookBytes(await fs.readFile(path.join(dir, entry.file)), edit);
-  await fs.writeFile(path.join(dir, entry.file), bytes);
-  Object.assign(entry, { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
-  await fs.writeFile(manifestFile, JSON.stringify(manifest));
-}
+const editWorkbook = workbookEditor<keyof typeof ROLES>(manifestPath);
 
 async function editAll(dir: string, edit: (role: keyof typeof ROLES) => SheetEdit) {
   for (const role of Object.keys(ROLES) as (keyof typeof ROLES)[]) await editWorkbook(dir, role, edit(role));
@@ -139,14 +127,8 @@ async function editAll(dir: string, edit: (role: keyof typeof ROLES) => SheetEdi
 const addYear = (preliminary = false) => (role: keyof typeof ROLES) => appendYear({ growthIndex: role === "growth", preliminary });
 
 /** Gives the Sectors page copy a GDP for the year the nominal workbook has just gained, as the Sectors recipe would. */
-async function addSectorsGdp(dir: string) {
-  const bytes = await fs.readFile(path.join(dir, "docs/Raw Data/Economy/gdp-expenditure/sources", ROLES.nominal));
-  const sheet = XLSX.read(bytes, { type: "buffer" }).Sheets["GDP by categories of USE"];
-  const last = annualColumns(sheet).at(-1)!;
-  const gdp = new Decimal(cellText(sheetXmlOf(bytes), `${XLSX.utils.encode_col(last.column)}7`)).mul(1000000).toFixed();
-  const file = path.join(dir, "data/imports/economic-sectors-annual.csv");
-  await fs.appendFile(file, `economy.gdp_total,${last.year},nominal,${gdp},gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,x,2027-01-20\n`);
-}
+const addSectorsGdp = (dir: string) => appendGdpYear(dir, `docs/Raw Data/Economy/gdp-expenditure/sources/${ROLES.nominal}`, 7, "data/imports/economic-sectors-annual.csv",
+  (year, gdp) => `economy.gdp_total,${year},nominal,${gdp},gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,x,2027-01-20\n`, "GDP by categories of USE");
 
 test("GDP by expenditure runs on a file with one more year, with no code edit", async () => {
   const before = await prepareGdpExpenditure(root);
@@ -166,7 +148,7 @@ test("GDP by expenditure runs on a file with one more year, with no code edit", 
   expect(earlier.map(f => [key(f), f.value, f.status, f.lastReviewedAt])).toEqual(before.facts.map(f => [key(f), f.value, f.status, f.lastReviewedAt]));
   expect(after.facts.filter(f => f.year === lastYear + 1).every(f => f.status === "published" && f.lastReviewedAt === "2027-01-20")).toBe(true);
   expect(after.validation.reviewedAt).toBe("2027-01-20");
-  expect(after.validation.counts).toEqual({ nominal: 272, share_of_gdp: 272, real_growth: 224 });
+  expect(after.validation.counts).toEqual({ nominal: before.validation.counts.nominal + 16, share_of_gdp: before.validation.counts.share_of_gdp + 16, real_growth: before.validation.counts.real_growth + 14 });
   expect(after.validation.preliminaryYears).toEqual([]);
 });
 
@@ -224,11 +206,7 @@ test("moves the review date of a revised year only and leaves quarter columns ou
   expect(moved.every(f => f.lastReviewedAt === "2027-01-20" && f.measure !== "real_growth")).toBe(true);
 
   // The files also carry quarter columns of the year after the last annual figure; none becomes a row.
-  const book = XLSX.read(await fs.readFile(path.join(dir, "docs/Raw Data/Economy/gdp-expenditure/sources", ROLES.nominal)), { type: "buffer" });
-  const quarterYears = Object.entries(book.Sheets[book.SheetNames[0]]).filter(([key]) => /^[A-Z]+2$/.test(key))
-    .map(([, cell]) => /^[IV]+\s+(\d\d)\*?$/.exec(String(cell.v).trim())?.[1])
-    .filter((value): value is string => value !== undefined).map(value => 2000 + Number(value));
-  expect(Math.max(...quarterYears)).toBeGreaterThan(lastYear);
+  expect(await latestQuarterYear(path.join(dir, "docs/Raw Data/Economy/gdp-expenditure/sources", ROLES.nominal))).toBeGreaterThan(lastYear);
   expect(Math.max(...after.facts.map(f => f.year))).toBe(lastYear);
 });
 
