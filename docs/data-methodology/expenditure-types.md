@@ -45,7 +45,7 @@ This file is used because:
 ## Calculations
 
 - Each cell's XML text is read and rounded to the file's one decimal. A cell that carries real extra precision fails. The amount is million GEL × 1,000,000 in decimal arithmetic.
-- Share of GDP = amount ÷ same-year GDP (`data/imports/national-gdp-annual-1996-2025.csv`) × 100. A share is marked preliminary when that year's GDP is preliminary (2025). The amounts themselves are not marked preliminary. The Ministry may still revise past years.
+- Share of GDP = amount ÷ same-year GDP (`data/imports/national-gdp-annual-1996-2025.csv`) × 100. A share is marked preliminary when that year's GDP is preliminary (none since Geostat's November 2026 edition made 2025 final at 108,418.1 million GEL). The amounts themselves are not marked preliminary. The Ministry may still revise past years.
 - Real zeros (grants 2002–2004, other expense 2002–2003) are served as 0.
 
 ## Checks

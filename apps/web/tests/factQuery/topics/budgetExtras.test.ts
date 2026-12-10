@@ -83,7 +83,7 @@ describe("budget-extras topic adapter", () => {
     const wages = csvRow("expenditure-types-annual", (row) => row.series_id === "spending_type.compensation" && row.measure === "nominal" && row.year === "2025");
     expect(factOf("expenditure-types", "spending_type.compensation.nominal", 2025)).toEqual({ entityId: GEORGIA_PLACE_ID, seriesId: "spending_type.compensation.nominal", year: 2025, value: Number(wages.value), basis: "published", status: "official", sourceIds: ["source.mof_gfs_general_government_2002_2025"] });
     const share = csvRow("expenditure-types-annual", (row) => row.series_id === "spending_type.total" && row.measure === "share_of_gdp" && row.year === "2025");
-    expect(factOf("expenditure-types", "spending_type.total.share_of_gdp", 2025)).toMatchObject({ value: Number(share.value), basis: "preliminary", status: "derived" });
+    expect(factOf("expenditure-types", "spending_type.total.share_of_gdp", 2025)).toMatchObject({ value: Number(share.value), basis: "published", status: "derived" });
     const vat = csvRow("tax-breaks-refunds-annual", (row) => row.indicator_id === "tax_breaks.vat.total" && row.year === "2024");
     expect(factOf("tax-breaks-refunds", "tax_breaks.vat.total", 2024)).toEqual({ entityId: GEORGIA_PLACE_ID, seriesId: "tax_breaks.vat.total", year: 2024, value: Number(vat.value), basis: "actual", status: "official", sourceIds: ["source.mof_tax_expenditure_report_2024_xlsx_ka"] });
     const refunds = csvRow("tax-breaks-refunds-annual", (row) => row.indicator_id === "tax_refunds.total" && row.year === "2025");
@@ -135,15 +135,15 @@ describe("the measures over the tools", () => {
     return (response.data as { comparisons: Comparison[] }).comparisons[0]!;
   };
 
-  it("marks a share of GDP as Fiscal.ge's calculation, its preliminary year preliminary, and compares shares in percentage points", () => {
+  it("marks a share of GDP as Fiscal.ge's calculation, 2025 published now its GDP is final, and compares shares in percentage points", () => {
     const [published, preliminary] = observations(queryIndicators(snapshot, { datasetId: "expenditure-types", seriesIds: ["spending_type.total.share_of_gdp"], years: [2024, 2025] }));
     expect(published).toMatchObject({ year: 2024, unit: "percent", caveatIds: ["topic_general_government_scope", "topic_derived"] });
-    expect(preliminary).toMatchObject({ year: 2025, caveatIds: expect.arrayContaining(["topic_derived", "topic_preliminary"]) });
+    expect(preliminary).toMatchObject({ year: 2025, caveatIds: ["topic_general_government_scope", "topic_derived"] });
     expect(observations(queryIndicators(snapshot, { datasetId: "tax-breaks-refunds", seriesIds: ["tax_refunds.total"], years: [2025] }))[0]).toMatchObject({ unit: "gel_million", caveatIds: [] });
     const share = comparison("expenditure-types", "spending_type.total.share_of_gdp", 2023, 2024);
     expect(share).toMatchObject({ comparability: "comparable", percentageChange: null });
     expect(share.percentagePointChange).toBeCloseTo(share.to.value! - share.from.value!, 9);
-    expect(comparison("expenditure-types", "spending_type.total.share_of_gdp", 2024, 2025)).toMatchObject({ comparability: "limited", caveatIds: expect.arrayContaining(["topic_preliminary"]) });
+    expect(comparison("expenditure-types", "spending_type.total.share_of_gdp", 2024, 2025)).toMatchObject({ comparability: "comparable", caveatIds: ["topic_derived", "topic_general_government_scope"] });
     expect(comparison("expenditure-types", "spending_type.total.nominal", 2024, 2025)).toMatchObject({ comparability: "comparable", caveatIds: ["topic_general_government_scope"] });
   });
 

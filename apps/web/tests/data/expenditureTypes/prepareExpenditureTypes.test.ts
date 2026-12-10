@@ -28,10 +28,10 @@ test("serves ten types for 2002-2025 in GEL and as a share of GDP", async () => 
   expect(find(facts, "total", "nominal", 2025)?.value).toBe("29743800000");
   // A float-noise cell (24834.300000000003) is read at the file's one-decimal precision.
   expect(find(facts, "expense", "nominal", 2025)?.value).toBe("24834300000");
-  expect(Number(find(facts, "total", "share_of_gdp", 2025)?.value)).toBeCloseTo(28.44, 2);
-  // Amounts are the Ministry's; only shares lean on the preliminary 2025 GDP.
+  expect(Number(find(facts, "total", "share_of_gdp", 2025)?.value)).toBeCloseTo(27.43, 2);
+  // Amounts are the Ministry's; a share would be preliminary only if its year's GDP were (2025 GDP is final).
   expect(find(facts, "total", "nominal", 2025)?.status).toBe("published");
-  expect(find(facts, "total", "share_of_gdp", 2025)?.status).toBe("preliminary");
+  expect(find(facts, "total", "share_of_gdp", 2025)?.status).toBe("published");
   expect(find(facts, "total", "share_of_gdp", 2024)?.status).toBe("published");
   // Real zeros stay zeros, not gaps.
   expect(find(facts, "grants", "nominal", 2003)?.value).toBe("0");
