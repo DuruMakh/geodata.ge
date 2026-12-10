@@ -1496,7 +1496,7 @@ Values are 31 December amounts, 2006–2025, plus one 2026 point dated 30 June: 
 
 ### 30.4 Reserves
 
-Approved on 2026-10-15, same spec. Reserves repeats §30.3 with the total, then foreign currency, gold and SDRs in the same flat list, coverage 1995–2025 plus one point dated 30 September 2026 (`2026 (სექტ.)` / `2026 (Sep)`). Gold before 2024 is a published zero and reads `0`, not a gap. The % of GDP view starts in 1996, the first GDP year, so 1995 is a gap there, and ends in 2025.
+Approved on 2026-10-15, same spec. Reserves repeats §30.3 with the total, then foreign currency, gold and SDRs in the same flat list, coverage 1995–2025 plus one point at the end of the latest month NBG has published (30 November 2026 at the December 2026 update: `2026 (ნოე.)` / `2026 (Nov)`). Gold before 2024 is a published zero and reads `0`, not a gap. The % of GDP view starts in 1996, the first GDP year, so 1995 is a gap there, and ends in 2025.
 
 ## 31. Wages surfaces
 

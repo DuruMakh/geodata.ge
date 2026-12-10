@@ -24,15 +24,16 @@ test("the external flows section shows five cards, each linking to its page", as
   await expect(cards.nth(4)).toHaveAttribute("href", /\/en\/explorer\/external\/reserves$/);
 });
 
-test("reserves opens on the total alone and its latest line names the September amount", async ({ page }) => {
+test("reserves opens on the total alone and its latest line names the latest month's amount", async ({ page }) => {
   await page.goto("/en/explorer/external/reserves");
   await ready(page);
   await expect(page.getByTestId("series-status")).toContainText("1 / 4");
   await expect(page.locator(`[data-testid="series-row-toggle"][aria-pressed="true"]`)).toHaveCount(1);
   await expect(page.locator(pressed("reserves.total"))).toHaveAttribute("aria-pressed", "true");
   const latest = page.getByTestId("position-latest");
-  await expect(latest).toContainText("2026 (Sep)");
-  await expect(latest).toContainText("8.17");
+  // NBG publishes reserves monthly, so the month and amount move with each update.
+  await expect(latest).toContainText(/\d{4} \((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov)\)/);
+  await expect(latest).toContainText(/\d+\.\d\d/);
   // No tabs and no note under the heading: the measure switch is two icons, a $ glyph and a pie.
   await expect(page.getByTestId("position-measure-amount")).toHaveText("$");
   await expect(page.getByTestId("position-measure-gdp").locator("svg.lucide-chart-pie")).toHaveCount(1);
@@ -43,12 +44,11 @@ test("reserves opens on the total alone and its latest line names the September 
   await expect(page.getByTestId("source-label").getByRole("link")).toHaveAttribute("href", "/en/methodology/external-flows");
 });
 
-test("the reserves table marks the 2026 column with its month and shows gold's published zero", async ({ page }) => {
+test("the reserves table marks the latest column with its month and shows gold's published zero", async ({ page }) => {
   await page.goto("/en/explorer/external/reserves#tab=amount&view=table&sel=reserves.total,reserves.gold");
   await ready(page);
   const headers = await page.getByTestId("explorer-table").locator("thead th").allInnerTexts();
-  expect(headers.some(text => text.trim() === "2026 (Sep)")).toBe(true);
-  expect(headers.filter(text => text.trim().startsWith("2026"))).toHaveLength(1);
+  expect(headers.filter(text => /^\d{4} \((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov)\)$/.test(text.trim()))).toHaveLength(1);
   // Gold before 2024 is a real zero, not a gap.
   await expect(await cell(page, "Gold", 2010)).toHaveText(/^0\.0+$/);
   await expect(await cell(page, "Gold", 2026)).not.toHaveText("—");

@@ -114,7 +114,9 @@ test("the model carries the unit, the latest points and the reference's latest v
   const amounts = buildExternalPositionModel("reserves", facts, defaultExternalPositionState("reserves"), gdp);
   expect(amounts.unit).toBe("usd");
   expect(amounts.latestYears).toEqual([2026]);
-  expect(amounts.latest).toEqual({ year: 2026, periodEnd: "2026-09-30", latestPeriod: true, value: facts.find(f => f.indicatorId === "reserves.total" && f.year === 2026)!.value });
+  const latest = facts.find(f => f.indicatorId === "reserves.total" && f.year === 2026)!;
+  expect(latest.periodEnd).not.toMatch(/-12-31$/);
+  expect(amounts.latest).toEqual({ year: 2026, periodEnd: latest.periodEnd, latestPeriod: true, value: latest.value });
   expect(amounts.series.map(s => s.id)).toEqual(["reserves.total", "reserves.fx", "reserves.gold", "reserves.sdr"]);
   expect(amounts.selected.map(s => s.id)).toEqual(["reserves.total"]);
   expect(amounts.series[0].color).toBe(INK);
@@ -185,7 +187,7 @@ test("the Reserves workbook exports million USD for the four series, with the 20
   expect(model.readable.rows[0].valuesByYear[2025]).toBe(6159.3);
   expect(model.readable.rows[2].valuesByYear[2020]).toBe(0);
   expect(model.readable.rows[2].basisByYear[2020]).toBe("actual");
-  expect(model.readable.headerLabels).toEqual({ category: "Series", columns: ["2020", "2021", "2022", "2023", "2024", "2025", "2026 (Sep)"], wrap: true });
+  expect(model.readable.headerLabels).toEqual({ category: "Series", columns: ["2020", "2021", "2022", "2023", "2024", "2025", externalPositionLatestLabel(facts.find(f => f.indicatorId === "reserves.total" && f.year === 2026)!, (await presentation("en")).messages)], wrap: true });
   expect(model.analysis.rows).toHaveLength(28);
   expect(model.analysis.headers).toEqual(["Year", "Series", "million USD", "Status"]);
   expect(model.analysis.numericFormats).toEqual({ 3: "#,##0.0" });

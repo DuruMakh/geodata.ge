@@ -108,9 +108,13 @@ describe("external topic adapter", () => {
     const dated = (id: string) => dataset(id).facts.filter((fact) => fact.periodEnd !== undefined);
     const csvDate = (prefix: string) => [...new Set(csv["external-position-annual"]!.filter((row) => row.indicator_id.startsWith(prefix) && !row.period_end.endsWith("-12-31")).map((row) => `${row.year} ${row.period_end}`))];
     expect(csvDate("ext_debt.")).toEqual(["2026 2026-06-30"]);
-    expect(csvDate("reserves.")).toEqual(["2026 2026-09-30"]);
+    // NBG publishes reserves monthly, so the reserves point moves with each update; it stays one date inside 2026.
+    const reservesDates = csvDate("reserves.");
+    expect(reservesDates).toHaveLength(1);
+    const reservesDate = reservesDates[0]!.split(" ")[1]!;
+    expect(reservesDates[0]).toMatch(/^2026 2026-(0[1-9]|1[01])-\d\d$/);
     expect(dated("external-foreign-debt").map((fact) => [fact.seriesId, fact.year, fact.periodEnd])).toEqual(dataset("external-foreign-debt").series.map((series) => [series.seriesId, 2026, "2026-06-30"]));
-    expect(dated("external-reserves").map((fact) => [fact.seriesId, fact.year, fact.periodEnd])).toEqual(dataset("external-reserves").series.map((series) => [series.seriesId, 2026, "2026-09-30"]));
+    expect(dated("external-reserves").map((fact) => [fact.seriesId, fact.year, fact.periodEnd])).toEqual(dataset("external-reserves").series.map((series) => [series.seriesId, 2026, reservesDate]));
     for (const id of ["external-money-from-abroad", "external-foreign-investment", "external-current-account"]) expect(dated(id), id).toEqual([]);
     // Every year before 2026 is a 31 December amount.
     expect(dataset("external-foreign-debt").facts.filter((fact) => fact.year < 2026).every((fact) => fact.periodEnd === undefined)).toBe(true);
@@ -161,7 +165,8 @@ describe("the dated point, the partial year and the sources over the tools", () 
     expect(latest).toMatchObject({ year: 2026, periodEnd: "2026-06-30", value: 28166.2, unit: "usd_million" });
     expect(december).not.toHaveProperty("periodEnd");
     const text = toolResult(queryIndicators(snapshot, { datasetId: "external-reserves", seriesIds: ["reserves.total"], years: [2025, 2026] })).content[0]!.text;
-    expect(text).toContain("2026-09-30");
+    const reservesDate = csv["external-position-annual"]!.find((row) => row.indicator_id === "reserves.total" && !row.period_end.endsWith("-12-31"))!.period_end;
+    expect(text).toContain(reservesDate);
     const change = comparison("external-foreign-debt", "ext_debt.total", 2025, 2026);
     expect(change.to).toMatchObject({ year: 2026, periodEnd: "2026-06-30" });
     expect(change.from).not.toHaveProperty("periodEnd");
@@ -172,7 +177,7 @@ describe("the dated point, the partial year and the sources over the tools", () 
     expect(latest!.valueDefinitionId).toBe("external-foreign-debt:ext_debt.total:usd_million:date=2026-06-30");
     expect(december!.valueDefinitionId).toBe("external-foreign-debt:ext_debt.total:usd_million");
     const legend = text.split("\n").filter((line) => line.startsWith("external-reserves:reserves.total:usd_million"));
-    expect(legend.map((line) => line.split("\t")[0])).toEqual(["external-reserves:reserves.total:usd_million", "external-reserves:reserves.total:usd_million:date=2026-09-30"]);
+    expect(legend.map((line) => line.split("\t")[0])).toEqual(["external-reserves:reserves.total:usd_million", `external-reserves:reserves.total:usd_million:date=${reservesDate}`]);
     expect(change).toMatchObject({ comparability: "limited", caveatIds: ["topic_dated_period"] });
     expect(comparison("external-reserves", "reserves.total", 2025, 2026)).toMatchObject({ comparability: "limited", caveatIds: ["topic_dated_period"] });
     expect(comparison("external-foreign-debt", "ext_debt.total", 2024, 2025)).toMatchObject({ comparability: "comparable", caveatIds: [] });

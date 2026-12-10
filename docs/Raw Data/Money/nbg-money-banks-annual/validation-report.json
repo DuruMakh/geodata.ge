@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-11",
+  "retrieved_at": "2026-12-10",
   "scope": "Annual research only: money aggregates, bank loans (also by borrower, industry, household purpose and region) and deposits, interest rates and bank-health measures; no exchange rates, monthly or quarterly values, serving or published figures beyond the reviewed cells",
-  "loan_detail_workbooks_retrieved_at": "2026-10-24",
+  "loan_detail_workbooks_retrieved_at": "2026-12-10",
   "primary_observation_count": 1547,
   "observations_by_source": {
     "nbg_deposit_rates_dwir": 90,
@@ -74,50 +74,50 @@
   "source_checks": [
     {
       "source_id": "nbg_money_aggregates",
-      "sha256": "FC6707C929DBDC2D3CE32C8878DA63D40B72347BEAD33FE96EA91B8805BDD568",
-      "bytes": 119690,
+      "sha256": "A4BBB7D479DE7D7854BD06AB044F1430748ABE76A3A94D5FD1693E95676E7EEC",
+      "bytes": 120356,
       "passed": true
     },
     {
       "source_id": "nbg_loans_l3_5",
-      "sha256": "2069706C4A25801FDC18A9CE7DFC55DDFE86D71EAFEA4D959AA05A03DCA73500",
-      "bytes": 107209,
+      "sha256": "F5163655792B67F75C6C3FC922E81F1DC38B4BBECAEB6910FD210908BB1DB4EE",
+      "bytes": 107889,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_d3_17",
-      "sha256": "754A149411DEFAB41863AD49CFFD878076EDFDA4032B0150E50C0BB707DDD9C3",
-      "bytes": 148861,
+      "sha256": "8F5CBAFC8E9198D5D37D390CD76E7F1992B81DAA313EEA29B892FE79FD7C8461",
+      "bytes": 149535,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_individuals_d3_23",
-      "sha256": "3BD70E5A812BAB5F75667202EECFFC721D543CB1FF9E03C49E75E95490A45C50",
-      "bytes": 152662,
+      "sha256": "3890D13CD748C76308C230A0F9A4A318F9FAA72FF1F084820DFAB38DC3821364",
+      "bytes": 153402,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_legal_d3_27",
-      "sha256": "1D818061BB121354E437FE8D2F540F13D57A6DD2952A68BC99761ECB83F96772",
-      "bytes": 131881,
+      "sha256": "04CE3421DC20BA68BFC27B535A47E462AC5F77699669C4752AB759902CE73F0B",
+      "bytes": 132931,
       "passed": true
     },
     {
       "source_id": "nbg_policy_rate",
-      "sha256": "738ABC23134E5D7ECE59A3507068D7DDF8465F414116FEFCBA063E79A0A16960",
-      "bytes": 21046,
+      "sha256": "CD2230EE767DC64C2C526CAF21E0FC7F8322BF966B5A0CB98CAB2760D049AB9D",
+      "bytes": 21043,
       "passed": true
     },
     {
       "source_id": "nbg_loan_rates_lwir",
-      "sha256": "8523525FD2A28B9988BF67B563B01CE7EDEBAAEC760876028042530FD02CE4F2",
-      "bytes": 40210,
+      "sha256": "7D7A53269DB069904247003B3F48912DE640BB555AABFE15EA5A2E4A3030912F",
+      "bytes": 40341,
       "passed": true
     },
     {
       "source_id": "nbg_deposit_rates_dwir",
-      "sha256": "2B61764E5E129244D5962980907DB88C610E259464FF9309206C872434E0CA54",
-      "bytes": 39218,
+      "sha256": "D42A791E4CEB8FF29A52E3C4714494857CDC3AE9F858AEA0D344B95E0B71EA40",
+      "bytes": 39369,
       "passed": true
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "source_id": "nbg_fsi",
-      "sha256": "7C44C18231A38FF263D6EF835FE570B624A56F4B887026BDE548D1F0DDD3B441",
-      "bytes": 360155,
+      "sha256": "75750B3F36BDC1BC7FC32279AB266A01228CA090B2A9371449D59A9EFE537E6C",
+      "bytes": 369532,
       "passed": true
     },
     {
@@ -158,20 +158,20 @@
     },
     {
       "source_id": "nbg_loans_structure_l3_10_1",
-      "sha256": "44BB0B7D01361292BA0EF88EE673CB3C983CF8FB562139AE4896B7FC4D335C94",
-      "bytes": 179515,
+      "sha256": "87ABBB2AD25D8ABF07F0E151871427F084CD38716A6C798466690BA89CD36801",
+      "bytes": 180753,
       "passed": true
     },
     {
       "source_id": "nbg_loans_purpose_lop",
-      "sha256": "F5D14841075FE6C5E8296D6003F48FCC2FCD2559A3AC9CEB1CE98867A0861FFF",
-      "bytes": 62821,
+      "sha256": "026E8E5AD5E5935E9C899AF2D910301EBDFAE313751253FF233A82CE6B8529EB",
+      "bytes": 63507,
       "passed": true
     },
     {
       "source_id": "nbg_loans_regions_lreg",
-      "sha256": "3AA008AA8A5428F20B973B68A279085BBBEF12A7016ACBB642F9EA0C53514CB3",
-      "bytes": 58665,
+      "sha256": "D86262DBF3B24AD0CB5DF430B17579F9F620BA0FC90E5D42BA6682799949D699",
+      "bytes": 59207,
       "passed": true
     },
     {

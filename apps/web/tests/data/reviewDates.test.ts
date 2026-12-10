@@ -50,6 +50,12 @@ describe("keepReviewDates", () => {
     expect(csv([HEADERS, ...keepReviewDates(OLD, HEADERS, rows)])).toBe(OLD);
   });
 
+  test("a new publication vintage with the same figure keeps the date", () => {
+    const headers = ["year", "series_id", "value_usd", "vintage", "last_reviewed_at"];
+    const previous = csv([headers, [2024, "ca.balance", "-5", "2026-09-30", "2026-10-10"]]);
+    expect(keepReviewDates(previous, headers, [[2024, "ca.balance", "-5", "2026-11-30", "2026-12-10"]])[0]!.at(-1)).toBe("2026-10-10");
+  });
+
   test("numbers written differently but equal count as unchanged", () => {
     const rows = [[2023, "gdp.total", "100.50", "million_gel", "GDP", "C5", "2027-01-20"]];
     expect(keepReviewDates(OLD, HEADERS, rows)[0]!.at(-1)).toBe("2026-09-11");

@@ -103,3 +103,7 @@ The six series breaks are explained on `/methodology/money` and no change is com
 Later integration must preserve annual frequency, the six recorded breaks and the calculated status of every derived series. Monthly or quarterly values, exchange rates, 2026 before December 2026 is published, interest rates by maturity, sector or region, loans by currency within an industry or purpose, loans to legal entities by purpose (LPR sheet `LE`) and flows such as new lending during the year would each be a separately reviewed addition.
 
 Original sources: the [NBG statistics page](https://nbg.gov.ge/en/statistics/statistics-data) and the files linked in the package README.
+
+## How this updates
+
+NBG replaces these files in place every month. After `npm run data:apply-source-updates` loads a changed file, `npm run data:prepare-money` re-runs the research package, its independent check and the promoter. Years are read from the workbooks: a year is served once its December figure is in every file the indicator uses, so a new year appears after NBG publishes December, usually in late January, and monthly updates in between leave the yearly CSV unchanged. Row counts are computed, and a row's `last_reviewed_at` moves only when its figure changes. Its row in `data/methodology/update-schedule.csv` gives the usual release, how the new file is found and the recipe; `docs/data-methodology/source-updates.md` explains the checker and the archive tool.

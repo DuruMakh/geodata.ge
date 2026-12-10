@@ -68,3 +68,13 @@ format). CSV and JSON files keep their layout; only the touched values change. R
 changed, so Geostat re-saving a file with the same figures does not re-date a page. A file that another topic also archives (for example the population file read by Population and
 Pensions and social help) is refused unless that topic is named too, so no recipe is left reading a file it was not
 re-run on. The `year` coverage column is left to each topic's recipe. Run the named topics' recipes next.
+
+## Recipes that read their years from the file
+
+A recipe listed here takes its years, counts and latest point from the official files, so a new year or a new month
+needs no code edit, and a re-run with no new data writes identical files. Each topic's methodology doc has a "How
+this updates" section.
+
+- NBG and Ministry of Finance (Phase 4 group c, design `docs/superpowers/specs/2026-12-10-phase4-nbg-mof-recipes-design.md`):
+  money, external-flows (current account, foreign investment, money transfers, foreign debt and reserves),
+  expenditure-types and tax-breaks-refunds. Debt stays `notify_only` because its inputs are PDF bulletins.
