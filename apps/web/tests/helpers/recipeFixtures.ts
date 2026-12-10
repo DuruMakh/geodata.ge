@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -42,6 +42,18 @@ export async function linkWebModules(dir: string) {
 export function run(command: string, args: string[], cwd: string) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8" });
   if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
+}
+
+/** `run` without blocking the event loop: the tests go on while a long command (a package rebuild) runs. */
+export function runInBackground(command: string, args: string[], cwd: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd });
+    let output = "";
+    child.stdout.on("data", chunk => { output += chunk; });
+    child.stderr.on("data", chunk => { output += chunk; });
+    child.on("error", reject);
+    child.on("close", status => (status === 0 ? resolve() : reject(new Error(`${command} ${args.join(" ")} failed:\n${output}`))));
+  });
 }
 
 /** The research package at `packageDir` (relative to `dir`) regenerated from its archived workbooks, as `python3 prepare.py` and `node verify_independent.mjs` do. */
