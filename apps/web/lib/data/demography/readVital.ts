@@ -3,7 +3,8 @@ import type { DemographyGeography } from "./geography";
 import { findYearRows, readStoredSheet } from "./readStoredSheet";
 import type { StoredSheet } from "./readStoredSheet";
 import { readUnitTable } from "./readUnitTable";
-import { COVERAGE, REVIEWED_AT, SERIES, SOURCE_ID } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { COVERAGE, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources } from "./types";
 import { MUNICIPAL_COUNTRY_ID } from "../municipal/types";
@@ -58,7 +59,7 @@ export function readVitalEvents(
     status: "published",
     sourceId,
     sourceLocator: `${locator} [${year}]`,
-    lastReviewedAt: REVIEWED_AT,
+    lastReviewedAt: reviewDateToday(),
   });
 
   for (const { sourceId, seriesId } of COUNTS) {

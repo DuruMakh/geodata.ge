@@ -131,6 +131,12 @@ export class StoredSheet {
     return new Decimal(String(value)).toDecimalPlaces(decimals, Decimal.ROUND_HALF_UP).toFixed(decimals);
   }
 
+  /** True when the cell holds something other than blank or the reviewed missing marker. */
+  holdsValue(ref: string): boolean {
+    const text = this.label(ref);
+    return text !== null && !REVIEWED_MISSING_MARKERS.includes(text);
+  }
+
   /** Stops preparation unless `ref` holds exactly `expected`: the guard that a header is where the reviewed layout put it. */
   expectLabel(ref: string, expected: string): void {
     const found = this.label(ref);
@@ -175,7 +181,8 @@ export function readStoredSheet(bytes: Buffer, expectedSheet?: string): StoredSh
 /**
  * Year → the columns under that year's header. A year heads one column in the population table
  * and three (both sexes, males, females) in the age table: blank header cells to its right
- * belong to it. Text that is neither a year nor blank stops preparation.
+ * belong to it. Text that is neither a year nor blank stops preparation. A last year whose columns
+ * hold nothing below the header (blank or "-") is not published yet and is left out.
  */
 export function findYearColumns(sheet: StoredSheet, headerRow: number): Map<number, number[]> {
   const columns = new Map<number, number[]>();
@@ -194,12 +201,18 @@ export function findYearColumns(sheet: StoredSheet, headerRow: number): Map<numb
     }
   }
   if (columns.size === 0) throw new DemographyStopError("layout_changed", `No year header found in row ${headerRow} of sheet ${sheet.name}`);
+  const empty = (year: number) => columns.get(year)!.every((column) => {
+    for (let row = headerRow + 1; row <= sheet.lastRow; row += 1) if (sheet.holdsValue(sheet.ref(column, row))) return false;
+    return true;
+  });
+  for (let last = Math.max(...columns.keys()); columns.size > 1 && empty(last); last = Math.max(...columns.keys())) columns.delete(last);
   return columns;
 }
 
 /**
  * Year → row for a table with one row per year: consecutive years down column A from `firstRow`,
- * ending at the first cell that is not a year (a blank row or the notes).
+ * ending at the first cell that is not a year (a blank row or the notes). A last year whose row holds
+ * nothing right of column A (blank or "-") is not published yet and is left out.
  */
 export function findYearRows(sheet: StoredSheet, firstRow: number): Map<number, number> {
   const rows = new Map<number, number>();
@@ -214,6 +227,8 @@ export function findYearRows(sheet: StoredSheet, firstRow: number): Map<number, 
     expected = year + 1;
   }
   if (rows.size === 0) throw new DemographyStopError("layout_changed", `No year rows found from row ${firstRow} of sheet ${sheet.name}`);
+  const empty = (year: number) => Array.from({ length: sheet.lastColumn }, (_, index) => sheet.ref(index + 1, rows.get(year)!)).every((ref) => !sheet.holdsValue(ref));
+  for (let last = Math.max(...rows.keys()); rows.size > 1 && empty(last); last = Math.max(...rows.keys())) rows.delete(last);
   return rows;
 }
 

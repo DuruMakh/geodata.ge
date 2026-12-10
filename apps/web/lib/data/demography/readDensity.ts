@@ -1,7 +1,8 @@
 import { MUNICIPAL_COUNTRY_ID } from "../municipal/types";
 import type { DensityRow, DensityRows } from "./densityRows";
 import { findYearColumns, readStoredSheet } from "./readStoredSheet";
-import { COVERAGE, EXTENSION_REVIEWED_AT, populationEstimateBasis, SERIES, SOURCE_ID } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { COVERAGE, populationEstimateBasis, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources } from "./types";
 
@@ -64,7 +65,7 @@ export function readDensity(sources: DemographySources, density: DensityRows): D
         status: "published",
         sourceId: source.sourceId,
         sourceLocator: `${sheet.name}!${ref} [${year}-01-01]`,
-        lastReviewedAt: EXTENSION_REVIEWED_AT,
+        lastReviewedAt: reviewDateToday(),
       });
     }
   }

@@ -5,6 +5,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources, Sex } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 let sources: DemographySources;
 let citizenships: CitizenshipMap;
@@ -44,7 +45,7 @@ describe("international migration", () => {
       status: "published",
       sourceId: TABLE_33,
       sourceLocator: "1!B7 [2012]",
-      lastReviewedAt: "2026-10-01",
+      lastReviewedAt: reviewDateToday(),
       sex: "total",
       citizenshipId: "citizenship.total",
     });

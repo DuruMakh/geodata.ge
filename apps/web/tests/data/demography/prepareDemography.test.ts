@@ -2,8 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { describe, expect, test } from "vitest";
+import * as XLSX from "xlsx";
+import { loadDemographyGeography } from "../../../lib/data/demography/geography";
 import { writeDemographyArtifacts } from "../../../lib/data/demography/prepareDemography";
-import { cleanUpTempRoots, copyPreparationInputs } from "./helpers";
+import { readPopulation } from "../../../lib/data/demography/readPopulation";
+import { loadDemographySources } from "../../../lib/data/demography/sourceFiles";
+import { cleanUpTempRoots, copyPreparationInputs, editSource, repositoryRoot, VINTAGE_DIR } from "./helpers";
 
 const FILES = {
   population: "data/imports/demography-population-annual.csv",
@@ -144,5 +148,73 @@ describe("preparing the demography files", () => {
 
     await expect(writeDemographyArtifacts(true, root)).rejects.toMatchObject({ condition: "revision" });
     expect(await fs.readFile(target, "utf8")).toBe(changed);
+  });
+});
+
+describe("a new edition needs no code change", () => {
+  cleanUpTempRoots();
+
+  /** Table 01 with a column right of its last year: a copy of that year's cells, or only the year heading. */
+  function withNextYear(sheet: XLSX.WorkSheet, copyValues: boolean) {
+    const range = XLSX.utils.decode_range(sheet["!ref"]!);
+    const header = 3; // row 4
+    const last = range.e.c;
+    expect(sheet[XLSX.utils.encode_cell({ r: header, c: last })].t).toBe("n");
+    const year = Number(sheet[XLSX.utils.encode_cell({ r: header, c: last })].v) + 1;
+    for (let r = 0; r <= range.e.r; r += 1) {
+      const cell = sheet[XLSX.utils.encode_cell({ r, c: last })];
+      if (r === header) sheet[XLSX.utils.encode_cell({ r, c: last + 1 })] = { t: "n", v: year };
+      else if (copyValues && r > header && cell?.t === "n") sheet[XLSX.utils.encode_cell({ r, c: last + 1 })] = { ...cell };
+    }
+    sheet["!ref"] = XLSX.utils.encode_range({ s: range.s, e: { r: range.e.r, c: last + 1 } });
+    return year;
+  }
+
+  test("a population table one year longer is read to its new year, and a year heading with no values is not a year yet", async () => {
+    const [sources, geography] = await Promise.all([loadDemographySources(repositoryRoot), loadDemographyGeography(repositoryRoot)]);
+    const before = readPopulation(sources, geography);
+    const last = Math.max(...before.map((row) => row.year));
+    let added = 0;
+    const longer = readPopulation(editSource(sources, "source.geostat_municipal_population", (sheet) => { added = withNextYear(sheet, true); }), geography);
+    expect(added).toBe(last + 1);
+    const next = longer.filter((row) => row.year === added);
+    expect(next).toHaveLength(before.filter((row) => row.year === last).length);
+    for (const row of next) expect(row.value, row.geographyId).toBe(before.find((other) => other.geographyId === row.geographyId && other.year === last)!.value);
+    expect(longer.filter((row) => row.year <= last)).toEqual(before);
+    const empty = readPopulation(editSource(sources, "source.geostat_municipal_population", (sheet) => { withNextYear(sheet, false); }), geography);
+    expect(empty).toEqual(before);
+  });
+
+  test("a rerun keeps every review date; a year the committed files lack takes the run date, and the manifest states it", async () => {
+    const root = await copyPreparationInputs();
+    for (const file of Object.values(FILES)) {
+      await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
+      await fs.copyFile(path.join(repositoryRoot, file), path.join(root, file));
+    }
+    const manifest = path.join(root, VINTAGE_DIR, "source-manifest.csv");
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await writeDemographyArtifacts(false, root); // unchanged data: the committed dates and manifest stand, byte for byte
+      // As if the previous edition had ended a year earlier: no births row for the last year, and the manifest said so
+      const vital = await rowsOf(root, FILES.vital);
+      const last = Math.max(...vital.filter((row) => row.series_id === "demography.live_births").map((row) => Number(row.year)));
+      const lines = (await fs.readFile(path.join(root, FILES.vital), "utf8")).split("\n");
+      await fs.writeFile(path.join(root, FILES.vital), lines.filter((line) => !line.startsWith("demography.live_births,") || !line.includes(`,${last},`)).join("\n"));
+      const stated = await fs.readFile(manifest, "utf8");
+      await fs.writeFile(manifest, stated.split("\n").map((line) => (line.includes("09-number-of-live-births") ? line.replace(`,2014,${last},persons,`, `,2014,${last - 1},persons,`) : line)).join("\n"));
+      await expect(writeDemographyArtifacts(false, root)).rejects.toThrow(/stale/);
+
+      await writeDemographyArtifacts(true, root);
+      const after = await rowsOf(root, FILES.vital);
+      const dated = after.filter((row) => row.last_reviewed_at === "2027-01-20");
+      expect(dated.length).toBe(vital.filter((row) => row.series_id === "demography.live_births" && Number(row.year) === last).length);
+      expect(dated.every((row) => row.series_id === "demography.live_births" && Number(row.year) === last)).toBe(true);
+      expect(after.map(({ last_reviewed_at, ...row }) => row)).toEqual(vital.map(({ last_reviewed_at, ...row }) => row));
+      expect(after.filter((row) => row.last_reviewed_at !== "2027-01-20")).toEqual(vital.filter((row) => !(row.series_id === "demography.live_births" && Number(row.year) === last)));
+      expect(await fs.readFile(manifest, "utf8")).toBe(stated);
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+    }
   });
 });

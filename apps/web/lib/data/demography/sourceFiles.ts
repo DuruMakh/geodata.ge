@@ -69,6 +69,47 @@ function locate(repositoryRoot: string, vintageDir: string, localFile: string) {
   throw new Error(`Manifest file is not in a reviewed package: ${localFile}`);
 }
 
+/** The raw text of each field of one CSV record on one line, quotes kept. */
+function rawFields(line: string): string[] {
+  const fields: string[] = [];
+  let start = 0;
+  while (start <= line.length) {
+    let end = start;
+    if (line[end] === '"') {
+      for (end += 1; end < line.length && !(line[end] === '"' && line[end + 1] !== '"'); end += line[end] === '"' ? 2 : 1);
+      end += 1;
+    }
+    while (end < line.length && line[end] !== ",") end += 1;
+    fields.push(line.slice(start, end));
+    start = end + 1;
+  }
+  return fields;
+}
+
+/**
+ * The manifest with each canonical input's served years (`normalized_year_min`, `normalized_year_max`) set to the
+ * years its rows cover, every other byte kept. The recipe writes them, so a year Geostat adds needs no hand edit;
+ * the check run then fails on a committed manifest that states other years.
+ */
+export function withServedYears(text: string, served: ReadonlyMap<string, { min: number; max: number }>): string {
+  const lines = text.split("\n");
+  const header = lines[0]!.replace(/^﻿/, "").split(",");
+  const [id, role, min, max] = ["source_id", "role", "normalized_year_min", "normalized_year_max"].map((column) => header.indexOf(column));
+  if ([id, role, min, max].some((index) => index! < 0)) throw new Error("Demography manifest lacks a served-years column");
+  return lines
+    .map((line, index) => {
+      if (index === 0 || line === "") return line;
+      const fields = rawFields(line);
+      if (fields.length !== header.length) throw new Error(`Demography manifest line ${index + 1} is not one record of ${header.length} fields`);
+      const years = fields[role!] === "canonical_input" ? served.get(fields[id!]!) : undefined;
+      if (!years) return line;
+      fields[min!] = String(years.min);
+      fields[max!] = String(years.max);
+      return fields.join(",");
+    })
+    .join("\n");
+}
+
 function parseManifest(text: string): DemographyManifestRow[] {
   const records = parse(text, { bom: true, columns: true, skip_empty_lines: true, trim: true }) as Record<string, string>[];
   const rows = records.map((record, index) => {

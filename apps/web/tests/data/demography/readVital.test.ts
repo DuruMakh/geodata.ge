@@ -8,6 +8,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell, unitCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 let sources: DemographySources;
 let geography: DemographyGeography;
@@ -67,7 +68,7 @@ describe("registered vital-event counts", () => {
       status: "published",
       sourceId: SOURCE.births,
       sourceLocator: "1!V5 [2014]",
-      lastReviewedAt: "2026-10-01",
+      lastReviewedAt: reviewDateToday(),
     });
     expect(at(SERIES.births, GEORGIA, 2025)).toMatchObject({ value: "37867", sourceLocator: "1!AG5 [2025]" });
     expect(at(SERIES.deaths, GEORGIA, 2014).value).toBe("49087");
@@ -166,7 +167,7 @@ describe("published rates", () => {
       status: "published",
       sourceId: SOURCE.fertility,
       sourceLocator: "1!I37 [2025]",
-      lastReviewedAt: "2026-10-01",
+      lastReviewedAt: reviewDateToday(),
     });
     expect(rate(SERIES.crudeBirthRate, 2025)).toMatchObject({ value: "9.6", unit: "per_1000_population", sourceLocator: "1!B36 [2025]" });
     expect(rate(SERIES.crudeDeathRate, 2025)).toMatchObject({ value: "11.3", unit: "per_1000_population" });

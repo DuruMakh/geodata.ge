@@ -1,7 +1,8 @@
 import { MUNICIPAL_COUNTRY_ID } from "../municipal/types";
 import type { DemographyGeography } from "./geography";
 import { readStoredSheet, type StoredSheet } from "./readStoredSheet";
-import { CENSUS_AGE_GROUPS, EXTENSION_REVIEWED_AT, SERIES, SOURCE_ID } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { CENSUS_AGE_GROUPS, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources, Settlement, Sex } from "./types";
 
@@ -114,7 +115,7 @@ export function readCensusAge(sources: DemographySources, geography: DemographyG
     status: "published",
     sourceId,
     sourceLocator: `${grid.sheet.name}!${grid.ref(row, sex, settlement)} [2024-11-14]`,
-    lastReviewedAt: EXTENSION_REVIEWED_AT,
+    lastReviewedAt: reviewDateToday(),
     sex,
     settlement,
     ...(ageGroup === undefined ? {} : { ageGroup }),
