@@ -76,3 +76,13 @@ export async function capturedOnFromArchive(repositoryRoot: string, repositorySo
   if (missing !== undefined) throw new Error(`Every source needs a source-archives row with its retrieval date (${missing})`);
   return repositorySourcePaths.map((file) => dates.get(file)!).sort().at(-1)!;
 }
+
+/** Years as runs for a stop message (`1995–2009, 2011–2025`), so a message names the years a table has. */
+export function yearSpans(years: readonly (number | string)[]): string {
+  const sorted = [...new Set(years.map(Number))].sort((a, b) => a - b), spans: string[] = [];
+  for (let start = 0, end = 0; start < sorted.length; start = end + 1) {
+    for (end = start; sorted[end + 1] === sorted[end]! + 1;) end += 1;
+    spans.push(start === end ? String(sorted[start]) : `${sorted[start]}–${sorted[end]}`);
+  }
+  return spans.join(", ") || "no years";
+}

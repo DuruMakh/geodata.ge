@@ -101,3 +101,10 @@ test("refuses a source acceptance hold that affects the national goods subset", 
   await writeFile(file, JSON.stringify(report));
   await expect(prepareTradeOverviewData(directory, "write")).rejects.toThrow(/hold|resolution/i);
 });
+test("names the year whose column the file and the layout disagree on", async () => {
+  const directory = await fixture(), file = path.join(directory, research, "source-layouts.json");
+  const layouts = JSON.parse(await readFile(file, "utf8")) as { family: string; year_columns: Record<string, string> }[];
+  for (const layout of layouts.filter(layout => layout.family === "goods_national")) layout.year_columns["2010"] = "ZZ";
+  await writeFile(file, JSON.stringify(layouts));
+  await expect(prepareTradeOverviewData(directory, "write")).rejects.toThrow(/^Trade source coverage mismatch: 2010: the file heads column [A-Z]+, the layout reads ZZ$/);
+});

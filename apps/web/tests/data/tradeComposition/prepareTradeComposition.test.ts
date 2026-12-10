@@ -106,4 +106,15 @@ describe("accepted annual goods composition", () => {
     else { const target = path.join(directory, "data/localization/en/labels.json"), labels = JSON.parse(await fs.readFile(target, "utf8")); labels["trade.sitc1.0"].text = "Wrong category"; await fs.writeFile(target, JSON.stringify(labels)); }
     await expect(prepareTradeCompositionData(directory, "check")).rejects.toThrow(/stale|label|catalogue|fingerprint/i);
   }, 60_000);
+  it("names each table's block and years when the four composition tables disagree", async () => {
+    const directory = await fixture(), file = path.join(directory, research, "source-layouts.json"), inventoryFile = path.join(directory, research, "expected-observation-inventory.json");
+    const layouts = JSON.parse(await fs.readFile(file, "utf8")) as { source_id: string; year_columns: Record<string, string> }[];
+    const table = layouts.find(layout => layout.source_id === "geostat_trade_export-sitc-2000-2026")!;
+    delete table.year_columns["2010"];
+    await fs.writeFile(file, JSON.stringify(layouts)); await refresh(directory, "source-layouts.json", true);
+    const inventory = JSON.parse(await fs.readFile(inventoryFile, "utf8"));
+    inventory.layout_sha256 = hash(await fs.readFile(file));
+    await fs.writeFile(inventoryFile, JSON.stringify(inventory)); await refresh(directory, "expected-observation-inventory.json", true);
+    await expect(buildTradeCompositionData(directory)).rejects.toThrow(/Composition source layout inventory mismatch.*geostat_trade_export-sitc-2000-2026 2000-\d{4} 2000–2009, 2011–\d{4}/);
+  }, 60_000);
 });

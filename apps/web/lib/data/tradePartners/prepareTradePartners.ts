@@ -8,7 +8,7 @@ import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { parseOnce, readTradeSourceWorksheet, type TradeParseCache } from "../parsing/tradeSourceWorkbook";
 import { reviewDateToday } from "../reviewDates";
-import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from "../recipeRows";
+import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates, yearSpans } from "../recipeRows";
 import { tradePublicationStatus } from "../tradeOverview/types";
 import { TRADE_PARTNER_SOURCES, TRADE_PARTNER_GROUP_IDS, tradePartnerFactKey, type TradePartnerEntity, type TradePartnerFact, type TradePartnersAcceptance } from "./types";
 import { tradePartnersEnglishLabels, validateTradePartnersData } from "./validation";
@@ -50,7 +50,7 @@ export async function prepareTradePartnersData(repositoryRoot: string, mode: "wr
   const facts: TradePartnerFact[] = [], sourceSha256: Record<string, string> = {}, reviewedToday = reviewDateToday();
   const partnerLayouts = layouts.filter(l => ["goods_countries", "goods_country_groups"].includes(l.family));
   const years = Object.keys(partnerLayouts[0]?.year_columns ?? {}).map(Number).sort((a, b) => a - b), sourceBlock = partnerLayouts[0]?.source_block;
-  if (partnerLayouts.length !== 4 || years[0] !== 1995 || years.some((year, index) => year !== 1995 + index) || partnerLayouts.some(l => l.source_block !== sourceBlock || JSON.stringify(Object.keys(l.year_columns).map(Number).sort((a, b) => a - b)) !== JSON.stringify(years))) throw new Error("Trade partner layouts disagree on years or block");
+  if (partnerLayouts.length !== 4 || years[0] !== 1995 || years.some((year, index) => year !== 1995 + index) || partnerLayouts.some(l => l.source_block !== sourceBlock || JSON.stringify(Object.keys(l.year_columns).map(Number).sort((a, b) => a - b)) !== JSON.stringify(years))) throw new Error(`Trade partner layouts disagree on years or block (four tables, one block, every year from 1995): ${partnerLayouts.map(l => `${l.source_id} ${l.source_block} ${yearSpans(Object.keys(l.year_columns))}`).join("; ")}`);
   if ([...researchReport.unresolved_source_issues, ...holds.issues].some(issue => ["goods_countries", "goods_country_groups", "goods_national"].includes(issue.family) && years.includes(Number(issue.year)))) throw new Error("Trade partner source acceptance hold requires resolution");
   for (const kind of ["country", "group"] as const) for (const flow of ["export", "import"] as const) {
     const sourceId = TRADE_PARTNER_SOURCES[kind][flow], family = kind === "country" ? "goods_countries" : "goods_country_groups";

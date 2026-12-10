@@ -8,7 +8,7 @@ import { readVerifiedPackageFile } from "../sourcePackage";
 import { readTradeSourceWorksheet } from "../parsing/tradeSourceWorkbook";
 import { assertSameServedRows } from "../servedDataParity";
 import { reviewDateToday } from "../reviewDates";
-import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from "../recipeRows";
+import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates, yearSpans } from "../recipeRows";
 import { tradePublicationStatus } from "../tradeOverview/types";
 import { TRADE_COMPOSITION_FIELDS, TRADE_COMPOSITION_IDS, TRADE_COMPOSITION_RESEARCH, TRADE_COMPOSITION_SOURCES, tradeCompositionFactKey, type TradeCompositionAcceptance, type TradeCompositionData, type TradeCompositionEntity, type TradeCompositionFact, type TradeCompositionReconciliation } from "./types";
 import { tradeCompositionCatalogue, tradeCompositionCsv, tradeCompositionEnglishHash, tradeCompositionLines, tradeCompositionHash as hash, validateTradeCompositionData } from "./validation";
@@ -57,7 +57,7 @@ export async function buildTradeCompositionData(root: string): Promise<{ data: T
   const facts: TradeCompositionFact[] = [], checks: TradeCompositionReconciliation[] = [];
   // The four tables run from 2000 to the last year read, without a gap, under one block identity (first reviewed as 2000-<last year>).
   const selectedLayouts = layouts.filter(layout => selectedSource(layout.source_id)), years = Object.keys(selectedLayouts[0]?.year_columns ?? {}).map(Number).sort((a, b) => a - b), block = selectedLayouts[0]?.source_block;
-  if (selectedLayouts.length !== 4 || years[0] !== 2000 || years.some((year, index) => year !== 2000 + index) || !/^2000-\d{4}$/.test(block ?? "") || selectedLayouts.some(layout => layout.source_block !== block || JSON.stringify(Object.keys(layout.year_columns)) !== JSON.stringify(years.map(String)))) throw new Error("Composition source layout inventory mismatch");
+  if (selectedLayouts.length !== 4 || years[0] !== 2000 || years.some((year, index) => year !== 2000 + index) || !/^2000-\d{4}$/.test(block ?? "") || selectedLayouts.some(layout => layout.source_block !== block || JSON.stringify(Object.keys(layout.year_columns)) !== JSON.stringify(years.map(String)))) throw new Error(`Composition source layout inventory mismatch (four tables, one block, every year from 2000): ${selectedLayouts.map(layout => `${layout.source_id} ${layout.source_block} ${yearSpans(Object.keys(layout.year_columns))}`).join("; ")}`);
   const reviewedToday = reviewDateToday();
   for (const classification of ["sitc", "bec"] as const) {
     const rows = csv(await verified(`goods-products-annual/${classification}1-${block}.csv`)), count = classification === "sitc" ? 10 : 7;

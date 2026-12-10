@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
@@ -85,4 +86,15 @@ test.each(["prepared-validation.json", "unresolved-source-issues.json"])("reject
     await expect(run(directory, "write")).rejects.toThrow(/source acceptance hold/i);
     await expect(readFile(path.join(directory, "data/reports/trade-partners-validation.json"))).rejects.toMatchObject({ code: "ENOENT" });
   }
+}, 90_000);
+test("names each partner table's block and years when they disagree", async () => {
+  const run = await prepare(), directory = await createTradePartnersPackageFixture();
+  const file = path.join(directory, TRADE_RESEARCH, "source-layouts.json"), inventoryFile = path.join(directory, TRADE_RESEARCH, "expected-observation-inventory.json");
+  const layouts = JSON.parse(await readFile(file, "utf8")) as { source_id: string; family: string; year_columns: Record<string, string> }[];
+  const table = layouts.find(layout => layout.family === "goods_country_groups")!;
+  delete table.year_columns["2010"];
+  const bytes = JSON.stringify(layouts), inventory = JSON.parse(await readFile(inventoryFile, "utf8"));
+  inventory.layout_sha256 = createHash("sha256").update(bytes).digest("hex");
+  await writeFile(file, bytes); await writeFile(inventoryFile, JSON.stringify(inventory));
+  await expect(run(directory, "write")).rejects.toThrow(new RegExp(`Trade partner layouts disagree on years or block.*${table.source_id} 1995-2025 1995–2009, 2011–\\d{4}`));
 }, 90_000);

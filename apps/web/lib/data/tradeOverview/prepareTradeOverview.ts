@@ -8,7 +8,7 @@ import { readVerifiedPackageFile } from "../sourcePackage";
 import { readTradeSourceWorksheet } from "../parsing/tradeSourceWorkbook";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { reviewDateToday } from "../reviewDates";
-import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from "../recipeRows";
+import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates, yearSpans } from "../recipeRows";
 import { TRADE_OVERVIEW_SOURCE, TRADE_OVERVIEW_INDICATORS, tradePublicationStatus, type TradeOverviewFact, type TradeOverviewAcceptance, type TradeOverviewSourceLayout } from "./types";
 import { tradeOverviewSourceRefs, validateTradeOverviewFacts } from "./validation";
 
@@ -36,7 +36,14 @@ export async function prepareTradeOverviewData(repositoryRoot: string, mode: "wr
   // starred part year after the last one; a starred year read is preliminary, and only a starred one.
   const years = Object.keys(layouts[0].year_columns).map(Number).sort((a, b) => a - b);
   const headings = new Map(Object.entries(sheet).flatMap(([cell, value]) => { const match = /^[A-Z]+4$/.test(cell) ? /^(\d{4})(\*?)$/.exec(String(value.v).trim()) : null; return match ? [[Number(match[1]), { column: cell.slice(0, -1), starred: match[2] === "*" }] as const] : []; }));
-  if (years[0] !== 1995 || years.some((year, index) => year !== 1995 + index || headings.get(year)?.column !== layouts[0].year_columns[year] || headings.get(year)!.starred !== (tradePublicationStatus(layouts[0], year) === "preliminary")) || [...headings].some(([year, heading]) => !years.includes(year) && (year <= years.at(-1)! || !heading.starred))) throw new Error("Trade source coverage mismatch");
+  if (years[0] !== 1995 || years.some((year, index) => year !== 1995 + index || headings.get(year)?.column !== layouts[0].year_columns[year] || headings.get(year)!.starred !== (tradePublicationStatus(layouts[0], year) === "preliminary")) || [...headings].some(([year, heading]) => !years.includes(year) && (year <= years.at(-1)! || !heading.starred))) {
+    const preliminary = (year: number) => tradePublicationStatus(layouts[0], year) === "preliminary";
+    throw new Error(`Trade source coverage mismatch: ${[
+      ...(years[0] !== 1995 || years.some((year, index) => year !== 1995 + index) ? [`the layout reads ${yearSpans(years)}, not every year from 1995`] : []),
+      ...years.filter(year => headings.get(year)?.column !== layouts[0].year_columns[year] || headings.get(year)!.starred !== preliminary(year)).map(year => `${year}: the file heads ${headings.has(year) ? `column ${headings.get(year)!.column}${headings.get(year)!.starred ? " (starred)" : ""}` : "no column"}, the layout reads ${layouts[0].year_columns[year]}${preliminary(year) ? " (preliminary)" : ""}`),
+      ...[...headings].filter(([year, heading]) => !years.includes(year) && (year <= years.at(-1)! || !heading.starred)).map(([year, heading]) => `${year}${heading.starred ? "*" : ""} in column ${heading.column} is not read`),
+    ].join("; ")}`);
+  }
   const coverage = (await readCsv("coverage.csv")).filter(row => row.family === "goods_national");
   const coverageKeys = new Set(coverage.map(row => `${row.flow}:${row.year}`));
   if (coverage.length !== years.length * 2 || coverageKeys.size !== coverage.length || years.some(year => ["export", "import"].some(flow => !coverageKeys.has(`${flow}:${year}`))) || coverage.some(row => row.source_id !== TRADE_OVERVIEW_SOURCE || row.source_sheet !== sourceSheet || row.numeric_count !== "1" || row.source_key_count !== "1")) throw new Error("Trade reviewed coverage inventory mismatch");
