@@ -737,6 +737,7 @@ def validate(rows):
     return differences
 
 
+# Waste per person 2024 is 301.2 since Geostat's December 2026 re-upload, which divides by the revised population (319.6 before).
 ANCHORS = [
     ('environment.ghg.total', 2000, '11.4'), ('environment.ghg.total', 2022, '20.1'), ('environment.ghg.per_person', 2022, '5.4'),
     ('environment.ghg.sector_land', 2022, '-5.8'), ('environment.air.co.total', 2024, '86.4'),
@@ -745,7 +746,7 @@ ANCHORS = [
     ('environment.aq.pm25_limit.tbilisi', 2019, '25'), ('environment.aq.pm25_limit.tbilisi', 2020, '20'),
     ('environment.climate.temperature.georgia', 2024, '10.3'), ('environment.climate.temperature_anomaly.georgia', 2024, '1.9'),
     ('environment.water.lost', 2025, '559.9'), ('environment.water.lost_share', 2025, '64.4'), ('environment.water.share_piped', 2025, '72.8'),
-    ('environment.waste.collected.georgia', 2024, '1184'), ('environment.waste.per_person', 2024, '319.6'),
+    ('environment.waste.collected.georgia', 2024, '1184'), ('environment.waste.per_person', 2024, '301.2'),
     ('environment.forest.timber_cut.georgia', 2024, '376215'), ('environment.forest.timber_cut.region_kakheti', 2023, '52954.015'),
     ('environment.forest.illegal_logging.georgia', 2014, '45915'), ('environment.forest.illegal_logging.region_guria', 2011, '0'),
 ]
