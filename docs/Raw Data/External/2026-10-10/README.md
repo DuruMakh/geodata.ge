@@ -16,7 +16,9 @@ Prepared on 10 October 2026 from the unedited capture in `official/` (see `offic
 | `independent-verification.json` | Result of the separate openpyxl reader. | |
 | `artifact-manifest.csv` | Row counts and SHA-256 of every generated file. | |
 
-Every value keeps its source file, sheet and cells, unit, publication vintage and status: `numeric`, `blank`, `not_applicable` (Geostat's `-`), or `partial_months` for a money-transfer year where some months are blank (`months_reported` gives the count). A blank or `-` never becomes zero. 2026 values stay in the originals only.
+Every value keeps its source file, sheet and cells, unit, publication vintage and status: `numeric`, `blank`, `not_applicable` (Geostat's `-`), or `partial_months` for a money-transfer year where some months are blank (`months_reported` gives the count). A blank or `-` never becomes zero.
+
+Years are read from the files, not fixed in code: each family runs to the last complete year that all of its tables publish (a plain year header, a 31 December position, or twelve money-transfer months). Preliminary years (`2026*`), quarters and the running year stay in the originals only. The publication vintage is Geostat's "Last update" footer, and for NBG the date the workbook was last saved (its document properties). The years in the table above are those of the October 2026 capture.
 
 ## Results
 
