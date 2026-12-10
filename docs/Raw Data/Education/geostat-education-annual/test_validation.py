@@ -189,8 +189,9 @@ class EducationPackageTests(unittest.TestCase):
         with open(prepare.ROOT.parents[3] / 'data' / 'imports' / 'municipalities.csv', encoding='utf-8-sig', newline='') as handle:
             for row in csv.DictReader(handle):
                 codes[row['municipality_code']] = row['region_id']
-        ids = [u['geography_id'] for u in self.units]
-        self.assertEqual(len(ids), len(set(ids)))
+        labels = [u['source_label'] for u in self.units]
+        self.assertEqual(len(labels), len(set(labels)))
+        ids = sorted({u['geography_id'] for u in self.units})  # A place may carry Geostat's old and new spelling.
         self.assertNotIn('04', ids)
         municipalities = [i for i in ids if i.isdigit()]
         self.assertEqual(sorted(municipalities), sorted(c for c in codes if c != '04'))
@@ -227,11 +228,10 @@ class EducationPackageTests(unittest.TestCase):
             prepare.validate(copy)
 
     def test_text_numbers(self):
-        # Table 01 stores the 2024/25 schools total as the text '2 294'; it is read as 2294 once its space is removed.
-        row = find(self.rows, 'education.schools.total', 2024)
-        cell = prepare.source_cell(row)
-        self.assertEqual((cell['kind'], cell['value']), ('s', '2 294'))
-        self.assertEqual((row['value'], row['published_value'], row['source_id']), ('2294', '2294', 'geostat_education_schools_national'))
+        # A whole number Geostat stores as text with a space ('2 294', table 01's 2024/25 schools total until the December 2026
+        # upload) is read once its space is removed.
+        self.assertEqual(prepare.token({'kind': 's', 'value': '2 294', 'cell': 'Z3', 'format': 'General'}), '2294')
+        self.assertEqual(find(self.rows, 'education.schools.total', 2024)['value'], '2294')
         with self.assertRaises(ValueError):
             prepare.cell_number({'kind': 's', 'value': '...', 'cell': 'F7', 'format': 'General'})
         # 2012/13 pupils: the stored double 559.41499999999996 shows as 559.415 (15 digits) and is published as 559.4.
@@ -261,9 +261,10 @@ class EducationPackageTests(unittest.TestCase):
         self.assertEqual(sorted(values(self.rows, 'education.vet_admitted.field_education')), list(range(2016, last + 1)))
         self.assertEqual(sorted(values(self.rows, 'education.vet_graduates.field_social_journalism')), list(range(2020, last + 1)))
         self.assertEqual(sorted(values(self.rows, 'education.vet_graduates.old_law')), list(range(2013, 2021)))  # closed series
-        # No '…', '...' or '-' cell, and no blank, ever becomes a row.
+        # No '…', '...' or '-' cell, and no blank, ever becomes a row: a served text cell is a whole number printed with spaces.
         for row in self.rows:
-            self.assertEqual(prepare.source_cell(row)['kind'] == 's', (row['source_id'], row['source_cell']) == ('geostat_education_schools_national', 'Z3'), row)
+            cell = prepare.source_cell(row)
+            self.assertTrue(cell['kind'] == 'n' or re.fullmatch(r'\d{1,3}(?: \d{3})+', prepare.text(cell)), row)
         # Akhalgori's schools are printed only to 2008/09; Eredvi, Tighva and Kurta only in a few early years.
         self.assertEqual(sorted(values(self.rows, 'education.schools.total', 'unit.akhalgori')), [2005, 2006, 2007, 2008])
         self.assertEqual(sorted(values(self.rows, 'education.schools.total', 'unit.kurta')), [2005, 2006, 2007])
@@ -274,7 +275,7 @@ class EducationPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'units.csv'):
             prepare.extract(units)
         units = prepare.load_units()
-        units['Keda Municipality'] = '07'  # Two labels on one code stop as well.
+        units['Keda Municipality'] = '07'  # A sheet printing one place under two labels stops as well.
         with self.assertRaisesRegex(ValueError, 'twice'):
             prepare.extract(units)
 

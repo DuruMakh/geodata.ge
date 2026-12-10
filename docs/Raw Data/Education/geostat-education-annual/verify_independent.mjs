@@ -37,11 +37,11 @@ const FIRST_YEAR = {
 const NATIONAL_LABELS = {
   geostat_education_schools_national: {
     'General education schools, unit': ['schools', 'total'], 'Public general education schools': ['schools', 'public'],
-    'Private general education schools': ['schools', 'private'], 'Number of pupils - thsd.': ['pupils_national', 'total'],
+    'Private general education schools': ['schools', 'private'], 'Number of pupils, thousand': ['pupils_national', 'total'],
     'In public general education schools': ['pupils_national', 'public'], 'In private general education schools': ['pupils_national', 'private'],
   },
   geostat_education_teachers_national: {
-    'Teachers, total': ['teachers', 'total'], 'In Public schools': ['teachers', 'public'], 'In Private schools': ['teachers', 'private'],
+    'Teachers, total': ['teachers', 'total'], 'In public schools': ['teachers', 'public'], 'In private schools': ['teachers', 'private'],
   },
 };
 const HE_SHEETS = { Number: 'he_students', Admission: 'he_admitted', Graduates: 'he_graduates' };

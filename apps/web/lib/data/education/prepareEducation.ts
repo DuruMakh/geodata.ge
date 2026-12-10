@@ -27,12 +27,15 @@ function cellToken(cell: WorkbookCell | undefined): string | undefined {
   return compact !== undefined && /^-?\d+(\.\d+)?$/.test(compact) ? compact : undefined;
 }
 
-/** units.csv must map exactly the places the validator knows, and each municipality to the region municipalities.csv gives it. */
+/**
+ * units.csv must map exactly the places the validator knows, and each municipality to the region municipalities.csv gives it.
+ * A place may carry more than one label (Geostat's spelling can change in one table before the others); a label maps one place.
+ */
 async function readUnitLabels(repositoryRoot: string): Promise<{ georgiaLabel: string }> {
   const units = await readCsv(path.join(repositoryRoot, "data/mappings/education/units.csv"));
-  const ids = units.map(row => row.geography_id);
+  const ids = new Set(units.map(row => row.geography_id));
   const known = [EDUCATION_GEORGIA, ...EDUCATION_REGIONS, ...Object.values(EDUCATION_MUNICIPALITIES).flat(), ...Object.keys(EDUCATION_UNITS)];
-  if (new Set(units.map(row => row.source_label.trim())).size !== units.length || new Set(ids).size !== ids.length || ids.length !== known.length || known.some(id => !ids.includes(id))) {
+  if (new Set(units.map(row => row.source_label.trim())).size !== units.length || ids.size !== known.length || known.some(id => !ids.has(id))) {
     throw new Error("Education units mapping does not match the approved places");
   }
   const regionOf = new Map((await readCsv(path.join(repositoryRoot, "data/imports/municipalities.csv"))).map(row => [row.municipality_code, row.region_id]));

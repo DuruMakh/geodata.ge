@@ -233,11 +233,11 @@ HE_FROM, GRADUATES_FROM, VET_FROM = 2011, 2010, 2013
 
 NATIONAL_ROWS = {  # Table 01 and 06 row labels (spaces collapsed) -> (measure, group)
     NATIONAL: {'General education schools, unit': ('schools', 'total'), 'Public general education schools': ('schools', 'public'),
-               'Private general education schools': ('schools', 'private'), 'Number of pupils - thsd.': ('pupils_national', 'total'),
+               'Private general education schools': ('schools', 'private'), 'Number of pupils, thousand': ('pupils_national', 'total'),
                'In public general education schools': ('pupils_national', 'public'),
                'In private general education schools': ('pupils_national', 'private')},
-    TEACHERS: {'Teachers, total': ('teachers', 'total'), 'In Public schools': ('teachers', 'public'),
-               'In Private schools': ('teachers', 'private')},
+    TEACHERS: {'Teachers, total': ('teachers', 'total'), 'In public schools': ('teachers', 'public'),
+               'In private schools': ('teachers', 'private')},
 }
 NATIONAL_IGNORED = ('of which:', 'of which females')  # Table 06's teachers by sex within ownership are not served.
 MUNICIPAL_SHEETS = {'schools': 'schools', 'pupils': 'pupils', 'teachers': 'teachers'}
@@ -491,6 +491,8 @@ def served_years(years, first, printed, where):
 # --- Places -----------------------------------------------------------------------------------------------------------
 
 def load_units():
+    """{printed label: geography id}. A place may carry more than one label: Geostat's spelling can change in one table's upload
+    before the others'. A sheet that prints a place under two of them stops (`unit_rows`)."""
     with open(UNITS_FILE, encoding='utf-8-sig', newline='') as handle:
         rows = list(csv.DictReader(handle))
     units = {row['source_label']: row['geography_id'] for row in rows}
@@ -841,9 +843,6 @@ def vocational_observations():
 def extract(units=None):
     """Every served observation, transcribed from its original cell."""
     units = load_units() if units is None else units
-    if len(set(units.values())) != len(units):
-        duplicated = sorted({g for g in units.values() if list(units.values()).count(g) > 1})
-        raise ValueError(f'{duplicated} would be printed twice: more than one units.csv label maps to it')
     return (national_observations() + municipal_observations(units) + kindergarten_observations(units) + higher_observations()
             + vocational_observations())
 
