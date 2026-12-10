@@ -43,7 +43,7 @@ export function environmentShownValue(cell: XLSX.CellObject, value: string): str
 }
 
 /**
- * Promotes the research package's observations (2,125 in the 2025 edition) into the canonical serving CSV. Every value is
+ * Promotes the research package's observations into the canonical serving CSV. Every value is
  * re-read from its archived workbook cell (SheetJS reads both the .xlsx and the old .xls files); nothing is calculated. The
  * years come from the package, which reads them from Geostat's year headings; a row keeps its review date until its data changes.
  */
