@@ -10,8 +10,9 @@ import { prepareTradeDomesticData } from "../../../lib/data/tradeDomestic/prepar
 import { prepareTradeOverviewData } from "../../../lib/data/tradeOverview/prepareTradeOverview";
 import { prepareTradePartnersData } from "../../../lib/data/tradePartners/prepareTradePartners";
 import { prepareTradeProductsData } from "../../../lib/data/tradeProducts/prepareTradeProducts";
+import { prepareTradeServicesData } from "../../../lib/data/tradeServices/prepareTradeServices";
 
-// ---- The goods trade recipe on files that change: the research package and its five promoters run on temporary copies ----
+// ---- The trade recipe on files that change: the research package and its six promoters run on temporary copies ----
 // A package rebuild takes about two minutes, so one rebuilt copy serves the new-year, revision and preliminary tests, and
 // the rebuilds run beside the tests on the archived files (Python in its own processes, the promoters in this one).
 
@@ -26,11 +27,12 @@ const PROMOTERS = [
   { name: "products", csv: "data/imports/trade-products-annual.csv", prepare: (dir: string, mode: "write" | "check") => prepareTradeProductsData(dir, mode) },
   { name: "domestic", csv: "data/imports/trade-domestic-annual.csv", prepare: (dir: string, mode: "write" | "check") => prepareTradeDomesticData(dir, mode) },
   { name: "composition", csv: "data/imports/trade-composition-annual.csv", prepare: (dir: string, mode: "write" | "check") => prepareTradeCompositionData(dir, mode) },
+  { name: "services", csv: "data/imports/trade-services-annual.csv", prepare: (dir: string, mode: "write" | "check") => prepareTradeServicesData(dir, mode) },
 ] as const;
 type Promoter = (typeof PROMOTERS)[number];
 const OUTPUTS = [
   ...PROMOTERS.flatMap(promoter => [promoter.csv, `data/reports/trade-${promoter.name}-validation.json`]),
-  "data/imports/trade-products-catalogue.csv", "data/taxonomy/trade-partners.json", "data/taxonomy/trade-domestic.json", "data/taxonomy/trade-composition.json",
+  "data/imports/trade-products-catalogue.csv", "data/taxonomy/trade-partners.json", "data/taxonomy/trade-domestic.json", "data/taxonomy/trade-composition.json", "data/taxonomy/trade-services.json",
 ];
 
 const temporary: string[] = [], running: Promise<unknown>[] = [];
@@ -72,7 +74,8 @@ const lastYear = (rows: Row[]) => Math.max(...rows.map(row => Number(row.year)))
 const report = async (dir: string, promoter: Promoter) => JSON.parse(await fs.readFile(path.join(dir, `data/reports/trade-${promoter.name}-validation.json`), "utf8"));
 
 // ---- Geostat's January edition, run once: the overview's starred year complete (still starred), one more year on every
-// other goods sheet, and a revised past value (one partner's exports in 2015, half a dollar more) ----
+// other goods sheet and on the services tables (whose copied year repeats the recorded UK discrepancy, which the helper
+// records as a person would), and a revised past value (one partner's exports in 2015, half a dollar more) ----
 
 /** The partner cell the January edition revises, and the rows the revision may move: that partner's figures in that year. */
 type Revision = { target: Row; value: string; moves: (key: string) => boolean };
@@ -176,8 +179,10 @@ describe("trade on Geostat's next editions", () => {
     expect(added.map(seriesOf).sort()).toEqual([...lastYearRows.keys()].sort());
     for (const row of added) {
       expect(row).toMatchObject({ year: String(last + 1), last_reviewed_at: "2027-01-20" });
-      // The fixture copies the last whole year's cells into the new year, so every derived figure repeats too.
-      expect(new Decimal(row.value_usd).eq(lastYearRows.get(seriesOf(row))!.value_usd), keyOf(row)).toBe(true);
+      // The fixture copies the last whole year's cells into the new year, so every derived figure repeats too, and a
+      // published dash stays unavailable.
+      const copied = lastYearRows.get(seriesOf(row))!.value_usd;
+      expect(row.value_usd === "" || copied === "" ? row.value_usd === copied : new Decimal(row.value_usd).eq(copied), keyOf(row)).toBe(true);
     }
     expect(await report(dir, promoter)).toMatchObject({ status: "passed", reviewedAt: "2027-01-20" });
     expect((await report(dir, promoter)).years.at(-1)).toBe(last + 1);
@@ -202,6 +207,15 @@ describe("trade on Geostat's next editions", () => {
     expect(moved.map(row => row.indicator_id).sort()).toEqual(["trade.balance", "trade.exports", "trade.turnover"]);
     expect(moved.every(row => row.entity_id === revision.target.entity_id && row.year === "2015")).toBe(true);
     expect(moved.find(row => row.indicator_id === "trade.exports")).toMatchObject({ source_value: revision.value, value_usd: new Decimal(revision.value).mul(1000).toFixed() });
+  }, 600_000);
+
+  test("trade services carries a discrepancy the new year repeats as a recorded hold, listed in its report", async () => {
+    const { dir } = await january;
+    const committed = await report(root, PROMOTERS[5]), next = await report(dir, PROMOTERS[5]), last = committed.years.at(-1) as number;
+    const holds = (value: { outsideScopeHolds: Record<string, string>[] }) => value.outsideScopeHolds.map(hold => `${hold.check} ${hold.flow} ${hold.year} ${hold.item_id}`);
+    // Today's holds stay; the copied year's United Kingdom imports differ from its type-country detail as last year's did.
+    expect(holds(next)).toEqual([...holds(committed), `service_country_matches_joint import ${last + 1} partner.2020-2024.826`]);
+    expect(next).toMatchObject({ outsideScopeHoldCount: committed.outsideScopeHoldCount + 1, researchPackageStatus: "requires_source_resolution", years: [...committed.years, last + 1] });
   }, 600_000);
 
   test("a preliminary whole year is served as preliminary, and that clears when Geostat drops the star", async () => {
