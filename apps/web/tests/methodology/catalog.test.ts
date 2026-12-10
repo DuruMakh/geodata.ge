@@ -143,7 +143,7 @@ describe("methodology catalog", () => {
       expect(METHODOLOGY_CONTENT[dataset].disclosure).toContain("მშპ");
       expect(METHODOLOGY_CONTENT[dataset].disclosure).toContain("მიმდინარე ფასებში");
       expect(METHODOLOGY_CONTENT[dataset].disclosure).toContain("2010 წლიდან — SNA 2008");
-      expect(METHODOLOGY_CONTENT[dataset].disclosure).toContain("2025 წლის მშპ წინასწარია");
+      expect(METHODOLOGY_CONTENT[dataset].disclosure).toContain("ბოლო წლის მშპ წინასწარია, სანამ საქსტატი მას ვარსკვლავით აღნიშნავს");
     }
 
     expect(METHODOLOGY_CONTENT.gdp.slug).toBe("gdp");

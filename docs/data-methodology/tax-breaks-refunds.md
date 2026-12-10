@@ -45,7 +45,7 @@ Notes on the source figures:
 
 ## Share of GDP
 
-The page divides each amount by the same year's GDP from the site's national GDP file (`data/imports/national-gdp-annual-1996-2025.csv`), as the Revenue, Debt and Money pages do. This happens in the browser, so no share is stored. The Ministry printed 7.0% for total tax breaks in 2024 because it used GDP from before Geostat's revision. The site's figure is 6.9%. 2025 GDP is preliminary, and the page says so.
+The page divides each amount by the same year's GDP from the site's national GDP file (`data/imports/national-gdp-annual-1996-2025.csv`), as the Revenue, Debt and Money pages do. This happens in the browser, so no share is stored. The Ministry printed 7.0% for total tax breaks in 2024 because it used GDP from before Geostat's revision. The site's figure is 6.9%. When the newest GDP year is preliminary (Geostat marks it with an asterisk), the page says so.
 
 ## Checks (the preparation fails otherwise)
 
