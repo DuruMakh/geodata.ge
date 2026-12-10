@@ -1,4 +1,4 @@
-import { CENSUS_STEP, SOURCE_ID } from "../data/demography/series";
+import { CENSUS_YEAR, SOURCE_ID } from "../data/demography/series";
 import { message } from "../i18n/messages";
 import type { Presentation } from "../i18n/types";
 import { workbookMessage } from "../i18n/workbook";
@@ -9,7 +9,6 @@ import {
   ageYears,
   annualPyramid,
   censusPyramid,
-  crossesBreak,
   heatmapRows,
   shareOf,
   type Pyramid,
@@ -38,13 +37,9 @@ function helpers(presentation: Presentation) {
   const { locale, messages } = presentation;
   const t = (key: string, values?: Record<string, string | number>) => message(messages, `demography.${key}`, values);
   const w = (key: Parameters<typeof workbookMessage>[1]) => workbookMessage(locale, key);
-  // A year's lineage in words; the re-base year is flagged as in the Population workbook, so a reader of the data sheet alone is warned.
-  const annualBasis = (year: number) => {
-    const basis = message(messages, populationBasisKey(year));
-    return year === CENSUS_STEP.toYear ? `${basis} · ${t("breakLabel")}` : basis;
-  };
-  const yearLabel = (year: number) => (year === CENSUS_STEP.toYear ? `${year} · ${t("breakLabel")}` : String(year));
-  return { locale, t, w, annualBasis, yearLabel };
+  // A year's lineage in words, so a reader of the data sheet alone knows it.
+  const annualBasis = (year: number) => message(messages, populationBasisKey(year));
+  return { locale, t, w, annualBasis };
 }
 
 /** The workbook's own source only, cut to the years it describes. */
@@ -125,8 +120,7 @@ export function buildPyramidWorkbookExportModel(input: Input & { year: number; c
   const years = input.compare === null ? [input.year] : [input.year, input.compare];
   return pyramidWorkbook(presentation, {
     title: t("pyramidWorkbookTitle"),
-    // Counts are not comparable across the 2025 re-base, so the readable sheet says so beside the years.
-    subtitle: `${years.join(" · ")} · ${t("unitPersons")}${input.compare !== null && crossesBreak(input.year, input.compare) ? ` · ${t("breakLabel")}` : ""}`,
+    subtitle: `${years.join(" · ")} · ${t("unitPersons")}`,
     period: years.join(" · "),
     unitLabel: t("unitPersons"),
     stem: `demography-age-sex-georgia-${years.join("-")}`,
@@ -141,7 +135,7 @@ export function buildCensusPlaceWorkbookExportModel(
   presentation: Presentation,
 ): WorkbookExportModel {
   const { locale, t } = helpers(presentation);
-  const year = CENSUS_STEP.fromYear;
+  const year = CENSUS_YEAR;
   return pyramidWorkbook(presentation, {
     title: t("censusWorkbookTitle", { place: placeLabel(input.place, locale) }),
     subtitle: `${t(SETTLEMENT_KEYS[input.settlement])} · ${t("censusDate")}`,
@@ -162,7 +156,7 @@ function percentByYearWorkbook(
   presentation: Presentation,
   spec: { title: string; stem: string; years: number[]; lines: { label: string; values: Record<number, number> }[]; headers: string[]; dataRows: Array<Array<string | number | null>>; numericFormats: Record<number, string>; columnWidths: number[] },
 ): WorkbookExportModel {
-  const { locale, t, yearLabel } = helpers(presentation);
+  const { locale, t } = helpers(presentation);
   const [first, last] = [spec.years[0]!, spec.years.at(-1)!];
   return {
     locale,
@@ -176,8 +170,7 @@ function percentByYearWorkbook(
       numberFormat: "0.0",
       showChangeColumn: false,
       years: spec.years,
-      // The re-base year says so in its column header: shares before and after it rest on different population bases.
-      headerLabels: { category: t("ageGroupHeader"), columns: spec.years.map(yearLabel), wrap: true },
+      headerLabels: { category: t("ageGroupHeader"), columns: spec.years.map(String) },
       rows: spec.lines.map((line) => ({
         kind: "item" as const,
         parentLabel: null,

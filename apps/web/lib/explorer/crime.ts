@@ -1,5 +1,4 @@
 import { CRIME_INDICATORS, crimeFactKey, type ClientCrimeFact, type CrimeIndicator, type CrimeSeriesBreak } from "../data/crime/types";
-import { buildBreakRegister } from "../data/demography/breaks";
 import type { ResolvedPeriodRange } from "./periodRange";
 import { buildTopicModel, parseTopicHash, serializeTopicHash, topicCoverage, topicHashView, topicSeriesColor, type TopicCoverage, type TopicSeriesModel, type TopicState } from "./topicSeries";
 import { keepOneUnit, unitListCrawlStates } from "./unitList";
@@ -127,8 +126,6 @@ export type CrimeModel = {
   breaks: { year: number; label: "newCounting" }[];
 };
 
-/** The census recalculation of the 1 January population, which every rate on a population crosses. Shared with Social protection's shares of residents. */
-export const CENSUS_BREAK = "census_recalculation_2025";
 const breakYear = (item: { referenceDate: string }) => Number(item.referenceDate.slice(0, 4));
 
 export function buildCrimeModel(section: CrimeSectionId, facts: readonly ClientCrimeFact[], population: CrimePopulation, state: CrimeState, breaks: readonly CrimeSeriesBreak[]): CrimeModel {
@@ -142,13 +139,7 @@ export function buildCrimeModel(section: CrimeSectionId, facts: readonly ClientC
     value: (definition, year) => byCell.get(crimeFactKey({ indicatorId: definition.id, year })),
   });
   const selected = new Set(state.selectedIds);
-  // Population is recalculated at the census, so every rate crosses that break whatever is selected.
-  const census = buildBreakRegister().find(item => item.breakId === CENSUS_BREAK)!;
-  const applicable = [
-    ...breaks.filter(item => item.appliesTo.some(id => selected.has(id))),
-    ...(state.measure === "per100k" && selected.size ? [census] : []),
-  ];
-  const years = applicable.map(breakYear).filter(year => year > model.range.start && year <= model.range.end);
+  const years = breaks.filter(item => item.appliesTo.some(id => selected.has(id))).map(breakYear).filter(year => year > model.range.start && year <= model.range.end);
   const unitKey = crimeUnitKey(state.measure, (model.selected[0] ?? definitions[0]).id);
   return { ...model, unitKey, decimals, breaks: [...new Set(years)].sort((a, b) => a - b).map(year => ({ year, label: "newCounting" as const })) };
 }

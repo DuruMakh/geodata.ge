@@ -12,8 +12,7 @@ import { crimeSectionHref, crimeSources, renderCrimeFrame } from "./crime-shared
 /** One Crime and justice page: Georgia's counts of the section's series, and the population its per-100,000 view divides by. */
 export async function renderCrimePage(locale: Locale, section: CrimeSectionId) {
   const [data, demography, presentation] = await Promise.all([loadServedCrimeData(), loadServedDemographyData(), getPresentation(locale, ["crime", "format", "main", "workbook"], [])]);
-  // Each page receives only the observations its series show, and only the counting changes that touch them; the
-  // model adds the census recalculation of the population itself in the per-100,000 view.
+  // Each page receives only the observations its series show, and only the counting changes that touch them.
   const ids = new Set<string>(crimeSeries(section).map(series => series.id));
   const served = crimePageFacts(data.facts, section);
   const facts = served.map(toClientCrimeFact);

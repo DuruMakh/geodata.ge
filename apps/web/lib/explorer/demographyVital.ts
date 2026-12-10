@@ -3,7 +3,7 @@ import type { ServedDemographyObservation } from "../data/demography/types";
 import type { ClientDemographyObservation } from "../servedRows";
 import { projectDemographyObservation } from "./clientData";
 
-/** The three series a place page's births-and-deaths section reads. Counts only: none of them breaks at the census re-base. */
+/** The three series a place page's births-and-deaths section reads. Counts only. */
 export const VITAL_PLACE_SERIES: readonly string[] = [SERIES.liveBirths, SERIES.deaths, SERIES.naturalIncrease];
 
 export type VitalStreak =

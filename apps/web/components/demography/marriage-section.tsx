@@ -66,7 +66,6 @@ export function MarriageSection({
   const format = (value: number | null | undefined) => formatInUnit(value, unit);
   const [marriages, divorces] = ["marriages", "divorces"].map((id) => model.series.find((series) => series.id === id)!);
   const values = (series: typeof marriages, sign: 1 | -1) => model.years.map((year) => (series!.valuesByYear[year] === null ? null : sign * series!.valuesByYear[year]!));
-  const breaks = model.breaks.map((item) => ({ period: item.year, label: t("breakLabel") }));
   const labels = { marriages: t("marriageSeries.marriages"), divorces: t("marriageSeries.divorces") };
 
   const chart = (
@@ -82,7 +81,6 @@ export function MarriageSection({
         { id: "marriages", label: labels.marriages, color: MARRIAGES },
         { id: "divorces", label: labels.divorces, color: DIVORCES },
       ]}
-      breaks={breaks}
       formatPeriod={String}
       formatValue={(value) => format(Math.abs(value))}
       readoutOrder="sign-then-magnitude"
@@ -120,8 +118,6 @@ export function MarriageSection({
             share={false}
             showChangeColumn={false}
             shareValueForYear={() => null}
-            breakYears={model.breaks.map((item) => item.year)}
-            breakLabel={t("breakLabel")}
           />}
         </div>
       </div>

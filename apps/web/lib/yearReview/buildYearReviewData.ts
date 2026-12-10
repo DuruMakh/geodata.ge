@@ -1,4 +1,3 @@
-import { buildBreakRegister } from "../data/demography/breaks";
 import { loadServedDemographyData } from "../data/demography/importDemography";
 import { SERIES } from "../data/demography/series";
 import type { ServedDemographyObservation } from "../data/demography/types";
@@ -80,19 +79,6 @@ function coloured<T extends Omit<Category, "color">>(categories: T[]): (T & { co
   return categories.map((category, index) => ({ ...category, color: colorForItem(category.id, index) }));
 }
 
-/**
- * The first budget year whose 1 January population is on a new basis, from the demography break register (the census
- * recalculation the Population, Crime and Social protection pages mark), when the population has a value on both sides.
- */
-function populationBreak(years: readonly number[], population: Values): number | null {
-  const starts = buildBreakRegister()
-    .filter((row) => row.appliesTo.includes(SERIES.populationTotal))
-    .map((row) => Number(row.referenceDate.slice(0, 4)));
-  if (starts.length > 1) throw new Error("Year in review: the per-resident line splits at one population break, and the register has several");
-  const index = starts.length ? years.indexOf(starts[0]!) : -1;
-  return index > 0 && population[index] !== null && population.slice(0, index).some((value) => value !== null) ? years[index]! : null;
-}
-
 function buildBudget(input: YearReviewInput, presentation: Presentation): YearReviewData["budget"] {
   const { facts, glossary, adminFacts, adminCategories, gdpFacts } = input.explorer;
   const { locale, englishLabels } = presentation;
@@ -124,7 +110,6 @@ function buildBudget(input: YearReviewInput, presentation: Presentation): YearRe
   const receipts = coloured(sortCategories(byItem(revenue, budgetLabel), defaultIndex))
     .map((receipt) => ({ ...receipt, tax: TAX_BAND_IDS.includes(revenueBandOf(receipt.id)) }));
 
-  const population = aligned(years, input.demography.facts.filter((fact) => fact.seriesId === SERIES.populationTotal && fact.geographyId === MUNICIPAL_COUNTRY_ID), (fact) => fact.value);
   return {
     years,
     planned,
@@ -133,8 +118,7 @@ function buildBudget(input: YearReviewInput, presentation: Presentation): YearRe
     institutions,
     receipts,
     gdp: aligned(years, gdpFacts, (fact) => fact.gdpCurrentPricesGel),
-    population,
-    populationBreak: populationBreak(years, population),
+    population: aligned(years, input.demography.facts.filter((fact) => fact.seriesId === SERIES.populationTotal && fact.geographyId === MUNICIPAL_COUNTRY_ID), (fact) => fact.value),
   };
 }
 

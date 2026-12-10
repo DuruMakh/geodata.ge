@@ -101,28 +101,22 @@ describe("Year in review page", () => {
     expect(textOf(kpi(glance(2025), "debt"))).toContain("მთავრობის ვალი");
   });
 
-  test("01's sparklines draw a plan or projection dashed even when another year is chosen, and split per resident at the census", () => {
+  test("01's sparklines draw a plan or projection dashed even when another year is chosen", () => {
     const markup = glance(2025);
     for (const id of ["spend", "balance", "perResident"]) expect(kpi(markup, id)).toContain('data-testid="sparkline-plan"');
     for (const id of ["tax", "debt", "breaks"]) expect(kpi(markup, id)).not.toContain("sparkline-plan");
-    // Where the solid line ends and the dashed plan starts: the same point for spending; for per resident the census
-    // re-basing (2025) leaves a gap, and 2025 to the 2026 plan is drawn on its own.
+    // Where the solid line ends the dashed plan starts, at the same point.
     const ends = (id: string) => {
       const solid = /<path d="(M[^"]*)" fill="none" stroke="[^"]*" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/.exec(kpi(markup, id))![1]!;
       const plan = /data-testid="sparkline-plan" d="M([\d.]+) /.exec(kpi(markup, id))![1]!;
       return { solidEnd: Number(solid.slice(solid.lastIndexOf("L") + 1).split(" ")[0]), planStart: Number(plan) };
     };
     expect(ends("spend").planStart).toBe(ends("spend").solidEnd);
-    expect(ends("perResident").planStart).toBeGreaterThan(ends("perResident").solidEnd);
+    expect(ends("perResident").planStart).toBe(ends("perResident").solidEnd);
   });
 
-  test("the population note says when the population was re-based, from the demography break register", () => {
-    const { data } = loaded.en!;
-    expect(data.budget.populationBreak).not.toBeNull();
-    expect(textOf(section("en", (d) => <YearReviewNotes data={d} year={2025} />))).toContain(
-      `On 1 January ${data.budget.populationBreak} Geostat re-based the population to the census, so per-resident figures before and after that date are on different bases and are not compared.`,
-    );
-    expect(textOf(section("ka", (d) => <YearReviewNotes data={d} year={2010} />))).toContain(`${data.budget.populationBreak} წლის 1 იანვარს საქსტატმა მოსახლეობა აღწერაზე დააფუძნა`);
+  test("the population note names the 1 January population it divides by", () => {
+    expect(textOf(section("en", (d) => <YearReviewNotes data={d} year={2025} />))).toContain("Per resident: Geostat population on 1 January (");
     expect(textOf(section("ka", (d) => <YearReviewNotes data={d} year={2025} />))).toContain("2009 წლის ჩათვლით მშპ SNA 1993-ით");
   });
 

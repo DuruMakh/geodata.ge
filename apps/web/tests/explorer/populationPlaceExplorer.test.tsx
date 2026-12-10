@@ -87,16 +87,13 @@ describe("place page body: Georgia", () => {
     expect(html()).toContain("1,369,356");
   });
 
-  test("the chart draws the labelled census gap, the range strip marks it and the note says why", () => {
+  test("the chart draws Geostat's revised series as one line, with no break", () => {
     expect(html()).toContain('role="img"');
     expect(tagOf(html(), "population-mode-line")).toContain('aria-pressed="true"');
-    // One break in each drawing: before the browser measures, the markup holds the desktop and the phone drawing.
+    // Before the browser measures, the markup holds the desktop and the phone drawing.
     for (const geometry of ["desktop", "mobile"] as const) {
-      expect(count(chartGeometry(html(), geometry), /data-testid="chart-break"/g), geometry).toBe(1);
+      expect(count(chartGeometry(html(), geometry), /data-testid="chart-break"/g), geometry).toBe(0);
     }
-    expect(count(html(), /Census re-base/g)).toBeGreaterThanOrEqual(2);
-    expect(html()).toContain("226,000");
-    expect(html()).toContain("Geostat re-based the population to the 2024 census");
   });
 
   test("key indicators for Georgia, no change figure, an enabled download, the source and the way back", () => {
@@ -148,7 +145,6 @@ describe("place page body: a region, a municipality and Tbilisi", () => {
 
   test("the Georgian page uses the Georgian wording", () => {
     const html = render("06", "ka");
-    expect(html).toContain("აღწერით გადათვლა");
     expect(html).toContain("ბათუმი");
   });
 });
@@ -214,7 +210,7 @@ describe("place page body: the page describes its own place", () => {
     const html = render(GEORGIA_PLACE_ID);
     for (const text of [
       "Population · Georgia",
-      "1 January 2026 · based on the 2024 census",
+      "1 January 2026 · based on the 2014 and 2024 censuses",
       "Tbilisi · 34.7%",
       "2,715.7",
       "5,056",

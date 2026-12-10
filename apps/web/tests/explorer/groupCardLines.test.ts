@@ -33,9 +33,7 @@ describe.each(["ka", "en"] as const)("group page card lines (%s)", async (locale
     for (const c of cards.filter((candidate) => candidate.series && candidate.years && /^\d{4}–\d{4}$/.test(candidate.years))) {
       const [first, last] = c.years!.split("–").map(Number);
       if (c.href?.startsWith("/explorer/inflation/")) continue; // Monthly series: one point per month.
-      // Population and Age and sex add one gap at the 2024 census re-base, so the line does not join across it.
-      const breaks = c.href === "/explorer/demography/population" || c.href === "/explorer/demography/age-sex" ? 1 : 0;
-      expect(c.series!.length, c.href ?? c.title).toBe(last - first + 1 + breaks);
+      expect(c.series!.length, c.href ?? c.title).toBe(last - first + 1);
     }
   });
 

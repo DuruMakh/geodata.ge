@@ -28,7 +28,6 @@ export function fixture(): YearReviewData {
       ],
       gdp: [500, 550, 600, 650, null],
       population: [10, 10, 10, 10, 10],
-      populationBreak: null,
     },
     spendingTypes: {
       years: [2023, 2024, 2025],

@@ -1,4 +1,4 @@
-import { CENSUS_STEP, SERIES, SOURCE_ID } from "../data/demography/series";
+import { SERIES, SOURCE_ID } from "../data/demography/series";
 import { message } from "../i18n/messages";
 import type { Presentation } from "../i18n/types";
 import { workbookMessage } from "../i18n/workbook";
@@ -59,13 +59,7 @@ export function buildPopulationWorkbookExportModel(
       amountDecimals: 0,
       showChangeColumn: false,
       years: model.years,
-      // The re-base year says so in its column header, so the Summary table is never read straight across the break.
-      // That label is longer than a year column, so the header row wraps rather than losing the start of the text.
-      headerLabels: {
-        category: t("placeHeader"),
-        columns: model.years.map((year) => (year === CENSUS_STEP.toYear ? `${year} · ${t("breakLabel")}` : String(year))),
-        wrap: true,
-      },
+      headerLabels: { category: t("placeHeader"), columns: model.years.map(String) },
       rows: model.selected.map((place) => ({
         kind: place.id === totalId ? "total" : "item",
         parentLabel: null,
@@ -90,15 +84,13 @@ export function buildPopulationWorkbookExportModel(
       rows: model.years.flatMap((year) =>
         model.selected.map((place) => {
           const persons = model.valueAt(place.id, year);
-          const basis = message(messages, populationBasisKey(year));
           return [
             placeLabel(place, locale),
             t(LEVEL_KEYS[place.level]),
             year,
             persons,
             densityAt(place, year),
-            // The re-base year is flagged in words, so a reader of the data sheet alone is warned.
-            year === CENSUS_STEP.toYear ? `${basis} · ${t("breakLabel")}` : basis,
+            message(messages, populationBasisKey(year)),
             w(persons === null ? "workbook.unavailable" : "workbook.published"),
           ];
         }),

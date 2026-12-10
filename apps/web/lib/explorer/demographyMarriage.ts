@@ -1,4 +1,3 @@
-import { buildBreakRegister } from "../data/demography/breaks";
 import { SERIES, SOURCE_ID } from "../data/demography/series";
 import type { ServedDemographyObservation } from "../data/demography/types";
 import type { ResolvedPeriodRange } from "./periodRange";
@@ -131,15 +130,11 @@ export type MarriageSeriesModel = TopicSeriesModel<MarriageSeriesDefinition>;
 export type MarriageModel = {
   range: ResolvedPeriodRange; years: number[]; series: MarriageSeriesModel[]; selected: MarriageSeriesModel[];
   unitKey: string; decimals: number;
-  /** The census re-base of the population the rates divide by, when a rate is shown and the range crosses it. */
-  breaks: { year: number; label: "newCounting" }[];
 };
-
-const CENSUS_BREAK = "census_recalculation_2025";
 
 /**
  * The chart and table. Per 1,000 residents turns the two counts into rates (one decimal, a year without a mid-year
- * population has none) and leaves the ages and length as they are; the rates cross the census re-base of 2025.
+ * population has none) and leaves the ages and length as they are.
  */
 export function buildMarriageModel(place: MarriagePlaceFacts, state: MarriageState): MarriageModel {
   const definitions = definitionsOf(place);
@@ -158,8 +153,5 @@ export function buildMarriageModel(place: MarriagePlaceFacts, state: MarriageSta
   });
   const group = groupOf((model.selected[0] ?? definitions[0]).id);
   const unitKey = group === "years" ? "demography.marriageUnitYears" : rates ? "demography.marriageUnitPer1000" : "demography.marriageUnitCount";
-  const census = buildBreakRegister().find((item) => item.breakId === CENSUS_BREAK)!;
-  const year = Number(census.referenceDate.slice(0, 4));
-  const crossed = rates && model.selected.some((series) => series.group === "count") && year > model.range.start && year <= model.range.end;
-  return { ...model, unitKey, decimals: group === "years" || rates ? 1 : 0, breaks: crossed ? [{ year, label: "newCounting" }] : [] };
+  return { ...model, unitKey, decimals: group === "years" || rates ? 1 : 0 };
 }

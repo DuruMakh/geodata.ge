@@ -1,4 +1,4 @@
-import { CENSUS_STEP, SERIES, SOURCE_ID } from "../data/demography/series";
+import { SERIES, SOURCE_ID } from "../data/demography/series";
 import { message } from "../i18n/messages";
 import type { Presentation } from "../i18n/types";
 import { workbookMessage } from "../i18n/workbook";
@@ -15,7 +15,6 @@ function nationalWorkbook(input: Input, presentation: Presentation, spec: { slug
   const w = (key: Parameters<typeof workbookMessage>[1]) => workbookMessage(locale, key);
   const years = nationalYears(input.facts);
   const [first, last] = [years[0]!, years.at(-1)!];
-  const yearLabel = (year: number) => (year === CENSUS_STEP.toYear ? `${year} · ${t("breakLabel")}` : String(year));
   const row = (line: Line): WorkbookReadableRow => ({
     kind: "item",
     parentLabel: null,
@@ -40,8 +39,7 @@ function nationalWorkbook(input: Input, presentation: Presentation, spec: { slug
       ...(spec.numberFormat ? { numberFormat: spec.numberFormat } : {}),
       showChangeColumn: false,
       years,
-      // The re-base year says so in its column header: these rates use population denominators.
-      headerLabels: { category: t("seriesHeader"), columns: years.map(yearLabel), wrap: true },
+      headerLabels: { category: t("seriesHeader"), columns: years.map(String) },
       rows: spec.lines.map(row),
     },
     analysis: {
