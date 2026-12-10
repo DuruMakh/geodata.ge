@@ -29,7 +29,9 @@ from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-RETRIEVED_AT = '2026-10-16'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'crime.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 XLS = 'application/vnd.ms-excel'
@@ -39,26 +41,25 @@ PAGE_EN, PAGE_KA = f'{SITE}/en/modules/categories/132', f'{SITE}/ka/modules/cate
 NS = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 PLACEHOLDERS = ('…', '...', '-')  # Geostat's marks for "not published" and "none"
 GROUPED = re.compile(r'\d{1,3}(?: \d{3})+')  # a whole number printed as text with a space for thousands, such as "49 976"
-QUARTER = re.compile(r'I-II (?:Q\.|quarters), 2026')  # the one part-year column; it is never served
+QUARTER = re.compile(r'[IV]+(?:-[IV]+)? (?:Q\.|quarters?), (?:19|20)\d\d')  # a part-year column, such as "I-III Q., 2026"; never served
 
-# (English media id, English file, Georgian media id, Georgian file, source ID of the English file, title)
+# (English file, Georgian file, source ID of the English file, title). Their addresses and retrieval dates are in ARCHIVE.
 FILES = [
-    (81890, 'Number-of-Recorded-Crimes.xlsx', 81889, 'registrirebuli-danaSaulis-raodenoba.xlsx', 'geostat_crime_recorded', 'Number of recorded crimes'),
-    (31827, 'Number-of-Recorded-Crimes_2011.xls', 31826, 'registrirebuli-danaSauli_2011.xls', 'geostat_crime_recorded_2001_2011',
+    ('Number-of-Recorded-Crimes.xlsx', 'registrirebuli-danaSaulis-raodenoba.xlsx', 'geostat_crime_recorded', 'Number of recorded crimes'),
+    ('Number-of-Recorded-Crimes_2011.xls', 'registrirebuli-danaSauli_2011.xls', 'geostat_crime_recorded_2001_2011',
      'Number of recorded crimes 2001-2011 (old classification)'),
-    (81980, 'Number-of-Convicts-by-Types-of-Crime.xls', 81979, 'msjavrdebulTa-ricxovnoba-danaSaulis-saxeebis-mixedviT.XLS',
+    ('Number-of-Convicts-by-Types-of-Crime.xls', 'msjavrdebulTa-ricxovnoba-danaSaulis-saxeebis-mixedviT.XLS',
      'geostat_crime_convicts_types', 'Number of convicts by types of crime'),
-    (81982, 'Composition-of-Convicts-by-Age-and-Sex.XLS', 81981, 'msjavrdebulTa-ricxovnoba-asakisa-da-skesis-mixedviT.XLS',
+    ('Composition-of-Convicts-by-Age-and-Sex.XLS', 'msjavrdebulTa-ricxovnoba-asakisa-da-skesis-mixedviT.XLS',
      'geostat_crime_convicts_age_sex', 'Composition of convicts by age and sex'),
-    (81984, 'Number-of-Convicts-and-Penalties-Prescribed-by-Court.XLS', 81983, 'msjavrdebulTa-ricxovnoba-sasjelis-RonisZiebebis-mixedviT.XLS',
+    ('Number-of-Convicts-and-Penalties-Prescribed-by-Court.XLS', 'msjavrdebulTa-ricxovnoba-sasjelis-RonisZiebebis-mixedviT.XLS',
      'geostat_crime_convicts_penalties', 'Number of convicts and penalties prescribed by court'),
-    (81986, 'Juvenile-Offenders-Convicted-by-Type-of-Offence.XLS', 81985,
-     'arasrulwlovani-msjavrdebulebis-raodenoba-Cadenili-danaSaulis-saxeebis-mi....xls', 'geostat_crime_juvenile',
-     'Juvenile offenders convicted by type of offence'),
-    (81046, 'Prison-Population.xls', 81045, 'patimarta-ricxovnoba.xls', 'geostat_crime_prison', 'Prison population'),
-    (81892, 'Data-on-Victim-Statistics.xlsx', 81891, 'dazaralebulta-raodenoba.xlsx', 'geostat_crime_victims', 'Data on victim statistics'),
-    (81914, 'Accidents.xlsx', 81913, 'avtosagzao-SemTxvevebi.xlsx', 'geostat_crime_road', 'Data on road traffic accidents'),
-    (81894, 'Trafficking.xlsx', 81893, 'trefikingi.xlsx', 'geostat_crime_trafficking', 'Human trafficking'),
+    ('Juvenile-Offenders-Convicted-by-Type-of-Offence.XLS', 'arasrulwlovani-msjavrdebulebis-raodenoba-Cadenili-danaSaulis-saxeebis-mi....xls',
+     'geostat_crime_juvenile', 'Juvenile offenders convicted by type of offence'),
+    ('Prison-Population.xls', 'patimarta-ricxovnoba.xls', 'geostat_crime_prison', 'Prison population'),
+    ('Data-on-Victim-Statistics.xlsx', 'dazaralebulta-raodenoba.xlsx', 'geostat_crime_victims', 'Data on victim statistics'),
+    ('Accidents.xlsx', 'avtosagzao-SemTxvevebi.xlsx', 'geostat_crime_road', 'Data on road traffic accidents'),
+    ('Trafficking.xlsx', 'trefikingi.xlsx', 'geostat_crime_trafficking', 'Human trafficking'),
 ]
 
 
@@ -70,27 +71,37 @@ def _content_type(name):
     return XLSX if name.lower().endswith('.xlsx') else XLS
 
 
+def _archive():
+    """{local file: (official URL, retrieval date)} of every archived workbook, from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+    return {row['repository_source_path'].removeprefix(prefix): (row['official_url_or_archive_url'], row['retrieved_at']) for row in rows
+            if row['repository_source_path'].startswith(prefix)}
+
+
 def _sources():
-    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type): the ten English workbooks, their ten
-    Georgian versions, then the two page captures."""
-    out = []
-    for media, name, _, _, source_id, title in FILES:
-        path = f'/media/{media}/{quote(name, safe="")}'
-        out.append((source_id, title, PAGE_EN, f'https://geostat.ge{path}', f'{SITE}{path}', f'official/{name}', _content_type(name)))
-    for _, _, media, name, _, title in FILES:
-        path = f'/media/{media}/{quote(name, safe="")}'
-        out.append((f'geostat_crime_{_slug(name.rsplit(".", 1)[0])}_ka', f'{title} (Georgian version)', PAGE_KA, f'https://geostat.ge{path}',
-                    f'{SITE}{path}', f'official/{name}', _content_type(name)))
+    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type, retrieved at): the ten English
+    workbooks, their ten Georgian versions, then the two page captures. A workbook's resolved URL is its archived address; the
+    retrieved URL is the same link without "www.", the form Geostat's pages print."""
+    archive = _archive()
+
+    def workbook(source_id, title, page, name):
+        url, retrieved_at = archive[f'official/{name}']
+        return (source_id, title, page, url.replace('://www.', '://', 1), url, f'official/{name}', _content_type(name), retrieved_at)
+
+    out = [workbook(source_id, title, PAGE_EN, name) for name, _, source_id, title in FILES]
+    out += [workbook(f'geostat_crime_{_slug(name.rsplit(".", 1)[0])}_ka', f'{title} (Georgian version)', PAGE_KA, name) for _, name, _, title in FILES]
     out += [('geostat_crime_page', 'Criminal justice statistics (source page capture)', PAGE_EN, PAGE_EN,
-             f'{PAGE_EN}/criminal-justice-statistics', 'official/crime-page.html', HTML),
+             f'{PAGE_EN}/criminal-justice-statistics', 'official/crime-page.html', HTML, archive['official/crime-page.html'][1]),
             ('geostat_crime_page_ka', 'Criminal justice statistics, Georgian (source page capture)', PAGE_KA, PAGE_KA,
-             f'{PAGE_KA}/siskhlis-samartlis-statistika', 'official/crime-page-ka.html', HTML)]
+             f'{PAGE_KA}/siskhlis-samartlis-statistika', 'official/crime-page-ka.html', HTML, archive['official/crime-page-ka.html'][1])]
     return out
 
 
 SOURCES = _sources()
 LOCAL_FILE = {source[0]: source[5] for source in SOURCES}
-GEORGIAN_PAIRS = [(f'official/{ka}', f'official/{en}') for _, en, _, ka, _, _ in FILES]  # Georgian copy, English original
+GEORGIAN_PAIRS = [(f'official/{ka}', f'official/{en}') for en, ka, _, _ in FILES]  # Georgian copy, English original
 
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
 RECORDED, TYPES_, AGES_, PENALTIES_, PRISON_, VICTIMS_, ROAD_ = (
@@ -98,28 +109,30 @@ RECORDED, TYPES_, AGES_, PENALTIES_, PRISON_, VICTIMS_, ROAD_ = (
     'geostat_crime_prison', 'geostat_crime_victims', 'geostat_crime_road')
 
 
-def years(first, last):
-    return list(range(first, last + 1))
-
-
 class Spec:
-    """Where one indicator lives: workbook, unit, served years, its row label, and the labels to pass first (the title or total
-    row that precedes it). A label that repeats in the sheet takes `first=True`: its first occurrence after `after`."""
+    """Where one indicator lives: workbook, unit, its first served year, its row label, and the labels to pass first (the title
+    or total row that precedes it). A label that repeats in the sheet takes `first=True`: its first occurrence after `after`.
+    The series runs from `start` to the last year its row prints a value for, except the `gaps` (years Geostat prints as "…"
+    or prints no column for); every year in between must carry a value. A new year Geostat adds is served without code edits."""
 
-    def __init__(self, source_id, unit, served, label, after=(), first=False):
-        self.source_id, self.unit, self.years, self.label, self.after, self.first = source_id, unit, served, label, tuple(after), first
+    def __init__(self, source_id, unit, start, label, after=(), first=False, gaps=()):
+        self.source_id, self.unit, self.start, self.label, self.after, self.first = source_id, unit, start, label, tuple(after), first
+        self.gaps = frozenset(gaps)
+
+
+VICTIM_GAPS = (2012, 2013, 2014)  # Geostat prints no 2012-2014 columns
 
 
 def _specs():
     out = {}
-    out['crime.recorded.total'] = Spec(RECORDED, 'crimes', years(2015, 2025), 'Total crimes recorded')
+    out['crime.recorded.total'] = Spec(RECORDED, 'crimes', 2015, 'Total crimes recorded')
     for name, label in (('life', 'Crimes against life'), ('health', 'Crimes against health'),
                         ('rights', 'Crimes against human rights and freedoms'), ('family', 'Crimes against the family and minor'),
                         ('property', 'Crimes against property'), ('public_safety', 'Crimes against public security and order'),
                         ('drugs', 'Drug-related offences'), ('transport', 'Transport crime'), ('malfeasance', 'Malfeasance'),
                         ('government', 'Crime against normal functioning of government'), ('other', 'Other Crimes')):
-        out[f'crime.recorded.{name}'] = Spec(RECORDED, 'crimes', years(2015, 2025), label, after=('of which:',))
-    convicts = years(2001, 2025)
+        out[f'crime.recorded.{name}'] = Spec(RECORDED, 'crimes', 2015, label, after=('of which:',))
+    convicts = 2001
     out['crime.convicted.total'] = Spec(TYPES_, 'persons', convicts, 'Total number of convicts')
     for name, label in (('murder', 'Intentional murder'), ('aggravated_murder', 'Aggravated murder'),
                         ('injury', 'Infliction of intentional injury'), ('rape', 'Rape'), ('larceny', 'Larceny'), ('robbery', 'Robbery'),
@@ -140,20 +153,20 @@ def _specs():
         out[f'crime.prison.{name}'] = Spec(PRISON_, 'persons', convicts, label, after=('Total number of inmates', 'among them:'), first=True)
     out['crime.prison.adults'] = Spec(PRISON_, 'persons', convicts, 'Number of adult inmates')
     out['crime.prison.juveniles'] = Spec(PRISON_, 'persons', convicts, 'Number of juvenile inmates')
-    out['crime.prison.sentenced'] = Spec(PRISON_, 'persons', years(2010, 2025), 'Total number of Convicted')
-    out['crime.prison.pretrial'] = Spec(PRISON_, 'persons', years(2010, 2025), 'Total number of defendants')
-    victims = years(2007, 2011) + years(2015, 2025)
-    out['crime.victims.total'] = Spec(VICTIMS_, 'persons', victims, 'Total number of victims')
+    out['crime.prison.sentenced'] = Spec(PRISON_, 'persons', 2010, 'Total number of Convicted')
+    out['crime.prison.pretrial'] = Spec(PRISON_, 'persons', 2010, 'Total number of defendants')
+    victims = 2007
+    out['crime.victims.total'] = Spec(VICTIMS_, 'persons', victims, 'Total number of victims', gaps=VICTIM_GAPS)
     for name, label in (('men', 'Men'), ('women', 'Women'), ('unknown', 'Non specified')):
-        out[f'crime.victims.sex_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('of which:',))
+        out[f'crime.victims.sex_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('of which:',), gaps=VICTIM_GAPS)
     for name, label in (('under_17', 'less then 17'), ('17_24', '17-24'), ('25_44', '25-44'), ('45_plus', 'more then 44'), ('unknown', 'Nonspecified')):
-        out[f'crime.victims.age_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('Number of victims by age',), first=True)
+        out[f'crime.victims.age_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('Number of victims by age',), first=True, gaps=VICTIM_GAPS)
     for name, label in (('georgia', 'Citizens of Georgia'), ('foreign', 'Foreigners'), ('dual', 'Dual citizenship'), ('stateless', 'Stateless'),
                         ('unknown', 'Nonspecified')):
-        out[f'crime.victims.citizenship_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('Number of victims by citizenship',))
+        out[f'crime.victims.citizenship_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('Number of victims by citizenship',), gaps=VICTIM_GAPS)
     out['crime.road.accidents'] = Spec(ROAD_, 'accidents', convicts, 'Total number of road traffic accidents')
-    out['crime.road.accidents_drunk'] = Spec(ROAD_, 'accidents', [year for year in convicts if year != 2002],
-                                             'of which were caused by alcohol intoxication*')  # 2002 is printed as "…"
+    out['crime.road.accidents_drunk'] = Spec(ROAD_, 'accidents', convicts, 'of which were caused by alcohol intoxication*',
+                                             gaps=(2002,))  # 2002 is printed as "…"
     out['crime.road.injured'] = Spec(ROAD_, 'persons', convicts, 'Persons injured')
     out['crime.road.killed'] = Spec(ROAD_, 'persons', convicts, 'Persons killed')
     return out
@@ -162,10 +175,10 @@ def _specs():
 SPECS = _specs()
 # The total rows of the other two convictions workbooks (and the sex block's), read only to check the served total
 CHECKS = {
-    'age_sex_ages_total': Spec(AGES_, 'persons', years(2001, 2025), 'Total number of convicts', after=('Age Composition of Convicts (persons)',),
+    'age_sex_ages_total': Spec(AGES_, 'persons', 2001, 'Total number of convicts', after=('Age Composition of Convicts (persons)',),
                                     first=True),  # the sex block repeats the label
-    'age_sex_sexes_total': Spec(AGES_, 'persons', years(2001, 2025), 'Total number of convicts', after=('Sex Composition of Convicts (persons)',)),
-    'penalties_total': Spec(PENALTIES_, 'persons', years(2001, 2025), 'Total number of convicts'),
+    'age_sex_sexes_total': Spec(AGES_, 'persons', 2001, 'Total number of convicts', after=('Sex Composition of Convicts (persons)',)),
+    'penalties_total': Spec(PENALTIES_, 'persons', 2001, 'Total number of convicts'),
 }
 ORDER = {indicator: number for number, indicator in enumerate(SPECS)}
 
@@ -412,9 +425,11 @@ def header_columns(key):
     return year_columns(rows, header_for(rows, locate(key)))
 
 
+@functools.lru_cache(maxsize=None)
 def cells_of(key):
-    """{year: cell} of the numeric cells in an indicator's row, which must be exactly the served years. Anything else in a year
-    column must be empty or a Geostat placeholder."""
+    """{year: cell} of the numeric cells in an indicator's row: every year from the spec's first year to the last year the row
+    prints a value for, except its gaps. A missing year in between, a value before the first year or in a gap year is an
+    error. Anything else in a year column must be empty or a Geostat placeholder."""
     spec = _spec(key)
     row = sheet(spec.source_id)[locate(key)]
     found = {}
@@ -425,9 +440,15 @@ def cells_of(key):
         if cell['kind'] == 's' and not GROUPED.fullmatch(clean(cell['value'])):
             raise ValueError(f'Unexpected cell content for {key} {year}: {cell}')
         found[year] = cell
-    if set(found) != set(spec.years):
+    expected = [year for year in range(spec.start, max(found, default=spec.start) + 1) if year not in spec.gaps]
+    if not found or sorted(found) != expected:
         raise ValueError(f'Coverage mismatch for {key}: found {sorted(found)}')
     return found
+
+
+def served_years(key):
+    """The years an indicator (or check row) is served for, as read from its workbook."""
+    return sorted(cells_of(key))
 
 
 def check_values(key):
@@ -438,7 +459,7 @@ def check_values(key):
 def unavailable_years(indicator_id):
     """Years between the first and last year the table prints for a row that carry no served value."""
     printed = set(header_columns(indicator_id).values())
-    return sorted(set(range(min(printed), max(printed) + 1)) - set(SPECS[indicator_id].years))
+    return sorted(set(range(min(printed), max(printed) + 1)) - set(served_years(indicator_id)))
 
 
 def extract():
@@ -472,11 +493,13 @@ def validate(rows):
         if row['published_value'] != row['value']:
             raise ValueError(f'Stored and published value disagree: {key}')
         by_key[key] = int(row['value'])
-    expected = {(indicator, year) for indicator, spec in SPECS.items() for year in spec.years}
+    expected = {(indicator, year) for indicator in SPECS for year in served_years(indicator)}
     if keys != expected:
         raise ValueError(f'Coverage mismatch: {len(expected - keys)} missing, {len(keys - expected)} extra')
 
     def v(indicator, year):
+        if (indicator, year) not in by_key:
+            raise ValueError(f'A breakdown cannot add up: {indicator} has no {year} value')
         return by_key[(indicator, year)]
 
     def parts(prefix, names, year):
@@ -486,17 +509,17 @@ def validate(rows):
     convicted = {kind: [name.split('.')[2] for name in SPECS if name.startswith(f'crime.convicted.{kind}_')]
                  for kind in ('type', 'age', 'sex', 'sentence')}
     victims = {kind: [name.split('.')[2] for name in SPECS if name.startswith(f'crime.victims.{kind}_')] for kind in ('sex', 'age', 'citizenship')}
-    for year in SPECS['crime.recorded.total'].years:
+    for year in served_years('crime.recorded.total'):
         if parts('recorded.', recorded, year) != v('crime.recorded.total', year):
             raise ValueError(f'Recorded crime groups do not add up to the total: {year}')
-    for year in SPECS['crime.convicted.total'].years:
+    for year in served_years('crime.convicted.total'):
         for kind, names in convicted.items():
             if parts('convicted.', names, year) != v('crime.convicted.total', year):
                 raise ValueError(f'Convicts by {kind} do not add up to the total: {year}')
         for check in CHECKS:
-            if int(check_values(check)[year]) != v('crime.convicted.total', year):
+            if int(check_values(check).get(year, -1)) != v('crime.convicted.total', year):
                 raise ValueError(f'Convict totals differ between workbooks ({check}): {year}')
-    for year in SPECS['crime.prison.total'].years:
+    for year in served_years('crime.prison.total'):
         total = v('crime.prison.total', year)
         if v('crime.prison.women', year) + v('crime.prison.men', year) != total:
             raise ValueError(f'Prison women and men do not add up to the total: {year}')
@@ -504,7 +527,7 @@ def validate(rows):
             raise ValueError(f'Prison adults and juveniles do not add up to the total: {year}')
         if year >= 2010 and v('crime.prison.sentenced', year) + v('crime.prison.pretrial', year) != total:
             raise ValueError(f'Prison convicted and defendants do not add up to the total: {year}')
-    for year in SPECS['crime.victims.total'].years:
+    for year in served_years('crime.victims.total'):
         for kind, names in victims.items():
             if parts('victims.', names, year) != v('crime.victims.total', year):
                 raise ValueError(f'Victims by {kind} do not add up to the total: {year}')
@@ -521,10 +544,10 @@ def validate(rows):
 
 def manifest():
     records = []
-    for source_id, title, page, url, resolved, local_file, content_type in SOURCES:
+    for source_id, title, page, url, resolved, local_file, content_type, retrieved_at in SOURCES:
         data = (ROOT / local_file).read_bytes()
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': RETRIEVED_AT,
+                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': retrieved_at,
                         'local_file': local_file, 'sha256': hashlib.sha256(data).hexdigest().upper(), 'bytes': len(data),
                         'content_type': content_type})
     return records
@@ -571,9 +594,29 @@ def _ranges(found):
     return ';'.join(out)
 
 
+def _span(indicator_ids):
+    """'2001-2025': the first and last served year of a set of indicators, as the report states them."""
+    found = [year for indicator in indicator_ids for year in served_years(indicator)]
+    return f'{min(found)}-{max(found)}'
+
+
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year never
+    disappears without someone looking at why."""
+    previous = ROOT / 'crime-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['year']) for row in rows})
+    if removed:
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}')
+
+
 def build(check=False):
     rows = extract()
     validate(rows)
+    assert_no_row_removed(rows)
     sources = manifest()
     breaks = series_breaks(rows)
     by_indicator = defaultdict(list)
@@ -585,23 +628,24 @@ def build(check=False):
     text_numbers = [{key: row[key] for key in ('indicator_id', 'year', 'source_id', 'source_cell', 'value')} |
                     {'printed': clean(reread(row['source_id'], row['source_sheet'], row['source_cell'])['value'])}
                     for row in rows if reread(row['source_id'], row['source_sheet'], row['source_cell'])['kind'] == 's']
+    recorded_span, convicted_span = _span(['crime.recorded.total']), _span(['crime.convicted.total'])
     coverage_rows = [{'indicator_id': indicator, 'first_year': min(found), 'last_year': max(found), 'observations': len(found),
                       'unavailable_years': _ranges(unavailable_years(indicator))} for indicator, found in by_indicator.items()]
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_AT,
-        'scope': 'Annual research only: Geostat criminal justice statistics (recorded crimes 2015-2025, convictions, prison population, '
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'] for source in sources),
+        'scope': f'Annual research only: Geostat criminal justice statistics (recorded crimes {recorded_span}, convictions, prison population, '
                  'victims and road traffic accidents, most from 2001); no derived values and no serving',
         'primary_observation_count': len(rows), 'observations_by_family': dict(sorted(families.items())),
         'observations_by_source': dict(sorted(counts.items())), 'indicators': len(SPECS),
         'text_number_cells': text_numbers, 'placeholder_cells_in_served_values': 0, 'imputed_values': 0, 'calculated_values': 0,
         'reconciliation_failed_count': 0,
-        'checks': ['no duplicate, missing or extra observation, and no served year outside a table\'s coverage; no 2026 or part-year value',
+        'checks': ['no duplicate, missing or extra observation, and no served year outside a table\'s coverage; no part-year value',
                    'a "…", "..." or "-" cell is never served as a value; anything but a whole number, a whole number printed as text with a '
                    'space for thousands, or one of these in a year column fails',
                    'published value equals the stored value (every served cell is a whole count)',
                    'every row equals a fresh read of its source cell, row label and year heading',
-                   'the 11 recorded crime groups add up to all recorded crimes, every year 2015-2025 (tolerance 0)',
-                   'convicts by crime type, by age, by sex and by sentence each add up to the total, every year 2001-2025 (tolerance 0)',
+                   f'the 11 recorded crime groups add up to all recorded crimes, every year {recorded_span} (tolerance 0)',
+                   f'convicts by crime type, by age, by sex and by sentence each add up to the total, every year {convicted_span} (tolerance 0)',
                    'the three convictions workbooks print the same total every year (the age-sex workbook twice)',
                    'prison: women and men, and adults and juveniles, add up to all inmates every year; convicted and defendants do from 2010',
                    'victims by sex, by age and by citizenship each add up to the total, every printed year',

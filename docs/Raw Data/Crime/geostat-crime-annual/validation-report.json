@@ -123,7 +123,7 @@
   "calculated_values": 0,
   "reconciliation_failed_count": 0,
   "checks": [
-    "no duplicate, missing or extra observation, and no served year outside a table's coverage; no 2026 or part-year value",
+    "no duplicate, missing or extra observation, and no served year outside a table's coverage; no part-year value",
     "a \"…\", \"...\" or \"-\" cell is never served as a value; anything but a whole number, a whole number printed as text with a space for thousands, or one of these in a year column fails",
     "published value equals the stored value (every served cell is a whole count)",
     "every row equals a fresh read of its source cell, row label and year heading",

@@ -264,6 +264,9 @@ const negative = {
 };
 
 const failures = [...result.failures, ...georgian.differences, ...manifestFailures];
+/** '2001-2025': an indicator's first and last served year. */
+const servedYears = (indicator) => observations.filter(row => row.indicator_id === indicator).map(row => Number(row.year));
+const span = (indicator) => `${Math.min(...servedYears(indicator))}-${Math.max(...servedYears(indicator))}`;
 const report = {
   status: failures.length === 0 && Object.values(negative).every(Boolean) ? 'passed' : 'failed',
   reader: `SheetJS ${XLSX.version}`,
@@ -275,9 +278,9 @@ const report = {
   published_values_matched: result.displays,
   units_matched: result.units,
   basis_and_status_matched: result.statuses,
-  cross_checks: ['11 recorded crime groups = all recorded crimes, 2015-2025', 'convicts by type, age, sex and sentence = total, 2001-2025',
-    'the three convictions workbooks print the same total, 2001-2025 (the age-sex workbook twice)',
-    'prison: women + men and adults + juveniles = all inmates, 2001-2025; convicted + defendants = all inmates, 2010-2025',
+  cross_checks: [`11 recorded crime groups = all recorded crimes, ${span('crime.recorded.total')}`, `convicts by type, age, sex and sentence = total, ${span('crime.convicted.total')}`,
+    `the three convictions workbooks print the same total, ${span('crime.convicted.total')} (the age-sex workbook twice)`,
+    `prison: women + men and adults + juveniles = all inmates, ${span('crime.prison.total')}; convicted + defendants = all inmates, ${span('crime.prison.sentenced')}`,
     'victims by sex, age and citizenship = total, every printed year'],
   georgian_copies: { pairs: georgian.pairs, numeric_cells_compared: georgian.numeric_cells_compared, differences: georgian.differences.length },
   manifest_files_matched: MANIFEST.length - manifestFailures.length,
