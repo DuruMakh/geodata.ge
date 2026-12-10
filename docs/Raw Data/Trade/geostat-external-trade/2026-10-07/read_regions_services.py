@@ -39,6 +39,8 @@ def services_comparisons(rows: list[Observation]) -> list[dict]:
         if row['family']=='services': grouped[(row['flow'],row['year'])].append(row)
     for period,members in sorted(grouped.items()):
         types=[r for r in members if r['dimension']=='type']; countries=[r for r in members if r['dimension']=='country']; joint=[r for r in members if r['dimension']=='type_country']
+        missing=[name for name,tables in (('type',types),('country',countries),('type-country',joint)) if not any(r['role']=='total' for r in tables)]
+        if missing: raise ValueError(f'services_inventory: {period[0]} {period[1]} has no {" or ".join(missing)} table total; the six services workbooks must carry the same years, and the two type-country ones are archived by hand (no source-archives row): archive their current edition (docs/data-methodology/trade-annual.md, How this updates)')
         total=next(r for r in types if r['role']=='total'); type_rows=[r for r in types if r['role']=='detail']
         result.append(comparison('service_type_sum',total,sum_available(type_rows),type_rows,'Numeric-only sum of twelve published types; symbols/blanks remain unavailable.'))
         country_total=next(r for r in countries if r['role']=='total')

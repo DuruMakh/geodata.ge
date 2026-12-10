@@ -339,6 +339,15 @@ class ServicesTests(PackageTests):
         repair=[c for c in checks if c['check']=='service_joint_country_sum' and c['flow']=='export' and c['item_id']=='services.maintenance_repair' and c['year'] in ('2023','2024')]
         self.assertEqual([c['status'] for c in repair],['pass','pass'])
 
+    def test_a_services_year_without_its_type_country_table_stops_naming_the_files_to_archive(self):
+        rows=self.rows()
+        last=max(r['year'] for r in rows)
+        # The four type and country workbooks come through their source-archives rows; the two type-country ones are
+        # archived by hand, so a refresh can leave them an edition behind.
+        partial=[r for r in rows if not (r['dimension']=='type_country' and r['year']==last)]
+        with self.assertRaisesRegex(ValueError,rf'services_inventory: export {last} has no type-country table total.*archived by hand.*How this updates'):
+            self.module('read_regions_services').services_comparisons(partial)
+
 class PrepareTests(PackageTests):
     def test_independent_evidence_cannot_survive_changed_artifact_inputs(self):
         prepare=self.module('prepare')
@@ -590,6 +599,12 @@ class NewEditionTests(PackageTests):
         cls.after=snapshot()
         cls.check=run_package(cls.package,'prepare.py','--check')
         cls.acceptance=run_package(cls.package,'prepare.py','--acceptance')
+        # The same edition before a person recorded the services discrepancy the new year repeats: the run stops on it.
+        holds=cls.package/'unresolved-source-issues.json'; recorded=holds.read_bytes(); issues=json.loads(recorded)
+        last=max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='services' for y in t['year_columns'])
+        holds.write_bytes((json.dumps(dict(issues,issues=[i for i in issues['issues'] if i['year']!=str(last+1)]),indent=2,ensure_ascii=False)+'\n').encode('utf-8'))
+        cls.unrecorded=run_package(cls.package,'prepare.py','--check')
+        holds.write_bytes(recorded)
 
     @classmethod
     def tearDownClass(cls):
@@ -615,6 +630,33 @@ class NewEditionTests(PackageTests):
         self.assertEqual(coverage['geostat_trade_export-product-by-4-digit-2015-2026'],f'2015-{year}')
         self.assertEqual(coverage['geostat_trade_export-product-by-4-digit-2000-2014'],'2000-2014')
         self.assertEqual(self.acceptance.returncode,2,self.acceptance.stdout[-2000:]+self.acceptance.stderr[-2000:])
+
+    def test_services_run_on_a_file_with_one_more_year_with_no_code_edit(self):
+        for result in (self.extended,self.first,self.verified): self.assertRan(result)
+        last=max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='services' for y in t['year_columns'])
+        year=str(last+1); rows=table_rows(self.package/'services-annual.csv')
+        series=lambda y:sorted((r['source_id'],r['item_id'],r['dimension'],r['service_id'],r['partner_code']) for r in rows if r['year']==y)
+        # The six services tables (types, countries and type-country) each gain the year: every series of the last year once more.
+        self.assertEqual(series(year),series(str(last)))
+        self.assertEqual({(r['dimension'],r['flow']) for r in rows if r['year']==year},{(d,f) for d in ('type','country','type_country') for f in ('export','import')})
+        self.assertEqual({r['publication_status'] for r in rows},{'unspecified'})
+        with (self.root/'data/methodology/source-archives/trade.csv').open(encoding='utf-8-sig',newline='') as stream:
+            coverage={r['source_id']:r['year'] for r in csv.DictReader(stream)}
+        self.assertEqual(coverage['geostat_services_georgian-exports-of-services-by-types'],f'2020-{year}')
+        self.assertEqual(coverage['geostat_services_georgian-imports-of-services-by-countries'],f'2020-{year}')
+
+    def test_a_new_services_discrepancy_is_a_hold_only_once_a_person_records_it(self):
+        self.assertRan(self.first)
+        last=max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='services' for y in t['year_columns'])
+        repeated=('service_country_matches_joint','import',str(last+1),'partner.2020-2024.826')
+        # The copied year repeats the last year's recorded publisher discrepancy (United Kingdom imports, country versus type-country).
+        self.assertNotEqual(self.unrecorded.returncode,0)
+        self.assertRegex(self.unrecorded.stdout+self.unrecorded.stderr,rf"new unresolved discrepancies \(not accepted, review them\): \('service_country_matches_joint', 'import', '{last+1}', 'partner\.2020-2024\.826'\)")
+        # Recorded by a person, it is carried as a hold and listed with the others; acceptance stays held.
+        report=json.loads((self.package/'prepared-validation.json').read_text(encoding='utf-8'))
+        self.assertIn(repeated,{(r['check'],r['flow'],r['year'],r['item_id']) for r in report['unresolved_source_issues']})
+        self.assertEqual(report['status'],'requires_source_resolution')
+        self.assertIn(f'service_country_matches_joint import {last+1} partner.2020-2024.826',self.acceptance.stdout)
 
     def test_trade_re_run_on_unchanged_files_is_byte_identical(self):
         self.assertRan(self.second); self.assertRan(self.check)

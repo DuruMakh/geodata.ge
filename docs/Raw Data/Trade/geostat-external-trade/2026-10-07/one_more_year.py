@@ -1,4 +1,4 @@
-"""Test helper: the archived goods workbooks with one more year, as Geostat would publish it next.
+"""Test helper: the archived goods and services workbooks with one more year, as Geostat would publish it next.
 
 Used by test_prepare.py and the web app's trade tests to prove the recipe serves a new year with no code edit.
 Standard library only.
@@ -10,7 +10,11 @@ Standard library only.
   sheet: it would copy the part-year column, which is the last heading it finds.
 - Every other goods annual sheet that reaches the last year ("...-2025-years", and the regional SITC tables) gets one
   more year column from docs/Raw Data/_tools/extra_year.py, a copy of the last year's, and a sheet named after the
-  last year is renamed after the new one ("1995-2025-years" -> "1995-2026-years"). Services are left as they are.
+  last year is renamed after the new one ("1995-2025-years" -> "1995-2026-years").
+- The six services tables (types, countries, type-country), which end a year earlier, get one more year column the same
+  way. The copied year repeats each publisher discrepancy recorded for the services' last year (the same cells, one
+  column to the right). The package stops on a discrepancy no person has recorded, so this helper records the repeated
+  ones in unresolved-source-issues.json, as the reviewer would; they are then carried as holds.
 
 Each changed file's size and hash are then written where an archived file's are recorded: its source-archives row
 (data/methodology/source-archives/trade.csv), or, for a file archived by hand with no row, the package's manifests.
@@ -137,11 +141,13 @@ def extend_root(root, final: bool = False) -> dict:
     package = root / PACKAGE
     tables = json.loads((package / 'source-layouts.json').read_text(encoding='utf-8'))
     manifest = {r['source_id']: r['local_file'] for r in json.loads((package / 'full-source-manifest.json').read_text(encoding='utf-8'))}
-    last = max(int(y) for t in tables if t['family'] != 'services' for y in t['year_columns'])
+    last = {}
+    for table in tables:
+        last[_group(table)] = max(last.get(_group(table), 0), *(int(y) for y in table['year_columns']))
     changed = {}
     for table in tables:
         local = manifest[table['source_id']]
-        if table['family'] == 'services' or max(int(y) for y in table['year_columns']) != last:
+        if max(int(y) for y in table['year_columns']) != last[_group(table)]:
             continue
         data = changed.get(local, (package / local).read_bytes())
         if local == OVERVIEW:
@@ -152,7 +158,33 @@ def extend_root(root, final: bool = False) -> dict:
     for local, data in changed.items():
         (package / local).write_bytes(data)
     _record_new_bytes(root, changed)
+    if 'services' in last:
+        _record_repeated_holds(package, tables, last['services'])
     return changed
+
+
+def _group(table: dict) -> str:
+    """Goods and services tables end in different years; each group's latest tables get the next year."""
+    return 'services' if table['family'] == 'services' else 'goods'
+
+
+def _record_repeated_holds(package: Path, tables: list, last: int):
+    """Adds, for each recorded services discrepancy of `last`, the same discrepancy in the copied year `last` + 1."""
+    path = package / 'unresolved-source-issues.json'
+    holds = json.loads(path.read_text(encoding='utf-8'))
+    columns = {t['source_id']: t['year_columns'][str(last)] for t in tables if t['family'] == 'services'}
+
+    def moved(ref):
+        source, sheet, cell = ref
+        column, row = _shared.REF.match(cell).groups()
+        if columns.get(source) != column:
+            raise ValueError(f'recorded discrepancy cell {source}:{cell} is not in the {last} column')
+        return [source, sheet, f'{_shared._col_letters(_shared._col_number(column) + 1)}{row}']
+
+    repeated = [dict(issue, year=str(last + 1), source_refs=json.dumps([moved(ref) for ref in json.loads(issue['source_refs'])], separators=(',', ':')))
+                for issue in holds['issues'] if issue['family'] == 'services' and issue['year'] == str(last)]
+    holds['issues'].extend(repeated)
+    path.write_bytes((json.dumps(holds, indent=2, ensure_ascii=False) + '\n').encode('utf-8'))
 
 
 if __name__ == '__main__':
