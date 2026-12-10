@@ -15,14 +15,11 @@ const root = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(root, '../../../../apps/web/package.json'));
 const XLSX = require('xlsx');
 
-const FILES = {
-  geostat_education_schools_national: 'official/01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx',
-  geostat_education_teachers_national: 'official/06_Number-of-General-Education-School-Teachers.xlsx',
-  geostat_education_municipal: 'official/11_Number-of-schools_Pupils_Teachers-by-Municipalities.xlsx',
-  geostat_education_kindergartens: 'official/Indicators-on-Public-Preschool-Education-and-Care-(PEC)-Institutions.xlsx',
-  geostat_education_higher: 'official/01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx',
-  geostat_education_vocational: "official/Number-of-students-in-Public-and-Private-Vocational-Education-Institutions'-Education-Programs.xlsx",
-};
+const SERVED = ['geostat_education_schools_national', 'geostat_education_teachers_national', 'geostat_education_municipal',
+  'geostat_education_kindergartens', 'geostat_education_higher', 'geostat_education_vocational'];
+// The archived file of each served source, as the package manifest names it (Geostat may republish a file under a new name).
+const FILES = Object.fromEntries(JSON.parse(readFileSync(join(root, 'source-manifest.json'), 'utf8'))
+  .filter(source => SERVED.includes(source.source_id)).map(source => [source.source_id, source.local_file]));
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
 const EDITION_2025_TOTAL = 8815; // The 2025/26 edition's count; a new year only adds rows.
