@@ -135,7 +135,7 @@ function addProducts(context: Context, presentations: Presentations, dataset: Da
           (year) => cellOf(context, GOODS, state.measure, year, values[year]));
         continue;
       }
-      addSeries(dataset, added, georgia(context), `${state.measure}.${id}`, { label: both(presentations, (presentation) => tradeProductLabel(entity!, presentation, !data.sourceBlock)), heading: head, parentSeriesId: state.measure, isTotal: false },
+      addSeries(dataset, added, georgia(context), `${state.measure}.${id}`, { label: both(presentations, (presentation) => tradeProductLabel(entity!, presentation, data)), heading: head, parentSeriesId: state.measure, isTotal: false },
         model.years, (year) => cellOf(context, id, state.measure, year, values[year]));
     }
   }

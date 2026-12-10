@@ -56,5 +56,5 @@ export function loadServedTradeOverviewData(): Promise<{ facts: TradeOverviewFac
 }
 
 export function toClientTradeOverviewFact(fact: TradeOverviewFact): ClientTradeOverviewFact {
-  return { year: fact.year, indicatorId: fact.indicatorId, valueUsd: Number(fact.valueUsd) };
+  return { year: fact.year, indicatorId: fact.indicatorId, valueUsd: Number(fact.valueUsd), ...(fact.publicationStatus === "preliminary" ? { preliminary: true as const } : {}) };
 }

@@ -14,6 +14,11 @@ export function tradeProductBlockAllows(block: TradeProductSourceBlock, year: nu
   return year >= Number(block.split("-")[0]) && (next === undefined || year < Number(next.split("-")[0]));
 }
 export type TradeProductSourceBlock = (typeof TRADE_PRODUCT_BLOCKS)[number];
+/** A block's years as a page names them: to the year before the next block or, for the latest, to `lastYear`, the last year the data has. */
+export function tradeProductBlockYears(block: TradeProductSourceBlock, lastYear: number | undefined): string {
+  const [first, reviewedLast] = block.split("-"), next = TRADE_PRODUCT_BLOCKS[TRADE_PRODUCT_BLOCKS.indexOf(block) + 1];
+  return `${first}–${next ? Number(next.split("-")[0]) - 1 : lastYear ?? reviewedLast}`;
+}
 /** The source block the Products pages show; the Products card reports the same coverage. */
 export const PRODUCT_SOURCE_BLOCK = "2020-2025" satisfies TradeProductSourceBlock;
 export const TRADE_PRODUCT_CATEGORIES = ["food_agriculture", "minerals_fuels", "chemicals_materials", "clothing_wood_paper", "metals_stone_glass", "machinery_electronics", "vehicles_transport", "other_products"] as const;

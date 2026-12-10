@@ -6,7 +6,7 @@ import Decimal from "decimal.js";
 import { assertSameServedRows } from "../servedDataParity";
 import { resolveServedDataSource } from "../servedDataSource";
 import { toClientTradeOverviewFact } from "../tradeOverview/importTradeOverview";
-import { TRADE_CHART_INDICATORS, type ClientTradeOverviewFact, type TradeOverviewFact } from "../tradeOverview/types";
+import { TRADE_CHART_INDICATORS, tradePreliminaryYears, type ClientTradeOverviewFact, type TradeOverviewFact } from "../tradeOverview/types";
 import { packTradePartnerFacts, roundTradeFactsToWholeDollars, roundTradeTotalsToWholeDollars, type ClientTradePartnersData } from "../tradePartners/importTradePartners";
 import type { ClientTradeProductsData, ClientTradeProductFact } from "../tradeProducts/importTradeProducts";
 import { TRADE_DOMESTIC_DOCUMENT_IDS, TRADE_DOMESTIC_MEASURES, tradeDomesticFactKey, type TradeDomesticData, type TradeDomesticEntity, type TradeDomesticFact, type TradeDomesticAcceptance } from "./types";
@@ -17,7 +17,7 @@ export function validateTradeDomesticData(data: TradeDomesticData, report: Trade
   if (entities.size !== data.entities.length || data.entities.filter(e => e.kind === "country").length !== report.countryEntities || data.entities.filter(e => e.kind === "product").length !== report.productEntities || !entities.has("goods.total")) throw new Error("Domestic catalogue coverage mismatch");
   for (const fact of data.facts) {
     const entity = entities.get(fact.entityId), refs = JSON.parse(fact.sourceRefs), key = tradeDomesticFactKey(fact);
-    if (!entity || keys.has(key) || !TRADE_DOMESTIC_MEASURES.some(id => id === fact.indicatorId) || !report.years.includes(fact.year) || !new Decimal(fact.valueUsd).isFinite() || fact.unit !== "usd" || fact.basis !== "actual" || fact.valueStatus !== "numeric" || fact.publicationStatus !== "unspecified" || !TRADE_DOMESTIC_DOCUMENT_IDS[fact.sourceId] || refs[0]?.[0] !== fact.sourceId || refs.length !== (fact.indicatorId === "trade.reexports" ? 2 : 1)) throw new Error("Domestic canonical coverage/value/source mismatch");
+    if (!entity || keys.has(key) || !TRADE_DOMESTIC_MEASURES.some(id => id === fact.indicatorId) || !report.years.includes(fact.year) || !new Decimal(fact.valueUsd).isFinite() || fact.unit !== "usd" || fact.basis !== "actual" || fact.valueStatus !== "numeric" || !["unspecified", "preliminary"].includes(fact.publicationStatus) || !TRADE_DOMESTIC_DOCUMENT_IDS[fact.sourceId] || refs[0]?.[0] !== fact.sourceId || refs.length !== (fact.indicatorId === "trade.reexports" ? 2 : 1)) throw new Error("Domestic canonical coverage/value/source mismatch");
     if (entity.kind === "product" && (!report.productYears.includes(fact.year) || fact.indicatorId !== "trade.domestic_exports" || fact.sourceBlock !== "2020-2025")) throw new Error("Domestic product scope mismatch");
     if ((fact.indicatorId === "trade.reexports") !== (fact.role === "derived")) throw new Error("Domestic derivation role mismatch");
     keys.add(key);
@@ -32,7 +32,7 @@ export async function loadTradeDomesticData(): Promise<TradeDomesticData> {
   const rows = parse(bytes, { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
   const fields = ["entity_id", "year", "indicator_id", "value_usd", "unit", "basis", "value_status", "publication_status", "role", "source_id", "source_refs", "source_value", "source_unit", "source_label", "source_number_format", "source_block", "last_reviewed_at"];
   if (!rows.length || rows.some(row => fields.some(field => !(field in row)))) throw new Error("Domestic canonical fields missing");
-  const facts = rows.map(row => ({ entityId: row.entity_id, year: Number(row.year), indicatorId: row.indicator_id as TradeDomesticFact["indicatorId"], valueUsd: new Decimal(row.value_usd).toFixed(), unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.value_status as "numeric", publicationStatus: row.publication_status as "unspecified", role: row.role as TradeDomesticFact["role"], sourceId: row.source_id, sourceRefs: row.source_refs, sourceValue: row.source_value || null, sourceUnit: row.source_unit || null, sourceLabel: row.source_label || null, sourceNumberFormat: row.source_number_format || null, sourceBlock: row.source_block, lastReviewedAt: row.last_reviewed_at }));
+  const facts = rows.map(row => ({ entityId: row.entity_id, year: Number(row.year), indicatorId: row.indicator_id as TradeDomesticFact["indicatorId"], valueUsd: new Decimal(row.value_usd).toFixed(), unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.value_status as "numeric", publicationStatus: row.publication_status as TradeDomesticFact["publicationStatus"], role: row.role as TradeDomesticFact["role"], sourceId: row.source_id, sourceRefs: row.source_refs, sourceValue: row.source_value || null, sourceUnit: row.source_unit || null, sourceLabel: row.source_label || null, sourceNumberFormat: row.source_number_format || null, sourceBlock: row.source_block, lastReviewedAt: row.last_reviewed_at }));
   const data = { entities: JSON.parse(catalogue.toString("utf8")) as TradeDomesticEntity[], facts };
   validateTradeDomesticData(data, report); return data;
 }
@@ -51,7 +51,7 @@ export function loadServedTradeDomesticData(): Promise<TradeDomesticData> {
   })(); return served;
 }
 export function toClientTradeDomesticData(data: TradeDomesticData, national: readonly TradeOverviewFact[]): { national: ClientTradeOverviewFact[]; countries: ClientTradePartnersData; products: ClientTradeProductsData; englishLabels: Record<string, string> } {
-  const totals: ClientTradeOverviewFact[] = data.facts.filter(f => f.entityId === "goods.total").map(f => ({ year: f.year, indicatorId: f.indicatorId, valueUsd: Number(f.valueUsd) }));
+  const totals: ClientTradeOverviewFact[] = data.facts.filter(f => f.entityId === "goods.total").map(f => ({ year: f.year, indicatorId: f.indicatorId, valueUsd: Number(f.valueUsd), ...(f.publicationStatus === "preliminary" ? { preliminary: true as const } : {}) }));
   const nationalYears = new Set(totals.map(f => f.year));
   // Rounded together, so the national re-exports stay total exports minus domestic exports to the dollar.
   const allNational = roundTradeTotalsToWholeDollars([...national.filter(f => f.indicatorId === "trade.exports" && nationalYears.has(f.year)).map(toClientTradeOverviewFact), ...totals]);
@@ -65,8 +65,8 @@ export function toClientTradeDomesticData(data: TradeDomesticData, national: rea
   const productYears = [...new Set(productFacts.map(f => f[1]))].sort((a, b) => a - b);
   return {
     national: allNational,
-    countries: { entities: countryEntities.map(e => ({ id: e.id, kind: "country", sourceCode: e.code, labelKa: e.labelKa })), facts: roundTradeFactsToWholeDollars(packTradePartnerFacts(countryEntities, data.facts.filter(f => countryIds.has(f.entityId))), ([, year, measure]) => measure === domesticExports ? `${year}` : null, ([entity]) => countryEntities[entity]!.id), nationalFacts, measures: TRADE_DOMESTIC_MEASURES },
-    products: { entities: productEntities, years: productYears, facts: productFacts, nationalFacts: nationalFacts.filter(f => f.indicatorId === "trade.domestic_exports" && productYears.includes(f.year)), sourceBlock: "2020-2025", catalogueFingerprint: hash(JSON.stringify({ scope: "domestic-exports", entities: productEntities })), measures: ["trade.domestic_exports"] },
+    countries: { entities: countryEntities.map(e => ({ id: e.id, kind: "country", sourceCode: e.code, labelKa: e.labelKa })), facts: roundTradeFactsToWholeDollars(packTradePartnerFacts(countryEntities, data.facts.filter(f => countryIds.has(f.entityId))), ([, year, measure]) => measure === domesticExports ? `${year}` : null, ([entity]) => countryEntities[entity]!.id), nationalFacts, measures: TRADE_DOMESTIC_MEASURES, ...tradePreliminaryYears(data.facts.filter(f => countryIds.has(f.entityId))) },
+    products: { entities: productEntities, years: productYears, facts: productFacts, nationalFacts: nationalFacts.filter(f => f.indicatorId === "trade.domestic_exports" && productYears.includes(f.year)), sourceBlock: "2020-2025", catalogueFingerprint: hash(JSON.stringify({ scope: "domestic-exports", entities: productEntities })), measures: ["trade.domestic_exports"], ...tradePreliminaryYears(data.facts.filter(f => indices.has(f.entityId))) },
     englishLabels: Object.fromEntries(data.entities.map(e => [e.id, e.labelEn])),
   };
 }

@@ -10,6 +10,11 @@ export const TRADE_OVERVIEW_DOCUMENT_ID = "source.geostat_trade_ftrade_1995_2026
 export type TradePublicationStatus = "unspecified" | "preliminary";
 export const tradePublicationStatus = (layout: { preliminary_years?: string[] }, year: number | string): TradePublicationStatus =>
   layout.preliminary_years?.includes(String(year)) ? "preliminary" : "unspecified";
+/** The years a page's breakdown facts are preliminary in, as the client data carries them: only when there is one, so today's pages are unchanged. */
+export function tradePreliminaryYears(facts: readonly { year: number; publicationStatus: TradePublicationStatus }[]): { preliminaryYears?: number[] } {
+  const years = [...new Set(facts.filter(fact => fact.publicationStatus === "preliminary").map(fact => fact.year))].sort((a, b) => a - b);
+  return years.length ? { preliminaryYears: years } : {};
+}
 /** Where the overview's figures sit in the workbook, as the research package's layout reads it. */
 export type TradeOverviewSourceLayout = { sheet: string; columns: Record<string, string>; exportRow: number; importRow: number };
 export type TradeOverviewFact = {
@@ -29,8 +34,8 @@ export type TradeOverviewFact = {
   sourceNumberFormat: string | null;
   lastReviewedAt: string;
 };
-/** What the trade pages read of a national total; source and review metadata stay on the server. */
-export type ClientTradeOverviewFact = Pick<TradeOverviewFact, "year"> & { indicatorId: TradeChartIndicator; valueUsd: number };
+/** What the trade pages read of a national total; source and review metadata stay on the server. `preliminary` only on a preliminary figure. */
+export type ClientTradeOverviewFact = Pick<TradeOverviewFact, "year"> & { indicatorId: TradeChartIndicator; valueUsd: number; preliminary?: true };
 export type TradeOverviewAcceptance = {
   status: "passed";
   scope: "national_goods_overview";

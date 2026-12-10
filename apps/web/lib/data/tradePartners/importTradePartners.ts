@@ -6,7 +6,7 @@ import { parse } from "csv-parse/sync";
 import { assertSameServedRows } from "../servedDataParity";
 import { resolveServedDataSource } from "../servedDataSource";
 import { toClientTradeOverviewFact } from "../tradeOverview/importTradeOverview";
-import { TRADE_CHART_INDICATORS, type ClientTradeOverviewFact, type TradeOverviewFact, type TradeChartIndicator } from "../tradeOverview/types";
+import { TRADE_CHART_INDICATORS, tradePreliminaryYears, type ClientTradeOverviewFact, type TradeOverviewFact, type TradeChartIndicator } from "../tradeOverview/types";
 import { tradePartnerFactKey, type TradePartnerEntity, type TradePartnerFact, type TradePartnersData, type TradePartnersAcceptance } from "./types";
 import { tradePartnersEnglishLabels, validateTradePartnersData } from "./validation";
 import type { TradeCompositionClassification } from "../tradeComposition/types";
@@ -18,7 +18,7 @@ import type { TradeCompositionClassification } from "../tradeComposition/types";
  */
 export type ClientTradePartnerFact = [entityIndex: number, year: number, measureIndex: number, valueUsd: number | null];
 export type ClientTradePartnerEntity = Omit<TradePartnerEntity, "kind"> & { kind: TradePartnerEntity["kind"] | "service_type" | "commodity_group" | "residual" };
-export type ClientTradePartnersData = ({ dataset?: "services"; dimension?: "types" | "countries" } | { dataset: "composition"; classification: TradeCompositionClassification }) & { entities: ClientTradePartnerEntity[]; facts: ClientTradePartnerFact[]; nationalFacts: ClientTradeOverviewFact[]; measures?: readonly TradeChartIndicator[] };
+export type ClientTradePartnersData = ({ dataset?: "services"; dimension?: "types" | "countries" } | { dataset: "composition"; classification: TradeCompositionClassification }) & { entities: ClientTradePartnerEntity[]; facts: ClientTradePartnerFact[]; nationalFacts: ClientTradeOverviewFact[]; measures?: readonly TradeChartIndicator[]; preliminaryYears?: number[] };
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 export async function loadTradePartnersData(): Promise<TradePartnersData> {
@@ -66,7 +66,7 @@ export function toClientTradePartnersData(data: TradePartnersData, nationalFacts
   const flows = [TRADE_CHART_INDICATORS.indexOf("trade.exports"), TRADE_CHART_INDICATORS.indexOf("trade.imports")];
   const rounded = roundTradeFactsToWholeDollars(packTradePartnerFacts(data.entities, data.facts), ([entity, year, measure]) => data.entities[entity]!.kind === "country" && flows.includes(measure) ? `${year}:${measure}` : null, ([entity]) => data.entities[entity]!.id);
   const facts = deriveFromRoundedInputs(rounded, ([entity, year, measure, valueUsd]) => [`${entity}:${year}`, TRADE_CHART_INDICATORS[measure]!, valueUsd], ([entity, year, measure], valueUsd): ClientTradePartnerFact => [entity, year, measure, valueUsd]);
-  return { entities: data.entities, facts, nationalFacts: roundTradeTotalsToWholeDollars(nationalFacts.map(toClientTradeOverviewFact)) };
+  return { entities: data.entities, facts, nationalFacts: roundTradeTotalsToWholeDollars(nationalFacts.map(toClientTradeOverviewFact)), ...tradePreliminaryYears(data.facts) };
 }
 
 /** Packs partner facts into the compact client shape; the entities' order is the index the facts refer to. */
