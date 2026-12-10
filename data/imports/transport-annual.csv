@@ -735,7 +735,7 @@
 2022,transport.passengers.seaports,7.65318,7.7,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C20,2026-10-20
 2023,transport.passengers.seaports,7.699000000000001,7.7,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C25,2026-10-20
 2024,transport.passengers.seaports,7.880000000000001,7.9,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C30,2026-10-20
-2025,transport.passengers.seaports,12.766,12.8,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C35,2026-10-20
+2025,transport.passengers.seaports,14.451,14.5,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C35,2026-12-10
 2000,transport.tonne_km.total,5001.7,5001.7,million_tonne_km,actual,official,geostat_transport_freight_demand,H-2,C14,2026-10-20
 2001,transport.tonne_km.total,5077.3,5077.3,million_tonne_km,actual,official,geostat_transport_freight_demand,H-2,D14,2026-10-20
 2002,transport.tonne_km.total,5768.7,5768.7,million_tonne_km,actual,official,geostat_transport_freight_demand,H-2,E14,2026-10-20
@@ -894,27 +894,27 @@
 2020,transport.freight_tonnes.seaports,16927.199999999997,16927.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C9,2026-10-20
 2021,transport.freight_tonnes.seaports,17038.600000000002,17038.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C14,2026-10-20
 2022,transport.freight_tonnes.seaports,15288.7,15288.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C19,2026-10-20
-2023,transport.freight_tonnes.seaports,14709.5,14709.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C24,2026-10-20
-2024,transport.freight_tonnes.seaports,15584.544,15584.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C29,2026-10-20
-2025,transport.freight_tonnes.seaports,16637.693,16637.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C34,2026-10-20
+2023,transport.freight_tonnes.seaports,14647.924,14647.9,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C24,2026-12-10
+2024,transport.freight_tonnes.seaports,15776.632137,15776.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C29,2026-12-10
+2025,transport.freight_tonnes.seaports,16823.081,16823.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C34,2026-12-10
 2020,transport.freight_tonnes.seaports_liquid,7763.199999999999,7763.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D9,2026-10-20
 2021,transport.freight_tonnes.seaports_liquid,7915,7915.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D14,2026-10-20
 2022,transport.freight_tonnes.seaports_liquid,5291.1,5291.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D19,2026-10-20
-2023,transport.freight_tonnes.seaports_liquid,4437.300000000001,4437.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D24,2026-10-20
-2024,transport.freight_tonnes.seaports_liquid,5235.812,5235.8,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D29,2026-10-20
-2025,transport.freight_tonnes.seaports_liquid,5153.981,5154.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D34,2026-10-20
+2023,transport.freight_tonnes.seaports_liquid,4437.339,4437.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D24,2026-12-10
+2024,transport.freight_tonnes.seaports_liquid,5243.772137,5243.8,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D29,2026-12-10
+2025,transport.freight_tonnes.seaports_liquid,5142.704,5142.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D34,2026-12-10
 2020,transport.freight_tonnes.seaports_general,6282.299999999999,6282.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E9,2026-10-20
 2021,transport.freight_tonnes.seaports_general,5191.7,5191.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E14,2026-10-20
 2022,transport.freight_tonnes.seaports_general,5293.5,5293.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E19,2026-10-20
-2023,transport.freight_tonnes.seaports_general,6730.5,6730.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E24,2026-10-20
-2024,transport.freight_tonnes.seaports_general,6722.1320000000005,6722.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E29,2026-10-20
-2025,transport.freight_tonnes.seaports_general,7937.204,7937.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E34,2026-10-20
+2023,transport.freight_tonnes.seaports_general,6685.138,6685.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E24,2026-12-10
+2024,transport.freight_tonnes.seaports_general,6894.269,6894.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E29,2026-12-10
+2025,transport.freight_tonnes.seaports_general,8094.367,8094.4,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E34,2026-12-10
 2020,transport.freight_tonnes.seaports_dry,2881.7,2881.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F9,2026-10-20
 2021,transport.freight_tonnes.seaports_dry,3931.9,3931.9,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F14,2026-10-20
 2022,transport.freight_tonnes.seaports_dry,4704.1,4704.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F19,2026-10-20
-2023,transport.freight_tonnes.seaports_dry,3541.7,3541.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F24,2026-10-20
-2024,transport.freight_tonnes.seaports_dry,3626.6,3626.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F29,2026-10-20
-2025,transport.freight_tonnes.seaports_dry,3546.527,3546.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F34,2026-10-20
+2023,transport.freight_tonnes.seaports_dry,3525.447,3525.4,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F24,2026-12-10
+2024,transport.freight_tonnes.seaports_dry,3638.5910000000003,3638.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F29,2026-12-10
+2025,transport.freight_tonnes.seaports_dry,3586.01,3586.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F34,2026-12-10
 2015,transport.freight_tonnes.airports,14.9,14.9,thousand_tonnes,actual,official,geostat_transport_airports,Freight carried,B4,2026-10-20
 2016,transport.freight_tonnes.airports,32.6,32.6,thousand_tonnes,actual,official,geostat_transport_airports,Freight carried,G4,2026-10-20
 2017,transport.freight_tonnes.airports,32,32.0,thousand_tonnes,actual,official,geostat_transport_airports,Freight carried,L4,2026-10-20

@@ -553,27 +553,27 @@
 2020,transport.freight_tonnes.seaports,16927.199999999997,16927.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C9
 2021,transport.freight_tonnes.seaports,17038.600000000002,17038.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C14
 2022,transport.freight_tonnes.seaports,15288.7,15288.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C19
-2023,transport.freight_tonnes.seaports,14709.5,14709.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C24
-2024,transport.freight_tonnes.seaports,15584.544,15584.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C29
-2025,transport.freight_tonnes.seaports,16637.693,16637.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C34
+2023,transport.freight_tonnes.seaports,14647.924,14647.9,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C24
+2024,transport.freight_tonnes.seaports,15776.632137,15776.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C29
+2025,transport.freight_tonnes.seaports,16823.081,16823.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,C34
 2020,transport.freight_tonnes.seaports_dry,2881.7,2881.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F9
 2021,transport.freight_tonnes.seaports_dry,3931.9,3931.9,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F14
 2022,transport.freight_tonnes.seaports_dry,4704.1,4704.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F19
-2023,transport.freight_tonnes.seaports_dry,3541.7,3541.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F24
-2024,transport.freight_tonnes.seaports_dry,3626.6,3626.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F29
-2025,transport.freight_tonnes.seaports_dry,3546.527,3546.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F34
+2023,transport.freight_tonnes.seaports_dry,3525.447,3525.4,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F24
+2024,transport.freight_tonnes.seaports_dry,3638.5910000000003,3638.6,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F29
+2025,transport.freight_tonnes.seaports_dry,3586.01,3586.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,F34
 2020,transport.freight_tonnes.seaports_general,6282.299999999999,6282.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E9
 2021,transport.freight_tonnes.seaports_general,5191.7,5191.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E14
 2022,transport.freight_tonnes.seaports_general,5293.5,5293.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E19
-2023,transport.freight_tonnes.seaports_general,6730.5,6730.5,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E24
-2024,transport.freight_tonnes.seaports_general,6722.1320000000005,6722.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E29
-2025,transport.freight_tonnes.seaports_general,7937.204,7937.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E34
+2023,transport.freight_tonnes.seaports_general,6685.138,6685.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E24
+2024,transport.freight_tonnes.seaports_general,6894.269,6894.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E29
+2025,transport.freight_tonnes.seaports_general,8094.367,8094.4,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,E34
 2020,transport.freight_tonnes.seaports_liquid,7763.199999999999,7763.2,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D9
 2021,transport.freight_tonnes.seaports_liquid,7915,7915.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D14
 2022,transport.freight_tonnes.seaports_liquid,5291.1,5291.1,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D19
-2023,transport.freight_tonnes.seaports_liquid,4437.300000000001,4437.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D24
-2024,transport.freight_tonnes.seaports_liquid,5235.812,5235.8,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D29
-2025,transport.freight_tonnes.seaports_liquid,5153.981,5154.0,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D34
+2023,transport.freight_tonnes.seaports_liquid,4437.339,4437.3,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D24
+2024,transport.freight_tonnes.seaports_liquid,5243.772137,5243.8,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D29
+2025,transport.freight_tonnes.seaports_liquid,5142.704,5142.7,thousand_tonnes,actual,official,geostat_transport_sea_freight,Freight,D34
 2000,transport.passenger_km.air,237.8,237.8,million_passenger_km,actual,official,geostat_transport_passenger_demand,H-1,C19
 2001,transport.passenger_km.air,240.5,240.5,million_passenger_km,actual,official,geostat_transport_passenger_demand,H-1,D19
 2002,transport.passenger_km.air,297.3,297.3,million_passenger_km,actual,official,geostat_transport_passenger_demand,H-1,E19
@@ -824,7 +824,7 @@
 2022,transport.passengers.seaports,7.65318,7.7,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C20
 2023,transport.passengers.seaports,7.699000000000001,7.7,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C25
 2024,transport.passengers.seaports,7.880000000000001,7.9,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C30
-2025,transport.passengers.seaports,12.766,12.8,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C35
+2025,transport.passengers.seaports,14.451,14.5,thousand_passengers,actual,official,geostat_transport_sea_passengers,Passenger,C35
 2017,transport.registered.region_abkhazia,20.145999999999997,20.1,thousand_units,actual,official,geostat_transport_registered,type of vehicle,B8
 2018,transport.registered.region_abkhazia,18.879,18.9,thousand_units,actual,official,geostat_transport_registered,type of vehicle,G8
 2019,transport.registered.region_abkhazia,15.822000000000001,15.8,thousand_units,actual,official,geostat_transport_registered,type of vehicle,L8
