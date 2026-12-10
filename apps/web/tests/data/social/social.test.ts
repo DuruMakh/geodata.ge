@@ -3,11 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { assertSocialParity, loadSocialBreaks, loadSocialFacts, toClientSocialFact } from "../../../lib/data/social/importSocial";
 import { loadSocialFactsFromMirror, socialMirrorCreateRows } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { FUNDED_REVIEWED_AT, REVIEWED_AT, SOCIAL_CSV_HEADERS, checkKnownDifferences, loadSocialAverageInputs, prepareSocialData } from "../../../lib/data/social/prepareSocial";
+import { SOCIAL_CSV_HEADERS, checkKnownDifferences, loadSocialAverageInputs, prepareSocialData } from "../../../lib/data/social/prepareSocial";
 import {
   FUNDED_PENSION_MONEY as FUNDED_MONEY, FUNDED_PENSION_SOURCES, SOCIAL_AGE_BANDS, SOCIAL_GEORGIA, SOCIAL_INDICATORS, SOCIAL_PAYMENT_PROGRAMMES, SOCIAL_PUBLIC_SOURCES, SOCIAL_SOURCES, socialFactKey, socialSourceDocumentId, type SocialFact, type SocialIndicator,
 } from "../../../lib/data/social/types";
@@ -36,7 +36,9 @@ test("the committed canonical files match a fresh preparation from the research 
 test("serves the package's place, social package and programme values, with the averages and payments rows added", async () => {
   const facts = await loadFacts();
   const rows = await readCsv(path.join(research, "ssa-served-annual.csv"));
-  expect(rows).toHaveLength(24451);
+  const report = JSON.parse(await fs.readFile(path.join(research, "validation-report.json"), "utf8")) as { counts: { served_rows: number } };
+  expect(rows).toHaveLength(report.counts.served_rows);
+  expect(rows.length).toBeGreaterThanOrEqual(24451); // 2013–2025; a new year only adds rows
   // Inputs only: month-count sums, the regular subsistence money and social package rows the group total repeats.
   const inputsOnly = (row: Record<string, string>) => row.measure.endsWith("count_months_sum") || row.measure === "regular_amount" || row.programme === "social_package";
   const national = (row: Record<string, string>) => row.geography_id === SOCIAL_GEORGIA && row.measure === "amount";
@@ -60,7 +62,7 @@ test("serves the package's place, social package and programme values, with the 
   const funded = await readCsv(path.join(root, "docs/Raw Data/Social/pension-fund/pension-fund-annual.csv"));
   expect(funded).toHaveLength(99);
   expect(facts).toHaveLength(served.length + averaged.length + payments.length + years + funded.length);
-  expect(facts).toHaveLength(22087);
+  expect(facts.length).toBeGreaterThanOrEqual(22087); // 2013–2025
   expect(facts.filter(f => f.indicatorId.startsWith("social.funded_pension."))).toHaveLength(99);
   expect(SOCIAL_INDICATORS).toHaveLength(88);
   expect(SOCIAL_PAYMENT_PROGRAMMES).toHaveLength(18);
@@ -68,9 +70,11 @@ test("serves the package's place, social package and programme values, with the 
   expect(SOCIAL_PUBLIC_SOURCES).toEqual([...SOCIAL_SOURCES, "ssa_statistics"]);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(SOCIAL_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(SOCIAL_PUBLIC_SOURCES));
-  expect(facts.every(f => f.basis === "actual" && f.lastReviewedAt === (f.indicatorId.startsWith("social.funded_pension.") ? FUNDED_REVIEWED_AT : REVIEWED_AT))).toBe(true);
+  // A row keeps its review date until its data changes: the SSA rows were first reviewed on 2026-10-20, the funded pension rows on 2026-10-21.
+  expect(facts.every(f => f.basis === "actual" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt) && f.lastReviewedAt >= (f.indicatorId.startsWith("social.funded_pension.") ? "2026-10-21" : "2026-10-20"))).toBe(true);
   expect(Math.min(...facts.map(f => f.year))).toBe(2013);
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  expect(Math.max(...ssaOnly(facts).map(f => f.year))).toBe(Math.max(...rows.map(row => Number(row.year))));
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2025);
   expect(facts.some(f => f.geographyId === "04")).toBe(false);
 });
 
@@ -200,16 +204,19 @@ test("validation accepts the recorded source findings, and only those", async ()
     "social.social_package.count_months_sum groups|2021|-1",
   ]);
   expect(SOCIAL_AVERAGE_GAPS.map(g => socialFactKey(g))).toEqual(["social.subsistence.avg_monthly:unit.upper_abkhazia:2014", "social.social_package.disability_moderate.avg_monthly:country.georgia:2022"]);
-  expect(expectedSocialKeys().has(socialFactKey({ indicatorId: "social.pension.recipients", geographyId: "04", year: 2020 }))).toBe(false);
-  expect(expectedSocialKeys().has(socialFactKey({ indicatorId: "social.pension.recipients", geographyId: "region.tbilisi", year: 2020 }))).toBe(true);
+  expect(expectedSocialKeys(2025).has(socialFactKey({ indicatorId: "social.pension.recipients", geographyId: "04", year: 2020 }))).toBe(false);
+  expect(expectedSocialKeys(2025).has(socialFactKey({ indicatorId: "social.pension.recipients", geographyId: "region.tbilisi", year: 2020 }))).toBe(true);
 });
 
 test.each([
   ["an altered value", (facts: SocialFact[]) => { plus(find(facts, "social.subsistence.families", "06", 2020), "1"); }, /do not add up/],
   ["a duplicate observation", (facts: SocialFact[]) => { facts.push({ ...facts[0] }); }, /Duplicate/],
   ["a missing observation", (facts: SocialFact[]) => { facts.splice(facts.indexOf(find(facts, "social.pension.recipients", "06", 2020)), 1); }, /Incomplete/],
-  ["a 2026 row", (facts: SocialFact[]) => { facts.push({ ...find(facts, "social.pension.recipients", SOCIAL_GEORGIA, 2025), year: 2026 }); }, /outside 2013–2025/],
-  ["a 2012 row", (facts: SocialFact[]) => { facts.push({ ...find(facts, "social.pension.recipients", SOCIAL_GEORGIA, 2013), year: 2012 }); }, /outside 2013–2025/],
+  ["one series a year longer than the others", (facts: SocialFact[]) => {
+    const last = Math.max(...ssaOnly(facts).map(f => f.year));
+    facts.push({ ...find(facts, "social.pension.recipients", SOCIAL_GEORGIA, last), year: last + 1 });
+  }, /Incomplete social coverage/],
+  ["a 2012 row", (facts: SocialFact[]) => { facts.push({ ...find(facts, "social.pension.recipients", SOCIAL_GEORGIA, 2013), year: 2012 }); }, /before 2013/],
   ["a row for municipal code 04", (facts: SocialFact[]) => { facts.push({ ...find(facts, "social.pension.recipients", "06", 2020), geographyId: "04" }); }, /outside the approved coverage/],
   ["a payments total off by 1 GEL", (facts: SocialFact[]) => { plus(find(facts, "social.payments.total.amount", SOCIAL_GEORGIA, 2020), "1"); }, /payments total/],
   ["a pension average off by 0.01", (facts: SocialFact[]) => { plus(find(facts, "social.pension.avg_monthly", "06", 2020), "0.01"); }, /average/],
@@ -286,7 +293,7 @@ test("prepare requires each recorded national average gap's blank cell in the so
 test("the loader reads the committed canonical file and its break register", async () => {
   const facts = await loadSocialFacts();
   expect(facts).toEqual(await loadFacts());
-  expect(facts).toHaveLength(22087);
+  expect(facts.length).toBeGreaterThanOrEqual(22087);
   const breaks = await loadSocialBreaks();
   expect(breaks.map(b => b.breakId)).toEqual(["subsistence_employment_2022", "social_package_groups_2025"]);
   expect(breaks[0].appliesTo).toEqual(["social.subsistence.families", "social.subsistence.persons", ...SOCIAL_AGE_BANDS.map(band => `social.subsistence.persons_age_${band}`)]);
@@ -353,7 +360,7 @@ test("the funded pension values are the Pension Fund package's 99 printed figure
     const indicatorId = (FUNDED_MONEY as readonly string[]).includes(row.measure) ? `social.funded_pension.${row.measure}.amount` : `social.funded_pension.${row.measure}`;
     expect(find(facts, indicatorId, SOCIAL_GEORGIA, Number(row.year)), `${row.measure} ${row.year}`).toMatchObject({
       value: row.value, unit: row.unit, months: Number(row.months), basis: "actual", valueStatus: "official", sourceId: row.source_id,
-      sourceWorkbook: row.document, sourceSheet: row.page, sourceCell: row.line, lastReviewedAt: FUNDED_REVIEWED_AT,
+      sourceWorkbook: row.document, sourceSheet: row.page, sourceCell: row.line, lastReviewedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
   }
   expect(find(facts, "social.funded_pension.savings.amount", SOCIAL_GEORGIA, 2025).value).toBe("8237530000");
@@ -420,3 +427,65 @@ test.each([
     await expect(prepareSocialData(repositoryRoot, "check")).rejects.toThrow(message);
   });
 }, 60_000);
+
+describe("a new edition needs no code change", () => {
+  test("a year more in every SSA series is accepted, and only then", async () => {
+    const facts = await loadFacts();
+    const last = Math.max(...ssaOnly(facts).map(f => f.year));
+    const next = ssaOnly(facts).filter(f => f.year === last).map(f => ({ ...f, year: last + 1 }));
+    expect(next.length).toBeGreaterThan(1000);
+    expect(() => validateSocialFacts([...facts, ...next])).not.toThrow();
+    expect(() => validateSocialFacts([...facts, ...next.filter(f => !f.indicatorId.startsWith("social.payments."))])).toThrow(/Incomplete social coverage/);
+    // A programme that ended keeps its end year: COVID-19 compensation was paid in 2020 and 2021 only.
+    const covid = find(facts, "social.payments.covid_vulnerable_compensation.amount", SOCIAL_GEORGIA, 2021);
+    expect(() => validateSocialFacts([...facts, ...next, { ...covid, year: last + 1 }])).toThrow(/outside the approved coverage/);
+  });
+
+  /** A temporary repository root: the two research packages linked (prepare only reads them) and the committed files it reads and writes copied. */
+  async function withCopy(run: (repositoryRoot: string) => Promise<void>) {
+    const copy = await fs.mkdtemp(path.join(os.tmpdir(), "social-edition-"));
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      await fs.mkdir(path.join(copy, "docs/Raw Data/Social"), { recursive: true });
+      for (const name of ["ssa-statistics", "pension-fund"]) await fs.symlink(path.join(root, "docs/Raw Data/Social", name), path.join(copy, "docs/Raw Data/Social", name));
+      for (const relative of ["data/imports/municipalities.csv", "data/imports/social-protection-annual.csv", "data/imports/social-protection-series-breaks.csv", "data/reports/social-protection-validation.json"]) {
+        await fs.mkdir(path.dirname(path.join(copy, relative)), { recursive: true });
+        await fs.copyFile(path.join(root, relative), path.join(copy, relative));
+      }
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await run(copy);
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  }
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    await withCopy(async copy => {
+      await prepareSocialData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/social-protection-annual.csv");
+      const rows = await readCsv(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "social.pension.recipients" && row.geography_id === SOCIAL_GEORGIA && row.year === "2025");
+      const lines = (await fs.readFile(canonical, "utf8")).split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2025,social\.pension\.recipients,country\.georgia,\d+,/, "2025,social.pension.recipients,country.georgia,1,");
+      await fs.writeFile(canonical, lines.join("\n"));
+      await prepareSocialData(copy, "write");
+      const after = await readCsv(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.geography_id}:${row.year}`)).toEqual(["social.pension.recipients:country.georgia:2025"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(await fs.readFile(path.join(copy, "data/reports/social-protection-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    });
+  }, 120_000);
+
+  test("a row served before that the packages no longer hold stops preparation", async () => {
+    await withCopy(async copy => {
+      const canonical = path.join(copy, "data/imports/social-protection-annual.csv");
+      const text = await fs.readFile(canonical, "utf8");
+      const line = text.split("\n").find(row => row.startsWith("2025,social.pension.recipients,06,"))!;
+      await fs.writeFile(canonical, `${text}${line.replace(",06,", ",unit.gone,")}\n`);
+      await expect(prepareSocialData(copy, "write")).rejects.toThrow(/Social rows removed: 1, first social\.pension\.recipients:unit\.gone:2025/);
+    });
+  }, 120_000);
+});

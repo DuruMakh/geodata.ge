@@ -39,6 +39,9 @@ XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 HTML = 'text/html; charset=UTF-8'
 RID = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'
 MUNICIPALITIES = ROOT.parents[3] / 'data' / 'imports' / 'municipalities.csv'
+# Where each SSA page capture came from and when: the topic's source-archives rows. A capture taken again on a device is
+# recorded there (docs/data-methodology/source-updates.md); the workbooks are recorded in official/ssa-file-index.json.
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'social-protection.csv'
 
 # The 2008 workbooks (and a few later headings) are typed in a pre-Unicode Georgian font that puts the 38 letters of the
 # Georgian alphabet, in alphabetical order, on the Latin-1 code points À (0xC0) to å (0xE5): "ÓÖË" is "სულ".
@@ -232,17 +235,25 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def load_archive():
+    """{local file: (official URL, retrieval date)} of the package's files in the topic's source-archives rows."""
+    with open(ARCHIVE, encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+    return {row['repository_source_path'].removeprefix(prefix): (row['official_url_or_archive_url'], row['retrieved_at'])
+            for row in rows if row['repository_source_path'].startswith(prefix)}
+
+
 def manifest(official, index, catalogue):
     pages = {path.stem.replace('ssa-page-', ''): path for path in sorted((official / 'pages').glob('ssa-page-*.html'))}
+    archive = load_archive()
     records = []
     for key, path in pages.items():
-        page_id = index.get('category_page_ids', {}).get(key)
-        url = f'{SITE}/statistiklist.php?lang=1&v=0' if key == 'statistiklist' else \
-            f'{SITE}/statistik.php?lang=1&id={page_id}&v=0'
+        url, retrieved_on = archive[f'official/pages/{path.name}']
         records.append({'source_id': f'page-{key}', 'kind': 'page', 'table_id': '', 'title_en': '', 'year': '',
                         'url': url, 'local_file': f'official/pages/{path.name}', 'content_type': HTML,
                         'bytes': path.stat().st_size, 'sha256': sha256(path), 'browser_sha256': '',
-                        'retrieved_on': index['retrieved_on'], 'page_updated': ''})
+                        'retrieved_on': retrieved_on, 'page_updated': ''})
     for record in index['files']:
         path = official / 'workbooks' / record['name']
         table = catalogue.get(record['table_id'], {})
@@ -711,12 +722,12 @@ def area_rows(series_areas, mapping, failures):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Served file: the 2013–2025 yearly values the explorer serves, each with the workbook, sheet and cells it is read from.
-# People and families are the December count; money is the sum of the monthly sheets. Places use the site's own ids:
-# country.georgia, region ids, two-digit municipality codes and unit.* for areas outside every municipality. Tbilisi is
-# region.tbilisi only, never municipality 04, so it is not served twice.
+# Served file: the yearly values the explorer serves from 2013 to the last complete year (served_years), each with the
+# workbook, sheet and cells it is read from. People and families are the December count; money is the sum of the
+# monthly sheets. Places use the site's own ids: country.georgia, region ids, two-digit municipality codes and unit.* for
+# areas outside every municipality. Tbilisi is region.tbilisi only, never municipality 04, so it is not served twice.
 
-SERVED_YEARS = range(2013, 2026)
+FIRST_SERVED_YEAR = 2013
 UNITS = {'ახალგორის მუნიციპალიტეტი': 'unit.akhalgori', 'ახალგორის რაიონი': 'unit.akhalgori',
          'ზემო აფხაზეთი': 'unit.upper_abkhazia'}
 # Families and persons registered in the targeted social assistance database, whether or not they are paid.
@@ -759,6 +770,23 @@ DISABILITY_PARTS = ('disability_children', 'disability_severe', 'disability_sign
 SOCIAL_PACKAGE_GROUP_DIFFERENCES = {(2022, 'amount'): Decimal(56), (2021, 'count_months_sum'): Decimal(-1)}
 GROUP_MEMBERS = ('disability', 'survivors', 'war_participants', 'political_repression', 'other')  # partition the total
 GROUPS = ('total', 'disability', *DISABILITY_PARTS, 'survivors', 'war_participants', 'political_repression', 'other')
+# Every table a served value is read from (the 2010–2013 maternity month columns aside, which end in 2013).
+SERVED_TABLES = frozenset({PROGRAMMES[programme][index] for programme in ('pension', 'pension_idp', 'pension_highmountain',
+                                                                          'subsistence_allowance', 'social_package')
+                           for index in (0, 2)} | {'tsa_allowance-03'} | {table for table, _ in TSA_REGISTERED.values()}
+                          | {PROGRAMMES[programme][2] for programme in MONEY_ONLY})
+
+
+def served_years(parsed):
+    """2013 to the last year in which every served table that has a workbook for the year prints its December sheet.
+    SSA fills its current-year workbooks month by month and not every table on the same day, so a year waits (and nothing
+    fails) until all of them are complete; the Social payments total adds up every programme of a year."""
+    def complete(year):
+        return all(12 in {month for month, _, _ in parsed[table][year]} for table in SERVED_TABLES
+                   if year in parsed.get(table, {}))
+
+    years = sorted({year for table in SERVED_TABLES for year in parsed.get(table, {})}, reverse=True)
+    return range(FIRST_SERVED_YEAR, next((year for year in years if complete(year)), FIRST_SERVED_YEAR - 1) + 1)
 
 
 # Reviewed heading corrections, used for the social package groups only: (table, year, month, column) -> (printed, used).
@@ -823,8 +851,8 @@ def served_geography(label, mapping, failures):
     return None  # an unknown label is reported by area_rows
 
 
-def served_readings(parsed, table_id, chooser, scope, mapping, failures):
-    """{(year, site id): {month: (value, sheet name, [cells])}} for 2013–2025; areas mapping to one id are added."""
+def served_readings(parsed, table_id, chooser, scope, mapping, failures, years):
+    """{(year, site id): {month: (value, sheet name, [cells])}} for the served years; areas mapping to one id are added."""
     def rows_of(shape):
         if scope == 'national':
             entry = total_row(shape)
@@ -832,7 +860,7 @@ def served_readings(parsed, table_id, chooser, scope, mapping, failures):
         return shape['data']
 
     where = {}
-    values = monthly_values(parsed, table_id, lambda shape, year: chooser(shape, year) if year in SERVED_YEARS else [],
+    values = monthly_values(parsed, table_id, lambda shape, year: chooser(shape, year) if year in years else [],
                             rows_of, failures, where)
     out = defaultdict(dict)
     for (year, month, label), value in values.items():
@@ -847,13 +875,13 @@ def served_readings(parsed, table_id, chooser, scope, mapping, failures):
     return out
 
 
-def month_column_readings(parsed, table_id):
+def month_column_readings(parsed, table_id, years):
     """National readings of a single-sheet table with one column per month (maternity money to 2013)."""
     out = defaultdict(dict)
     for year, months in parsed.get(table_id, {}).items():
         for _, sheet_name, shape in months:
             entry = total_row(shape)
-            if year not in SERVED_YEARS or entry is None or len(shape['columns']) != 12:
+            if year not in years or entry is None or len(shape['columns']) != 12:
                 continue  # maternity_by_month reports a layout without 12 month columns
             row, _, cells = entry
             for month, column in enumerate(shape['columns'], 1):
@@ -891,6 +919,7 @@ SERVED_COLUMNS = ['programme', 'measure', 'geography_id', 'year', 'value', 'mont
 
 def served_annual(parsed, index, mapping, failures):
     workbooks = {(record['table_id'], record['year']): record['name'] for record in index['files'] if record['year']}
+    years = served_years(parsed)
     rows = []
 
     def add(programme, measure, table_id, key, value, readings):
@@ -923,7 +952,7 @@ def served_annual(parsed, index, mapping, failures):
                     [months[month][1:] for month in used])
 
     def read(table_id, chooser, scope):
-        return served_readings(parsed, table_id, chooser, scope, mapping, failures if scope == 'national' else [])
+        return served_readings(parsed, table_id, chooser, scope, mapping, failures if scope == 'national' else [], years)
 
     for scope in ('national', 'areas'):
         for programme in ('pension', 'pension_idp', 'pension_highmountain'):
@@ -957,7 +986,8 @@ def served_annual(parsed, index, mapping, failures):
     corrected = with_heading_overrides(parsed, failures)
     for group in GROUPS:
         people = read('socpackage-01', group_columns(group), 'national')
-        group_money = served_readings(corrected, 'socpackage-02', group_columns(group), 'national', mapping, failures)
+        group_money = served_readings(corrected, 'socpackage-02', group_columns(group), 'national', mapping, failures,
+                                      years)
         december('social_package_group', f'group.{group}.recipients', 'socpackage-01', people)
         summed('social_package_group', f'group.{group}.amount', 'socpackage-02', group_money)
         # The group's average per month divides its money by this sum of its monthly people counts.
@@ -966,7 +996,7 @@ def served_annual(parsed, index, mapping, failures):
     for programme in MONEY_ONLY:
         money_table, money_pick = PROGRAMMES[programme][2:4]
         summed(programme, 'amount', money_table, read(money_table, money_pick, 'national'))
-    summed('maternity', 'amount', MATERNITY_BY_MONTH[1], month_column_readings(parsed, MATERNITY_BY_MONTH[1]))
+    summed('maternity', 'amount', MATERNITY_BY_MONTH[1], month_column_readings(parsed, MATERNITY_BY_MONTH[1], years))
 
     # Regular money is the total less the employment-programme money, so the three money rows agree exactly.
     totals = {(row['measure'], row['geography_id'], row['year']): row['value'] for row in rows
@@ -1028,8 +1058,9 @@ def social_package_findings(parsed):
     """Months where SSA's national people row breaks the social package groups (a source finding, not a failure): a group
     column left blank, or a printed total that differs from the sum of the groups that partition it."""
     findings = []
+    years = served_years(parsed)
     for year, months in sorted(parsed.get('socpackage-01', {}).items()):
-        if year not in SERVED_YEARS:
+        if year not in years:
             continue
         for month, _, shape in months:
             entry = total_row(shape)
@@ -1065,8 +1096,9 @@ def subsistence_age_findings(parsed):
     not a failure; validate_served fails a served December that differs). printed_total holds the persons and
     sum_of_areas the bands' sum; a blank persons cell leaves both printed_total and difference blank."""
     findings = []
+    years = served_years(parsed)
     for year, months in sorted(parsed.get('tsa_allowance-03', {}).items()):
-        if year not in SERVED_YEARS:
+        if year not in years:
             continue
         persons_sheets = {month: shape for month, _, shape in parsed['tsa_allowance-01'].get(year, [])}
         for month, _, shape in months:
@@ -1093,6 +1125,9 @@ def subsistence_age_findings(parsed):
 
 COMPARED = ['amount_months', 'amount_gel', 'count_months', 'recipients', 'recipients_month', 'avg_monthly_gel',
             'persons', 'emp_families', 'amount_emp_gel', 'required_gel']
+# The months a yearly figure reads. The preliminary browser read is compared where the rebuild reads the same months: a
+# workbook SSA has since filled with more months (the then current year) is a later edition, not a disagreement.
+READ_MONTHS = ('amount_months', 'recipients_month')
 
 
 def validate(index, manifest_rows, problems, failures, national_programmes, browser_check, reviewed_differences=None):
@@ -1112,9 +1147,14 @@ def validate(index, manifest_rows, problems, failures, national_programmes, brow
     if browser_check is not None:
         built = {(row['programme'], str(row['year'])): row for row in national_programmes}
         theirs = {(row['program'], row['year']): row for row in browser_check}
+        last_read = max((int(year) for _, year in theirs), default=0)
         for key in sorted(set(built) | set(theirs)):
+            if key not in theirs and int(key[1]) > last_read:
+                continue  # a year SSA published after the browser read
             if key not in built or key not in theirs:
                 failures.append(f"{key} is only in the {'browser' if key in theirs else 'rebuilt'} totals")
+                continue
+            if any(theirs[key].get(field, '') != str(built[key].get(field, '')) for field in READ_MONTHS):
                 continue
             for field in COMPARED:
                 a, b = theirs[key].get(field, ''), str(built[key].get(field, ''))
@@ -1134,9 +1174,9 @@ SERVED_FIELDS = {'recipients': 'recipients', 'persons': 'persons', 'employment_f
                  'amount': 'amount_gel', 'employment_amount': 'amount_emp_gel'}
 
 
-def validate_served(served, national_programmes, programme_areas):
-    """Failures of the served file: places, years and duplicates, agreement with the reviewed yearly figures (the same
-    values reached without cell tracking), and social package groups that add up to SSA's printed total."""
+def validate_served(served, national_programmes, programme_areas, years):
+    """Failures of the served file: places, years (`served_years`) and duplicates, agreement with the reviewed yearly
+    figures (the same values reached without cell tracking), and social package groups that add up to SSA's printed total."""
     failures = []
     with open(MUNICIPALITIES, encoding='utf-8-sig', newline='') as handle:
         municipalities = list(csv.DictReader(handle))
@@ -1147,8 +1187,8 @@ def validate_served(served, national_programmes, programme_areas):
         key = (row['programme'], row['measure'], row['geography_id'], int(row['year']))
         seen[key] += 1
         values[key] = row
-        if key[3] not in SERVED_YEARS:
-            failures.append(f'served {key}: year outside {SERVED_YEARS.start}–{SERVED_YEARS.stop - 1}')
+        if key[3] not in years:
+            failures.append(f'served {key}: year outside {years.start}–{years.stop - 1}')
         if key[2] not in places:
             failures.append(f'served {key}: {key[2]!r} is not a served place')
         if row['value_status'] not in ('official', 'calculated') or int(row['months']) < 1:
@@ -1162,7 +1202,7 @@ def validate_served(served, national_programmes, programme_areas):
                  for row in programme_areas if row['programme'] in AREA_SERVED and row['area_level'] != 'excluded_area'
                  and row['area_id'] != '04' and (row['area_level'] != 'national' or row['programme'] not in national)]
     for geography, row in reviewed:
-        if int(row['year']) not in SERVED_YEARS:
+        if int(row['year']) not in years:
             continue
         for measure, field in SERVED_FIELDS.items():
             if row.get(field) in (None, '') or (field in ('recipients', 'persons', 'emp_families')
@@ -1197,7 +1237,7 @@ def validate_served(served, national_programmes, programme_areas):
             failures.append(f"subsistence allowance {geography} {year}: age bands add up to {plain(bands)}, "
                             f"persons {row['value']}")
 
-    for year in SERVED_YEARS:
+    for year in years:
         # The group total's month-count sum is the package's own, the divisor of its average.
         group_total = values.get(('social_package_group', 'group.total.count_months_sum', 'country.georgia', year))
         package = values.get(('social_package', 'count_months_sum', 'country.georgia', year))
@@ -1228,6 +1268,24 @@ def validate_served(served, national_programmes, programme_areas):
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Build
+
+
+def removed_rows(served, previous):
+    """A failure for served rows of the committed file (`previous`) that a rebuild no longer serves: SSA may revise a
+    value, but a served place or year never disappears without someone looking at why."""
+    if not previous.exists():
+        return []
+    with open(previous, encoding='utf-8-sig', newline='') as handle:
+        before = {(row['programme'], row['measure'], row['geography_id'], int(row['year'])) for row in csv.DictReader(handle)}
+    after = {(row['programme'], row['measure'], row['geography_id'], int(row['year'])) for row in served}
+    removed = sorted(before - after)
+    if not removed:
+        return []
+    message = f'served rows removed: {len(removed)}, first {removed[0]}'
+    last_before, last_after = max(key[3] for key in before), max((key[3] for key in after), default=None)
+    if last_after is None or last_after < last_before:
+        message += f'; the last served year ({last_after}) is earlier than the committed {last_before}'
+    return [message]
 
 
 def write_csv(rows, fields):
@@ -1280,7 +1338,9 @@ def build(official, out, check=False):
     findings += social_package_findings(parsed)
     findings += subsistence_age_findings(parsed)
     failures = validate(index, manifest_rows, problems, failures, national_programmes, browser_check, reviewed_differences)
-    failures += validate_served(served, national_programmes, programme_areas)
+    failures += validate_served(served, national_programmes, programme_areas, served_years(parsed))
+    for removed in removed_rows(served, out / 'ssa-served-annual.csv'):
+        raise ValueError(removed)  # before anything is written, so a rerun still compares with the committed file
 
     coverage = []
     for table_id, row in sorted(catalogue.items(), key=lambda item: item[0]):
