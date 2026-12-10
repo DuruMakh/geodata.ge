@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-16",
+  "retrieved_at": "2026-12-10",
   "scope": "Annual research only: Geostat criminal justice statistics (recorded crimes 2015-2025, convictions, prison population, victims and road traffic accidents, most from 2001); no derived values and no serving",
   "primary_observation_count": 1262,
   "observations_by_family": {
@@ -138,8 +138,8 @@
   "source_checks": [
     {
       "source_id": "geostat_crime_recorded",
-      "sha256": "051043605B5CB58DFB2C61CAC84A354DB351808447871E5CD08A42F3A48CF95F",
-      "bytes": 12899,
+      "sha256": "0CC83E711F3599154B2ED4B6245A65E117CE62D9F0BE2F36303AB46D181347DE",
+      "bytes": 12587,
       "passed": true
     },
     {
@@ -180,26 +180,26 @@
     },
     {
       "source_id": "geostat_crime_victims",
-      "sha256": "DECD52175B23C7C57B8E55FE62E5E4741B1F9B864C06AE4899F0234E4EFC6F0C",
-      "bytes": 13327,
+      "sha256": "70F8DFBDCB459BA4891541509E818FC2FAC3F6F12524EF161576DB2FA8A2AEE9",
+      "bytes": 13316,
       "passed": true
     },
     {
       "source_id": "geostat_crime_road",
-      "sha256": "FD5A9F1642AF4297C91A112F8D630986B484EA613F07C749922A2D6F0C00DFA8",
+      "sha256": "16ECBE3223D29A9699B914825842B04CF030CAB33BB4A8E708B8242B5361F9B6",
       "bytes": 12127,
       "passed": true
     },
     {
       "source_id": "geostat_crime_trafficking",
-      "sha256": "EF0E47ACB8FC3EDBF5C1E7DF36654F2E1BBD90A448900183CC2F8094560F0C6E",
-      "bytes": 11327,
+      "sha256": "058F2635D0E0EA68BE1F70677DED930C28A2E4EDA730E8996C6FEC64B5F1204B",
+      "bytes": 11329,
       "passed": true
     },
     {
       "source_id": "geostat_crime_registrirebuli_danasaulis_raodenoba_ka",
-      "sha256": "81483BC878AFC5852C3D1C485A4F90EA047A0129945838210BAEF002B464C106",
-      "bytes": 13191,
+      "sha256": "D796BB45B07E01C06AB9B52F09F5B50ECD7A6A9BAF14EB6A78F3C76FF42B7367",
+      "bytes": 12824,
       "passed": true
     },
     {
@@ -240,20 +240,20 @@
     },
     {
       "source_id": "geostat_crime_dazaralebulta_raodenoba_ka",
-      "sha256": "FC9361EA9B74C4ED8264188BDC0A3A04A9727CF07523295C9658655BE85FFA79",
-      "bytes": 13436,
+      "sha256": "86E66E8E4C1651AEC451F07781F36FF6606D792154FA049661993F0AF3B9F005",
+      "bytes": 13433,
       "passed": true
     },
     {
       "source_id": "geostat_crime_avtosagzao_semtxvevebi_ka",
-      "sha256": "CE05BB5DF73D1BE26BD358DBB87AC2D84EC6D9D30A3F37554599D04A9445EE74",
-      "bytes": 12637,
+      "sha256": "B39F577441C5502C685092604742D8C4422850A85FE8BC23F6C7DEB33B57B395",
+      "bytes": 12644,
       "passed": true
     },
     {
       "source_id": "geostat_crime_trefikingi_ka",
-      "sha256": "7319B041E1F3E8D3E68DFC75999EF60CB81249E556A743104F22F8DCC72A2E4B",
-      "bytes": 11436,
+      "sha256": "F5A35537851F0E2561A6837C993F80E36D428EBB53447E8B7AF646B1D42D148C",
+      "bytes": 11458,
       "passed": true
     },
     {

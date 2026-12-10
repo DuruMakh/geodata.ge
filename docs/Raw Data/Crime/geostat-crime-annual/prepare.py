@@ -159,7 +159,7 @@ def _specs():
     out['crime.victims.total'] = Spec(VICTIMS_, 'persons', victims, 'Total number of victims', gaps=VICTIM_GAPS)
     for name, label in (('men', 'Men'), ('women', 'Women'), ('unknown', 'Non specified')):
         out[f'crime.victims.sex_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('of which:',), gaps=VICTIM_GAPS)
-    for name, label in (('under_17', 'less then 17'), ('17_24', '17-24'), ('25_44', '25-44'), ('45_plus', 'more then 44'), ('unknown', 'Nonspecified')):
+    for name, label in (('under_17', 'less than 17'), ('17_24', '17-24'), ('25_44', '25-44'), ('45_plus', 'more than 44'), ('unknown', 'Nonspecified')):
         out[f'crime.victims.age_{name}'] = Spec(VICTIMS_, 'persons', victims, label, after=('Number of victims by age',), first=True, gaps=VICTIM_GAPS)
     for name, label in (('georgia', 'Citizens of Georgia'), ('foreign', 'Foreigners'), ('dual', 'Dual citizenship'), ('stateless', 'Stateless'),
                         ('unknown', 'Nonspecified')):

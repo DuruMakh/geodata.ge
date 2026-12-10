@@ -99,7 +99,7 @@ add('prison', 'persons', [['crime.prison.total', 'Total number of inmates'], ['c
 add('prison', 'persons', [['crime.prison.women', 'women'], ['crime.prison.men', 'men']], { after: ['Total number of inmates', 'among them:'], first: true });
 add('victims', 'persons', [['crime.victims.total', 'Total number of victims']]);
 add('victims', 'persons', ALL('crime.victims.sex_', [['men', 'Men'], ['women', 'Women'], ['unknown', 'Non specified']]), { after: ['of which:'] });
-add('victims', 'persons', ALL('crime.victims.age_', [['under_17', 'less then 17'], ['17_24', '17-24'], ['25_44', '25-44'], ['45_plus', 'more then 44'],
+add('victims', 'persons', ALL('crime.victims.age_', [['under_17', 'less than 17'], ['17_24', '17-24'], ['25_44', '25-44'], ['45_plus', 'more than 44'],
   ['unknown', 'Nonspecified']]), { after: ['Number of victims by age'], first: true });
 add('victims', 'persons', ALL('crime.victims.citizenship_', [['georgia', 'Citizens of Georgia'], ['foreign', 'Foreigners'], ['dual', 'Dual citizenship'],
   ['stateless', 'Stateless'], ['unknown', 'Nonspecified']]), { after: ['Number of victims by citizenship'] });
