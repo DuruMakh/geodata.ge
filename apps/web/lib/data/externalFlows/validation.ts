@@ -21,7 +21,7 @@ export function validateMoneyTransfersData({ entities, facts }: MoneyTransfersDa
   for (const fact of facts) {
     const entity = entityMap.get(fact.entityId), key = moneyTransferFactKey(fact);
     if (!entity || !MONEY_TRANSFER_MEASURES.includes(fact.measure) || keys.has(key)) throw new Error(`Money transfer identity/measure/duplicate mismatch: ${key}`);
-    if (!Number.isInteger(fact.year) || fact.year < MONEY_TRANSFER_YEARS.first || fact.year > MONEY_TRANSFER_YEARS.last) throw new Error(`Money transfer coverage mismatch: ${key}`);
+    if (!Number.isInteger(fact.year) || fact.year < MONEY_TRANSFER_YEARS.first) throw new Error(`Money transfer coverage mismatch: ${key}`);
     if (fact.unit !== "usd" || fact.basis !== "actual" || !/^\d{4}-\d{2}-\d{2}$/.test(fact.vintage) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt) || !fact.sourceSheet || !/^[A-Z]+\d+(;[A-Z]+\d+)*$/.test(fact.sourceCells)) throw new Error(`Money transfer status/source contract mismatch: ${key}`);
     const estimate = entity.kind === "estimate";
     if (fact.sourceId !== (estimate ? MONEY_TRANSFER_SOURCES.estimate : MONEY_TRANSFER_SOURCES.transfers) || fact.sourceUnit !== (estimate ? "million_usd" : "thousand_usd")) throw new Error(`Money transfer source binding mismatch: ${key}`);

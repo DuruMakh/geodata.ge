@@ -22,7 +22,7 @@ export function validateForeignInvestmentData({ entities, facts }: ForeignInvest
     const entity = entityMap.get(fact.entityId), key = foreignInvestmentFactKey(fact);
     if (!entity || keys.has(key)) throw new Error(`Foreign investment identity/duplicate mismatch: ${key}`);
     const scope = entity.dimension ?? "total";
-    if (!Number.isInteger(fact.year) || fact.year < FOREIGN_INVESTMENT_YEARS[scope] || fact.year > FOREIGN_INVESTMENT_YEARS.last) throw new Error(`Foreign investment coverage mismatch: ${key}`);
+    if (!Number.isInteger(fact.year) || fact.year < FOREIGN_INVESTMENT_YEARS[scope]) throw new Error(`Foreign investment coverage mismatch: ${key}`);
     if (fact.unit !== "usd" || fact.basis !== "actual" || !/^\d{4}-\d{2}-\d{2}$/.test(fact.vintage) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt) || !fact.sourceSheet || !/^[A-Z]+\d+$/.test(fact.sourceCells)) throw new Error(`Foreign investment status/source contract mismatch: ${key}`);
     if (fact.sourceId !== FOREIGN_INVESTMENT_SOURCES[scope] || fact.sourceUnit !== (scope === "total" ? "million_usd" : "thousand_usd")) throw new Error(`Foreign investment source binding mismatch: ${key}`);
     if (fact.valueStatus === "not_applicable") {

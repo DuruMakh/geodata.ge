@@ -6,10 +6,11 @@ import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedResearchPackage } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import { FOREIGN_INVESTMENT_DIMENSIONS, FOREIGN_INVESTMENT_SOURCES, FOREIGN_INVESTMENT_TOTAL_ID, FOREIGN_INVESTMENT_YEARS, foreignInvestmentFactKey, type ForeignInvestmentAcceptance, type ForeignInvestmentDimension, type ForeignInvestmentEntity, type ForeignInvestmentFact } from "./types";
 import { foreignInvestmentEnglishLabels, validateForeignInvestmentData } from "./foreignInvestmentValidation";
 
-const D = Decimal.clone({ precision: 50 }), RESEARCH = "docs/Raw Data/External/2026-10-10", REVIEWED_AT = "2026-10-10";
+const D = Decimal.clone({ precision: 50 }), RESEARCH = "docs/Raw Data/External/2026-10-10";
 const PROTECTED = ["fdi-flows-annual.csv", "prepared-validation.json", "prepared-reconciliation.csv"];
 type Row = Record<string, string>;
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -25,7 +26,7 @@ function entityIdFor(row: Row): string {
   return `fdi.${row.dimension}.${suffix}`;
 }
 
-/** Copies Geostat's accepted annual FDI inflows (total, countries, sectors, regions) from the frozen external-flows research package. */
+/** Copies Geostat's accepted annual FDI inflows (total, countries, sectors, regions) from the external-flows research package; a row keeps its review date unless its data changed. */
 export async function prepareForeignInvestmentData(repositoryRoot: string, mode: "write" | "check"): Promise<void> {
   const directory = path.join(repositoryRoot, RESEARCH);
   const { research, inputSha256 } = await readVerifiedResearchPackage(directory, { label: "Foreign investment", files: PROTECTED, verifiedInputs: ["fdi-flows-annual.csv"] });
@@ -37,6 +38,7 @@ export async function prepareForeignInvestmentData(repositoryRoot: string, mode:
   const entityMap = new Map(entities.map(entity => [entity.id, entity]));
   if (entities[0]?.id !== FOREIGN_INVESTMENT_TOTAL_ID) throw new Error("Foreign investment catalogue must start with the total");
 
+  const today = reviewDateToday();
   const facts: ForeignInvestmentFact[] = [];
   for (const row of rows(research["fdi-flows-annual.csv"])) {
     const scope = row.dimension as "total" | ForeignInvestmentDimension;
@@ -46,12 +48,13 @@ export async function prepareForeignInvestmentData(repositoryRoot: string, mode:
     const sourceUnit = scope === "total" ? "million_usd" : "thousand_usd", applicable = row.value_status === "numeric";
     if (row.flow !== "inflow" || row.derivation !== "published" || row.source_unit !== sourceUnit) throw new Error(`Foreign investment source identity/unit mismatch: ${entityId}:${row.year}`);
     if (applicable ? !new D(row.source_value).mul(scope === "total" ? 1000000 : 1000).eq(row.value_usd) : row.value_status !== "not_applicable" || row.value_usd !== "" || row.source_value !== "-") throw new Error(`Foreign investment value/status mismatch: ${entityId}:${row.year}`);
-    facts.push({ entityId, year: Number(row.year), valueUsd: applicable ? new D(row.value_usd).toFixed() : null, unit: "usd", basis: "actual", valueStatus: applicable ? "numeric" : "not_applicable", sourceId: FOREIGN_INVESTMENT_SOURCES[scope], sourceSheet: row.source_sheet, sourceCells: row.source_cells, sourceUnit, vintage: row.vintage, lastReviewedAt: REVIEWED_AT });
+    facts.push({ entityId, year: Number(row.year), valueUsd: applicable ? new D(row.value_usd).toFixed() : null, unit: "usd", basis: "actual", valueStatus: applicable ? "numeric" : "not_applicable", sourceId: FOREIGN_INVESTMENT_SOURCES[scope], sourceSheet: row.source_sheet, sourceCells: row.source_cells, sourceUnit, vintage: row.vintage, lastReviewedAt: today });
   }
   validateForeignInvestmentData({ entities, facts });
 
   const byKey = new Map(facts.map(fact => [foreignInvestmentFactKey(fact), fact]));
-  const yearsFrom = (first: number) => Array.from({ length: FOREIGN_INVESTMENT_YEARS.last - first + 1 }, (_, i) => first + i);
+  const last = Math.max(...facts.map(f => f.year));
+  const yearsFrom = (first: number) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
   for (const entity of entities) for (const year of yearsFrom(FOREIGN_INVESTMENT_YEARS[entity.dimension ?? "total"])) if (!byKey.has(`${entity.id}:${year}`)) throw new Error(`Foreign investment coverage mismatch: ${entity.id}:${year}`);
   // Each breakdown must still add up to Geostat's annual total within the research package's recorded rounding tolerances.
   const controls = rows(research["prepared-reconciliation.csv"]);
@@ -64,7 +67,9 @@ export async function prepareForeignInvestmentData(repositoryRoot: string, mode:
   }
 
   facts.sort((a, b) => a.entityId.localeCompare(b.entityId, "en") || a.year - b.year);
-  const content = serializeBomCsvRows([fields, ...facts.map(f => [f.entityId, f.year, f.valueUsd ?? "", f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt])]);
+  const previous = await fs.readFile(path.join(repositoryRoot, "data/imports/foreign-investment-annual.csv"), "utf8").catch(() => null);
+  const kept = keepReviewDates(previous, fields, facts.map(f => [f.entityId, f.year, f.valueUsd ?? "", f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt]), { keyColumns: ["entity_id", "year"] });
+  const content = serializeBomCsvRows([fields, ...kept]);
   const valueStatusCounts = { numeric: 0, not_applicable: 0 };
   facts.forEach(f => valueStatusCounts[f.valueStatus]++);
   const count = (dimension: ForeignInvestmentDimension) => entities.filter(e => e.dimension === dimension).length;
@@ -72,7 +77,7 @@ export async function prepareForeignInvestmentData(repositoryRoot: string, mode:
     status: "passed", scope: "annual_foreign_direct_investment",
     years: { total: yearsFrom(FOREIGN_INVESTMENT_YEARS.total), country: yearsFrom(FOREIGN_INVESTMENT_YEARS.country), sector: yearsFrom(FOREIGN_INVESTMENT_YEARS.sector), region: yearsFrom(FOREIGN_INVESTMENT_YEARS.region) },
     entities: { country: count("country"), sector: count("sector"), region: count("region") }, observations: facts.length, valueStatusCounts,
-    inputSha256, canonicalSha256: hash(content), catalogueSha256: hash(catalogueBytes), englishLabelsSha256: hash(foreignInvestmentEnglishLabels(entities, labels)), reviewedAt: REVIEWED_AT,
+    inputSha256, canonicalSha256: hash(content), catalogueSha256: hash(catalogueBytes), englishLabelsSha256: hash(foreignInvestmentEnglishLabels(entities, labels)), reviewedAt: kept.map(row => String(row[11])).sort().at(-1)!,
   };
   const outputs = [["data/imports/foreign-investment-annual.csv", content], ["data/reports/foreign-investment-validation.json", JSON.stringify(report, null, 2) + "\n"]] as const;
   for (const [name, expected] of outputs) {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { afterAll, expect, test } from "vitest";
 import { serializeBomCsvRows } from "../../../lib/data/csvEscape";
-import { cleanupMoneyTransfersFixtures, createCurrentAccountPackageFixture, EXTERNAL_RESEARCH } from "./fixtures";
+import { cleanupMoneyTransfersFixtures, createCurrentAccountPackageFixture, editResearchCsvs, EXTERNAL_RESEARCH, withYearAfter, withoutYear } from "./fixtures";
 
 const modulePath = "../../../lib/data/externalFlows/prepareCurrentAccount";
 const prepare = async () => (await import(modulePath)).prepareCurrentAccountData as (root: string, mode: "write" | "check") => Promise<void>;
@@ -43,6 +43,18 @@ test.each([
   await mutateBopCsv(directory, mutate);
   await expect(run(directory, "write")).rejects.toThrow(/hash|mismatch|artifact/i);
 }, 30_000);
+
+test("serves the next year when NBG closes it, and refuses a year missing in the middle", async () => {
+  const run = await prepare(), directory = await createCurrentAccountPackageFixture();
+  await editResearchCsvs(directory, { "bop-annual.csv": withYearAfter(2025), "prepared-reconciliation.csv": withYearAfter(2025) });
+  await run(directory, "write");
+  const report = JSON.parse(await readFile(path.join(directory, "data/reports/current-account-validation.json"), "utf8"));
+  expect(report.years.at(-1)).toBe(2026);
+  expect(report.observations).toBe(390 + 15);
+  const gap = await createCurrentAccountPackageFixture();
+  await editResearchCsvs(gap, { "bop-annual.csv": withoutYear(2010) });
+  await expect(run(gap, "write")).rejects.toThrow(/coverage/);
+}, 60_000);
 
 test("rejects failing independent evidence", async () => {
   const run = await prepare(), directory = await createCurrentAccountPackageFixture(), evidence = path.join(directory, EXTERNAL_RESEARCH, "independent-verification.json");
