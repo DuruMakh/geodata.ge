@@ -136,7 +136,7 @@ Debt-to-GDP review uses the existing national GDP dataset at `data/imports/natio
 calculated share = total Government Debt (million GEL) / same-year GDP (million GEL) * 100
 ```
 
-The normalized stock CSV does not duplicate GDP or a GDP-share column. `validation-report.json` stores the full-precision comparison, and the `Stock` worksheet displays review-only GDP inputs and formula results. Every 2013-2025 calculated total share is within 0.1 percentage point of the Ministry's published one-decimal Government-Debt-to-GDP ratio. A larger future difference must be reported as a possible GDP-vintage difference; neither source is silently changed.
+The normalized stock CSV does not duplicate GDP or a GDP-share column. `validation-report.json` stores the full-precision comparison, and the `Stock` worksheet displays review-only GDP inputs and formula results. Every 2013-2024 calculated total share is within 0.1 percentage point of the Ministry's published one-decimal Government-Debt-to-GDP ratio. 2025 is recorded as `possible_gdp_vintage_difference`: Geostat's November 2026 edition made 2025 GDP final at 108,418.1 million GEL (preliminary 104,598.1), so the calculated share is 33.1% against the Ministry's 34.4%, which was computed on the preliminary GDP. A larger difference is reported this way; neither source is silently changed.
 
 ## 2019 and 2022 control workbook
 
