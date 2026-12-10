@@ -779,8 +779,10 @@ SERVED_TABLES = frozenset({PROGRAMMES[programme][index] for programme in ('pensi
 
 def served_years(parsed):
     """2013 to the last year in which every served table that has a workbook for the year prints its December sheet.
-    SSA fills its current-year workbooks month by month and not every table on the same day, so a year waits (and nothing
-    fails) until all of them are complete; the Social payments total adds up every programme of a year."""
+    SSA fills its current-year workbooks month by month and not every table on the same day, so a year waits until all of
+    them are complete; the Social payments total adds up every programme of a year. A served table with no workbook at all
+    for such a year is not waited for: that year is served without it, and `npm run data:prepare-social` stops with
+    "Incomplete social coverage"."""
     def complete(year):
         return all(12 in {month for month, _, _ in parsed[table][year]} for table in SERVED_TABLES
                    if year in parsed.get(table, {}))
@@ -1125,8 +1127,9 @@ def subsistence_age_findings(parsed):
 
 COMPARED = ['amount_months', 'amount_gel', 'count_months', 'recipients', 'recipients_month', 'avg_monthly_gel',
             'persons', 'emp_families', 'amount_emp_gel', 'required_gel']
-# The months a yearly figure reads. The preliminary browser read is compared where the rebuild reads the same months: a
-# workbook SSA has since filled with more months (the then current year) is a later edition, not a disagreement.
+# The months a yearly figure reads. The preliminary browser read of its last year is compared only where the rebuild reads
+# the same months: that workbook SSA has since filled with more months is a later edition, not a disagreement. Any earlier
+# year must match in full.
 READ_MONTHS = ('amount_months', 'recipients_month')
 
 
@@ -1154,8 +1157,8 @@ def validate(index, manifest_rows, problems, failures, national_programmes, brow
             if key not in built or key not in theirs:
                 failures.append(f"{key} is only in the {'browser' if key in theirs else 'rebuilt'} totals")
                 continue
-            if any(theirs[key].get(field, '') != str(built[key].get(field, '')) for field in READ_MONTHS):
-                continue
+            if int(key[1]) == last_read and any(theirs[key].get(field, '') != str(built[key].get(field, '')) for field in READ_MONTHS):
+                continue  # the browser read's last year, since filled with more months
             for field in COMPARED:
                 a, b = theirs[key].get(field, ''), str(built[key].get(field, ''))
                 if a != b and not (a and b and Decimal(a) == Decimal(b)):

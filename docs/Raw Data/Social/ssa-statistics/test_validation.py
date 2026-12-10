@@ -141,6 +141,13 @@ class ValidationFailures(unittest.TestCase):
         self.built[0]['amount_gel'] = '11'
         self.assertTrue(prepare.validate(self.index, self.manifest, [], [], self.built, self.browser))
 
+    def test_more_months_are_a_later_edition_only_in_the_last_read_year(self):
+        self.built = [{'programme': 'pension', 'year': year, 'amount_gel': '20', 'amount_months': '12'} for year in (2024, 2025)]
+        self.browser = [{'program': 'pension', 'year': str(year), 'amount_gel': '10', 'amount_months': '6'} for year in (2024, 2025)]
+        failures = prepare.validate(self.index, self.manifest, [], [], self.built, self.browser)
+        self.assertEqual(sorted(failure.split(':')[0] for failure in failures),
+                         ["('pension', '2024') amount_gel", "('pension', '2024') amount_months"])
+
     def test_a_year_missing_from_the_rebuild_fails(self):
         self.assertTrue(prepare.validate(self.index, self.manifest, [], [], [], self.browser))
 
