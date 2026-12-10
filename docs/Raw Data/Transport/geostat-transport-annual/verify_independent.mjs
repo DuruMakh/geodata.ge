@@ -54,7 +54,8 @@ const NATIONAL_ROWS = {
   'passengers.airports': ['geostat_transport_airports', null, 'Passengers carried (thsd. persons)', null],
   'freight_tonnes.airports': ['geostat_transport_airports', null, 'Freight and mail volume (thsd. tons)', null],
 };
-// Quarterly tables: [source, sheet, heading row, column heading]; the yearly row is the one whose quarter cell is "…".
+// Quarterly tables: [source, sheet, heading row, column heading]; the yearly row is the one whose quarter cell is "…", after
+// quarters I, II, III and IV of its year.
 const YEARLY_ROWS = {
   'passengers.airlines': ['geostat_transport_airlines', 'Number of passengers by quarter', 2, 'Number of passengers, thsd. Passengers'],
   'freight_tonnes.airlines': ['geostat_transport_airlines', 'Volume of freight by quarter', 2, 'Freight volume, thsd. Tons'],
@@ -215,8 +216,13 @@ function checkRow(row, sheet, number, index) {
     if (clean(at(sheet, index, headingRow)?.v) !== heading) problems.push(`column is ${clean(at(sheet, index, headingRow)?.v)}`);
     if (!['…', '...'].includes(clean(at(sheet, 1, number)?.v))) problems.push(`row ${number} is not a yearly row`);
     let found = null;
-    for (let n = number; n > headingRow && found === null; n -= 1) if (at(sheet, 0, n)?.t === 'n') found = at(sheet, 0, n).v;
+    const quarters = [];
+    for (let n = number; n > headingRow && found === null; n -= 1) {
+      if (n < number) quarters.unshift(clean(at(sheet, 1, n)?.v));
+      if (at(sheet, 0, n)?.t === 'n') found = at(sheet, 0, n).v;
+    }
     if (found !== year) problems.push(`row ${number} is in ${found}`);
+    if (quarters.join(' ') !== 'I II III IV') problems.push(`row ${number} follows quarters ${quarters.join(' ')}`);  // a part-year total
   } else if (key === 'passengers.metro') {
     if (!/^\d{4}-\d{4} Y$/.test(row.source_sheet) || !clean(at(sheet, index, 2)?.v).startsWith('Number of passengers')) problems.push('not the yearly passenger column');
     if (at(sheet, 0, number)?.v !== year) problems.push(`row ${number} is ${at(sheet, 0, number)?.v}`);

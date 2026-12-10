@@ -496,18 +496,22 @@ def metro_observations():
 
 
 def yearly_rows(cells, first):
-    """{year: row} of the yearly rows of a quarterly table: the row whose quarter cell is "…" in each year's block of rows."""
-    found, year = {}, None
+    """{year: row} of the yearly rows of a quarterly table: the row whose quarter cell is "…" in each year's block of rows, after
+    quarters I, II, III and IV. A year whose block has not yet printed all four quarters is part-year and is not served."""
+    found, year, quarters = {}, None, []
     for number in sorted(n for n in cells if n >= first):
         row = cells[number]
         if row.get('A', {}).get('kind') == 'n':
-            year = int(row['A']['value'])
+            year, quarters = int(row['A']['value']), []
         elif year is None or 'B' not in row:
             continue
-        if text(row.get('B')) in NO_DATA:
+        if text(row.get('B')) in QUARTERS:
+            quarters.append(text(row.get('B')))
+        elif text(row.get('B')) in NO_DATA:
             if year in found:
                 raise ValueError(f'Unexpected yearly row {number} for {year}')
-            found[year] = number
+            if tuple(quarters) == QUARTERS:
+                found[year] = number
     if sorted(found) != list(range(min(found), max(found) + 1)):
         raise ValueError(f'Yearly rows are not consecutive: {sorted(found)}')
     return found

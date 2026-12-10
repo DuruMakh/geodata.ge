@@ -66,21 +66,46 @@ def with_next_year(cells, year_row, columns, below, blank=False):
 
 
 def with_yearly_row(cells, first):
-    """A quarterly table as Geostat would print it a year later: the next year's yearly row (a copy of the last one) after that
-    year's quarter rows, or as a new year row when the table prints none; rows below move down."""
+    """A quarterly table as Geostat would print it a year later: the next year's block completed to quarters I-IV and its yearly
+    row (copies of the last whole year's rows, the year in column A on its first row); rows below move down."""
     found = prepare.yearly_rows(cells, first)
     last = max(found)
-    at, new = found[last] + 1, {column: dict(cell) for column, cell in cells[found[last]].items()}
-    if cells.get(at, {}).get('A', {}).get('kind') == 'n':
+    at, printed = found[last] + 1, []
+    if cells.get(at, {}).get('A', {}).get('kind') == 'n':  # the next year's part-year block
+        printed.append(prepare.text(cells[at].get('B')))
         at += 1
         while at in cells and 'A' not in cells[at] and prepare.text(cells[at].get('B')) in prepare.QUARTERS:
+            printed.append(prepare.text(cells[at].get('B')))
             at += 1
-    else:
-        new['A'] = {'value': Decimal(last + 1), 'cell': '', 'kind': 'n', 'format': 'General'}
-    out = {(number + 1 if number >= at else number): {column: dict(cell, cell=f'{column}{number + 1 if number >= at else number}')
-                                                       for column, cell in row.items()} for number, row in cells.items()}
-    out[at] = {column: dict(cell, cell=f'{column}{at}') for column, cell in new.items()}
+    new = []
+    for number in range(found[last] - len(prepare.QUARTERS), found[last] + 1):  # the last whole year's quarter and yearly rows
+        if prepare.text(cells[number].get('B')) not in printed:
+            new.append({column: dict(cell) for column, cell in cells[number].items() if column != 'A'})
+    if not printed:
+        new[0]['A'] = {'value': Decimal(last + 1), 'cell': '', 'kind': 'n', 'format': 'General'}
+    return with_rows(cells, at, new)
+
+
+def with_rows(cells, at, new):
+    """The sheet with the given rows inserted at row `at`; rows below move down."""
+    move = lambda number: number + len(new) if number >= at else number
+    out = {move(number): {column: dict(cell, cell=f'{column}{move(number)}') for column, cell in row.items()}
+           for number, row in cells.items()}
+    for offset, row in enumerate(new):
+        out[at + offset] = {column: dict(cell, cell=f'{column}{at + offset}') for column, cell in row.items()}
     return out
+
+
+def with_part_year_total(cells, first):
+    """A quarterly table whose current year's block, after only its printed quarters (I-III), ends in a "…" total row (a copy
+    of the last yearly row)."""
+    found = prepare.yearly_rows(cells, first)
+    at = found[max(found)] + 1
+    assert cells[at]['A']['kind'] == 'n'  # the part-year block
+    at += 1
+    while at in cells and 'A' not in cells[at] and prepare.text(cells[at].get('B')) in prepare.QUARTERS:
+        at += 1
+    return with_rows(cells, at, [{column: dict(cell) for column, cell in cells[found[max(found)]].items()}])
 
 
 def without_last_year(cells, year_row):
@@ -365,6 +390,18 @@ class TransportPackageTests(unittest.TestCase):
         # Review Focus 2: a re-upload whose new year column (or block) prints only "…": nothing is served for it, and no error.
         tables = next_edition(prepare.sheet, only=[prepare.PASSENGER_DEMAND, prepare.FLEET_AGE, prepare.RAIL_GOODS, prepare.REGISTERED,
                                                    prepare.ROADS], blank=True)
+        self.assertEqual(self.extract(tables), sorted(self.rows, key=lambda r: (r['indicator_id'], r['year'])))
+
+    def test_a_part_year_total_is_not_served(self):
+        # A quarterly table that prints the current year's total row ("…" or "...") after quarters I-III only: that year is
+        # part-year, so nothing is served for it, and no error.
+        tables = {}
+        for source_id, first in ((prepare.AIRLINES, 3), (prepare.SEA_PASSENGERS, 6), (prepare.SEA_FREIGHT, 5)):
+            for name in prepare.sheet_names(source_id):
+                tables[(source_id, name)] = with_part_year_total(prepare.sheet(source_id, name), first)
+        self.assertEqual({prepare.text(cells[n].get('B')) for cells in tables.values() for n in cells
+                          if prepare.text(cells[n].get('B')) in prepare.NO_DATA}, set(prepare.NO_DATA))  # both spellings
+        self.assertEqual(len(tables), 4)
         self.assertEqual(self.extract(tables), sorted(self.rows, key=lambda r: (r['indicator_id'], r['year'])))
 
     def test_a_shorter_file_stops(self):
