@@ -67,7 +67,7 @@ format). CSV and JSON files keep their layout; only the touched values change. R
 (`data/sources/source-documents.csv`, the data CSVs' `last_reviewed_at`): they move only when a recipe finds that a figure
 changed, so Geostat re-saving a file with the same figures does not re-date a page. A file that another topic also archives (for example the population file read by Population and
 Pensions and social help) is refused unless that topic is named too, so no recipe is left reading a file it was not
-re-run on. The `year` coverage column is left to each topic's recipe. Run the named topics' recipes next.
+re-run on. Neither the tool nor the recipes write the source-archives `year` coverage column: whoever loads a file updates that row's `year` by hand to the years the new file prints, and the methodology page shows it. Run the named topics' recipes next.
 
 ## The change report
 
