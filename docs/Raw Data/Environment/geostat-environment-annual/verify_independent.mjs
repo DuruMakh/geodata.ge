@@ -231,17 +231,20 @@ function crossChecks(rows) {
   return out;
 }
 
-// Every served cell must hold the same number in the Georgian workbook, sheet for sheet (by position) and cell for cell.
-const KNOWN_GEORGIAN = new Set(['environment.aq.pm25_avg.rustavi_d2:2025']); // English 21.7, Georgian 22
+// Every served cell must hold the same number in the Georgian workbook, sheet for sheet (by position) and cell for cell. Geostat
+// sometimes stores a figure to more decimals in one language (Rustavi D2 PM2.5 2025: 21.7 in English, 22 in Georgian; timber cut
+// 2017: 630462 in English, 630461.9 in Georgian): a pair whose longer number rounds half up to the shorter is listed, not failed.
+const roundsTo = (longer, shorter) => decimalsOf(longer) > decimalsOf(shorter) && Number(longer).toFixed(decimalsOf(shorter)) === shorter;
 const observations = parseCsv(readFileSync(join(root, 'environment-annual.csv'), 'utf8'));
-const georgian = { compared: 0, differences: [], known: [] };
+const georgian = { compared: 0, differences: [], rounding: [] };
 for (const row of observations) {
   const english = workbook(row.source_id);
   const ka = workbook(`${row.source_id}_ka`);
   const sheet = ka.Sheets[ka.SheetNames[english.SheetNames.indexOf(row.source_sheet)]];
   const value = valueOf(sheet[row.source_cell], row.source_id);
   georgian.compared += 1;
-  if (value !== row.value) (KNOWN_GEORGIAN.has(`${row.indicator_id}:${row.year}`) ? georgian.known : georgian.differences).push(`${row.indicator_id} ${row.year}: ${row.value} != ${value}`);
+  const rounding = value !== null && (roundsTo(value, row.value) || roundsTo(row.value, value));
+  if (value !== row.value) (rounding ? georgian.rounding : georgian.differences).push(`${row.indicator_id} ${row.year}: ${row.value} != ${value}`);
 }
 const manifestFailures = MANIFEST.flatMap(s => {
   const data = readFileSync(join(root, s.local_file));
@@ -277,7 +280,7 @@ const report = {
   cross_checks: ['greenhouse gases: four sectors = total, three energy rows = energy, gases (HFCs and SF6 / 1,000) = total, total + land use = net (0.15)',
     'air pollutants: stationary + mobile = total (0.15)', 'water: losses + net = gross (0.15)', 'waste: eleven regions = Georgia (0.15)',
     'timber cut and illegal logging: regions + protected areas = Georgia (2 m3)', 'every station block of a city prints the same yearly limits'],
-  georgian_copies: { served_cells_compared: georgian.compared, differences: georgian.differences.length, known_differences: georgian.known },
+  georgian_copies: { served_cells_compared: georgian.compared, differences: georgian.differences.length, rounding_differences: georgian.rounding },
   manifest_files_matched: MANIFEST.length - manifestFailures.length,
   negative_controls: negative,
   failures: failures.slice(0, 50),

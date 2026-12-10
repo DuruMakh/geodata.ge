@@ -184,7 +184,7 @@ Zestaponi's manual station prints no yearly limits, only one-time and daily ones
 - **Finding the cells again.** It finds every cell its own way and compares all 2,125 rows field by field. For plain tables it searches for the labels; for A-2 it walks each station block line by line.
 - **Repeating the checks.** It repeats the sum checks and the city-limit check, and checks the manifest's hashes.
 - **Georgian versions.** It compares every served cell with the same cell of the Georgian workbook.
-  - One served value differs: Rustavi D2 PM2.5, 2025, is 21.7 in English and 22 in Georgian. The English value is served.
+  - A served value may be stored to more decimals in one language, for example Rustavi D2 PM2.5, 2025, 21.7 in English and 22 in Georgian, or timber cut in Georgia, 2017, 630462 in English and 630461.9 in Georgian. Where the longer number rounds half up to the shorter, the pair is listed under `rounding_differences` and the English value is served; any other difference fails.
   - The other differences are in cells that are not served: highest daily values in Rustavi, a unit cell in Zestaponi, and the 1961-1990 averages in B-1, rounded to one decimal in Georgian.
 - **Negative controls.** Its negative controls confirm that it notices an altered value, a missing row, a shifted year, a wrong cell, a wrong unit, a zero written over a `…` cell, and broken sums.
 
