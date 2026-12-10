@@ -1,8 +1,8 @@
 {
   "status": "passed",
   "retrieved_at": "2026-12-10",
-  "scope": "Annual research only, calendar years: researchers (total, women, men, by degree, age and field of science), 2019-2025; R&D staff, 2019-2024; research institutions and R&D spending, 2019-2025; patent applications and registered patents (inventions and utility models; local, foreign and international), 2016-2025; museums (types, regions, visitors, group tours, exhibitions) 2005-2025 and museum staff 2020-2025; professional theatres (types, seats, audience, performances) 2006-2025, events 2021-2025, and theatre staff 2020-2025; no derived value, no monthly or quarterly value",
-  "primary_observation_count": 1755,
+  "scope": "Annual research only, calendar years: researchers (total, women, men, by degree, age and field of science), R&D staff, research institutions and R&D spending, 2019-2025; patent applications and registered patents (inventions and utility models; local, foreign and international), 2016-2025; museums (types, regions, visitors, group tours, exhibitions) 2005-2025 and museum staff 2020-2025; professional theatres (types, seats, audience, performances) 2006-2025, events 2021-2025, and theatre staff 2020-2025; no derived value, no monthly or quarterly value",
+  "primary_observation_count": 1761,
   "observations_by_measure": {
     "institutions": 7,
     "invention_applications": 30,
@@ -13,7 +13,7 @@
     "museum_visitors": 252,
     "museums": 378,
     "rd_spending": 7,
-    "rd_staff": 36,
+    "rd_staff": 42,
     "researchers": 140,
     "theatre_audience": 20,
     "theatre_events": 15,
@@ -34,7 +34,7 @@
     "geostat_culture_theatres": 120,
     "geostat_science_institutions": 14,
     "geostat_science_patents": 120,
-    "geostat_science_rd_staff": 36,
+    "geostat_science_rd_staff": 42,
     "geostat_science_researchers": 140
   },
   "indicator_count": 123,
@@ -79,7 +79,7 @@
       }
     },
     "theatre_types_add_up_to_theatres": true,
-    "researchers_repeated_in_other_sheets_and_rd_staff_agree": 60,
+    "researchers_repeated_in_other_sheets_and_rd_staff_agree": 63,
     "national_visitors_times_1000_equal_regional_georgia_within": {
       "tolerance": "0.1",
       "years": 21
@@ -117,8 +117,8 @@
     },
     {
       "source_id": "geostat_science_rd_staff",
-      "sha256": "7EB47C3EC9C8986C44D0B687300C56F71443A7A5AD2C5D981D252DBF6A0F2FFB",
-      "bytes": 13212,
+      "sha256": "F707DCEB86CA578BFB859CAD9A6A7E0F0A6C95111E7743C3B0D63F515A348F8C",
+      "bytes": 12355,
       "passed": true
     },
     {

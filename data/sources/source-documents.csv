@@ -548,7 +548,7 @@ source.geostat_env_page_73_ka,"გარემოს სტატისტიკ
 source.geostat_env_page_822,ტყის რესურსები (წყაროს გვერდი),docs/Raw Data/Environment/geostat-environment-annual/official/page-822-en.html,2026-10-20
 source.geostat_env_page_822_ka,"ტყის რესურსები (წყაროს გვერდი, ქართული ვერსია)",docs/Raw Data/Environment/geostat-environment-annual/official/page-822-ka.html,2026-10-20
 source.geostat_science_researchers,"მკვლევართა რაოდენობა (ხარისხი, ასაკი, სამეცნიერო დარგი)",docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Researchers.xlsx,2026-10-20
-source.geostat_science_rd_staff,კვლევებსა და განვითარებაში დასაქმებული პერსონალი სტატუსის მიხედვით,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/R&D-Personal.xlsx,2026-10-20
+source.geostat_science_rd_staff,კვლევებსა და განვითარებაში დასაქმებული პერსონალი სტატუსის მიხედვით,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/RD-Personal.xlsx,2026-10-20
 source.geostat_science_institutions,კვლევებსა და განვითარებაში ჩართული დაწესებულებები და მათი ხარჯები,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Institutions.xlsx,2026-10-20
 source.geostat_science_patents,გამოგონებები და სასარგებლო მოდელები (საქპატენტი),docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Invention-Utility-Model.xlsx,2026-10-20
 source.geostat_science_publications,პუბლიკაციების რაოდენობა (ტექინფორმი),docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Number-of-publication.xlsx,2026-10-20
