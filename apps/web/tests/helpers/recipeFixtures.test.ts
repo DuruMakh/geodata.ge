@@ -21,7 +21,7 @@ async function pathOf(python?: string) {
 
 test("a missing python3 stops the recipe tests with what to install", async () => {
   const dir = await pathOf();
-  expect(() => run("python3", ["-c", "pass"], dir)).toThrow(/python3 3\.12 or later with openpyxl.*pip install openpyxl==3\.1\.5/s);
+  expect(() => run("python3", ["-c", "pass"], dir)).toThrow(/python3 3\.12 or later with openpyxl[\s\S]*pip install openpyxl==3\.1\.5/);
   await expect(runInBackground("python3", ["-c", "pass"], dir)).rejects.toThrow(/python3 3\.12 or later with openpyxl/);
 });
 
