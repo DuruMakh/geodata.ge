@@ -28,6 +28,16 @@ def series(rows):
     return out
 
 
+def year_heading(rows):
+    """(row, {column: year}) of a sheet's year heading: the first row that prints at least three whole-number years."""
+    for r in sorted(rows):
+        years = {col: int(c['value']) for col, c in rows[r].items()
+                 if isinstance(c['value'], Decimal) and c['value'] % 1 == 0 and 1990 <= c['value'] <= 2100}
+        if len(years) >= 3:
+            return r, years
+    raise AssertionError('No year heading')
+
+
 def failed_checks(observations, unavailable, manifest, transcriptions):
     _, failures = prepare.validate(observations, unavailable, manifest, transcriptions)
     return {failure['check'] for failure in failures}
@@ -248,8 +258,8 @@ class EarningsValidationTests(unittest.TestCase):
 
         def unfilled(path, sheet):
             rows = extended(path, sheet)
-            header = min(r for r in rows if any(c['value'] == Decimal(2025) for c in rows[r].values()))
-            newest = max(rows[header], key=lambda col: rows[header][col]['value'] if col != 'A' else 0)
+            header, years = year_heading(rows)
+            newest = max(years, key=years.get)
             for r, cells in rows.items():
                 if r > header and newest in cells:
                     cells[newest] = {**cells[newest], 'value': '…', 'kind': 's'}
@@ -264,8 +274,8 @@ class EarningsValidationTests(unittest.TestCase):
 
         def truncated(path, sheet):
             rows = READ_SHEET(path, sheet)
-            header = min(r for r in rows if any(c['value'] == Decimal(2025) for c in rows[r].values()))
-            last = next(col for col, c in rows[header].items() if c['value'] == Decimal(2025))
+            _, years = year_heading(rows)
+            last = max(years, key=years.get)
             for cells in rows.values():
                 cells.pop(last, None)
             return rows
