@@ -1,6 +1,7 @@
 """Tests for extra_year.add_year_column on real archived workbooks. Run: python3 -I -m unittest discover -s "docs/Raw Data/_tools"."""
 
 import io
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -25,9 +26,10 @@ class AddYearColumn(unittest.TestCase):
     def test_years_across_gain_a_column_copying_the_last_year(self):
         before, _ = cells_of(ACROSS.read_bytes())
         axis, row, last, year = _find_heading(before)
-        self.assertEqual((axis, row, year), ('across', 2, 2025))
+        printed = max(int(float(text)) for (_, r), (_, _, text) in before.items() if r == 2 and re.fullmatch(r'(19|20)\d\d(\.0+)?', text.strip()))
+        self.assertEqual((axis, row, year), ('across', 2, printed))  # the newest year the file's heading row prints
         after, zf = cells_of(add_year_column(ACROSS.read_bytes()))
-        self.assertEqual(_find_heading(after), ('across', 2, last + 1, 2026))
+        self.assertEqual(_find_heading(after), ('across', 2, last + 1, printed + 1))
         rows = {r for (_, r) in before}
         for r in rows:
             if (last, r) in before and r != row:
@@ -50,7 +52,7 @@ class AddYearColumn(unittest.TestCase):
                 self.assertEqual(after[(c, last + 1)][2], cell[2])
             self.assertEqual(after[(c, r + 1 if r > last else r)][2], cell[2])
 
-    def test_a_workbook_without_years_is_refused(self):
+    def test_an_unknown_sheet_is_refused(self):
         with self.assertRaises(ValueError):
             add_year_column(ACROSS.read_bytes(), sheet='no such sheet')
 
