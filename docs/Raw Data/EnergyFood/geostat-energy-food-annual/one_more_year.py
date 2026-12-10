@@ -14,6 +14,10 @@ year's column under the next year's heading, so every sum check stays true). The
 --drop-star  Geostat has dropped the star from last year's heading (the farm output of the year before is final) while the new
              year keeps its star: the "2025*" of the farm output becomes "2025" next to "2026*".
 --note       The new year's two balance workbooks carry the note "* Preliminary data." in their first sheets.
+
+The efficiency workbook, which only cross-checks the balance totals, is rewritten to end with the last balance year before the
+new one, as its next edition would (it may trail the newest balance year by one year, never by two). Python cannot write .xls,
+so the copy is an .xlsx under the same name, holding the two ktoe rows the check reads, taken from the package's CSV.
 """
 
 import csv
@@ -24,7 +28,7 @@ import re
 import sys
 from decimal import Decimal
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 sys.dont_write_bytecode = True
 PACKAGE = Path('docs/Raw Data/EnergyFood/geostat-energy-food-annual')
@@ -127,6 +131,39 @@ def next_balance_year(root, note):
     return archived, added
 
 
+def efficiency_through(root, last):
+    """An .xlsx standing in for the efficiency workbook's next edition: sheet "Energy efficiency", the years 2013 to `last` across
+    row 1, and the ktoe rows of total primary energy supply and final energy consumption, the balance totals of those years."""
+    rows = read_csv(root / PACKAGE / 'energy-food-annual.csv')
+    total = lambda indicator: {int(row['year']): row['value'] for row in rows if row['indicator_id'] == indicator}
+    supply, final, years = total('energy.supply.total'), total('energy.final.total'), range(2013, last + 1)
+    letter = lambda index: extra_year._col_letters(index + 1)
+    cell = lambda ref, value, text: f'<c r="{ref}" t="inlineStr"><is><t>{value}</t></is></c>' if text else f'<c r="{ref}"><v>{value}</v></c>'
+    sheet_rows = [['Indicator', 'Unit', *years], ['Total primary energy supply', 'ktoe', *(supply[y] for y in years)],
+                  ['Final energy consumption', 'ktoe', *(final[y] for y in years)]]
+    body = ''.join(f'<row r="{n}">' + ''.join(cell(f'{letter(i)}{n}', v, i < 2) for i, v in enumerate(values)) + '</row>' for n, values in enumerate(sheet_rows, 1))
+    main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    relationships = 'http://schemas.openxmlformats.org/package/2006/relationships'
+    office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    parts = {
+        '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+        '_rels/.rels': f'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="{relationships}"><Relationship Id="rId1" Type="{office}/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml': f'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="{main}" xmlns:r="{office}"><sheets><sheet name="Energy efficiency" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels': f'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="{relationships}"><Relationship Id="rId1" Type="{office}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+        'xl/worksheets/sheet1.xml': f'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="{main}"><dimension ref="A1:{letter(len(years) + 1)}3"/><sheetData>{body}</sheetData></worksheet>',
+    }
+    out = io.BytesIO()
+    with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
+        for name, content in parts.items():
+            info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))  # a fixed date: the fixture is the same bytes on every run
+            info.compress_type = ZIP_DEFLATED
+            archive.writestr(info, content)
+    return out.getvalue()
+
+
 def archive_row(old, source_id, year, local_file, data):
     """A source-archives row for a new file, copied from the row of the year before."""
     name = Path(local_file).name
@@ -147,8 +184,12 @@ def archive_row(old, source_id, year, local_file, data):
 def main(argv):
     root = Path(argv[0]).resolve()
     drop_star, note = '--drop-star' in argv, '--note' in argv
+    last_balance_year = int(read_csv(root / PACKAGE / 'balance-years.csv')[-1]['year'])
     archived, added = next_balance_year(root, note)
     by_path = {row['repository_source_path']: row for row in archived}
+    efficiency = efficiency_through(root, last_balance_year)
+    (root / PACKAGE / 'official/energy-efficiency.xls').write_bytes(efficiency)
+    by_path[f'{PACKAGE.as_posix()}/official/energy-efficiency.xls'].update(byte_size=str(len(efficiency)), sha256=hashlib.sha256(efficiency).hexdigest())
     for relative in GROWN:
         data = extra_year.add_year_column((root / PACKAGE / relative).read_bytes())
         (root / PACKAGE / relative).write_bytes(data)

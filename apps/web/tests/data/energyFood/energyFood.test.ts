@@ -254,10 +254,9 @@ test("energy and food runs on a file with one more year, with no code edit", asy
   }
   const acceptance = JSON.parse(await fsp.readFile(path.join(dir, "data/reports/energy-food-validation.json"), "utf8"));
   expect(acceptance).toMatchObject({ status: "passed", observations: next.length, reviewedAt: "2027-01-20", years: { min: 2006, max: Math.max(...committed.map(row => Number(row.year))) + 1 } });
-  // The efficiency workbook still ends where it did, so the new balance year joins the years not yet cross-checked against it.
-  const pendingBefore: number[] = JSON.parse(await fsp.readFile(path.join(root, PACKAGE, "independent-validation.json"), "utf8")).efficiency_years_pending;
+  // The efficiency workbook's next edition ends a year before the new balance year, which is the one year left pending.
   const independent = JSON.parse(await fsp.readFile(path.join(dir, PACKAGE, "independent-validation.json"), "utf8"));
-  expect(independent).toMatchObject({ status: "passed", observations: next.length, efficiency_years_pending: [...pendingBefore, balanceYear] });
+  expect(independent).toMatchObject({ status: "passed", observations: next.length, efficiency_years_pending: [balanceYear] });
   const manifest: { source_id: string }[] = JSON.parse(await fsp.readFile(path.join(dir, PACKAGE, "source-manifest.json"), "utf8"));
   expect(manifest.filter(source => source.source_id.startsWith("geostat_energy_balance_") && source.source_id.includes(String(balanceYear)))).toHaveLength(3);
 }, 300_000);

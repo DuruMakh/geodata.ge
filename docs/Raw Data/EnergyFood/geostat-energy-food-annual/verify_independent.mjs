@@ -267,10 +267,11 @@ function verify(rows, efficiencyValues = efficiency) {
   for (const key of expected.keys()) if (!seenKeys.has(key)) failures.push(`${key}: derived from the workbooks but missing from the CSV`);
   if (rows.length !== expected.size) failures.push(`expected ${expected.size} observations derived from the workbooks, found ${rows.length}`);
   let efficiencyMatched = 0;
-  // Every year the efficiency workbook prints is compared; the workbook may stop before the newest balance year (Geostat updates it
-  // later), and then the years after its last are listed as pending. A year missing inside its run is a failure.
+  // Every year the efficiency workbook prints is compared; the workbook may stop one year before the newest balance year (Geostat
+  // updates it later), and then that year is listed as pending. A year missing inside its run, or more than one year pending, is a failure.
   const printed = YEARS.filter(year => efficiencyValues.supply[year] !== undefined && efficiencyValues.final[year] !== undefined);
   const pending = YEARS.filter(year => !printed.includes(year));
+  if (pending.length > 1) failures.push(`the efficiency workbook stops ${pending.length} balance years short (${pending.join(', ')}); at most one year may be pending`);
   if (printed.length === 0 || printed.some((year, i) => year !== YEARS[i])) failures.push(`the efficiency workbook does not print a run of years from ${YEARS[0]}: ${printed}`);
   for (const year of printed) {
     for (const [indicator, key] of [['energy.supply.total', 'supply'], ['energy.final.total', 'final']]) {
@@ -287,6 +288,10 @@ const result = verify(observations);
 const detects = (rows, efficiencyValues) => verify(rows, efficiencyValues).failures.length > 0;
 const edit = (indicator, year, change) => observations.map(row => (row.indicator_id === indicator && Number(row.year) === year ? { ...row, ...change } : row));
 const shiftedEfficiency = { ...efficiency, supply: { ...efficiency.supply, 2020: efficiency.supply[2020] + 0.06 } };
+// The efficiency workbook one more year behind: two balance years would then go unchecked against it.
+const lastEfficiency = Math.max(...Object.keys(efficiency.supply).map(Number));
+const withoutYear = values => Object.fromEntries(Object.entries(values).filter(([year]) => Number(year) !== lastEfficiency));
+const laggingEfficiency = { supply: withoutYear(efficiency.supply), final: withoutYear(efficiency.final) };
 const lastYear = prefix => Math.max(...observations.filter(row => row.indicator_id.startsWith(prefix)).map(row => Number(row.year)));
 const lastEnergy = lastYear('energy.'), lastFood = lastYear('food.'), lastFarming = lastYear('farming.harvest.wheat');
 const negative = {
@@ -297,6 +302,7 @@ const negative = {
   wrong_cell_detected: detects(edit('electricity.imports', 2020, { source_cell: 'F6' })),
   wrong_label_detected: detects(edit('electricity.exports', 2020, { source_label: 'Imports | Electricity (GWh)' })),
   efficiency_mismatch_detected: detects(observations, shiftedEfficiency),
+  efficiency_two_years_behind_detected: detects(observations, laggingEfficiency),
   farming_value_altered_detected: detects(edit('farming.harvest.wheat', lastFarming, { value: '145.4', published_value: '145.4' })),
   farming_status_altered_detected: detects(edit('farming.output.total', 2012, { value_status: 'preliminary' })),
 };

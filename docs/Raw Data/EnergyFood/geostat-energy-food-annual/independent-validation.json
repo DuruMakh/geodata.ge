@@ -23,6 +23,7 @@
     "wrong_cell_detected": true,
     "wrong_label_detected": true,
     "efficiency_mismatch_detected": true,
+    "efficiency_two_years_behind_detected": true,
     "farming_value_altered_detected": true,
     "farming_status_altered_detected": true
   },
