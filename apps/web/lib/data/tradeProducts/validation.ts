@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { TRADE_PRODUCT_BLOCKS, TRADE_PRODUCT_SOURCES, TRADE_PRODUCT_MEASURES, tradeProductCategory, tradeProductFactKey, type TradeProductEntity, type TradeProductsData, type TradeProductsAcceptance } from "./types";
+import { TRADE_PRODUCT_BLOCKS, TRADE_PRODUCT_SOURCES, TRADE_PRODUCT_MEASURES, tradeProductBlockAllows, tradeProductCategory, tradeProductFactKey, type TradeProductEntity, type TradeProductsData, type TradeProductsAcceptance } from "./types";
 
 const D = Decimal.clone({ precision: 50 });
 export function tradeProductsEnglishLabels(entities: readonly TradeProductEntity[], labels: Record<string, { text: string; reviewedAt: string }>): string {
@@ -22,9 +22,8 @@ export function validateTradeProductsData({ entities, facts }: TradeProductsData
   for (const fact of facts) {
     const entity = byId.get(fact.entityId), key = tradeProductFactKey(fact);
     if (!entity || !TRADE_PRODUCT_MEASURES.includes(fact.indicatorId) || keys.has(key)) throw new Error(`Trade product identity/indicator/duplicate mismatch: ${key}`);
-    const [start, end] = entity.sourceBlock.split("-").map(Number);
-    if (!Number.isInteger(fact.year) || !years.has(fact.year) || fact.year < start || fact.year > end || fact.sourceBlock !== entity.sourceBlock) throw new Error(`Trade product historical coverage mismatch: ${key}`);
-    if (fact.unit !== "usd" || fact.basis !== "actual" || fact.publicationStatus !== "unspecified" || fact.role !== "detail" || fact.lastReviewedAt !== report.reviewedAt) throw new Error(`Trade product role/status/review mismatch: ${key}`);
+    if (!Number.isInteger(fact.year) || !years.has(fact.year) || !tradeProductBlockAllows(entity.sourceBlock, fact.year) || fact.sourceBlock !== entity.sourceBlock) throw new Error(`Trade product historical coverage mismatch: ${key}`);
+    if (fact.unit !== "usd" || fact.basis !== "actual" || !["unspecified", "preliminary"].includes(fact.publicationStatus) || fact.role !== "detail" || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt) || fact.lastReviewedAt > report.reviewedAt) throw new Error(`Trade product role/status/review mismatch: ${key}`);
     const flow = fact.indicatorId === "trade.exports" ? "export" : "import";
     const refs = JSON.parse(fact.sourceRefs) as string[][];
     if (fact.sourceId !== TRADE_PRODUCT_SOURCES[entity.sourceBlock][flow] || refs.length !== 1 || refs[0].length !== 3 || refs[0][0] !== fact.sourceId || !refs[0][1] || !/^[A-Z]+\d+$/.test(refs[0][2]) || fact.sourceUnit !== "thousand_usd" || !fact.sourceLabel || !fact.sourceNumberFormat) throw new Error(`Trade product source binding/reference mismatch: ${key}`);
@@ -35,5 +34,6 @@ export function validateTradeProductsData({ entities, facts }: TradeProductsData
     } else if (!["blank", "not_applicable"].includes(fact.valueStatus) || fact.valueUsd !== null || (fact.valueStatus === "blank" && fact.sourceValue !== null)) throw new Error(`Trade product missing status mismatch: ${key}`);
     keys.add(key); seen.add(entity.id); counts[fact.valueStatus]++;
   }
+  if (facts.reduce((latest, fact) => fact.lastReviewedAt > latest ? fact.lastReviewedAt : latest, "") !== report.reviewedAt) throw new Error("Trade product acceptance review date is not the latest row's");
   if (seen.size !== entities.length || entities.length !== report.productEntities || facts.length !== report.primaryObservations || Object.keys(counts).some(key => counts[key as keyof typeof counts] !== report.primaryValueStatusCounts[key as keyof typeof counts])) throw new Error("Trade product acceptance catalogue/coverage/count mismatch");
 }

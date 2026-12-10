@@ -6,7 +6,12 @@ export const TRADE_CHART_INDICATORS = [...TRADE_OVERVIEW_INDICATORS, "trade.dome
 export type TradeChartIndicator = (typeof TRADE_CHART_INDICATORS)[number];
 export const TRADE_OVERVIEW_SOURCE = "geostat_trade_ftrade-1995-2026";
 export const TRADE_OVERVIEW_DOCUMENT_ID = "source.geostat_trade_ftrade_1995_2026";
-export const TRADE_OVERVIEW_SHEET = "1995-2026";
+/** Geostat marks a preliminary whole year with a star ("2026*"); the research package lists such years per table. */
+export type TradePublicationStatus = "unspecified" | "preliminary";
+export const tradePublicationStatus = (layout: { preliminary_years?: string[] }, year: number | string): TradePublicationStatus =>
+  layout.preliminary_years?.includes(String(year)) ? "preliminary" : "unspecified";
+/** Where the overview's figures sit in the workbook, as the research package's layout reads it. */
+export type TradeOverviewSourceLayout = { sheet: string; columns: Record<string, string>; exportRow: number; importRow: number };
 export type TradeOverviewFact = {
   year: number;
   indicatorId: TradeOverviewIndicator;
@@ -14,7 +19,7 @@ export type TradeOverviewFact = {
   unit: "usd";
   basis: "actual";
   valueStatus: "numeric";
-  publicationStatus: "unspecified";
+  publicationStatus: TradePublicationStatus;
   role: "total" | "derived";
   sourceId: string;
   sourceRefs: string;
@@ -36,6 +41,7 @@ export type TradeOverviewAcceptance = {
   canonicalSha256: string;
   researchPackageStatus: string;
   outsideScopeHoldCount: number;
+  sourceLayout: TradeOverviewSourceLayout;
   reviewedAt: string;
 };
 export function tradeOverviewFactKey(fact: Pick<TradeOverviewFact, "indicatorId" | "year">): string {

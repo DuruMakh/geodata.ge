@@ -1093,14 +1093,14 @@
   "catalogueSha256": "36e6c05c9710004abc250324ea7b8b7eb20f7a224f65dd6cd0e2fe9ba63179c9",
   "englishLabelsSha256": "b359e2a0ab893ce9e3c9c08f1b421c3ebe90f66dbab53ea2105cb46282ffa05a",
   "inputSha256": {
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/independent-verification.json": "536110aeb9761ee924044eed913fc4f0ea029892097c3be6a9354233c011077d",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-validation.json": "c12653a6a6a11f59b6eb105ff287fe867524b7e447196cc8bc89dce4756f489a",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/full-source-manifest.json": "c9b273fefe788c04240dc353cef46d9dbcc046a5294cfc498591c6e53cb189b2",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/source-layouts.json": "607aea395fde2b71ae2f4f6545cdd2c8444eec4bf021b0bc84b2f1f71321a8dc",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/expected-observation-inventory.json": "803f873b2af1b22bb1c2b76061c03413a7dfe86cca5b931dee1369225c6610ad",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/independent-verification.json": "22fd2509d839429365a853d2bdac2e2668e3ddfacb09d234f488095113a1574b",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-validation.json": "19b03dd8410f02aeaa389108c49187e7d5ae2c73f3e752cc392296a5e269965e",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/full-source-manifest.json": "16dbf405dc55f45e1dcd93dc1ab4069a91cb070c06833de2fc46deccaa2a966f",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/source-layouts.json": "ee7992e0873614440ebc51a7af07a232d22433126711087a4a04dfc0639d6df6",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/expected-observation-inventory.json": "2995eb9a11d8593827e3a898e7e51504629fe3aadf5e87d1d0678a83a0309cf5",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/unresolved-source-issues.json": "95473c512e6458a7da8491806ca318bde18b423e302da5756322d61248f6d8c2",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-reconciliation.csv": "57ac3302a548adde1aadce44c0f140804f33d2ded512469273bd460ad6981205",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/coverage.csv": "5a1ca76f67607b737004bcd01e2a345380b746f41e0795d2683543181e3755a2",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-reconciliation.csv": "8296ef812b34dc89d84d1dcf85e3ce7c7a9483a79a84ee31aa97276764447be3",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/coverage.csv": "0d59813f0351d0890db018fe068317e99c532cc232dad24197d5f64d60c7ff47",
     "data/imports/trade-overview-annual.csv": "924a939acda73809d019a17424106260cf57e787c5ad99d24f4cd38d2ec34c6d",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/goods-products-annual/sitc1-2000-2025.csv": "bf7829fce9ee9320a926ec3367254899d9b3d55c1294e17859e592aed874cb12",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/source-observations/geostat_trade_export-sitc-2000-2026-02-2000-2025.csv": "3365f61c3f7a2946edc52f60343e0559d31aa41e95a4d4c772cb0637a69dcd7f",
@@ -1110,10 +1110,10 @@
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/source-observations/geostat_trade_import-bec-2000-2026-02-2000-2025.csv": "7066f013c3ffb0d807cbef12b633892e457b2d2ecf9aece2f079322ee3a1becb"
   },
   "sourceSha256": {
-    "geostat_trade_export-sitc-2000-2026": "71ba53f3c2e55cfb9bf08262582eb23d42e3752c04f4ac2e2c7c8cf90551bb12",
-    "geostat_trade_import-sitc-2000-2026": "bba9b1a1893287e17a1b3b623ec6b618ff86cb0839dd2ed437f02e97e2793508",
-    "geostat_trade_export-bec-2000-2026": "06328bbed108365194fab97679ef2ec147c4de8c0ffa956f9b1d665e515cab30",
-    "geostat_trade_import-bec-2000-2026": "de22fc331f67306855d32cbc31481d90b117d17ac8ae4b4b360a853643571ec4"
+    "geostat_trade_export-sitc-2000-2026": "b525a7db3a80d026720d3f8ee3e6fe479738a8fd7d26db529d5b0a970d89ec03",
+    "geostat_trade_import-sitc-2000-2026": "d54d1a2639a9eef20c12b073bdaeb2b97bc54196aa7f51ba74e0375c0089b08d",
+    "geostat_trade_export-bec-2000-2026": "f0c08014486f309d0a523b4bcc41c80bbb3d3b329f3c73b8f239c74a93045c48",
+    "geostat_trade_import-bec-2000-2026": "6f854a10a65d0e02ffe81b12b908354326e1acdb4f1c683652d66692e84e3311"
   },
   "researchPackageStatus": "requires_source_resolution",
   "outsideScopeHoldCount": 2,

@@ -18,7 +18,7 @@ describe("accepted annual goods composition", () => {
     await fs.mkdir(path.join(root, ".tmp"), { recursive: true });
     const directory = await fs.mkdtemp(path.join(root, ".tmp/composition-fixture-")); fixtures.push(directory);
     const sources = JSON.parse(await fs.readFile(path.join(root, research, "full-source-manifest.json"), "utf8")) as { source_id: string; local_file: string }[];
-    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-composition.json", "data/localization/en/labels.json", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
+    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-composition.json", "data/localization/en/labels.json", "data/imports/trade-composition-annual.csv", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
     for (const name of names) { await fs.mkdir(path.dirname(path.join(directory, name)), { recursive: true }); await fs.copyFile(path.join(root, name), path.join(directory, name)); }
     return directory;
   }

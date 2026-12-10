@@ -1,6 +1,18 @@
+import type { TradePublicationStatus } from "../tradeOverview/types";
+
 export const TRADE_PRODUCT_MEASURES = ["trade.exports", "trade.imports"] as const;
 export type TradeProductMeasure = (typeof TRADE_PRODUCT_MEASURES)[number];
+/**
+ * Geostat's product source blocks, by the identity each was first reviewed under (its first and then last year). A
+ * block's years are read from the files: the latest block gains each new year and keeps its identity, so product ids
+ * (goods.hs4.<block>.<code>) and the catalogue stay stable.
+ */
 export const TRADE_PRODUCT_BLOCKS = ["1995-1999", "2000-2014", "2015-2019", "2020-2025"] as const;
+/** The years a block may hold: from its first year to the year before the next block, or onwards for the latest. */
+export function tradeProductBlockAllows(block: TradeProductSourceBlock, year: number): boolean {
+  const index = TRADE_PRODUCT_BLOCKS.indexOf(block), next = TRADE_PRODUCT_BLOCKS[index + 1];
+  return year >= Number(block.split("-")[0]) && (next === undefined || year < Number(next.split("-")[0]));
+}
 export type TradeProductSourceBlock = (typeof TRADE_PRODUCT_BLOCKS)[number];
 /** The source block the Products pages show; the Products card reports the same coverage. */
 export const PRODUCT_SOURCE_BLOCK = "2020-2025" satisfies TradeProductSourceBlock;
@@ -16,7 +28,7 @@ export const TRADE_PRODUCT_SOURCES = {
 export const TRADE_PRODUCT_DOCUMENT_IDS: Record<string, string> = Object.fromEntries([...new Set(Object.values(TRADE_PRODUCT_SOURCES).flatMap(sources => Object.values(sources)))].map(id => [id, `source.${id.replaceAll("-", "_")}`]));
 export type TradeProductFact = {
   entityId: string; year: number; indicatorId: TradeProductMeasure; valueUsd: string | null;
-  unit: "usd"; basis: "actual"; valueStatus: "numeric" | "blank" | "not_applicable"; publicationStatus: "unspecified";
+  unit: "usd"; basis: "actual"; valueStatus: "numeric" | "blank" | "not_applicable"; publicationStatus: TradePublicationStatus;
   role: "detail"; sourceId: string; sourceRefs: string; sourceValue: string | null; sourceUnit: string;
   sourceLabel: string; sourceNumberFormat: string; sourceBlock: TradeProductSourceBlock; lastReviewedAt: string;
 };

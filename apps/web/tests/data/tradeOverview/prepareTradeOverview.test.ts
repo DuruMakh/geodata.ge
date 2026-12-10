@@ -38,7 +38,7 @@ async function mutateCsv(directory: string, filename: string, mutate: (rows: Rec
 test("prepares all 124 source-matched observations without changing the wider research acceptance", async () => {
   const directory = await fixture();
   const before = await readFile(path.join(directory, research, "prepared-validation.json"));
-  await expect(prepareTradeOverviewData(directory, "write")).resolves.toBeUndefined();
+  await expect(prepareTradeOverviewData(directory, "write")).resolves.toMatchObject({ status: "passed" });
   const content = await readFile(path.join(directory, "data/imports/trade-overview-annual.csv"));
   expect(content.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   const rows = parse(content, { columns: true, bom: true }) as Record<string, string>[];
@@ -53,7 +53,7 @@ test("prepares all 124 source-matched observations without changing the wider re
   const report = JSON.parse(await readFile(path.join(directory, "data/reports/trade-overview-validation.json"), "utf8"));
   expect(report).toMatchObject({ status: "passed", scope: "national_goods_overview", primaryObservations: 62, derivedObservations: 62, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 2 });
   expect(await readFile(path.join(directory, research, "prepared-validation.json"))).toEqual(before);
-  await expect(prepareTradeOverviewData(directory, "check")).resolves.toBeUndefined();
+  await expect(prepareTradeOverviewData(directory, "check")).resolves.toMatchObject({ status: "passed" });
   await prepareTradeOverviewData(directory, "write");
   expect(await readFile(path.join(directory, "data/imports/trade-overview-annual.csv"))).toEqual(content);
   await writeFile(path.join(directory, "data/imports/trade-overview-annual.csv"), content.toString("utf8").replace("7287805027.5742908", "7287805028.5742908"));

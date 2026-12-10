@@ -6,7 +6,7 @@ import { parse } from "csv-parse/sync";
 import { assertSameServedRows } from "../servedDataParity";
 import { resolveServedDataSource } from "../servedDataSource";
 import { tradeOverviewFactKey, type ClientTradeOverviewFact, type TradeOverviewAcceptance, type TradeOverviewFact } from "./types";
-import { validateTradeOverviewFacts } from "./validation";
+import { tradeOverviewLayoutOf, validateTradeOverviewFacts } from "./validation";
 
 export async function loadTradeOverviewFacts(): Promise<TradeOverviewFact[]> {
   const [csv, reportText] = await Promise.all([
@@ -22,18 +22,19 @@ export async function loadTradeOverviewFacts(): Promise<TradeOverviewFact[]> {
   if (!rows.length || required.some(field => rows.some(row => !(field in row)))) throw new Error("Trade Overview canonical fields missing");
   const facts: TradeOverviewFact[] = rows.map(row => ({
     year: Number(row.year), indicatorId: row.indicator_id as TradeOverviewFact["indicatorId"], valueUsd: new Decimal(row.value_usd).toFixed(),
-    unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.value_status as "numeric", publicationStatus: row.publication_status as "unspecified", role: row.role as TradeOverviewFact["role"],
+    unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.value_status as "numeric", publicationStatus: row.publication_status as TradeOverviewFact["publicationStatus"], role: row.role as TradeOverviewFact["role"],
     sourceId: row.source_id, sourceRefs: row.source_refs, sourceValue: row.source_value || null, sourceUnit: row.source_unit || null, sourceLabel: row.source_label || null, sourceNumberFormat: row.source_number_format || null, lastReviewedAt: row.last_reviewed_at,
   }));
-  validateTradeOverviewFacts(facts, report.years);
+  validateTradeOverviewFacts(facts, report.years, report.sourceLayout);
   if (facts.filter(f => f.role === "total").length !== report.primaryObservations || facts.filter(f => f.role === "derived").length !== report.derivedObservations) throw new Error("Trade Overview acceptance count mismatch");
   return facts;
 }
 
 export function assertTradeOverviewParity(csv: readonly TradeOverviewFact[], mirror: readonly TradeOverviewFact[]): void {
   const years = [...new Set(csv.map(f => f.year))].sort((a, b) => a - b);
-  validateTradeOverviewFacts(csv, years);
-  validateTradeOverviewFacts(mirror, years);
+  const layout = tradeOverviewLayoutOf(csv);
+  validateTradeOverviewFacts(csv, years, layout);
+  validateTradeOverviewFacts(mirror, years, layout);
   const normalized = (facts: readonly TradeOverviewFact[]) => facts.map(f => ({ ...f, valueUsd: new Decimal(f.valueUsd).toFixed() }));
   assertSameServedRows("Trade Overview", normalized(csv), normalized(mirror), tradeOverviewFactKey);
 }

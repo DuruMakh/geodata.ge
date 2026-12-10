@@ -12,11 +12,12 @@ import { buildTradePartnersWorkbookModel } from "../../lib/explorer/tradePartner
 import { parseTradePartnersHash } from "../../lib/explorer/tradePartnersState";
 import { compositionFixture, compositionPresentation } from "../explorer/tradeCompositionFixtures";
 
+// The archived bytes follow Geostat's editions: each original must be the file its source-archives row describes.
 const originals = [
-  { sourceId: "geostat_trade_export-sitc-2000-2026", filename: "Export-SITC_2000-2026.xlsx", bytes: 84104, hash: "71ba53f3c2e55cfb9bf08262582eb23d42e3752c04f4ac2e2c7c8cf90551bb12" },
-  { sourceId: "geostat_trade_import-sitc-2000-2026", filename: "Import-SITC_2000-2026.xlsx", bytes: 85006, hash: "bba9b1a1893287e17a1b3b623ec6b618ff86cb0839dd2ed437f02e97e2793508" },
-  { sourceId: "geostat_trade_export-bec-2000-2026", filename: "Export-BEC_2000-2026.xlsx", bytes: 69554, hash: "06328bbed108365194fab97679ef2ec147c4de8c0ffa956f9b1d665e515cab30" },
-  { sourceId: "geostat_trade_import-bec-2000-2026", filename: "Import-BEC-2000-2026.xlsx", bytes: 69500, hash: "de22fc331f67306855d32cbc31481d90b117d17ac8ae4b4b360a853643571ec4" },
+  { sourceId: "geostat_trade_export-sitc-2000-2026", filename: "Export-SITC_2000-2026.xlsx" },
+  { sourceId: "geostat_trade_import-sitc-2000-2026", filename: "Import-SITC_2000-2026.xlsx" },
+  { sourceId: "geostat_trade_export-bec-2000-2026", filename: "Export-BEC_2000-2026.xlsx" },
+  { sourceId: "geostat_trade_import-bec-2000-2026", filename: "Import-BEC-2000-2026.xlsx" },
 ];
 
 test("registers four unchanged native originals and binds both flows to their workbook sources", async () => {
@@ -29,12 +30,13 @@ test("registers four unchanged native originals and binds both flows to their wo
   expect(inventory.map(row => row.path).sort()).toEqual(manifest.map(row => row.repository_source_path).sort());
   const documents = parse(await readFile(path.join(root, "data/sources/source-documents.csv")), { bom: true, columns: true, skip_empty_lines: true }) as Record<string, string>[];
   const catalogue = await loadEnglishCatalogue(root);
+  const years = (JSON.parse(await readFile(path.join(root, "data/reports/trade-composition-validation.json"), "utf8")) as { years: number[] }).years;
   for (const expected of originals) {
     const row = manifest.find(source => source.source_id === expected.sourceId)!;
-    expect(row).toMatchObject({ official_filename: expected.filename, byte_size: expected.bytes, sha256: expected.hash, year: "2000-2025", downloadHref: `/downloads/methodology/trade/files/${expected.filename.toLowerCase()}` });
+    expect(row).toMatchObject({ official_filename: expected.filename, year: `${years[0]}-${years.at(-1)}`, downloadHref: `/downloads/methodology/trade/files/${expected.filename.toLowerCase()}` });
     const bytes = await readFile(path.join(root, row.repository_source_path));
-    expect(bytes.byteLength).toBe(expected.bytes);
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe(expected.hash);
+    expect(bytes.byteLength).toBe(row.byte_size);
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(row.sha256);
     expect(documents.find(document => document.source_id === `source.${expected.sourceId.replaceAll("-", "_")}`)).toMatchObject({ source_url_or_file: row.repository_source_path });
     expect(catalogue.documents[expected.sourceId].attribution?.text).toBe("Geostat");
   }

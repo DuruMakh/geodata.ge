@@ -26,7 +26,7 @@ import {
 import type { SourceDocumentRow } from "../data/sources";
 import type { SectorObservation } from "../data/economicSectors/types";
 import type { UnemploymentObservation } from "../data/unemployment/types";
-import { TRADE_OVERVIEW_DOCUMENT_ID, type TradeOverviewFact } from "../data/tradeOverview/types";
+import { TRADE_OVERVIEW_DOCUMENT_ID, type TradeOverviewFact, type TradePublicationStatus } from "../data/tradeOverview/types";
 import { TRADE_PARTNER_DOCUMENT_IDS, type TradePartnerEntity, type TradePartnerFact, type TradePartnersData } from "../data/tradePartners/types";
 import { CURRENT_ACCOUNT_SOURCE, FOREIGN_INVESTMENT_SOURCES, MONEY_TRANSFER_SOURCES, type CurrentAccountFact, type ForeignInvestmentData, type ForeignInvestmentEntity, type ForeignInvestmentFact, type MoneyTransferEntity, type MoneyTransferFact, type MoneyTransfersData } from "../data/externalFlows/types";
 import { TRADE_PRODUCT_DOCUMENT_IDS, type TradeProductEntity, type TradeProductFact, type TradeProductsData } from "../data/tradeProducts/types";
@@ -529,7 +529,7 @@ export async function loadTradePartnersDataFromMirror(db: Pick<MirrorClient, "tr
   const entities = entityRows.map(({ id, kind, sourceCode, labelKa }) => ({ id, kind: kind as TradePartnerEntity["kind"], sourceCode, labelKa }));
   const facts = factRows.map(row => {
     if (!TRADE_PARTNER_DOCUMENT_IDS[row.sourceId] || row.sourceDocumentId !== TRADE_PARTNER_DOCUMENT_IDS[row.sourceId] || JSON.parse(row.sourceRefs)[0]?.[0] !== row.sourceId) throw new Error("Trade partner source relation mismatch");
-    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradePartnerFact["indicatorId"], valueUsd: row.valueUsd?.toFixed() ?? null, unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradePartnerFact["valueStatus"], publicationStatus: row.publicationStatus as "unspecified", role: row.role as TradePartnerFact["role"], sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock, lastReviewedAt: isoDate(row.lastReviewedAt) };
+    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradePartnerFact["indicatorId"], valueUsd: row.valueUsd?.toFixed() ?? null, unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradePartnerFact["valueStatus"], publicationStatus: row.publicationStatus as TradePublicationStatus, role: row.role as TradePartnerFact["role"], sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock, lastReviewedAt: isoDate(row.lastReviewedAt) };
   });
   return { entities, facts };
 }
@@ -601,7 +601,7 @@ export async function loadTradeProductsDataFromMirror(db: Pick<MirrorClient, "tr
   const entities = entityRows.map(({ id, sourceBlock, code, labelKa, sourceLabelEn, categoryId, aliasesKa, aliasesEn }) => ({ id, sourceBlock: sourceBlock as TradeProductEntity["sourceBlock"], code, labelKa, sourceLabelEn, categoryId: categoryId as TradeProductEntity["categoryId"], aliasesKa, aliasesEn }));
   const facts = factRows.map(row => {
     if (!TRADE_PRODUCT_DOCUMENT_IDS[row.sourceId] || row.sourceDocumentId !== TRADE_PRODUCT_DOCUMENT_IDS[row.sourceId] || JSON.parse(row.sourceRefs)[0]?.[0] !== row.sourceId) throw new Error("Trade product source relation mismatch");
-    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradeProductFact["indicatorId"], valueUsd: row.valueUsd?.toFixed() ?? null, unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradeProductFact["valueStatus"], publicationStatus: row.publicationStatus as "unspecified", role: row.role as "detail", sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock as TradeProductFact["sourceBlock"], lastReviewedAt: isoDate(row.lastReviewedAt) };
+    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradeProductFact["indicatorId"], valueUsd: row.valueUsd?.toFixed() ?? null, unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradeProductFact["valueStatus"], publicationStatus: row.publicationStatus as TradePublicationStatus, role: row.role as "detail", sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock as TradeProductFact["sourceBlock"], lastReviewedAt: isoDate(row.lastReviewedAt) };
   });
   return { entities, facts };
 }
@@ -645,9 +645,9 @@ export async function loadTradeCompositionDataFromMirror(db: Pick<MirrorClient, 
     if (!TRADE_COMPOSITION_DOCUMENT_IDS[row.sourceId] || row.sourceDocumentId !== TRADE_COMPOSITION_DOCUMENT_IDS[row.sourceId] || JSON.parse(row.sourceRefs)[0]?.[0] !== row.sourceId) throw new Error("Composition source relation mismatch");
     return {
       entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradeCompositionFact["indicatorId"], valueUsd: row.valueUsd?.toFixed() ?? null,
-      unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradeCompositionFact["valueStatus"], publicationStatus: row.publicationStatus as "unspecified", role: row.role as "detail",
+      unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as TradeCompositionFact["valueStatus"], publicationStatus: row.publicationStatus as TradePublicationStatus, role: row.role as "detail",
       sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat,
-      sourceBlock: row.sourceBlock as "2000-2025", lastReviewedAt: isoDate(row.lastReviewedAt),
+      sourceBlock: row.sourceBlock, lastReviewedAt: isoDate(row.lastReviewedAt),
     };
   });
   return { entities, facts };
@@ -659,7 +659,7 @@ export async function loadTradeOverviewFactsFromMirror(db: Pick<MirrorClient, "t
     if (row.sourceDocumentId !== TRADE_OVERVIEW_DOCUMENT_ID) throw new Error("Trade Overview source relation mismatch");
     return {
       year: row.year, indicatorId: row.indicatorId as TradeOverviewFact["indicatorId"], valueUsd: row.valueUsd.toFixed(),
-      unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as "numeric", publicationStatus: row.publicationStatus as "unspecified", role: row.role as TradeOverviewFact["role"],
+      unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as "numeric", publicationStatus: row.publicationStatus as TradePublicationStatus, role: row.role as TradeOverviewFact["role"],
       sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, lastReviewedAt: isoDate(row.lastReviewedAt),
     };
   });
@@ -676,7 +676,7 @@ export async function loadTradeDomesticDataFromMirror(db: Pick<MirrorClient, "tr
   const entities = entityRows.map(({ id, kind, code, labelKa, labelEn, sourceBlock, categoryId, aliasesKa, aliasesEn }) => ({ id, kind: kind as TradeDomesticEntity["kind"], code, labelKa, labelEn, sourceBlock, categoryId: categoryId as TradeDomesticEntity["categoryId"], aliasesKa, aliasesEn }));
   const facts = factRows.map(row => {
     if (!TRADE_DOMESTIC_DOCUMENT_IDS[row.sourceId] || row.sourceDocumentId !== TRADE_DOMESTIC_DOCUMENT_IDS[row.sourceId] || JSON.parse(row.sourceRefs)[0]?.[0] !== row.sourceId) throw new Error("Domestic export source relation mismatch");
-    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradeDomesticFact["indicatorId"], valueUsd: row.valueUsd.toFixed(), unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as "numeric", publicationStatus: row.publicationStatus as "unspecified", role: row.role as TradeDomesticFact["role"], sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock, lastReviewedAt: isoDate(row.lastReviewedAt) };
+    return { entityId: row.entityId, year: row.year, indicatorId: row.indicatorId as TradeDomesticFact["indicatorId"], valueUsd: row.valueUsd.toFixed(), unit: row.unit as "usd", basis: row.basis as "actual", valueStatus: row.valueStatus as "numeric", publicationStatus: row.publicationStatus as TradePublicationStatus, role: row.role as TradeDomesticFact["role"], sourceId: row.sourceId, sourceRefs: row.sourceRefs, sourceValue: row.sourceValue, sourceUnit: row.sourceUnit, sourceLabel: row.sourceLabel, sourceNumberFormat: row.sourceNumberFormat, sourceBlock: row.sourceBlock, lastReviewedAt: isoDate(row.lastReviewedAt) };
   });
   return { entities, facts };
 }

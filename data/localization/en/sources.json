@@ -1269,15 +1269,15 @@
   },
   "source.geostat_trade_export_product_by_4_digit_2015_2026": {
     "name": {
-      "text": "Geostat goods exports by four-digit product codes, 2015–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Geostat goods exports by four-digit product codes, from 2015",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_trade_import_product_by_4_digit_2015_2026": {
     "name": {
-      "text": "Geostat goods imports by four-digit product codes, 2015–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Geostat goods imports by four-digit product codes, from 2015",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
@@ -1353,15 +1353,15 @@
   },
   "source.geostat_trade_domestic_export_country_2014_2026": {
     "name": {
-      "text": "Domestic exports by country in 2014–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Domestic exports by country from 2014",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_trade_domestic_exports_by_4_digit_2014_2026": {
     "name": {
-      "text": "Domestic exports by four-digit product in 2014–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Domestic exports by four-digit product from 2014",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },

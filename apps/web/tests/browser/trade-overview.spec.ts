@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import ExcelJS from "exceljs";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { parse } from "csv-parse/sync";
 import { tableSeriesCount } from "./explorer-table";
 import { topicCards } from "./group-cards";
+
+/** The archived bytes follow Geostat's editions: a download must be the file its source-archives row describes. */
+const archivedSha256 = async (publicPath: string) => ((parse(await readFile("../../data/methodology/source-archives/trade.csv"), { columns: true, bom: true }) as Record<string, string>[]).find(row => row.public_download_path === publicPath))!.sha256;
 
 for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
   test(`Trade hub and Overview compare four indicators ${prefix || "ka"} at ${width}px`, async ({ page }) => {
@@ -91,7 +96,7 @@ test("downloaded Excel matches selected USD figures, publication status and the 
   expect(link).toMatchObject({ hyperlink: "https://fiscal.ge/downloads/methodology/trade/files/ftrade_1995-2026.xlsx" });
   const source = await request.get("/downloads/methodology/trade/files/ftrade_1995-2026.xlsx");
   expect(source.ok()).toBe(true);
-  expect(createHash("sha256").update(await source.body()).digest("hex")).toBe("8eaaa8bf93e3d68d647f7b34857049b6e672924cb4dbf71573db1f173d2cd4ce");
+  expect(createHash("sha256").update(await source.body()).digest("hex")).toBe(await archivedSha256("downloads/methodology/trade/files/ftrade_1995-2026.xlsx"));
 });
 
 for (const prefix of ["", "/en"]) {
