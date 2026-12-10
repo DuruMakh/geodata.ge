@@ -32,3 +32,14 @@ export function markNewestGdpYearPreliminary<T extends { year: number; status: s
 export function withPreliminaryNewestGdpYear(snapshot: FactQuerySnapshot): FactQuerySnapshot {
   return { ...snapshot, gdpOverview: { ...snapshot.gdpOverview, facts: markNewestGdpYearPreliminary(snapshot.gdpOverview.facts) } };
 }
+
+/**
+ * The snapshot with the newest economic-sector year marked preliminary, the state the sector facts are in whenever Geostat
+ * has put an asterisk on its newest year. Tests of preliminary handling use this instead of the committed data, which has
+ * no preliminary year once Geostat finalises the last one.
+ */
+export function withPreliminaryNewestSectorYear(snapshot: FactQuerySnapshot): FactQuerySnapshot {
+  const facts = snapshot.economicSectors.facts;
+  const newest = Math.max(...facts.map((fact) => fact.year));
+  return { ...snapshot, economicSectors: { ...snapshot.economicSectors, facts: facts.map((fact) => (fact.year === newest ? { ...fact, status: "preliminary" } : fact)) } };
+}

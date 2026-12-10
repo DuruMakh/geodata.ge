@@ -1,6 +1,4 @@
 {
-  "capturedOn": "2026-09-11",
-  "reviewedAt": "2026-09-11",
   "sourcePage": "https://www.geostat.ge/index.php/en/modules/categories/23/gross-domestic-product-gdp",
   "classification": "NACE Rev. 2 / GNC 006-2016",
   "accountingStandard": "sna_2008",
@@ -15,17 +13,11 @@
       "url": "https://www.geostat.ge/media/84068/03_GDP-at-Current-Prices.xlsx",
       "sha256": "d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842",
       "bytes": 50331,
-      "capturedUtc": "2026-09-10T11:30:37.833033+00:00",
-      "releasedAt": "2026-06-19",
       "sheet": "GDP at current prices",
-      "annualYears": [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "G",
-      "lastAnnualColumn": "CD",
       "headerRow": 2,
       "activityRows": [3,22],
       "gdpRow": 26,
-      "unit": "million_gel",
-      "preliminaryYears": [2025]
+      "unit": "million_gel"
     },
     {
       "role": "growth",
@@ -35,17 +27,12 @@
       "url": "https://www.geostat.ge/media/84073/06_Real-GDP-Growth.xlsx",
       "sha256": "5e664a4f45e85d6d34c3d829866e4624947ec9c4f039ea7dfec2035c11818702",
       "bytes": 43262,
-      "releasedAt": "2026-06-19",
       "sheet": "Real GDP Growth",
-      "annualYears": [2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "G",
-      "lastAnnualColumn": "BY",
       "headerRow": 2,
       "activityRows": [3,22],
       "gdpRow": 26,
       "unit": "previous_year_100_index",
-      "conversion": "subtract 100 using decimal arithmetic",
-      "preliminaryYears": [2025]
+      "conversion": "subtract 100 using decimal arithmetic"
     },
     {
       "role": "growth_validation",
@@ -55,16 +42,11 @@
       "url": "https://www.geostat.ge/media/84080/04_GDP-at-constant-prices.xlsx",
       "sha256": "3e4ad38264e32b791db0bff208ac8ddf918b262d3f528485cc5373d0773a2a6b",
       "bytes": 46391,
-      "releasedAt": "2026-06-19",
       "sheet": "GDP_constant_prices",
-      "annualYears": [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "G",
-      "lastAnnualColumn": "CD",
       "headerRow": 2,
       "activityRows": [3,22],
       "gdpRow": 26,
-      "unit": "million_gel_constant_2019_chain_linked",
-      "preliminaryYears": [2025]
+      "unit": "million_gel_constant_2019_chain_linked"
     }
   ]
 }

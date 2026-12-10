@@ -10,6 +10,7 @@ import { annualGrowthPercent, indexToGrowthPercent, sharePercent } from "./calcu
 import type { SectorDefinition, SectorObservation, SectorStatus } from "./types";
 import { validateSectorObservations } from "./validation";
 import { readVerifiedPackageFile } from "../sourcePackage";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const GDP = "economy.gdp_total";
@@ -17,18 +18,25 @@ const measures = ["nominal", "share_of_gdp", "real_growth"] as const;
 type Source = {
   role: "nominal" | "growth" | "growth_validation";
   sourceId: string; file: string; sha256: string; bytes: number;
-  sheet: string; annualYears: number[]; firstAnnualColumn: string; lastAnnualColumn: string;
+  sheet: string;
   headerRow: number; activityRows: [number, number]; gdpRow: number;
-  unit: string; conversion?: string; preliminaryYears: number[]; releasedAt: string;
+  unit: string; conversion?: string;
 };
+// The manifest names the archived files, their sheet layout and the reviewed contracts. Which years a file covers,
+// which are preliminary and when Geostat last updated it are read from the file itself.
 type Manifest = {
-  reviewedAt: string; capturedOn: string; classification: string; accountingStandard: string;
+  classification: string; accountingStandard: string;
   nominalReconciliationToleranceMillionGel: string; growthCheckTolerancePercentagePoints: string;
   files: Source[];
 };
 const years = (first: number, last: number) =>
   Array.from({ length: last - first + 1 }, (_, i) => first + i);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+// First years do not move: they are the "first year unchanged" check. Growth starts a year later because the first
+// annual index needs the previous year's volume.
+const FIRST_YEAR = 2010;
+const FIRST_GROWTH_YEAR = 2011;
+const factHeaders = ["series_id", "year", "measure", "value", "unit", "valuation", "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at"];
 
 export async function prepareEconomicSectors(repositoryRoot: string) {
   const read = (file: string) => fs.readFile(path.join(repositoryRoot, file));
@@ -40,19 +48,11 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
     throw new Error("Unreviewed sector precision/classification contract");
   if (!same(manifest.files.map(s => s.role).sort(), ["growth", "growth_validation", "nominal"]))
     throw new Error("Unexpected sector source roles");
-  // Coverage and preliminary years belong to the archived edition. The check is
-  // that the three sources agree with each other and end together, not that they
-  // end in a year this file names.
-  const lastAnnualYear = Math.max(...manifest.files.flatMap((source) => source.annualYears));
-  const preliminaryYears = [
-    ...new Set(manifest.files.flatMap((source) => source.preliminaryYears)),
-  ].sort((a, b) => a - b);
-  const expectedPreliminaryYears = preliminaryYears.length
-    ? years(preliminaryYears[0]!, lastAnnualYear)
-    : [];
-  if (!same(preliminaryYears, expectedPreliminaryYears)) {
-    throw new Error("Sector preliminary years must be the newest annual years");
-  }
+  // The retrieval date of the files is recorded once, in the topic's source-archives rows.
+  const archived = parse(await read("data/methodology/source-archives/economic-sectors.csv"), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
+  const retrieved = manifest.files.map(source => archived.find(row => row.repository_source_path === source.file)?.retrieved_at);
+  if (retrieved.some(date => !date)) throw new Error("Every sector source needs a source-archives row with its retrieval date");
+  const capturedOn = retrieved.map(String).sort().at(-1)!;
   const activities = registry.filter(s => s.classificationCode !== null).sort((a, b) => a.sortOrder - b.sortOrder);
   if (!same(activities.map(s => s.classificationCode), "ABCDEFGHIJKLMNOPQRST".split("")) ||
       activities.some(s => s.id !== `sector.${s.classificationCode!.toLowerCase()}`) ||
@@ -71,10 +71,7 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
     const expectedUnit = { nominal: "million_gel", growth: "previous_year_100_index", growth_validation: "million_gel_constant_2019_chain_linked" }[source.role];
     const expectedSourceId = { nominal: "source.geostat_national_gdp_sna_2008", growth: "source.geostat_sector_growth", growth_validation: "source.geostat_sector_volume" }[source.role];
     if (source.unit !== expectedUnit || source.headerRow !== 2 || !same(source.activityRows, [3, 22]) || source.gdpRow !== 26 ||
-        !same(source.annualYears, years(source.role === "growth" ? 2011 : 2010, lastAnnualYear)) || !same(source.preliminaryYears, preliminaryYears) ||
-        // Edition guard: bump with the Geostat release named in the refresh
-        // step of docs/data-methodology/economic-sectors.md.
-        source.releasedAt !== "2026-06-19" || source.sourceId !== expectedSourceId ||
+        source.sourceId !== expectedSourceId ||
         (source.role === "growth" && source.conversion !== "subtract 100 using decimal arithmetic"))
       throw new Error(`Unreviewed source mapping: ${source.role}`);
     const book = XLSX.read(buffers.get(source.role)!, { type: "buffer" });
@@ -103,23 +100,28 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
     });
     const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 });
     const notes = rows.slice(26).flat().filter((v): v is string => typeof v === "string");
-    // Edition guard: these two notes identify the archived release. The refresh
-    // step in docs/data-methodology/economic-sectors.md updates both strings.
-    if (!notes.includes("* Revised data will be published on November 16, 2026.") || !notes.includes("Last update: 19.06.2026"))
-      throw new Error(`Source preliminary note/release mismatch: ${source.role}`);
+    // Geostat names the release in a "Last update: DD.MM.YYYY" note; all three files must carry the same one.
+    const updates = notes.flatMap(note => { const m = /^Last update: (\d{2})\.(\d{2})\.(\d{4})$/.exec(note.trim()); return m ? [`${m[3]}-${m[2]}-${m[1]}`] : []; });
+    if (updates.length !== 1) throw new Error(`Source preliminary note/release mismatch: ${source.role}`);
+    const releasedAt = updates[0];
+    // The year headers are the file's own statement of its annual coverage; an asterisk marks a preliminary year.
     const annual = new Map<number, { column: number; header: string; status: SectorStatus }>();
     rows[1].forEach((header, column) => {
       const match = /^(\d{4})(\*)?$/.exec(String(header));
       if (!match) return;
       const year = Number(match[1]);
       if (annual.has(year)) throw new Error(`Duplicate annual header: ${source.role} ${year}`);
-      if (Boolean(match[2]) !== source.preliminaryYears.includes(year)) throw new Error(`Source preliminary header mismatch: ${source.role} ${year}`);
       annual.set(year, { column, header: String(header), status: match[2] ? "preliminary" : "published" });
     });
-    if (!same([...annual.keys()], source.annualYears) ||
-        XLSX.utils.encode_col([...annual.values()][0]?.column ?? 0) !== source.firstAnnualColumn ||
-        XLSX.utils.encode_col([...annual.values()].at(-1)?.column ?? 0) !== source.lastAnnualColumn)
+    const firstYear = source.role === "growth" ? FIRST_GROWTH_YEAR : FIRST_YEAR;
+    const annualYears = [...annual.keys()];
+    if (!annualYears.length || !same(annualYears, years(firstYear, annualYears.at(-1)!)))
       throw new Error(`Annual coverage mismatch: ${source.role}`);
+    const preliminaryYears = [...annual].filter(([, entry]) => entry.status === "preliminary").map(([year]) => year);
+    if (preliminaryYears.length && !same(preliminaryYears, years(preliminaryYears[0], annualYears.at(-1)!)))
+      throw new Error("Sector preliminary years must be the newest annual years");
+    if (preliminaryYears.length && !notes.some(note => /^\* Revised data will be published on .+\.$/.test(note.trim())))
+      throw new Error(`Source preliminary note/release mismatch: ${source.role}`);
     const cell = (year: number, row: number) => {
       const header = annual.get(year);
       if (!header) throw new Error(`Missing annual input: ${source.role} ${year}`);
@@ -128,14 +130,22 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
       if (!raw || !/^[+-]?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?$/.test(raw)) throw new Error(`Invalid source numeric cell: ${source.role} ${address}`);
       return { value: new D(raw).toFixed(), status: header.status, locator: `${source.sheet}!${address} [${header.header}]` };
     };
-    return { source, annual, notes, rowMappings, cell };
+    return { source, annual, annualYears, preliminaryYears, releasedAt, notes, rowMappings, cell };
   });
+  // The three sources are one release: they end in the same year, mark the same years preliminary and carry one date.
+  const lastAnnualYear = Math.max(...sources.map(s => s.annualYears.at(-1)!));
+  for (const s of sources) {
+    if (s.annualYears.at(-1) !== lastAnnualYear) throw new Error(`Annual coverage mismatch: ${s.source.role}`);
+    if (!same(s.preliminaryYears, sources[0].preliminaryYears)) throw new Error("Sector sources disagree on preliminary years");
+    if (s.releasedAt !== sources[0].releasedAt) throw new Error("Sector sources disagree on the Geostat release date");
+  }
   const nominal = sources.find(s => s.source.role === "nominal")!;
   const growth = sources.find(s => s.source.role === "growth")!;
   const volume = sources.find(s => s.source.role === "growth_validation")!;
   const overview = parse(await read("data/imports/gdp-overview-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
+  const reviewedToday = reviewDateToday();
   const facts: SectorObservation[] = [];
-  const reconciliation = nominal.source.annualYears.map(year => {
+  const reconciliation = nominal.annualYears.map(year => {
     const gel = (row: number) => new D(nominal.cell(year, row).value).mul(1000000);
     const sum = activities.reduce((total, _, i) => total.plus(gel(i + 3)), new D(0));
     const basic = gel(23), taxes = gel(24), subsidies = gel(25), gdp = gel(26);
@@ -155,7 +165,7 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
         seriesId: sector.id, year, measure: "nominal", value, unit: "gel",
         valuation: sector.id === GDP ? "market_prices" : "basic_prices", priceBasis: "current_prices",
         calculation: "published", status: input.status, sourceId: nominal.source.sourceId,
-        sourceLocator: input.locator, lastReviewedAt: manifest.reviewedAt,
+        sourceLocator: input.locator, lastReviewedAt: reviewedToday,
       };
       facts.push(fact, { ...fact, measure: "share_of_gdp", value: sharePercent(value, gdp.toFixed())!, unit: "percent",
         calculation: "ratio_to_gdp", status: input.status === "preliminary" || denominator.status === "preliminary" ? "preliminary" : "published",
@@ -167,7 +177,7 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
       overviewRepresentationDifferenceGel: gdp.minus(reference[0].value).toFixed() };
   });
   const growthChecks = [];
-  for (const year of growth.source.annualYears) {
+  for (const year of growth.annualYears) {
     for (const sector of growth.rowMappings) {
       const input = growth.cell(year, sector.row), current = volume.cell(year, sector.row), previous = volume.cell(year - 1, sector.row);
       const value = indexToGrowthPercent(input.value)!;
@@ -179,7 +189,7 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
         throw new Error(`Growth check failed: ${sector.id} ${year}`);
       facts.push({ seriesId: sector.id, year, measure: "real_growth", value, unit: "percent",
         valuation: sector.id === GDP ? "market_prices" : "basic_prices", priceBasis: "volume_change", calculation: "index_to_growth",
-        status: input.status, sourceId: growth.source.sourceId, sourceLocator: input.locator, lastReviewedAt: manifest.reviewedAt });
+        status: input.status, sourceId: growth.source.sourceId, sourceLocator: input.locator, lastReviewedAt: reviewedToday });
       growthChecks.push({ seriesId: sector.id, year, publishedIndex: input.value, growthPercent: value,
         currentVolume: current.value, previousVolume: previous.value, calculatedGrowthPercent: calculated,
         differencePercentagePoints: difference.toFixed(), status, indexLocator: input.locator,
@@ -188,9 +198,21 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
   }
   const { missingCells } = validateSectorObservations(facts, registry);
   if (missingCells.length !== 21 || missingCells.some(f => f.year !== 2010 || f.measure !== "real_growth")) throw new Error("Unexpected sector missing cells");
+  // An official row never disappears from the CSV: a year, series or measure the file no longer carries stops the run.
+  const previousCsv = await read("data/imports/economic-sectors-annual.csv").then(bytes => bytes.toString("utf8"), () => null);
+  if (previousCsv !== null) {
+    const present = new Set(facts.map(f => `${f.seriesId}|${f.year}|${f.measure}`));
+    const dropped = (parse(previousCsv, { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[])
+      .filter(row => !present.has(`${row.series_id}|${row.year}|${row.measure}`));
+    if (dropped.length) throw new Error(`The new files no longer carry ${dropped.length} published observation(s), first ${dropped[0].series_id} ${dropped[0].year} ${dropped[0].measure}; no official row is removed`);
+  }
   facts.sort((a, b) => (a.seriesId < b.seriesId ? -1 : a.seriesId > b.seriesId ? 1 : 0) || measures.indexOf(a.measure) - measures.indexOf(b.measure) || a.year - b.year);
+  // Review dates move only with the data: an unchanged row keeps the date of the CSV it replaces.
+  const kept = keepReviewDates(previousCsv, factHeaders, facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]), { keyColumns: ["series_id", "year", "measure"] });
+  facts.forEach((fact, index) => { fact.lastReviewedAt = String(kept[index].at(-1)); });
+  const reviewedAt = facts.reduce((latest, f) => (f.lastReviewedAt > latest ? f.lastReviewedAt : latest), "");
   return { facts, reconciliation, validation: {
-    status: "PASS", reviewedAt: manifest.reviewedAt, capturedOn: manifest.capturedOn,
+    status: "PASS", reviewedAt, capturedOn,
     counts: Object.fromEntries(measures.map(measure => [measure, facts.filter(f => f.measure === measure).length])),
     countsByStatus: Object.fromEntries(measures.map(measure => [measure, Object.fromEntries(["published", "preliminary"].map(status => [status, facts.filter(f => f.measure === measure && f.status === status).length]))])),
     availableObservations: facts.length,
@@ -198,7 +220,7 @@ export async function prepareEconomicSectors(repositoryRoot: string) {
     missingCells,
     missingGrowthReason: `2010: no published annual index and no compatible 2009 volume input; approved growth coverage is 2011-${lastAnnualYear}.`,
     coverage: registry.map(s => ({ seriesId: s.id, yearsByMeasure: Object.fromEntries(measures.map(measure => [measure, facts.filter(f => f.seriesId === s.id && f.measure === measure).map(f => f.year)])) })),
-    sourceHashes, sourceVintages: sources.map(s => ({ ...s.source, notes: s.notes })),
+    sourceHashes, sourceVintages: sources.map(s => ({ ...s.source, annualYears: s.annualYears, preliminaryYears: s.preliminaryYears, releasedAt: s.releasedAt, notes: s.notes })),
     nominalReconciliationToleranceMillionGel: manifest.nominalReconciliationToleranceMillionGel,
     growthCheckTolerancePercentagePoints: manifest.growthCheckTolerancePercentagePoints,
     reconciliation, growthChecks,
@@ -209,7 +231,7 @@ const csv = (headers: string[], rows: (string | number | boolean)[][]) => serial
 
 export async function writeEconomicSectorsArtifacts(write: boolean, repositoryRoot = path.resolve(process.cwd(), "../..")) {
   const result = await prepareEconomicSectors(repositoryRoot);
-  const canonical = csv(["series_id", "year", "measure", "value", "unit", "valuation", "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at"],
+  const canonical = csv(factHeaders,
     result.facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]));
   const staging = csv(["year", "summed_sector_gva_gel", "published_basic_price_total_gel", "product_taxes_gel", "product_subsidies_gel", "market_price_gdp_gel", "gva_difference_gel", "gdp_difference_gel", "tolerance_gel", "overview_gdp_parity"],
     result.reconciliation.map(r => [r.year, r.summedSectorGvaGel, r.publishedBasicPriceTotalGel, r.productTaxesGel, r.productSubsidiesGel, r.marketPriceGdpGel, r.gvaDifferenceGel, r.gdpDifferenceGel, r.toleranceGel, r.overviewGdpParity]));

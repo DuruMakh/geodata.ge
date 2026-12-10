@@ -47,8 +47,8 @@ it("links all four delivered Economy datasets and derives their coverage", async
   expect(cards[2]).toMatchObject({ index: "03", title: "GDP by expenditure", series: households.map((fact) => fact.value) });
   expect(cards[2].footer).toBe(`2025 · Households ${formatShare(households.at(-1)!.value / 100)} of GDP · 2010–2025 · Preliminary`);
   expect(cards[2].footer).toContain("69.1%");
-  // The sector shares and household share are published as preliminary for their latest year; the card marks them so.
-  expect([cards[1].latest?.status, cards[2].latest?.status]).toEqual(["preliminary", "preliminary"]);
+  // The household share is published as preliminary for its latest year and the card marks it; the sector shares are final.
+  expect([cards[1].latest?.status, cards[2].latest?.status]).toEqual([undefined, "preliminary"]);
   expect(cards[3].series).toEqual(regionalTotals.filter((fact) => fact.regionId === largest.regionId).sort((a, b) => a.year - b.year).map((fact) => fact.value));
   expect(cards[3].footer).toContain(`${regionalYear} · Largest regional economy: ${presentation.englishLabels[largest.regionId]} · Total regional GDP (Current prices): ${formatAmount(largest.value, "en")}`);
   expect(cards[3].footer).toContain(`${Math.min(...regionalTotals.map((fact) => fact.year))}–${regionalYear}`);

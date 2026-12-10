@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from "vitest";
-import { testSnapshot } from "../helpers/factQuerySnapshot";
+import { testSnapshot, withPreliminaryNewestSectorYear } from "../helpers/factQuerySnapshot";
 import { queryEconomicSectors } from "../../lib/factQuery/queryEconomicSectors";
 import type { FactQuerySnapshot } from "../../lib/factQuery/types";
 import type { Observation } from "../../lib/factQuery/observations";
@@ -18,14 +18,14 @@ test("stale sector versions tell both languages to refresh coverage, not change 
 });
 test("sector query preserves all three units and preliminary source references",()=>{
   for (const measure of ["amount_gel","share_of_gdp_pct","real_growth_pct"]) {
-    const result=queryEconomicSectors(snapshot,{seriesIds:["sector.a","economy.gdp_total"],years:[2025],measure});
+    const result=queryEconomicSectors(withPreliminaryNewestSectorYear(snapshot),{seriesIds:["sector.a","economy.gdp_total"],years:[2025],measure});
     expect(result.status).toBe("ok");
     if (result.kind !== "observations") throw new Error("Expected observations");
     const observations=(result.data as {observations:Observation[]}).observations;
     expect(observations).toHaveLength(2);
     expect(observations.every(o=>o.basis==="preliminary"&&o.sourceIds.length&&o.documentIds.length)).toBe(true);
     expect(observations[0].unit).toBe(measure==="amount_gel"?"GEL":"percent");
-    expect(observations[0].value).toBe(measure==="amount_gel"?5419971597.482003:measure==="real_growth_pct"?-5.67461791842112:Number(snapshot.economicSectors.facts.find(f=>f.seriesId==="sector.a"&&f.year===2025&&f.measure==="share_of_gdp")!.value));
+    expect(observations[0].value).toBe(measure==="amount_gel"?5415155953.979457:measure==="real_growth_pct"?0.75233668808519:Number(snapshot.economicSectors.facts.find(f=>f.seriesId==="sector.a"&&f.year===2025&&f.measure==="share_of_gdp")!.value));
   }
 });
 test("2010 growth remains explicitly missing while nominal is available",()=>{
@@ -61,7 +61,7 @@ test("an unknown sector names the valid series, as every other query tool does",
   expect(result.error.validChoices).toEqual(snapshot.economicSectors.registry.map(r=>r.id).sort());
 });
 test("the preliminary caveat does not write a year into its message",()=>{
-  const result=queryEconomicSectors(snapshot,{seriesIds:["sector.a"],years:[2025],measure:"amount_gel"});
+  const result=queryEconomicSectors(withPreliminaryNewestSectorYear(snapshot),{seriesIds:["sector.a"],years:[2025],measure:"amount_gel"});
   const caveat=result.meta.caveats.find(c=>c.code==="sectors_preliminary");
   expect(caveat?.affects).toEqual(["sector.a:2025"]);
   expect(caveat!.messageEn).not.toMatch(/\b(19|20)\d{2}\b/);

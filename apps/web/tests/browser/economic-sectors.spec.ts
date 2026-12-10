@@ -190,9 +190,10 @@ for(const [locale,measure] of [["en","nominal"],["en","share_of_gdp"],["en","rea
     expect(book.worksheets.map(s=>s.name)).toEqual(locale==="en"?["Summary","Data","Sources"]:["მარტივი ცხრილი","მონაცემები","წყაროები"]);
     const cell=book.worksheets[0].getCell("B4");
     expect(typeof cell.value).toBe("number");
-    if(measure==="nominal") {expect(cell.value).toBeCloseTo(0.08635408557338411,12);expect(cell.numFmt).toContain("0.00");}
-    else {expect(cell.numFmt).toContain("%");if(measure==="real_growth") expect(cell.value).toBeCloseTo(-0.1301754817479356,12);}
-    expect(cell.numFmt).toContain(locale==="en"?"Preliminary":"წინასწარი");
+    if(measure==="nominal") {expect(cell.value).toBeCloseTo(0.08569326020894911,12);expect(cell.numFmt).toContain("0.00");}
+    else {expect(cell.numFmt).toContain("%");if(measure==="real_growth") expect(cell.value).toBeCloseTo(-0.13677654807231093,12);}
+    // Geostat's November 2026 revision made 2025 final: the cell carries no preliminary marker.
+    expect(cell.numFmt).not.toContain(locale==="en"?"Preliminary":"წინასწარი");
     expect(JSON.stringify(book.worksheets[2].model)).toContain("/downloads/methodology/economic-sectors/files/");
   });
 }

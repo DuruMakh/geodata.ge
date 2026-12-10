@@ -54,7 +54,7 @@ describe.each(["ka", "en"] as const)("group page card lines (%s)", async (locale
 
   it("mark a latest value published as preliminary", () => {
     const marked = cards.filter((c) => c.latest?.status === "preliminary").map((c) => c.href);
-    expect(marked).toEqual(["/explorer/economy/sectors", "/explorer/economy/expenditure", "/explorer/energy-food/farming"]);
+    expect(marked).toEqual(["/explorer/economy/expenditure", "/explorer/energy-food/farming"]);
   });
 
   it("spread floor area permitted over the regions on Housing Regions", () => {

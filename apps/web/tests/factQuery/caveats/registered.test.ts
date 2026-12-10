@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { testSnapshot, withPreliminaryNewestGdpYear } from "../../helpers/factQuerySnapshot";
+import { testSnapshot, withPreliminaryNewestGdpYear, withPreliminaryNewestSectorYear } from "../../helpers/factQuerySnapshot";
 import { CAVEAT_RULES } from "../../../lib/factQuery/caveats";
 import { SECTOR_QUERY_MEASURES } from "../../../lib/factQuery/economicSectorsSeries";
 import { GDP_QUERY_SERIES } from "../../../lib/factQuery/gdpSeries";
@@ -57,11 +57,11 @@ describe("caveats come only from the registered catalogue", () => {
   });
 
   it("registers every caveat economic sectors emit for each measure", () => {
-    const { facts, registry } = snapshot.economicSectors;
+    const { facts, registry } = withPreliminaryNewestSectorYear(snapshot).economicSectors;
     const years = Array.from(new Set(facts.map((fact) => fact.year))).sort((a, b) => a - b);
     for (const measure of Object.keys(SECTOR_QUERY_MEASURES)) {
       const caveats = expectRegistered(
-        queryEconomicSectors(snapshot, { seriesIds: registry.map((series) => series.id), years, measure }),
+        queryEconomicSectors(withPreliminaryNewestSectorYear(snapshot), { seriesIds: registry.map((series) => series.id), years, measure }),
         `query_economic_sectors ${measure}`,
       );
       // Exactly one: a budget rule firing on a sector cell (a negative growth rate
