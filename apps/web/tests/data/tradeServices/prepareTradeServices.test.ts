@@ -24,11 +24,12 @@ describe("accepted annual services types and published country totals", () => {
     annualRows = parse(await fs.readFile(path.join(root, research, "services-annual.csv")), { columns: true, bom: true }) as Row[];
   }, 60_000);
   afterAll(async () => { for (const fixture of fixtures) if (fixture.startsWith(path.join(root, ".tmp") + path.sep)) await fs.rm(fixture, { recursive: true, force: true }); });
+  // A copy of the package and of the CSV the recipe replaces, whose unchanged rows keep their review dates.
   async function fixture() {
     await fs.mkdir(path.join(root, ".tmp"), { recursive: true });
     const directory = await fs.mkdtemp(path.join(root, ".tmp/services-fixture-")); fixtures.push(directory);
     const sources = JSON.parse(await fs.readFile(path.join(root, research, "full-source-manifest.json"), "utf8")) as { source_id: string; local_file: string }[];
-    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-services.json", "data/localization/en/labels.json", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
+    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-services.json", "data/localization/en/labels.json", "data/imports/trade-services-annual.csv", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
     for (const name of names) { await fs.mkdir(path.dirname(path.join(directory, name)), { recursive: true }); await fs.copyFile(path.join(root, name), path.join(directory, name)); }
     return directory;
   }
