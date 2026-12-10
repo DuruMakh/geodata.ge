@@ -42,7 +42,7 @@ describe("accepted annual goods composition", () => {
     expect(result.data.facts.filter(f => f.entityId.startsWith("trade.sitc1."))).toHaveLength(520);
     expect(result.data.facts.filter(f => f.entityId.startsWith("trade.bec1."))).toHaveLength(364);
     expect(result.data.entities.find(e => e.id === "trade.sitc1.0")?.sourceCode).toBe("0");
-    expect(result.report.controlObservations).toBe(104); expect(result.report.outsideScopeHoldCount).toBe(2);
+    expect(result.report.controlObservations).toBe(104); expect(result.report.outsideScopeHoldCount).toBe(18);
     expect(result.report.researchPackageStatus).toBe("requires_source_resolution");
     expect(result.data.facts.find(f => f.entityId === "trade.sitc1.0" && f.year === 2000 && f.indicatorId === "trade.exports")?.valueUsd).toBe("38221445.540000132");
     expect(result.data.facts.every(f => f.role === "detail" && f.valueStatus === "numeric")).toBe(true);
@@ -89,7 +89,7 @@ describe("accepted annual goods composition", () => {
     } else await mutateRows(directory, "prepared-reconciliation.csv", rows => { rows.find(r => r.source_refs.includes("geostat_trade_export-sitc") && r.check === (mutation === "sum evidence" ? "published_detail_sum" : "published_total_matches_anchor"))!.actual_usd = "323938270"; });
     await expect(buildTradeCompositionData(directory)).rejects.toThrow(/hash|inventory|source|reconciliation/i);
   }, 60_000);
-  it.each(["unresolved-source-issues.json", "prepared-validation.json"]) ("rejects a goods hold in %s while the original UK holds pass", async name => {
+  it.each(["unresolved-source-issues.json", "prepared-validation.json"]) ("rejects a goods hold in %s while the recorded services holds pass", async name => {
     const directory = await fixture(), filename = path.join(directory, research, name), document = JSON.parse(await fs.readFile(filename, "utf8"));
     (name === "prepared-validation.json" ? document.unresolved_source_issues : document.issues).push({ family: "goods_products", source_id: "geostat_trade_export-sitc-2000-2026", status: "fail" });
     await fs.writeFile(filename, JSON.stringify(document)); await refresh(directory, name, name !== "prepared-validation.json");

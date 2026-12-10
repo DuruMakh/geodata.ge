@@ -171,6 +171,14 @@ describe("checkSources", () => {
     expect(report.datasets[0].releases).toEqual([{ date: "2026-12-03", title: "Activities of Enterprises (III Quarter, 2026)" }]);
   });
 
+  test("a superseded edition kept as history is not checked", async () => {
+    const url = "https://www.geostat.ge/media/80006/Georgian-Exports-of-services-by-countries.xlsx";
+    const old = { ...source("old", url), repository_source_path: "docs/Raw Data/Trade/superseded/geostat-services-2025-10-31-edition/Georgian-Exports-of-services-by-countries.xlsx" } as ValidatedSourceManifestRow;
+    const { files, requested } = await run([old], { [PAGE]: page("https://www.geostat.ge/media/83735/Georgian-Exports-of-services-by-countries.xlsx") });
+    expect(files[0]).toMatchObject({ status: "not_checked", detail: "superseded edition kept as history" });
+    expect(requested).toEqual([]);
+  });
+
   test("a manual dataset is not fetched: it is watched by hand", async () => {
     const { files, requested, report } = await run([source("m", "https://www.mof.ge/images/File/budget.xlsx")], {}, register({ dataset_id: "expenditure", discovery: "manual", category_pages: [] }));
     expect(files[0]).toMatchObject({ status: "not_checked", detail: "manual dataset: watched by hand" });

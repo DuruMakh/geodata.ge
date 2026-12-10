@@ -9,13 +9,13 @@ import { parseOnce, readTradeSourceWorksheet, type TradeParseCache } from "../pa
 import { assertSameServedRows } from "../servedDataParity";
 import { reviewDateToday } from "../reviewDates";
 import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates, yearSpans } from "../recipeRows";
-import { TRADE_SERVICE_IDS, TRADE_SERVICES_COUNTRY_SOURCES, TRADE_SERVICES_DOCUMENT_IDS, TRADE_SERVICES_FIELDS, TRADE_SERVICES_RESIDUAL_IDS, TRADE_SERVICES_RESEARCH, TRADE_SERVICES_SOURCES, tradeServicesFactKey, type TradeServiceEntity, type TradeServiceFact, type TradeServicesAcceptance, type TradeServicesData } from "./types";
+import { TRADE_SERVICE_IDS, TRADE_SERVICES_APPROVED_REMOVALS, TRADE_SERVICES_COUNTRY_SOURCES, TRADE_SERVICES_JOINT_CHECKS, TRADE_SERVICES_DOCUMENT_IDS, TRADE_SERVICES_FIELDS, TRADE_SERVICES_RESIDUAL_IDS, TRADE_SERVICES_RESEARCH, TRADE_SERVICES_SOURCES, tradeServicesFactKey, type TradeServiceEntity, type TradeServiceFact, type TradeServicesAcceptance, type TradeServicesData } from "./types";
 import { tradeServicesCatalogue, tradeServicesCsv, tradeServicesEnglishHash, tradeServicesHash as hash, tradeServicesLines, validateTradeServicesData } from "./validation";
 
 export { tradeServicesCsv } from "./validation";
 const D = Decimal.clone({ precision: 50 }), RESEARCH = TRADE_SERVICES_RESEARCH;
 type Row = Record<string, string>;
-type Source = { source_id: string; local_file: string; sha256: string; bytes: number };
+type Source = { source_id: string; local_file: string; sha256: string; bytes: number; resolved_file_url: string };
 type Token = { cell: string; value: string; format: string; stored_value?: string };
 type Layout = { family: string; flow: "export" | "import"; source_id: string; source_sheet: string; sheet_index: number; source_block: string; source_unit: string; year_columns: Row; header_cells: Token[]; rows: { row_index: number; role: string; item_id: string; dimensions: Row; label_cells: Token[]; code_cells: Token[] }[] };
 type Block = { source_id: string; source_sheet: string; source_block: string; family: string; flow: string; year: string; source_key_count: number; identity_count: number; key_sha256: string; metadata_sha256: string; status_counts: Record<string, number> };
@@ -49,9 +49,9 @@ export async function buildTradeServicesData(root: string, cache?: TradeParseCac
   const reconciliation = parsedResearch("prepared-reconciliation.csv", await verified("prepared-reconciliation.csv"), csv), coverage = csv(await verified("coverage.csv"));
   const selectedSource = (source: string) => source in TRADE_SERVICES_DOCUMENT_IDS;
   // The recorded publisher discrepancies (the package stops on any it finds that a person has not recorded): only
-  // published country totals against the type-country table, which is not served, in years the files publish.
+  // comparisons with the type-country table, which is not served (TRADE_SERVICES_JOINT_CHECKS), in years the files publish.
   const serviceYears = new Set(layouts.filter(layout => layout.family === "services").flatMap(layout => Object.keys(layout.year_columns)));
-  if (packageReport.status !== (issues.length ? "requires_source_resolution" : "accepted") || issues.some(issue => issue.check !== "service_country_matches_joint" || issue.family !== "services" || !["export", "import"].includes(issue.flow) || !serviceYears.has(issue.year) || !/^partner\.\d{4}-\d{4}\.\d{3}$/.test(issue.item_id ?? "") || issue.status !== "fail")) throw new Error(`Services outside-scope hold inventory changed: ${issues.map(issue => `${issue.check} ${issue.flow} ${issue.year} ${issue.item_id}`).join("; ")}`);
+  if (packageReport.status !== (issues.length ? "requires_source_resolution" : "accepted") || issues.some(issue => !(issue.check in TRADE_SERVICES_JOINT_CHECKS) || issue.family !== "services" || !["export", "import"].includes(issue.flow) || !serviceYears.has(issue.year) || !(TRADE_SERVICES_JOINT_CHECKS[issue.check] === "country" ? /^partner\.\d{4}-\d{4}\.\d{3}$/.test(issue.item_id ?? "") : (TRADE_SERVICE_IDS as readonly string[]).includes(issue.item_id ?? "")) || issue.status !== "fail")) throw new Error(`Services outside-scope hold inventory changed: ${issues.map(issue => `${issue.check} ${issue.flow} ${issue.year} ${issue.item_id}`).join("; ")}`);
   const holdKey = (row: Row) => `${row.check}:${row.flow}:${row.year}:${row.item_id}`;
   assertSameServedRows("Services unchanged outside-scope holds", issues, packageReport.unresolved_source_issues, holdKey);
   assertSameServedRows("Services unchanged failed evidence", issues, reconciliation.filter(row => row.status === "fail"), holdKey);
@@ -68,7 +68,8 @@ export async function buildTradeServicesData(root: string, cache?: TradeParseCac
   if (rows.length !== expectedRows || new Set(rows.map(sourceKey)).size !== expectedRows) throw new Error("Services source coverage/duplicate inventory mismatch");
   const reviewedToday = reviewDateToday();
   for (const layout of selectedLayouts) {
-    const countries = layout.source_id === TRADE_SERVICES_COUNTRY_SOURCES[layout.flow], dimension = countries ? "country" : "type", rowCount = countries ? layout.flow === "export" ? 150 : 115 : 13;
+    // A country table has as many rows as its reviewed layout (Geostat names the larger partners of the latest year); a type table has the total and twelve types.
+    const countries = layout.source_id === TRADE_SERVICES_COUNTRY_SOURCES[layout.flow], dimension = countries ? "country" : "type", rowCount = countries ? layout.rows.length : TRADE_SERVICE_IDS.length;
     const matching = sources.filter(source => source.source_id === layout.source_id), expectedFile = `official/Georgian-${layout.flow === "export" ? "Exports" : "Imports"}-of-services-by-${countries ? "countries" : "types"}.xlsx`;
     if (matching.length !== 1 || matching[0].local_file !== expectedFile || (countries ? TRADE_SERVICES_COUNTRY_SOURCES : TRADE_SERVICES_SOURCES)[layout.flow] !== layout.source_id || layout.family !== "services" || layout.source_sheet !== "Sheet1" || layout.source_unit !== "thousand_usd" || layout.rows.length !== rowCount) throw new Error("Services source layout/manifest coverage mismatch");
     const original = await readVerifiedPackageFile(directory, matching[0].local_file, matching[0], "Services original source capture/hash mismatch");
@@ -111,6 +112,11 @@ export async function buildTradeServicesData(root: string, cache?: TradeParseCac
       }
     }
   }
+  // The catalogue is exactly the served series: the national total, the twelve types, every country the two country
+  // tables name and their residuals; a country no table names any more has no entry.
+  const countryLayouts = selectedLayouts.filter(layout => layout.source_id === TRADE_SERVICES_COUNTRY_SOURCES[layout.flow]);
+  const served = new Set<string>([...TRADE_SERVICE_IDS, ...countryLayouts.flatMap(layout => layout.rows.filter(row => ["detail", "residual"].includes(row.role)).map(row => row.role === "residual" ? TRADE_SERVICES_RESIDUAL_IDS[row.label_cells[0]?.value ?? ""] ?? "" : row.item_id))]);
+  if (entities.length !== served.size || entities.some(entity => !served.has(entity.id))) throw new Error(`Services catalogue differs from the country tables: catalogue only ${entities.filter(e => !served.has(e.id)).map(e => e.id).join(", ") || "none"}; tables only ${[...served].filter(id => !entities.some(e => e.id === id)).join(", ") || "none"}`);
   for (const entity of entities) for (const year of years) {
     const exports = facts.find(f => f.entityId === entity.id && f.year === year && f.indicatorId === "trade.exports"), imports = facts.find(f => f.entityId === entity.id && f.year === year && f.indicatorId === "trade.imports");
     if (!exports || !imports) {
@@ -122,12 +128,17 @@ export async function buildTradeServicesData(root: string, cache?: TradeParseCac
   }
   facts.sort((a, b) => tradeServicesFactKey(a).localeCompare(tradeServicesFactKey(b), "en"));
   // Review dates move only with the data; a series, year or measure the new files no longer carry stops the run.
+  // Only the country series a person approved removing for the edition on disk (approved-removals.csv: the country
+  // table rows Geostat no longer names, by the source URL of that edition) may go, with their turnover and balance.
   const previous = await readPreviousCsv(root, "data/imports/trade-services-annual.csv"), keyColumns = ["entity_id", "year", "indicator_id"];
-  assertNoOfficialRowRemoved(previous, TRADE_SERVICES_FIELDS, tradeServicesLines(facts), keyColumns, "Geostat's services trade files");
+  const editions = new Map(sources.map(source => [source.source_id, source.resolved_file_url]));
+  const approvedSeries = csv(await frozen(TRADE_SERVICES_APPROVED_REMOVALS)).filter(row => countryLayouts.some(layout => layout.source_id === row.source_id) && editions.get(row.source_id) === row.edition_url)
+    .flatMap(row => { const flow = countryLayouts.find(layout => layout.source_id === row.source_id)!.flow; return [flow === "export" ? "trade.exports" : "trade.imports", "trade.turnover", "trade.balance"].map(indicator => `${row.item_id}|${indicator}`); });
+  assertNoOfficialRowRemoved(previous, TRADE_SERVICES_FIELDS, tradeServicesLines(facts), keyColumns, "Geostat's services trade files", { keyColumns: ["entity_id", "indicator_id"], keys: new Set(approvedSeries) });
   const stamped = stampReviewDates(previous, TRADE_SERVICES_FIELDS, tradeServicesLines(facts), keyColumns);
   stamped.dates.forEach((date, index) => { facts[index].lastReviewedAt = date; });
   // Country national and section totals are read as controls, one per country table row of that role and year.
-  const countryControlObservations = selectedLayouts.filter(layout => Object.values(TRADE_SERVICES_COUNTRY_SOURCES).some(id => id === layout.source_id)).reduce((count, layout) => count + layout.rows.filter(row => !["detail", "residual"].includes(row.role)).length * years.length, 0);
+  const countryControlObservations = countryLayouts.reduce((count, layout) => count + layout.rows.filter(row => !["detail", "residual"].includes(row.role)).length * years.length, 0);
   const data = { entities, facts }, report: TradeServicesAcceptance = { status: "passed", scope: "annual_services_types_and_countries", countrySourcePolicy: "published_country_totals", countryControlObservations, years, primaryObservations: facts.filter(f => f.role !== "derived").length, numericObservations: facts.filter(f => f.role !== "derived" && f.valueStatus === "numeric").length, unavailableObservations: facts.filter(f => f.valueStatus === "not_applicable").length, derivedObservations: facts.filter(f => f.role === "derived").length, canonicalSha256: hash(tradeServicesCsv(data)), catalogueSha256: hash(tradeServicesCatalogue(data)), englishLabelsSha256: tradeServicesEnglishHash(englishLabels, entities.map(e => e.id)), inputSha256, sourceSha256, researchPackageStatus: packageReport.status, outsideScopeHoldCount: issues.length, outsideScopeHolds: issues, reviewedAt: stamped.reviewedAt };
   validateTradeServicesData(data, report, englishLabels);
   return { data, report };

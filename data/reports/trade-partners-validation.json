@@ -50,14 +50,14 @@
     "geostat_trade_import-country-group-1995-2026": "cebdfe274d6fe92a8d5eea4b3afa832b89ba33885076b8eda1e2aea02ef1e3eb"
   },
   "inputSha256": {
-    "full-source-manifest.json": "16dbf405dc55f45e1dcd93dc1ab4069a91cb070c06833de2fc46deccaa2a966f",
-    "source-layouts.json": "ee7992e0873614440ebc51a7af07a232d22433126711087a4a04dfc0639d6df6",
-    "expected-observation-inventory.json": "2995eb9a11d8593827e3a898e7e51504629fe3aadf5e87d1d0678a83a0309cf5",
-    "coverage.csv": "0d59813f0351d0890db018fe068317e99c532cc232dad24197d5f64d60c7ff47",
+    "full-source-manifest.json": "76b076e5d0f57ea2fc291c7a680dea220610289fc0aa3c3f9fc76c24c0803412",
+    "source-layouts.json": "c78d5696ff4e0fe500c540fe298df91256c0d48790f0da371f4b6ce8183c9631",
+    "expected-observation-inventory.json": "459cb2af816cd76104b7297fd625caddf2f2997ddac9935912815a224ed7b243",
+    "coverage.csv": "0aa8e789453639730858c2c73c468723f9c027787348bd6b4bb9aa9613df1aec",
     "identity-review.csv": "ee96ac9b604539c15dc8396b3071068c4ffa9ccd37a4564d94ff1bb28b5ab99b",
-    "prepared-validation.json": "19b03dd8410f02aeaa389108c49187e7d5ae2c73f3e752cc392296a5e269965e",
-    "unresolved-source-issues.json": "95473c512e6458a7da8491806ca318bde18b423e302da5756322d61248f6d8c2",
-    "prepared-reconciliation.csv": "8296ef812b34dc89d84d1dcf85e3ce7c7a9483a79a84ee31aa97276764447be3",
+    "prepared-validation.json": "165a8277918f78a81486ab141bd1d46854f48b2fc88ee55b22efb90f883f490e",
+    "unresolved-source-issues.json": "ed82139bbc07eb9a69910b0e0b302a987205320abe1f889ce554693626aef0be",
+    "prepared-reconciliation.csv": "2f2096dc6b3d3ff43badf0c2bb58a18655292c89ba25f196f0e22d7a88a4f4de",
     "goods-countries-annual.csv": "36da2b4ae21b2d9f55de1e5ec4f19d095102cae68fad811983bff11155e70752",
     "goods-country-groups-annual.csv": "9d71c1489a510bb6b00d2c303e3c176366ca601763a2e541812b83f9d4daabf0",
     "trade-overview-annual.csv": "924a939acda73809d019a17424106260cf57e787c5ad99d24f4cd38d2ec34c6d"
@@ -67,5 +67,5 @@
   "englishLabelsSha256": "b9dd12877f922855b12e187a94d69fa7abf463c5eb7ac91b6eec338a40af02df",
   "reviewedAt": "2026-10-08",
   "researchPackageStatus": "requires_source_resolution",
-  "outsideScopeHoldCount": 2
+  "outsideScopeHoldCount": 18
 }

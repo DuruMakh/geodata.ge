@@ -51,7 +51,7 @@ test("prepares all 124 source-matched observations without changing the wider re
   expect(value("trade.balance")).toBe("-11360708279.6124982");
   expect(new Set(rows.map(row => row.publication_status))).toEqual(new Set(["unspecified"]));
   const report = JSON.parse(await readFile(path.join(directory, "data/reports/trade-overview-validation.json"), "utf8"));
-  expect(report).toMatchObject({ status: "passed", scope: "national_goods_overview", primaryObservations: 62, derivedObservations: 62, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 2 });
+  expect(report).toMatchObject({ status: "passed", scope: "national_goods_overview", primaryObservations: 62, derivedObservations: 62, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 18 });
   expect(await readFile(path.join(directory, research, "prepared-validation.json"))).toEqual(before);
   await expect(prepareTradeOverviewData(directory, "check")).resolves.toMatchObject({ status: "passed" });
   await prepareTradeOverviewData(directory, "write");

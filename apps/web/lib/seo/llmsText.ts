@@ -152,7 +152,7 @@ const CORE_DATA: LlmsLine[][] = [
     { href: "/explorer/trade/partners", name: "Trading partners", text: "largest partner by total trade; 212 countries and five groups, 1995–2025." },
     { href: "/explorer/trade/products", name: "Products", text: "1,192 HS4 products, 2020–2025." },
     { href: "/explorer/trade/domestic-exports", name: "Domestic exports", text: "domestic exports (excluding re-exports); re-exports too, 2014–2025." },
-    { href: "/explorer/trade/services", name: "Services trade", text: "total services trade (exports plus imports); 12 service types, 2020–2024." },
+    { href: "/explorer/trade/services", name: "Services trade", text: "total services trade (exports plus imports); 12 service types, 2020–2025." },
     { href: "/explorer/trade/composition", name: "Trade composition", text: "SITC and BEC groups, 2000–2025." },
     { href: "/explorer/external#t-external", name: "External flows", text: "" },
     { href: "/explorer/external/money-from-abroad", name: "Money from abroad", text: "money received from abroad; transfers received and sent, 2000–2025." },

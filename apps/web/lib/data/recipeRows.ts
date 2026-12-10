@@ -20,7 +20,9 @@ const keyOf = (values: readonly unknown[]) => values.map(String).join("|");
 
 /**
  * An official row never disappears from a CSV: a year, series or measure the new files no longer carry stops the run.
- * `rows` are the new rows in `headers` order; the key is the `keyColumns` of each.
+ * `rows` are the new rows in `headers` order; the key is the `keyColumns` of each. `approved` names the removals a
+ * person approved (a recorded owner decision): a previous row whose `approved.keyColumns` values, joined with "|", are one of
+ * `approved.keys` may go; by default none may.
  */
 export function assertNoOfficialRowRemoved(
   previousCsv: string | null,
@@ -28,6 +30,7 @@ export function assertNoOfficialRowRemoved(
   rows: readonly (readonly unknown[])[],
   keyColumns: readonly string[],
   what: string,
+  approved: { keyColumns: readonly string[]; keys: ReadonlySet<string> } = { keyColumns: [], keys: new Set() },
 ): void {
   if (previousCsv === null) return;
   const indexes = keyColumns.map((column) => {
@@ -37,7 +40,7 @@ export function assertNoOfficialRowRemoved(
   });
   const present = new Set(rows.map((row) => keyOf(indexes.map((index) => row[index]))));
   const dropped = (parse(previousCsv, { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[])
-    .filter((row) => !present.has(keyOf(keyColumns.map((column) => row[column]))));
+    .filter((row) => !present.has(keyOf(keyColumns.map((column) => row[column]))) && !approved.keys.has(keyOf(approved.keyColumns.map((column) => row[column]))));
   if (dropped.length) {
     throw new Error(`${what} no longer carry ${dropped.length} published observation(s), first ${keyColumns.map((column) => dropped[0]![column]).join(" ")}; no official row is removed`);
   }

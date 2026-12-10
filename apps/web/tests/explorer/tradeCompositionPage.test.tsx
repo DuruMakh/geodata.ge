@@ -2,6 +2,7 @@ import { Children, isValidElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
 import { TradeComposition } from "../../components/trade/trade-composition";
 import { loadServedTradeCompositionData } from "../../lib/data/tradeComposition/importTradeComposition";
+import { loadServedTradeServicesData } from "../../lib/data/tradeServices/importTradeServices";
 import { coverageLabel } from "../../lib/explorer/coverageLabel";
 import { getPresentation } from "../../lib/i18n/presentation.server";
 import type { Presentation } from "../../lib/i18n/types";
@@ -48,10 +49,11 @@ test.each(["ka", "en"] as const)("%s composition page uses shared coverage, sour
   expect(sources.every(source => source.downloadHref.startsWith("/downloads/methodology/trade/files/"))).toBe(true);
 });
 
-// The Trade hub's cards and coverage are the Trade section of the External sector page now.
+// The Trade hub's cards and coverage are the Trade section of the External sector page now. Its review date is the
+// latest of the datasets it links to: services, refreshed to Geostat's 30 October 2026 edition, is now the latest.
 test.each(["ka", "en"] as const)("%s Trade section includes composition in cards and its last review date", async locale => {
-  const [hub, composition, presentation] = await Promise.all([TOPIC_HUB_LOADERS.trade(locale), loadServedTradeCompositionData(), getPresentation(locale, ["trade"], [])]);
-  const latestCompositionReview = composition.facts.map(fact => fact.lastReviewedAt).sort().at(-1)!;
+  const [hub, composition, services, presentation] = await Promise.all([TOPIC_HUB_LOADERS.trade(locale), loadServedTradeCompositionData(), loadServedTradeServicesData(), getPresentation(locale, ["trade"], [])]);
+  const latestCompositionReview = [...composition.facts, ...services.facts].map(fact => fact.lastReviewedAt).sort().at(-1)!;
   expect(hub.cards).toHaveLength(6);
   expect(hub.cards.at(-1)).toMatchObject({ index: "06", href: "/explorer/trade/composition" });
   expect(topicHubCoverage(presentation.messages, locale, hub)).toBe(coverageLabel(presentation.messages, locale, 1995, 2025, latestCompositionReview));

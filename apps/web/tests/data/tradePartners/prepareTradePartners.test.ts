@@ -34,7 +34,7 @@ test("accepts every captured partner observation, exact decimals and missing sta
   expect(content.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   const facts = parse(content, { columns: true, bom: true }) as Record<string, string>[];
   expect(facts).toHaveLength(22992);
-  expect(await readTradePartnersReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_partners", countryEntities: 212, groupEntities: 5, primaryObservations: 12462, derivedObservations: 10530, primaryValueStatusCounts: { numeric: 11782, blank: 25, not_applicable: 655 }, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 2 });
+  expect(await readTradePartnersReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_partners", countryEntities: 212, groupEntities: 5, primaryObservations: 12462, derivedObservations: 10530, primaryValueStatusCounts: { numeric: 11782, blank: 25, not_applicable: 655 }, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 18 });
   const value = (id: string, measure: string) => facts.find(f => f.entity_id === id && f.year === "2025" && f.indicator_id === measure)?.value_usd;
   expect(value("partner.1995-2025.643", "trade.exports")).toBe("749443386.58028818");
   expect(value("partner.1995-2025.643", "trade.turnover")).toBe("2690188844.24309948");

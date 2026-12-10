@@ -45,7 +45,7 @@ describe("reviewed domestic exports", () => {
   it("accepts only this goods subset while preserving the unrelated services holds", () => {
     expect(result.report.status).toBe("passed");
     expect(result.report.scope).toBe("annual_domestic_exports");
-    expect(result.report.outsideScopeHoldCount).toBe(2);
+    expect(result.report.outsideScopeHoldCount).toBe(18);
     expect(result.report.researchPackageStatus).toBe("requires_source_resolution");
   });
 

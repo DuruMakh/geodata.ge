@@ -13,7 +13,8 @@ const originals = [
 const fileHash = async (root: string, file: string) => createHash("sha256").update(await readFile(path.join(root, file))).digest("hex");
 test("retains the six exact HS4 originals alongside the existing seven Trade sources", async () => {
   const root = path.resolve(process.cwd(), "../.."), manifest = await loadReviewedSourceManifest(root, "trade");
-  expect(manifest).toHaveLength(24);
+  // 24 current originals and the four superseded 31 October 2025 services workbooks (kept as history, owner decision 2026-12-10).
+  expect(manifest).toHaveLength(28);
   const bytes = await readFile(path.join(root, "data/methodology/source-archives/trade.csv"));
   expect(bytes.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   for (const filename of originals) {
@@ -26,7 +27,7 @@ test("retains the six exact HS4 originals alongside the existing seven Trade sou
   expect(manifest.some(row => /classificatory|6-digit/.test(row.repository_source_path))).toBe(false);
   for (const locale of ["en", "ka"] as const) {
     const sources = await loadWorkbookSources("trade", undefined, locale);
-    expect(sources).toHaveLength(24);
+    expect(sources).toHaveLength(28);
     expect(sources.every(source => source.downloadHref.startsWith("/downloads/methodology/trade/files/"))).toBe(true);
     if (locale === "en") expect(sources.every(source => !/\p{Script=Georgian}/u.test(source.title))).toBe(true);
   }

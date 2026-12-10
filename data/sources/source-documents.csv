@@ -311,8 +311,8 @@ source.geostat_household_spending_capita_region,ერთ სულ მოსა
 source.geostat_household_income_page,შინამეურნეობების შემოსავლების წყაროს გვერდი,docs/Raw Data/Households/geostat-household-income-spending-annual/official/income-page-2026-10-11.html,2026-10-11
 source.geostat_household_spending_page,შინამეურნეობების ხარჯების წყაროს გვერდი,docs/Raw Data/Households/geostat-household-income-spending-annual/official/spending-page-2026-10-11.html,2026-10-11
 source.geostat_household_hies_metadata_2026,შინამეურნეობების შემოსავლებისა და ხარჯების კვლევის მეტამონაცემები,docs/Raw Data/Households/geostat-household-income-spending-annual/official/hies-metadata-2026.pdf,2026-10-10
-source.geostat_services_georgian_exports_of_services_by_types,"მომსახურების ექსპორტი სახეების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-types.xlsx,2026-10-11
-source.geostat_services_georgian_imports_of_services_by_types,"მომსახურების იმპორტი სახეების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-types.xlsx,2026-10-11
+source.geostat_services_georgian_exports_of_services_by_types,"მომსახურების ექსპორტი სახეების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-types.xlsx,2026-12-10
+source.geostat_services_georgian_imports_of_services_by_types,"მომსახურების იმპორტი სახეების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-types.xlsx,2026-12-10
 source.geostat_trade_export_sitc_2000_2026,Georgian Exports by Standard International Trade Classification (SITC) section,docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Export-SITC_2000-2026.xlsx,2026-10-14
 source.geostat_trade_import_sitc_2000_2026,Georgian Imports by Standard International Trade Classification (SITC) section,docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Import-SITC_2000-2026.xlsx,2026-10-14
 source.geostat_trade_export_bec_2000_2026,Georgian Exports by Broad Economic Categories (BEC),docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Export-BEC_2000-2026.xlsx,2026-10-14
@@ -320,8 +320,8 @@ source.geostat_trade_import_bec_2000_2026,Georgian Imports by Broad Economic Cat
 source.nbg_gross_external_debt_bpm6,NBG Gross External Debt by sector (ED-6 BPM-6),docs/Raw Data/External/nbg-external-position/official/edbpm6eng.xlsx,2026-10-15
 source.nbg_official_reserve_assets,NBG Official Reserve Assets (OIR),docs/Raw Data/External/nbg-external-position/official/templatesection-ieng.xlsx,2026-10-15
 source.nbg_api_category_24,NBG file list for category 24 (external sector),docs/Raw Data/External/nbg-external-position/official/api-category-24.json,2026-10-15
-source.geostat_services_georgian_exports_of_services_by_countries,"მომსახურების ექსპორტი ქვეყნების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-countries.xlsx,2026-10-14
-source.geostat_services_georgian_imports_of_services_by_countries,"მომსახურების იმპორტი ქვეყნების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-countries.xlsx,2026-10-14
+source.geostat_services_georgian_exports_of_services_by_countries,"მომსახურების ექსპორტი ქვეყნების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-countries.xlsx,2026-12-10
+source.geostat_services_georgian_imports_of_services_by_countries,"მომსახურების იმპორტი ქვეყნების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-countries.xlsx,2026-12-10
 source.geostat_business_turnover,ბრუნვა (0502EN0101),docs/Raw Data/Business/geostat-business-annual/official/0502EN0101_Turnover.xlsx,2026-10-15
 source.geostat_business_production_value,გამოშვებული პროდუქციის ღირებულება (0502EN0102),docs/Raw Data/Business/geostat-business-annual/official/0502EN0102_Production-value.xlsx,2026-10-15
 source.geostat_business_employed,დასაქმებულთა რაოდენობა (0502EN0103),docs/Raw Data/Business/geostat-business-annual/official/0502EN0103_Number-of-persons-employed.xlsx,2026-10-15

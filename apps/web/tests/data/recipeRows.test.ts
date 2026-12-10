@@ -37,6 +37,15 @@ test("assertNoOfficialRowRemoved names the count and the first missing key", () 
   expect(() => assertNoOfficialRowRemoved(previous, headers, [], ["series_id", "year"], "The new files")).toThrow(/carry 2 .*first a 2020;/);
 });
 
+test("assertNoOfficialRowRemoved lets go only of the series a person approved removing", () => {
+  const two = "\uFEFFseries_id,year,value,last_reviewed_at\na,2020,1,2026-01-01\nb,2020,2,2026-01-01\nc,2020,3,2026-01-01\n";
+  const approved = { keyColumns: ["series_id"], keys: new Set(["b"]) };
+  expect(() => assertNoOfficialRowRemoved(two, headers, [["a", 2020, "1", "x"], ["c", 2020, "3", "x"]], ["series_id", "year"], "The new files", approved)).not.toThrow();
+  expect(() => assertNoOfficialRowRemoved(two, headers, [["a", 2020, "1", "x"]], ["series_id", "year"], "The new files", approved))
+    .toThrow("The new files no longer carry 1 published observation(s), first c 2020; no official row is removed");
+  expect(() => assertNoOfficialRowRemoved(two, headers, [["a", 2020, "1", "x"], ["c", 2020, "3", "x"]], ["series_id", "year"], "The new files")).toThrow(/first b 2020;/);
+});
+
 test("assertNoOfficialRowRemoved rejects a key column the headers do not have", () => {
   expect(() => assertNoOfficialRowRemoved(previous, headers, [], ["nope"], "The new files")).toThrow(/unknown key column nope/);
 });

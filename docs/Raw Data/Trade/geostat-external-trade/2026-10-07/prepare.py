@@ -1,6 +1,6 @@
 """Offline deterministic research preparation; source acceptance is a separate gate."""
 import argparse
-from collections import defaultdict
+from collections import Counter,defaultdict
 import csv
 import hashlib
 import io
@@ -81,14 +81,16 @@ def write_or_fail(path: Path,data: bytes,write: bool,stale: str) -> bool:
     if not write: raise ValueError(stale)
     path.write_bytes(data); return True
 
-def inventory_guard(previous: dict,current: dict) -> None:
-    """A new capture may add blocks, years and source cells; it may not lose any the reviewed inventory had."""
+def inventory_guard(previous: dict,current: dict,approved: set[tuple]=frozenset()) -> None:
+    """A new capture may add blocks, years and source cells; it may not lose any the reviewed inventory had, except one
+    cell a year for each row approved-removals.csv lists for the edition on disk."""
     key=lambda b:tuple(b[f] for f in ('source_id','source_block','family','flow','year'))
     now={key(b):b for b in current['blocks']}
+    removable=Counter(a[0] for a in approved)
     for block in previous['blocks']:
         found=now.get(key(block))
         if found is None: raise ValueError(f'source_inventory: block {key(block)} is no longer in the files; no official row may be dropped')
-        if found['source_key_count']<block['source_key_count']: raise ValueError(f'source_inventory: block {key(block)} has {found["source_key_count"]} source cells, reviewed {block["source_key_count"]}; no official row may be dropped')
+        if found['source_key_count']<block['source_key_count']-removable[block['source_id']]: raise ValueError(f'source_inventory: block {key(block)} has {found["source_key_count"]} source cells, reviewed {block["source_key_count"]}; no official row may be dropped')
 
 def refresh_inputs(package_root: Path,write: bool) -> None:
     """Manifests from the source-archives rows, layouts from the workbooks and, when either changed, the observation
@@ -104,7 +106,7 @@ def refresh_inputs(package_root: Path,write: bool) -> None:
     if write and any(previous[k]!=hashlib.sha256((package_root/n).read_bytes()).hexdigest() for k,n in fingerprints.items()):
         import verify_independent
         current=verify_independent.capture_inventory(package_root)
-        inventory_guard(previous,current)
+        inventory_guard(previous,current,layouts.approved_removals(sources,package_root))
         path.write_bytes((json.dumps(current,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
 
 def archive_text(package_root: Path,layout_tables: list[dict]) -> tuple[Path,str,str]:
@@ -151,7 +153,7 @@ def prepare_package(package_root: Path) -> tuple[list[dict],dict[str,bytes],dict
     artifacts['prepared-reconciliation.csv']=csv_bytes(report['reconciliations'],RECONCILIATION_FIELDS)
     summary={k:v for k,v in report.items() if k not in ('reconciliations','derived')}
     summary['primary_observations']=len(primary)
-    summary['input_sha256']={name:hashlib.sha256((package_root/name).read_bytes()).hexdigest() for name in ('full-source-manifest.json','source-layouts.json','expected-observation-inventory.json','identity-review.csv','source-limitations.csv','source-comparison-exceptions.json','unresolved-source-issues.json')}
+    summary['input_sha256']={name:hashlib.sha256((package_root/name).read_bytes()).hexdigest() for name in ('full-source-manifest.json','source-layouts.json','expected-observation-inventory.json','identity-review.csv','source-limitations.csv','source-comparison-exceptions.json','unresolved-source-issues.json','approved-removals.csv')}
     artifacts['prepared-validation.json']=json_bytes(summary)
     evidence=package_root/'independent-verification.json'
     if evidence.exists(): artifacts['independent-verification.json']=evidence.read_bytes()

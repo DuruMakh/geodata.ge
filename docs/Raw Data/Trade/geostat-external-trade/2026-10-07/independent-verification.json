@@ -1,11 +1,11 @@
 {
   "coverage": {
-    "matched_blocks": 466,
-    "matched_observations": 364855
+    "matched_blocks": 472,
+    "matched_observations": 363367
   },
   "derived_observations": 3473,
   "input_artifact_sha256": {
-    "coverage.csv": "0d59813f0351d0890db018fe068317e99c532cc232dad24197d5f64d60c7ff47",
+    "coverage.csv": "0aa8e789453639730858c2c73c468723f9c027787348bd6b4bb9aa9613df1aec",
     "derived-annual.csv": "4cb9835bb34669868d61f913b372dd92febe1e556683a63e03f30973aa22306d",
     "goods-countries-annual.csv": "36da2b4ae21b2d9f55de1e5ec4f19d095102cae68fad811983bff11155e70752",
     "goods-country-groups-annual.csv": "9d71c1489a510bb6b00d2c303e3c176366ca601763a2e541812b83f9d4daabf0",
@@ -22,15 +22,15 @@
     "goods-products-annual/hs6-2020-2025.csv": "0a74a58f0e8718f4fa8e53bbc25d357f9a46403f4c844b0ddffcda2f68a69e8d",
     "goods-products-annual/sitc1-2000-2025.csv": "bf7829fce9ee9320a926ec3367254899d9b3d55c1294e17859e592aed874cb12",
     "goods-regions-annual.csv": "12772f6fac6834c4a691cce950a4c33ee34a4fd8b76865f2069d5c49c4e3ae2d",
-    "prepared-reconciliation.csv": "8296ef812b34dc89d84d1dcf85e3ce7c7a9483a79a84ee31aa97276764447be3",
-    "prepared-validation.json": "19b03dd8410f02aeaa389108c49187e7d5ae2c73f3e752cc392296a5e269965e",
-    "services-annual.csv": "18a7172015c06ef8ae3fdf0a1ca505e858bc72fa694216f84ade001af4acefe2",
-    "source-observations/geostat_services_georgian-exports-of-services-by-countries-01-2020-2024.csv": "6005dfde31638d56b15e5a4b4fa46fe3a9db32e8962a949c507f3722ff519f8d",
-    "source-observations/geostat_services_georgian-exports-of-services-by-types-01-2020-2024.csv": "df84e7bfd8fde35b34fc5a6be636baa7ac40604047ec728c7476c468da33f504",
-    "source-observations/geostat_services_georgian-exports-of-services-by-types-and-countries-01-2020-2024.csv": "7f0287f5a768bebe3bfe5e49f74b8e2fa406214333707bf98f64f2c1fbcfe8a1",
-    "source-observations/geostat_services_georgian-imports-of-services-by-countries-01-2020-2024.csv": "512bcd1d70506805f1b39ed8da5c7a56ef82c6790019a775aa4dcb1b866b6f83",
-    "source-observations/geostat_services_georgian-imports-of-services-by-types-01-2020-2024.csv": "ec5ee592d788fa2745fe444c0aaa88b074c61b4611da5b4d615cc9131e241154",
-    "source-observations/geostat_services_georgian-imports-of-services-by-types-and-countries-01-2020-2024.csv": "a5f8c8b975c33130e1e9337b5c64369eb7934350baba67f99b98dff0ad5b16ef",
+    "prepared-reconciliation.csv": "2f2096dc6b3d3ff43badf0c2bb58a18655292c89ba25f196f0e22d7a88a4f4de",
+    "prepared-validation.json": "165a8277918f78a81486ab141bd1d46854f48b2fc88ee55b22efb90f883f490e",
+    "services-annual.csv": "55025d48677eab3e83b47a0fdefbb17c52766756097e2315c7f66314a01e2609",
+    "source-observations/geostat_services_georgian-exports-of-services-by-countries-01-2020-2024.csv": "d62244e3316dacba2fd815df765dd788470a6925f5d0169e595389647f3032df",
+    "source-observations/geostat_services_georgian-exports-of-services-by-types-01-2020-2024.csv": "9067add38243f3cdad453c4a387ed18575a5f72dff7848f3fb83c76d2715e0fc",
+    "source-observations/geostat_services_georgian-exports-of-services-by-types-and-countries-01-2020-2024.csv": "61d1f291bb76ea4a4dc12cddd1b82524ea5de0b82dd3fe970d4f378211bf2561",
+    "source-observations/geostat_services_georgian-imports-of-services-by-countries-01-2020-2024.csv": "553f5ef73c97f7de19b2489effedea8a86c15e0652dbd554a8ebe0c12f289494",
+    "source-observations/geostat_services_georgian-imports-of-services-by-types-01-2020-2024.csv": "3253f88913a26e5bb011e844dd8a01e0705f7e578e8bdb3a5573ceed3b2e4759",
+    "source-observations/geostat_services_georgian-imports-of-services-by-types-and-countries-01-2020-2024.csv": "f1f65f501ea4d9e8c95ecd9d7fee68121cb6097ee01883d066754a144edc0cc9",
     "source-observations/geostat_trade_domestic-export-country-2014-2026-02-2014-2025.csv": "3184bc3cc096f61c121bcf744b06b8af536e8ca77fbcd34a2f6ad737d0212940",
     "source-observations/geostat_trade_domestic-exports-by-4-digit-2014-2026-02-2020-2025.csv": "80ab462a0496a2a629eb0f3aec23a3eea2b3a1d3193fa5992b9b3dcbea123974",
     "source-observations/geostat_trade_domestic-exports-by-4-digit-2014-2026-04-2015-2019.csv": "8b308144ed61c4c0c973a24de102ef50eaaa5f8a5af5ea561411e68fc3c5b0e7",
@@ -64,10 +64,10 @@
     "source-observations/geostat_trade_import-sitc-2000-2026-02-2000-2025.csv": "96c1804b71a15c92b6d53850b1adfafcd26a323e135a1008e730741e9b0e5d0d"
   },
   "max_reader_difference_usd": "0.000001000000",
-  "primary_observations": 364821,
+  "primary_observations": 363343,
   "reader_tolerance_usd": "0.001",
-  "source_acceptance": "requires_source_resolution: 2 recorded publisher discrepancies; this reader check does not resolve publisher inconsistencies",
-  "source_observations": 364855,
+  "source_acceptance": "requires_source_resolution: 18 recorded publisher discrepancies; this reader check does not resolve publisher inconsistencies",
+  "source_observations": 363367,
   "status": "source_cells_matched",
   "verifier_sha256": "df25bd978b2a022b07e8821a252f7805110ab8d94a91e4d627dcec76413b7dd0"
 }

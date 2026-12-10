@@ -98,6 +98,8 @@ async function checkFile(
   const url = archived.official_url_or_archive_url;
   const base = { dataset_id: row.dataset_id, source_id: archived.source_id, official_filename: archived.official_filename, archived_url: url, current_url: null as string | null };
   if (row.discovery === "manual") return { ...base, status: "not_checked", detail: "manual dataset: watched by hand" };
+  // An edition the publisher has replaced, archived under a superseded/ folder as history: its current edition has its own row.
+  if (archived.repository_source_path?.split("/").includes("superseded")) return { ...base, status: "not_checked", detail: "superseded edition kept as history" };
   const host = hostOf(url);
   if (host && DEVICE_ONLY_HOSTS.some(h => host === h || host.endsWith(`.${h}`))) return { ...base, status: "needs_device", detail: `${host} blocks cloud requests` };
   const reason = notCheckedReason(url, archived.official_filename);

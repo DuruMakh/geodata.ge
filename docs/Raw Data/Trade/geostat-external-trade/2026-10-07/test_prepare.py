@@ -44,7 +44,7 @@ class ArchiveTests(PackageTests):
     def test_stored_precision_is_not_display_precision(self):
         archive = self.module('archive')
         cells = archive.read_stored_sheet(ROOT/'official/Georgian-Exports-of-services-by-types.xlsx','Sheet1')
-        self.assertEqual(cells['F5'].value,Decimal('7706284.9847599976'))
+        self.assertEqual(cells['F5'].value,Decimal('7769128.7941599973'))
         self.assertEqual(cells['B8'].value,'-')
 
     def test_missing_and_duplicate_manifest_entries_fail(self):
@@ -311,11 +311,11 @@ class ServicesTests(PackageTests):
     def test_all_types_countries_and_joint_source_keys_are_preserved(self):
         rows=self.rows()
         self.assertEqual({r['dimension'] for r in rows},{'type','country','type_country'})
-        self.assertEqual({r['year'] for r in rows},{'2020','2021','2022','2023','2024'})
+        self.assertEqual({r['year'] for r in rows},{'2020','2021','2022','2023','2024','2025'})
         types={r['service_id'] for r in rows if r['dimension']=='type' and r['role']=='detail'}
         self.assertEqual(len(types),12)
         current=next(r for r in rows if r['dimension']=='type' and r['flow']=='export' and r['year']=='2024' and r['role']=='total')
-        self.assertEqual(Decimal(current['value_usd']),Decimal('7706284984.7599976'))
+        self.assertEqual(Decimal(current['value_usd']),Decimal('7769128794.1599973'))
         self.assertEqual(current['source_cell'],'F5')
         report=self.module('model').check_coverage(rows,json.loads((ROOT/'expected-observation-inventory.json').read_text()),{'services'})
         self.assertEqual(report['matched_observations'],len(rows))
@@ -326,18 +326,22 @@ class ServicesTests(PackageTests):
         self.assertEqual((repair['source_value'],repair['value_usd'],repair['value_status']),('-','','not_applicable'))
         comparisons=self.module('read_regions_services').services_comparisons(rows)
         conflicts=[r for r in comparisons if r['status']=='fail']
-        self.assertEqual({(r['check'],r['flow'],r['year'],r['item_id']) for r in conflicts},{('service_country_matches_joint','import','2022','partner.2020-2024.826'),('service_country_matches_joint','import','2024','partner.2020-2024.826')})
+        # The 30 October 2026 edition: the United Kingdom's imports agree; the type-country import table has
+        # transport countries short of their subtotal and a travel subtotal that includes construction, every year.
+        years=[str(y) for y in range(2020,2026)]
+        self.assertEqual({(r['check'],r['flow'],r['year'],r['item_id']) for r in conflicts},{(check,'import',year,item) for check,item in (('service_joint_country_sum','services.transport'),('service_joint_type_matches_types','services.travel'),('service_joint_type_sum','services.total')) for year in years})
         self.assertTrue(any(r['status']=='not_published' for r in comparisons))
         self.assertTrue(any(r['check']=='service_type_sum' and r['status']=='pass' for r in comparisons))
 
-    def test_unlabelled_maintenance_amounts_reconcile_without_country_allocation(self):
+    def test_maintenance_amounts_reconcile_through_named_countries_and_other_countries(self):
         rows=self.rows()
-        blank=[r for r in rows if r['dimension']=='type_country' and r['flow']=='export' and r['service_id']=='services.maintenance_repair' and r['source_cell']=='G36']
-        self.assertEqual(len(blank),1)
-        self.assertEqual((blank[0]['partner_code'],blank[0]['partner_label_en'],blank[0]['role']),('','','supporting'))
+        # The 31 October 2025 edition carried an unlabelled maintenance remainder (G36); the 30 October 2026 edition
+        # counts it in Other countries, and its removal is listed in approved-removals.csv.
+        self.assertEqual([r for r in rows if r['dimension']=='type_country' and r['role']=='supporting'],[])
+        self.assertIn('Other countries',{r['partner_label_en'] for r in rows if r['dimension']=='type_country' and r['flow']=='export' and r['service_id']=='services.maintenance_repair' and r['role']=='residual'})
         checks=self.module('read_regions_services').services_comparisons(rows)
-        repair=[c for c in checks if c['check']=='service_joint_country_sum' and c['flow']=='export' and c['item_id']=='services.maintenance_repair' and c['year'] in ('2023','2024')]
-        self.assertEqual([c['status'] for c in repair],['pass','pass'])
+        repair=[c for c in checks if c['check']=='service_joint_country_sum' and c['flow']=='export' and c['item_id']=='services.maintenance_repair' and c['year']>='2021']
+        self.assertEqual([c['status'] for c in repair],['pass']*5)
 
     def test_a_services_year_without_its_type_country_table_stops_naming_the_files_to_archive(self):
         rows=self.rows()
@@ -582,6 +586,21 @@ def drop_row(xlsx: bytes,sheet: str,number: int) -> bytes:
     xml=re.sub(r'(<c\b[^>]*?\br="[A-Z]+)(\d+)',lambda m:m.group(1)+str(int(m.group(2))-(int(m.group(2))>number)),xml)
     return one_more_year._rewrite(xlsx,{part:xml.encode('utf-8')})
 
+def swap_rows(xlsx: bytes,sheet: str,first: int,second: int) -> bytes:
+    """The workbook with rows `first` < `second` of `sheet` exchanged, as if Geostat had reordered them."""
+    one_more_year=importlib.import_module('one_more_year'); shared=one_more_year._shared
+    part=dict(shared._sheet_paths(ZipFile(io.BytesIO(xlsx))))[sheet]
+    xml=ZipFile(io.BytesIO(xlsx)).read(part).decode('utf-8')
+    block=lambda number:re.search(rf'<row r="{number}"[^>]*?(?:/>|>.*?</row>)',xml,flags=re.S).group(0)
+    renumber=lambda text,old,new:re.sub(rf'(<c\b[^>]*?\br="[A-Z]+){old}"',rf'\g<1>{new}"',text.replace(f'<row r="{old}"',f'<row r="{new}"',1))
+    a,b=block(first),block(second)
+    xml=xml.replace(a,'\0A',1).replace(b,'\0B',1).replace('\0A',renumber(b,second,first)).replace('\0B',renumber(a,first,second))
+    return one_more_year._rewrite(xlsx,{part:xml.encode('utf-8')})
+
+def prepare_csv(rows: list[dict]) -> bytes:
+    stream=io.StringIO(); writer=csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator='\n'); writer.writeheader(); writer.writerows(rows)
+    return ('\ufeff'+stream.getvalue()).encode('utf-8')
+
 class NewEditionTests(PackageTests):
     """The recipe run, with no code or layout edit, on a copy whose goods workbooks carry one more year
     (one_more_year.py: the overview's starred year completed, one more year on every other goods annual sheet)."""
@@ -648,15 +667,15 @@ class NewEditionTests(PackageTests):
     def test_a_new_services_discrepancy_is_a_hold_only_once_a_person_records_it(self):
         self.assertRan(self.first)
         last=max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='services' for y in t['year_columns'])
-        repeated=('service_country_matches_joint','import',str(last+1),'partner.2020-2024.826')
-        # The copied year repeats the last year's recorded publisher discrepancy (United Kingdom imports, country versus type-country).
+        repeated=('service_joint_type_matches_types','import',str(last+1),'services.travel')
+        # The copied year repeats the last year's recorded publisher discrepancies (import travel, type-country versus types, among them).
         self.assertNotEqual(self.unrecorded.returncode,0)
-        self.assertRegex(self.unrecorded.stdout+self.unrecorded.stderr,rf"new unresolved discrepancies \(not accepted, review them\): \('service_country_matches_joint', 'import', '{last+1}', 'partner\.2020-2024\.826'\)")
+        self.assertRegex(self.unrecorded.stdout+self.unrecorded.stderr,rf"new unresolved discrepancies \(not accepted, review them\): .*\('service_joint_type_matches_types', 'import', '{last+1}', 'services\.travel'\)")
         # Recorded by a person, it is carried as a hold and listed with the others; acceptance stays held.
         report=json.loads((self.package/'prepared-validation.json').read_text(encoding='utf-8'))
         self.assertIn(repeated,{(r['check'],r['flow'],r['year'],r['item_id']) for r in report['unresolved_source_issues']})
         self.assertEqual(report['status'],'requires_source_resolution')
-        self.assertIn(f'service_country_matches_joint import {last+1} partner.2020-2024.826',self.acceptance.stdout)
+        self.assertIn(f'service_joint_type_matches_types import {last+1} services.travel',self.acceptance.stdout)
 
     def test_trade_re_run_on_unchanged_files_is_byte_identical(self):
         self.assertRan(self.second); self.assertRan(self.check)
@@ -729,6 +748,45 @@ class ChangedEditionTests(PackageTests):
             (Path(directory)/local).write_bytes(drop_row((ROOT/local).read_bytes(),tables[0]['source_sheet'],austria['row_index']))
             with self.assertRaisesRegex(ValueError,rf"no longer has 1 reviewed row.*'Austria' \({re.escape(austria['item_id'])}\).*no official row may be dropped"):
                 layouts.refresh_layouts({tables[0]['source_id']:{'local_file':local}},tables,Path(directory))
+
+    def services_countries(self,change,approvals=None):
+        """Refreshes the services exports-by-countries layout over a copy of its workbook changed by `change` (bytes, sheet,
+        reviewed rows -> bytes), with approved-removals.csv as it is on disk or with the `approvals` bytes given."""
+        layouts=self.module('layouts')
+        source='geostat_services_georgian-exports-of-services-by-countries'
+        tables=[t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['source_id']==source]
+        record=next(r for r in json.loads((ROOT/'full-source-manifest.json').read_text(encoding='utf-8')) if r['source_id']==source)
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            (Path(directory)/'official').mkdir()
+            (Path(directory)/record['local_file']).write_bytes(change((ROOT/record['local_file']).read_bytes(),tables[0]['source_sheet'],tables[0]['rows']))
+            (Path(directory)/layouts.APPROVED_REMOVALS).write_bytes(approvals if approvals is not None else (ROOT/layouts.APPROVED_REMOVALS).read_bytes())
+            return layouts.refresh_layouts({source:{'local_file':record['local_file'],'resolved_file_url':record['resolved_file_url']}},tables,Path(directory))[0], record
+
+    def test_a_removal_a_person_approved_for_this_edition_passes_and_any_other_stops(self):
+        austria=lambda rows:next(r for r in rows if r['dimensions'].get('partner_label_en')=='Austria')
+        approval=lambda record,row:{'source_id':record['source_id'],'item_id':row['item_id'],'service_id':row['dimensions']['service_id'],'label':'Austria','edition_url':record['resolved_file_url'],'decided_on':'2026-12-10','decision':'test'}
+        drop=lambda data,sheet,rows:drop_row(data,sheet,austria(rows)['row_index'])
+        # Unlisted: the dropped row stops the refresh with its name.
+        with self.assertRaisesRegex(ValueError,r"no longer has 1 reviewed row.*'Austria' \(partner\.2020-2024\.040\).*no official row may be dropped"):
+            self.services_countries(drop)
+        record=next(r for r in json.loads((ROOT/'full-source-manifest.json').read_text(encoding='utf-8')) if r['source_id']=='geostat_services_georgian-exports-of-services-by-countries')
+        reviewed=next(t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['source_id']==record['source_id'])['rows']; row=austria(reviewed)
+        listed=lambda url:prepare_csv(table_rows(ROOT/self.module('layouts').APPROVED_REMOVALS)+[dict(approval(record,row),edition_url=url)])
+        # Listed for the edition on disk: the row leaves the layout and every other row is found again.
+        table,_=self.services_countries(drop,listed(record['resolved_file_url']))
+        self.assertNotIn(row['item_id'],{r['item_id'] for r in table['rows']})
+        self.assertEqual(len(table['rows']),len(reviewed)-1)
+        # Listed for another edition: the approval does not carry over.
+        with self.assertRaisesRegex(ValueError,r"'Austria' \(partner\.2020-2024\.040\).*no official row may be dropped"):
+            self.services_countries(drop,listed('https://www.geostat.ge/media/1/an-earlier-edition.xlsx'))
+
+    def test_a_row_moved_within_its_section_is_found_again(self):
+        def swap(data,sheet,rows):
+            named=lambda label:next(r['row_index'] for r in rows if r['dimensions'].get('partner_label_en')==label)
+            return swap_rows(data,sheet,named('Austria'),named('Croatia'))
+        table,_=self.services_countries(swap)
+        found={r['item_id']:r['row_index'] for r in table['rows']}
+        self.assertEqual((found['partner.2020-2024.040'],found['partner.2020-2024.191']),(11,8))
 
     def test_manifests_take_url_and_date_from_source_archives_and_files_must_match_their_rows(self):
         archive=self.module('archive')

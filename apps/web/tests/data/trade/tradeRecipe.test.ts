@@ -74,7 +74,7 @@ const lastYear = (rows: Row[]) => Math.max(...rows.map(row => Number(row.year)))
 const report = async (dir: string, promoter: Promoter) => JSON.parse(await fs.readFile(path.join(dir, `data/reports/trade-${promoter.name}-validation.json`), "utf8"));
 
 // ---- Geostat's January edition, run once: the overview's starred year complete (still starred), one more year on every
-// other goods sheet and on the services tables (whose copied year repeats the recorded UK discrepancy, which the helper
+// other goods sheet and on the services tables (whose copied year repeats the recorded services discrepancies, which the helper
 // records as a person would), and a revised past value (one partner's exports in 2015, half a dollar more) ----
 
 /** The partner cell the January edition revises, and the rows the revision may move: that partner's figures in that year. */
@@ -213,9 +213,11 @@ describe("trade on Geostat's next editions", () => {
     const { dir } = await january;
     const committed = await report(root, PROMOTERS[5]), next = await report(dir, PROMOTERS[5]), last = committed.years.at(-1) as number;
     const holds = (value: { outsideScopeHolds: Record<string, string>[] }) => value.outsideScopeHolds.map(hold => `${hold.check} ${hold.flow} ${hold.year} ${hold.item_id}`);
-    // Today's holds stay; the copied year's United Kingdom imports differ from its type-country detail as last year's did.
-    expect(holds(next)).toEqual([...holds(committed), `service_country_matches_joint import ${last + 1} partner.2020-2024.826`]);
-    expect(next).toMatchObject({ outsideScopeHoldCount: committed.outsideScopeHoldCount + 1, researchPackageStatus: "requires_source_resolution", years: [...committed.years, last + 1] });
+    // Today's holds stay; the copied year's type-country imports differ as last year's did (transport, travel and the total).
+    const repeated = committed.outsideScopeHolds.filter((hold: Record<string, string>) => hold.year === String(last)).map((hold: Record<string, string>) => `${hold.check} ${hold.flow} ${last + 1} ${hold.item_id}`);
+    expect(repeated).toHaveLength(3);
+    expect(holds(next)).toEqual([...holds(committed), ...repeated]);
+    expect(next).toMatchObject({ outsideScopeHoldCount: committed.outsideScopeHoldCount + repeated.length, researchPackageStatus: "requires_source_resolution", years: [...committed.years, last + 1] });
   }, 600_000);
 
   test("a preliminary whole year is served as preliminary, and that clears when Geostat drops the star", async () => {
