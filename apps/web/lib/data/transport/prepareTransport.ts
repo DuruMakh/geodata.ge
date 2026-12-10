@@ -30,7 +30,7 @@ function cellText(sheet: XLSX.WorkSheet | undefined, address: string, sourceId: 
 }
 
 /**
- * Promotes the research package's observations (4,301 in the 2025 edition) into the canonical serving CSV. Every value is
+ * Promotes the research package's observations into the canonical serving CSV. Every value is
  * re-read from its archived workbook cell; nothing is calculated. The years come from the package, which reads them from
  * Geostat's year headings; a row keeps its review date until its data changes.
  */
