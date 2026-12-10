@@ -29,7 +29,7 @@
     "staff_total_read_from_women_block_detected": true,
     "audience_read_from_average_row_detected": true,
     "events_before_2021_served_detected": true,
-    "year_after_2025_detected": true
+    "year_after_last_printed_year_detected": true
   },
   "failures": []
 }

@@ -44,6 +44,71 @@ def patched(rows, indicator_id, year, delta):
     return copy
 
 
+CACHED = ('triple_table', 'plain_table', 'museum_blocks', 'museum_count_table', 'staff_blocks', 'patent_table')
+SHEETS = {'geostat_science_researchers': ('1', '2', '3'), 'geostat_science_patents': ('1', '2')}
+
+
+def clear_caches():
+    for name in CACHED:
+        getattr(prepare, name).cache_clear()
+
+
+def with_extra_year(rows, drop_last=False, blank=False):
+    """A parsed sheet as Geostat would print it a year later: right of each year heading's last year, a copy of that year's
+    columns (one column, or its Total, Women and Men), headed by the next year; later columns shift right. With `drop_last` the
+    last year's columns are removed instead (a truncated file); with `blank` the new year has its heading but no figures. Works
+    on the reader's output, so it serves the .xls workbooks as well as the .xlsx ones."""
+    headings = [n for n, cells in sorted(rows.items()) if not prepare.text(cells.get('A')) and len(prepare.year_columns(cells)) > 1]
+    out = {}
+    for number, cells in rows.items():
+        above = [heading for heading in headings if heading <= number]
+        if not above:
+            out[number] = dict(cells)
+            continue
+        heading = max(above)
+        years = prepare.year_columns(rows[heading])
+        starts = sorted(prepare.column_number(column) for column in years.values())
+        last, width = starts[-1], starts[-1] - starts[-2]
+        shifted = {}
+        for column, cell in cells.items():
+            index = prepare.column_number(column)
+            in_last = last <= index < last + width
+            if drop_last and in_last:
+                continue
+            letters = prepare.column_letters(index + ((-width if drop_last else width) if index >= last + width else 0))
+            shifted[letters] = dict(cell, cell=f'{letters}{number}')
+            if in_last and not drop_last and not (blank and number != heading and prepare.text(cell) not in prepare.STAFF_BLOCKS):
+                letters = prepare.column_letters(index + width)
+                value = Decimal(max(years) + 1) if number == heading and index == last else cell['value']
+                shifted[letters] = dict(cell, value=value, cell=f'{letters}{number}')
+        out[number] = dict(sorted(shifted.items(), key=lambda item: prepare.column_number(item[0])))
+    return out
+
+
+def with_extra_year_row(rows, drop_last=False, blank=False):
+    """The same for a patent sheet, whose years run down column A: a row below the last year's (or that row removed)."""
+    last_row = max(n for n, cells in rows.items() if n > 4 and cells.get('A', {}).get('kind') == 'n')
+    out = {}
+    for number, cells in rows.items():
+        if drop_last and number == last_row:
+            continue
+        moved = number + ((-1 if drop_last else 1) if number > last_row else 0)
+        out[moved] = {column: dict(cell, cell=f'{column}{moved}') for column, cell in cells.items()}
+    if not drop_last:
+        copied = {'A': rows[last_row]['A']} if blank else rows[last_row]
+        out[last_row + 1] = {column: dict(cell, cell=f'{column}{last_row + 1}') for column, cell in copied.items()}
+        out[last_row + 1]['A']['value'] = rows[last_row]['A']['value'] + 1
+    return dict(sorted(out.items()))
+
+
+def extended(source_ids, drop_last=False, blank=False):
+    """A stand-in for the package's sheet reader: the named workbooks one year longer (or shorter), every other one as read."""
+    original = prepare.sheet
+    changed = {(source_id, name): (with_extra_year_row if source_id == prepare.PATENTS else with_extra_year)(
+        original(source_id, name), drop_last, blank) for source_id in source_ids for name in SHEETS.get(source_id, ('1',))}
+    return lambda source_id, name: changed.get((source_id, name)) or original(source_id, name)
+
+
 class SourceRow:
     """A raw workbook row found by its printed label, for cross-checks that do not use the package's own readers."""
 
@@ -102,12 +167,13 @@ class SciencePackageTests(unittest.TestCase):
         row = find(self.rows, ind('researchers', 'degree_short_cycle'), 2019)
         self.assertEqual((row['source_sheet'], row['source_cell'], row['published_value']), ('1', 'B9', '0'))
         self.assertEqual(prepare.text(prepare.source_cell(row)), '-')
+        last = max(series(self.rows, 'theatre_audience', 'total'))
         events = [row for row in self.rows if row['indicator_id'].startswith('science_culture.theatre_events.')]
-        self.assertEqual(sorted({int(row['year']) for row in events}), list(range(2021, 2026)))
-        self.assertEqual(len(events), 15)
+        self.assertEqual(sorted({int(row['year']) for row in events}), list(range(2021, last + 1)))
+        self.assertEqual(len(events), 3 * (last - 2020))
         # The audience and the performances are collected for every year.
-        self.assertEqual(sorted(series(self.rows, 'theatre_audience', 'total')), list(range(2006, 2026)))
-        self.assertEqual(sorted(series(self.rows, 'theatre_shows', 'total')), list(range(2006, 2026)))
+        self.assertEqual(sorted(series(self.rows, 'theatre_audience', 'total')), list(range(2006, last + 1)))
+        self.assertEqual(sorted(series(self.rows, 'theatre_shows', 'total')), list(range(2006, last + 1)))
         # A dash outside the tables where it means none stops the run.
         with self.assertRaisesRegex(ValueError, 'dash|Expected a number'):
             prepare.number_or_zero({'value': '-', 'cell': 'B4', 'kind': 's', 'format': ''}, 'geostat_culture_museums')
@@ -119,19 +185,24 @@ class SciencePackageTests(unittest.TestCase):
         def parts(measure, groups, year):
             return sum(series(self.rows, measure, group)[year] for group in groups)
 
-        for year in range(2019, 2025):
-            for measure in ('researchers', 'rd_staff'):
-                self.assertEqual(parts(measure, ['women', 'men'], year), total(measure, year), (measure, year))
+        def years(measure):
+            return sorted(series(self.rows, measure, 'total'))
+
+        for year in years('researchers'):
+            self.assertEqual(parts('researchers', ['women', 'men'], year), total('researchers', year), year)
             for groups in (DEGREES, AGES, FIELDS):
                 self.assertEqual(parts('researchers', groups, year), total('researchers', year), (groups, year))
+        for year in years('rd_staff'):
+            self.assertEqual(parts('rd_staff', ['women', 'men'], year), total('rd_staff', year), year)
+        for year in sorted(set(years('researchers')) & set(years('rd_staff'))):
             self.assertEqual(total('researchers', year) + parts('rd_staff', ['technicians', 'support', 'not_specified'], year),
                              total('rd_staff', year), year)
-        for year in range(2020, 2026):
-            for measure in ('museum_staff', 'theatre_staff'):
+        for measure in ('museum_staff', 'theatre_staff'):
+            for year in years(measure):
                 self.assertEqual(parts(measure, ['women', 'men'], year), total(measure, year), (measure, year))
                 self.assertEqual(parts(measure, ['permanent', 'contract'], year), total(measure, year), (measure, year))
                 self.assertEqual(parts(measure, STAFF_AGES, year), total(measure, year), (measure, year))
-        for year in range(2005, 2026):
+        for year in years('museums'):
             self.assertEqual(parts('museums', MUSEUM_TYPES, year), total('museums', year), year)
             self.assertEqual(parts('museums', REGIONS, year), total('museums', year), year)
             self.assertEqual(parts('museum_exhibitions', REGIONS, year), total('museum_exhibitions', year), year)
@@ -139,17 +210,17 @@ class SciencePackageTests(unittest.TestCase):
             self.assertEqual(parts('museum_visitors', REGIONS, year) - total('museum_visitors', year),
                              prepare.KNOWN_DIFFERENCES['museum_visitors'].get(year, 0), year)
             self.assertLessEqual(abs(parts('museum_tours', REGIONS, year) - total('museum_tours', year)), Decimal('0.2'), year)
-        for year in range(2006, 2026):
+        for year in years('theatres'):
             self.assertEqual(parts('theatres', THEATRE_TYPES, year), total('theatres', year), year)
         # The national file's visitors are in million persons; times 1000 they match the by-region Georgia row to 0.1 thousand.
         national = SourceRow.values('geostat_culture_museums', '1', 'Number of visitors, million persons')
-        self.assertEqual(sorted(national), list(range(2005, 2026)))
+        self.assertEqual(sorted(national), years('museum_visitors'))
         for year, million in national.items():
             self.assertLessEqual(abs(million * 1000 - total('museum_visitors', year)), Decimal('0.1'), year)
         # The audience in Events.xls is the by-region theatre workbook's Georgia row: exact where Events prints three decimals, and
         # the same number rounded to one decimal in the years where Events prints one.
         regional = SourceRow.values('geostat_culture_theatres_regions', '1', 'Georgia, total', after='Number of attendants, thsd')
-        self.assertEqual(sorted(regional), list(range(2006, 2026)))
+        self.assertEqual(sorted(regional), years('theatre_audience'))
         rounded = 0
         for year, value in regional.items():
             audience = total('theatre_audience', year)
@@ -251,13 +322,64 @@ class SciencePackageTests(unittest.TestCase):
         prepare.build(check=True)
 
     def test_only_served_years_and_sources(self):
-        self.assertFalse([row for row in self.rows if int(row['year']) > 2025])
+        # Every row is a year its table prints figures for, and nothing else (no part-year or empty heading).
+        self.assertEqual({(row['indicator_id'], row['year']) for row in self.rows}, prepare.expected_keys())
         self.assertEqual({row['source_id'] for row in self.rows}, set(prepare.SERVED))
         self.assertEqual(set(prepare.SERVED), {
             'geostat_science_researchers', 'geostat_science_rd_staff', 'geostat_science_institutions', 'geostat_science_patents',
             'geostat_culture_museums', 'geostat_culture_museums_regions', 'geostat_culture_museums_count_regions',
             'geostat_culture_museum_staff', 'geostat_culture_theatres', 'geostat_culture_theatre_events',
             'geostat_culture_theatre_staff'})
+
+    def rerun(self, sheet_reader):
+        """The package's rows and checks with `sheet_reader` standing in for its workbook reader."""
+        original = prepare.sheet
+        try:
+            prepare.sheet = sheet_reader
+            clear_caches()
+            rows = prepare.extract()
+            prepare.validate(rows)
+            return rows
+        finally:
+            prepare.sheet = original
+            clear_caches()
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every served table (and the theatre table read for a cross-check) one year longer, the .xls
+        ones too. Every series gains the next year, re-read from its new cell, with no code edit; every check still passes and no
+        earlier row moves."""
+        rows = self.rerun(extended(prepare.SERVED + [prepare.THEATRES_REGIONS]))
+        before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+        after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
+        self.assertEqual({key: after[key] for key in before}, before)
+        last = {indicator: max(year for i, year in before if i == indicator) for indicator, _ in before}
+        self.assertEqual(set(after) - set(before), {(indicator, year + 1) for indicator, year in last.items()})
+        for indicator, year in last.items():
+            self.assertEqual(after[(indicator, year + 1)], before[(indicator, year)], indicator)
+        self.assertEqual(len(rows), len(self.rows) + len(last))
+        self.assertEqual(find(rows, ind('theatre_staff', 'women'), last[ind('theatre_staff', 'women')] + 1)['source_cell'], 'H15')  # .xls
+        prepare.assert_no_row_removed(rows)
+
+    def test_a_year_in_one_workbook_only(self):
+        """Review Focus 1: Geostat updates its workbooks on different days. With only the researchers one year longer, the
+        researchers gain the year, the R&D staff keep theirs, and the checks that pair the two run on the years both print."""
+        rows = self.rerun(extended([prepare.RESEARCHERS]))
+        added = {(row['indicator_id'], row['year']) for row in rows} - {(row['indicator_id'], row['year']) for row in self.rows}
+        self.assertEqual({indicator.split('.')[1] for indicator, _ in added}, {'researchers'})
+        self.assertEqual(len(added), 20)  # every researcher series: total, women, men, 4 degrees, 6 age groups, 7 fields
+
+    def test_a_year_heading_without_figures_is_not_served(self):
+        """Review Focus 2: a re-upload whose new year column carries no figures yet is read as the edition before."""
+        rows = self.rerun(extended(prepare.SERVED + [prepare.THEATRES_REGIONS], blank=True))
+        self.assertEqual(sorted((row['indicator_id'], row['year'], row['value'], row['source_cell']) for row in rows),
+                         sorted((row['indicator_id'], row['year'], row['value'], row['source_cell']) for row in self.rows))
+
+    def test_a_shorter_file_stops(self):
+        """Review Focus 5: a re-upload that ends a year earlier (here the theatre staff .xls) passes the table checks but stops
+        the run, because published rows would disappear."""
+        rows = self.rerun(extended([prepare.THEATRE_STAFF], drop_last=True))
+        with self.assertRaisesRegex(ValueError, 'removed.*theatre_staff.*earlier than'):
+            prepare.assert_no_row_removed(rows)
 
 
 if __name__ == '__main__':

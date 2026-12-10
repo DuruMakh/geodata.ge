@@ -1,18 +1,23 @@
+import fs from "node:fs";
+import path from "node:path";
+import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
 import {
-  SCIENCE_CULTURE_GROUPS, SCIENCE_CULTURE_INDICATORS, SCIENCE_CULTURE_REGIONS, SCIENCE_CULTURE_SOURCES, scienceCultureFactKey,
+  SCIENCE_CULTURE_GROUPS, SCIENCE_CULTURE_INDICATORS, SCIENCE_CULTURE_REGIONS, SCIENCE_CULTURE_RESEARCH_DIRECTORY, SCIENCE_CULTURE_SOURCES, scienceCultureFactKey,
   type ScienceCultureFact, type ScienceCultureMeasure,
 } from "./types";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
-const LAST_YEAR = 2025;
-/** First and last served year of every group of a measure (the package's coverage.csv; events are counted from 2021, the printed dashes before are not collected). */
-const YEARS: Record<ScienceCultureMeasure, readonly [number, number]> = {
-  researchers: [2019, 2024], rd_staff: [2019, 2024], institutions: [2019, 2024], rd_spending: [2019, 2024],
-  invention_applications: [2016, LAST_YEAR], invention_patents: [2016, LAST_YEAR], utility_applications: [2016, LAST_YEAR], utility_patents: [2016, LAST_YEAR],
-  museums: [2005, LAST_YEAR], museum_visitors: [2005, LAST_YEAR], museum_tours: [2005, LAST_YEAR], museum_exhibitions: [2005, LAST_YEAR], museum_staff: [2020, LAST_YEAR],
-  theatres: [2006, LAST_YEAR], theatre_audience: [2006, LAST_YEAR], theatre_shows: [2006, LAST_YEAR], theatre_events: [2021, LAST_YEAR], theatre_seats: [2006, LAST_YEAR], theatre_staff: [2020, LAST_YEAR],
+/**
+ * First served year of every group of a measure (events are counted from 2021, the printed dashes before are not collected). The last
+ * year is the research package's, which reads it from Geostat's year headings (its coverage.csv).
+ */
+const FIRST_YEAR: Record<ScienceCultureMeasure, number> = {
+  researchers: 2019, rd_staff: 2019, institutions: 2019, rd_spending: 2019,
+  invention_applications: 2016, invention_patents: 2016, utility_applications: 2016, utility_patents: 2016,
+  museums: 2005, museum_visitors: 2005, museum_tours: 2005, museum_exhibitions: 2005, museum_staff: 2020,
+  theatres: 2006, theatre_audience: 2006, theatre_shows: 2006, theatre_events: 2021, theatre_seats: 2006, theatre_staff: 2020,
 };
 const UNITS: Record<ScienceCultureMeasure, ScienceCultureFact["unit"]> = {
   researchers: "persons", rd_staff: "persons", institutions: "count", rd_spending: "gel_million",
@@ -37,12 +42,22 @@ function expectedSource(measure: ScienceCultureMeasure, group: string): { source
   return { sourceId: SOURCES[measure], sheet: measure.startsWith("utility_") ? "2" : "1" };
 }
 
-/** Every key the serving package must contain, exactly once. */
-export function expectedScienceCultureKeys(): Set<string> {
+/**
+ * Every key the serving package must contain, exactly once: each indicator from its first year to the last year of the research
+ * package's `coverage.csv`, without a gap.
+ */
+export function expectedScienceCultureKeys(repositoryRoot = path.resolve(/* turbopackIgnore: true */ process.cwd(), "../..")): Set<string> {
+  const file = path.join(/* turbopackIgnore: true */ repositoryRoot, SCIENCE_CULTURE_RESEARCH_DIRECTORY, "coverage.csv");
+  const lines = parse(fs.readFileSync(file), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
+  if (lines.map(line => line.indicator_id).sort().join() !== [...SCIENCE_CULTURE_INDICATORS].sort().join()) throw new Error("Science and culture coverage does not list every indicator once");
   const keys = new Set<string>();
-  for (const indicatorId of SCIENCE_CULTURE_INDICATORS) {
-    const [, measure] = parts(indicatorId);
-    for (const year of range(...YEARS[measure])) keys.add(`${indicatorId}:${year}`);
+  for (const line of lines) {
+    const [, measure] = parts(line.indicator_id);
+    const first = Number(line.first_year), last = Number(line.last_year);
+    if (first !== FIRST_YEAR[measure] || !(last >= first) || line.unavailable_years !== "" || Number(line.observations) !== last - first + 1) {
+      throw new Error(`Invalid science and culture coverage line: ${line.indicator_id}`);
+    }
+    for (const year of range(first, last)) keys.add(`${line.indicator_id}:${year}`);
   }
   return keys;
 }
@@ -80,7 +95,7 @@ const staff = (measure: "museum_staff" | "theatre_staff"): Sum[] => [
   { measure, label: "contracts", total: total(measure), parts: ids(measure, ["permanent", "contract"]) },
   { measure, label: "age groups", total: total(measure), parts: ids(measure, groupsStartingWith(measure, "age_")) },
 ];
-/** Each group of parts must add up to its total in every served year (the research package's checks). */
+/** Each group of parts must add up to its total in every served year that all of them have (the research package's checks). */
 const SUMS: readonly Sum[] = [
   { measure: "researchers", label: "sexes", total: total("researchers"), parts: ids("researchers", ["women", "men"]) },
   ...(["degree_", "age_", "field_"] as const).map(prefix => ({
@@ -94,14 +109,13 @@ const SUMS: readonly Sum[] = [
   { measure: "theatres", label: "types", total: total("theatres"), parts: ids("theatres", groupsStartingWith("theatres", "type_")) },
 ];
 
-export function validateScienceCultureFacts(facts: readonly ScienceCultureFact[]): void {
-  const expected = expectedScienceCultureKeys();
+export function validateScienceCultureFacts(facts: readonly ScienceCultureFact[], repositoryRoot?: string): void {
+  const expected = expectedScienceCultureKeys(repositoryRoot);
   const values = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = scienceCultureFactKey(fact);
     if (!SCIENCE_CULTURE_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid science and culture identity: ${key}`);
     const [, measure, group] = parts(fact.indicatorId);
-    if (fact.year > LAST_YEAR) throw new Error(`Science and culture observation after 2025: ${key}`);
     if (!expected.has(key)) throw new Error(`Science and culture observation outside the approved coverage: ${key}`);
     if (values.has(key)) throw new Error(`Duplicate science and culture observation: ${key}`);
     const source = expectedSource(measure, group);
@@ -123,7 +137,9 @@ export function validateScienceCultureFacts(facts: readonly ScienceCultureFact[]
   for (const sum of SUMS) {
     const tolerance = TOLERANCE[sum.measure] ?? "0";
     const recorded = sum.label === "regions" ? KNOWN_DIFFERENCES[sum.measure] ?? {} : {};
-    for (const year of range(...YEARS[sum.measure])) {
+    // R&D staff and researchers, and museums by type and by region, come from two workbooks: checked in the years both print.
+    const years = facts.filter(f => f.indicatorId === sum.total).map(f => f.year).filter(year => sum.parts.every(id => values.has(`${id}:${year}`)));
+    for (const year of years) {
       const difference = sum.parts.reduce((all, id) => all.plus(values.get(`${id}:${year}`)!), new D(0)).minus(values.get(`${sum.total}:${year}`)!);
       const failed = year in recorded ? !difference.eq(recorded[year]) : difference.abs().gt(tolerance);
       if (failed) throw new Error(`The science and culture ${sum.measure} ${sum.label} do not add up to the total in ${year} as recorded`);

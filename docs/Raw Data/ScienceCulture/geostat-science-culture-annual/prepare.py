@@ -11,6 +11,7 @@ printed label, never by position.
 """
 
 import argparse
+import csv
 from collections import defaultdict
 from decimal import Context, Decimal, ROUND_HALF_UP
 import functools
@@ -34,7 +35,9 @@ _shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared)
 clean, csv_bytes, NS = _shared.clean, _shared.csv_bytes, _shared.NS
 
-RETRIEVED_DATE = '2026-10-20'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'science-culture.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLS = 'application/vnd.ms-excel'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -45,91 +48,103 @@ KA_SCIENCE_PAGE = 'https://www.geostat.ge/ka/modules/categories/194/metsniereba'
 KA_CULTURE_PAGE = 'https://www.geostat.ge/ka/modules/categories/615/kultura'
 
 
-def _media(number, name):
-    return f'https://geostat.ge/media/{number}/{name}', f'https://www.geostat.ge/media/{number}/{name}'
+@functools.lru_cache(maxsize=None)
+def _archive():
+    """{source_id: (official URL, retrieval date, basis of that date)} from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'])
+                for row in csv.DictReader(handle)}
+
+
+def _retrieved_at(source_id, downloaded):
+    """The first download's time (UTC) while the archive row still dates the file from this package's manifest; once the update
+    tool has loaded a newer upload, the archive row's date."""
+    _, date, basis = _archive()[source_id]
+    if basis != 'source_manifest':
+        return date
+    if date != downloaded[:10]:
+        raise ValueError(f'{source_id}: the archive row dates the file {date}, the manifest {downloaded}')
+    return downloaded
+
+
+def _source(source_id, title, page, local_file, content_type, downloaded):
+    """A workbook's record. Its address is its archive row's; the retrieved URL is the same link without "www.", the form
+    Geostat's pages print."""
+    resolved = _archive()[source_id][0]
+    return (source_id, title, page, resolved.replace('://www.', '://', 1), resolved, local_file, content_type,
+            _retrieved_at(source_id, downloaded))
 
 
 # (source_id, title, page, URL, resolved URL, local file, content type, retrieval time in UTC). Times are the starts of the
-# downloads. Served sources are listed in SERVED; every other file is archived for provenance, labels and cross-checks.
+# first downloads; addresses and later retrieval dates are in ARCHIVE. Served sources are listed in SERVED; every other file is
+# archived for provenance, labels and cross-checks.
 SOURCES = [
-    ('geostat_science_researchers', 'Number of researchers (Researchers.xlsx)', SCIENCE_PAGE, *_media(74833, 'Researchers.xlsx'),
-     'official/Researchers.xlsx', XLSX, '2026-10-20T07:29:16Z'),
-    ('geostat_science_rd_staff', 'Persons working on R&D by status (R&D-Personal.xlsx)', SCIENCE_PAGE,
-     *_media(74831, 'R%26D-Personal.xlsx'), 'official/R&D-Personal.xlsx', XLSX, '2026-10-20T07:29:19Z'),
-    ('geostat_science_institutions', 'Institutions that conducted R&D and their expenditures (Institutions.xlsx)', SCIENCE_PAGE,
-     *_media(74829, 'Institutions.xlsx'), 'official/Institutions.xlsx', XLSX, '2026-10-20T07:29:22Z'),
-    ('geostat_science_patents', 'Inventions and utility models, Sakpatenti (Invention-Utility-Model.xlsx)', SCIENCE_PAGE,
-     *_media(77951, 'Invention-Utility-Model.xlsx'), 'official/Invention-Utility-Model.xlsx', XLSX, '2026-10-20T07:29:24Z'),
-    ('geostat_science_publications', 'Number of publications, Techinform (Number-of-publication.xlsx)', SCIENCE_PAGE,
-     *_media(50657, 'Number-of-publication.xlsx'), 'official/Number-of-publication.xlsx', XLSX, '2026-10-20T07:29:26Z'),
-    ('geostat_culture_museums', 'Museums and museum reserves, main characteristics', CULTURE_PAGE,
-     *_media(79909, 'Main-charasteristics-of-Museums.xls'), 'official/Main-charasteristics-of-Museums.xls', XLS,
-     '2026-10-20T07:29:29Z'),
-    ('geostat_culture_museums_count_regions', 'Number of museums by regions', CULTURE_PAGE,
-     *_media(79913, 'Number-of-Museums-by-Regions.xls'), 'official/Number-of-Museums-by-Regions.xls', XLS, '2026-10-20T07:29:30Z'),
-    ('geostat_culture_museums_regions', 'Museums, main characteristics by regions', CULTURE_PAGE,
-     *_media(80793, 'Main-charasteristics-of-Museums-by-Regions.xls'), 'official/Main-charasteristics-of-Museums-by-Regions.xls',
-     XLS, '2026-10-20T07:29:32Z'),
-    ('geostat_culture_museum_staff', 'Staff employed in museums', CULTURE_PAGE,
-     *_media(79915, 'Employed-Staff-in-Museums.xls'), 'official/Employed-Staff-in-Museums.xls', XLS, '2026-10-20T07:29:35Z'),
-    ('geostat_culture_museum_exhibits', 'The exhibits of museums (2011 only)', CULTURE_PAGE,
-     *_media(26219, 'The-exhibits-of-Museums.xls'), 'official/The-exhibits-of-Museums.xls', XLS, '2026-10-20T07:29:37Z'),
-    ('geostat_culture_theatres', 'Main indicators of professional theatres', CULTURE_PAGE,
-     *_media(79917, 'Main-Indicators-Of-Professional-Theatres.xls'), 'official/Main-Indicators-Of-Professional-Theatres.xls', XLS,
-     '2026-10-20T07:29:39Z'),
-    ('geostat_culture_theatres_regions', 'Main indicators of professional theatres by regions', CULTURE_PAGE,
-     *_media(79919, 'Main-Indicators-Of-Professional-Theatres-by-Regions.xls'),
-     'official/Main-Indicators-Of-Professional-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:41Z'),
-    ('geostat_culture_theatres_count_regions', 'Number of professional theatres by regions', CULTURE_PAGE,
-     *_media(79921, 'Number-of-Theatres-by-Regions.xls'), 'official/Number-of-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:43Z'),
-    ('geostat_culture_theatre_staff', 'Staff employed in theatres', CULTURE_PAGE,
-     *_media(79923, 'Employed-Staff-in-Theatres.xls'), 'official/Employed-Staff-in-Theatres.xls', XLS, '2026-10-20T07:29:45Z'),
-    ('geostat_culture_theatre_events', 'Events held by theatres (Events.xls)', CULTURE_PAGE, *_media(79925, 'Events.xls'),
-     'official/Events.xls', XLS, '2026-10-20T07:29:48Z'),
-    ('geostat_culture_libraries', 'Public and universal libraries (2001-2008)', CULTURE_PAGE,
-     *_media(31823, 'Public-and-Universal-Libraries.xls'), 'official/Public-and-Universal-Libraries.xls', XLS, '2026-10-20T07:29:50Z'),
-    ('geostat_culture_libraries_regions', 'Number of libraries by regions (2003-2008)', CULTURE_PAGE,
-     *_media(31825, 'Number-of-Libraries-by-Regions.xls'), 'official/Number-of-Libraries-by-Regions.xls', XLS, '2026-10-20T07:29:53Z'),
-    ('geostat_culture_publishing', 'Calculation of data on publishing materials (2005-2020)', CULTURE_PAGE,
-     *_media(38884, 'Calculation-of-data-on-publishing-materials.xls'), 'official/Calculation-of-data-on-publishing-materials.xls',
-     XLS, '2026-10-20T07:29:55Z'),
-    ('geostat_ka_science_institutions', 'Georgian version: institutions (dawesebulebebi.xlsx)', KA_SCIENCE_PAGE,
-     *_media(74828, 'dawesebulebebi.xlsx'), 'official/ka/dawesebulebebi.xlsx', XLSX, '2026-10-20T07:29:58Z'),
-    ('geostat_ka_science_rd_staff', 'Georgian version: R&D staff (personali.xlsx)', KA_SCIENCE_PAGE,
-     *_media(74830, 'personali.xlsx'), 'official/ka/personali.xlsx', XLSX, '2026-10-20T07:29:59Z'),
-    ('geostat_ka_science_researchers', 'Georgian version: researchers (mkvlevarebi.xlsx)', KA_SCIENCE_PAGE,
-     *_media(74832, 'mkvlevarebi.xlsx'), 'official/ka/mkvlevarebi.xlsx', XLSX, '2026-10-20T07:30:01Z'),
-    ('geostat_ka_science_patents', 'Georgian version: inventions and utility models (patentebi.xlsx)', KA_SCIENCE_PAGE,
-     *_media(77950, 'patentebi.xlsx'), 'official/ka/patentebi.xlsx', XLSX, '2026-10-20T07:30:03Z'),
-    ('geostat_ka_culture_museums', 'Georgian version: museums, main characteristics', KA_CULTURE_PAGE,
-     *_media(79908, 'muzeumebis_ZiriTadi_maCveneblebi.xls'), 'official/ka/muzeumebis_ZiriTadi_maCveneblebi.xls', XLS,
-     '2026-10-20T07:30:05Z'),
-    ('geostat_ka_culture_museums_count_regions', 'Georgian version: number of museums by regions', KA_CULTURE_PAGE,
-     *_media(79912, 'muzeumebis_raodenoba_regionebis_mixedviT.XLS'), 'official/ka/muzeumebis_raodenoba_regionebis_mixedviT.XLS', XLS,
-     '2026-10-20T07:30:07Z'),
-    ('geostat_ka_culture_museum_staff', 'Georgian version: staff employed in museums', KA_CULTURE_PAGE,
-     *_media(79914, 'dasakmebulebi_muzeumebSi.xls'), 'official/ka/dasakmebulebi_muzeumebSi.xls', XLS, '2026-10-20T07:30:09Z'),
-    ('geostat_ka_culture_theatres', 'Georgian version: main indicators of professional theatres', KA_CULTURE_PAGE,
-     *_media(79916, 'Teatrebis-ZiriTadi-maCveneblebi.xls'), 'official/ka/Teatrebis-ZiriTadi-maCveneblebi.xls', XLS,
-     '2026-10-20T07:30:11Z'),
-    ('geostat_ka_culture_theatres_regions', 'Georgian version: main indicators of professional theatres by regions', KA_CULTURE_PAGE,
-     *_media(79918, 'Teatrebis-ZiriTadi-maCveneblebi-regionebis-mixedvit.xls'),
-     'official/ka/Teatrebis-ZiriTadi-maCveneblebi-regionebis-mixedvit.xls', XLS, '2026-10-20T07:30:13Z'),
-    ('geostat_ka_culture_theatres_count_regions', 'Georgian version: number of professional theatres by regions', KA_CULTURE_PAGE,
-     *_media(79920, 'Teatrebis_raodenoba_regionebis_mixedviT.XLS'), 'official/ka/Teatrebis_raodenoba_regionebis_mixedviT.XLS', XLS,
-     '2026-10-20T07:30:15Z'),
-    ('geostat_ka_culture_theatre_staff', 'Georgian version: staff employed in theatres', KA_CULTURE_PAGE,
-     *_media(79922, 'dasakmebulebi_propesiul_TeatrebSi.xls'), 'official/ka/dasakmebulebi_propesiul_TeatrebSi.xls', XLS,
-     '2026-10-20T07:30:17Z'),
-    ('geostat_ka_culture_theatre_events', 'Georgian version: events held by theatres', KA_CULTURE_PAGE,
-     *_media(79924, 'RonisZiebebi.xls'), 'official/ka/RonisZiebebi.xls', XLS, '2026-10-20T07:30:19Z'),
-    ('geostat_ka_culture_museums_regions', 'Georgian version: museums, main characteristics by regions', KA_CULTURE_PAGE,
-     *_media(79910, 'muzeumebis_ZiriTadi_maCveneblebi_regionebis_mixedviT.XLS'),
-     'official/ka/muzeumebis_ZiriTadi_maCveneblebi_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:31Z'),
+    _source('geostat_science_researchers', 'Number of researchers (Researchers.xlsx)', SCIENCE_PAGE,
+            'official/Researchers.xlsx', XLSX, '2026-10-20T07:29:16Z'),
+    _source('geostat_science_rd_staff', 'Persons working on R&D by status (R&D-Personal.xlsx)', SCIENCE_PAGE,
+            'official/R&D-Personal.xlsx', XLSX, '2026-10-20T07:29:19Z'),
+    _source('geostat_science_institutions', 'Institutions that conducted R&D and their expenditures (Institutions.xlsx)', SCIENCE_PAGE,
+            'official/Institutions.xlsx', XLSX, '2026-10-20T07:29:22Z'),
+    _source('geostat_science_patents', 'Inventions and utility models, Sakpatenti (Invention-Utility-Model.xlsx)', SCIENCE_PAGE,
+            'official/Invention-Utility-Model.xlsx', XLSX, '2026-10-20T07:29:24Z'),
+    _source('geostat_science_publications', 'Number of publications, Techinform (Number-of-publication.xlsx)', SCIENCE_PAGE,
+            'official/Number-of-publication.xlsx', XLSX, '2026-10-20T07:29:26Z'),
+    _source('geostat_culture_museums', 'Museums and museum reserves, main characteristics', CULTURE_PAGE,
+            'official/Main-charasteristics-of-Museums.xls', XLS, '2026-10-20T07:29:29Z'),
+    _source('geostat_culture_museums_count_regions', 'Number of museums by regions', CULTURE_PAGE,
+            'official/Number-of-Museums-by-Regions.xls', XLS, '2026-10-20T07:29:30Z'),
+    _source('geostat_culture_museums_regions', 'Museums, main characteristics by regions', CULTURE_PAGE,
+            'official/Main-charasteristics-of-Museums-by-Regions.xls', XLS, '2026-10-20T07:29:32Z'),
+    _source('geostat_culture_museum_staff', 'Staff employed in museums', CULTURE_PAGE,
+            'official/Employed-Staff-in-Museums.xls', XLS, '2026-10-20T07:29:35Z'),
+    _source('geostat_culture_museum_exhibits', 'The exhibits of museums (2011 only)', CULTURE_PAGE,
+            'official/The-exhibits-of-Museums.xls', XLS, '2026-10-20T07:29:37Z'),
+    _source('geostat_culture_theatres', 'Main indicators of professional theatres', CULTURE_PAGE,
+            'official/Main-Indicators-Of-Professional-Theatres.xls', XLS, '2026-10-20T07:29:39Z'),
+    _source('geostat_culture_theatres_regions', 'Main indicators of professional theatres by regions', CULTURE_PAGE,
+            'official/Main-Indicators-Of-Professional-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:41Z'),
+    _source('geostat_culture_theatres_count_regions', 'Number of professional theatres by regions', CULTURE_PAGE,
+            'official/Number-of-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:43Z'),
+    _source('geostat_culture_theatre_staff', 'Staff employed in theatres', CULTURE_PAGE,
+            'official/Employed-Staff-in-Theatres.xls', XLS, '2026-10-20T07:29:45Z'),
+    _source('geostat_culture_theatre_events', 'Events held by theatres (Events.xls)', CULTURE_PAGE,
+            'official/Events.xls', XLS, '2026-10-20T07:29:48Z'),
+    _source('geostat_culture_libraries', 'Public and universal libraries (2001-2008)', CULTURE_PAGE,
+            'official/Public-and-Universal-Libraries.xls', XLS, '2026-10-20T07:29:50Z'),
+    _source('geostat_culture_libraries_regions', 'Number of libraries by regions (2003-2008)', CULTURE_PAGE,
+            'official/Number-of-Libraries-by-Regions.xls', XLS, '2026-10-20T07:29:53Z'),
+    _source('geostat_culture_publishing', 'Calculation of data on publishing materials (2005-2020)', CULTURE_PAGE,
+            'official/Calculation-of-data-on-publishing-materials.xls', XLS, '2026-10-20T07:29:55Z'),
+    _source('geostat_ka_science_institutions', 'Georgian version: institutions (dawesebulebebi.xlsx)', KA_SCIENCE_PAGE,
+            'official/ka/dawesebulebebi.xlsx', XLSX, '2026-10-20T07:29:58Z'),
+    _source('geostat_ka_science_rd_staff', 'Georgian version: R&D staff (personali.xlsx)', KA_SCIENCE_PAGE,
+            'official/ka/personali.xlsx', XLSX, '2026-10-20T07:29:59Z'),
+    _source('geostat_ka_science_researchers', 'Georgian version: researchers (mkvlevarebi.xlsx)', KA_SCIENCE_PAGE,
+            'official/ka/mkvlevarebi.xlsx', XLSX, '2026-10-20T07:30:01Z'),
+    _source('geostat_ka_science_patents', 'Georgian version: inventions and utility models (patentebi.xlsx)', KA_SCIENCE_PAGE,
+            'official/ka/patentebi.xlsx', XLSX, '2026-10-20T07:30:03Z'),
+    _source('geostat_ka_culture_museums', 'Georgian version: museums, main characteristics', KA_CULTURE_PAGE,
+            'official/ka/muzeumebis_ZiriTadi_maCveneblebi.xls', XLS, '2026-10-20T07:30:05Z'),
+    _source('geostat_ka_culture_museums_count_regions', 'Georgian version: number of museums by regions', KA_CULTURE_PAGE,
+            'official/ka/muzeumebis_raodenoba_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:07Z'),
+    _source('geostat_ka_culture_museum_staff', 'Georgian version: staff employed in museums', KA_CULTURE_PAGE,
+            'official/ka/dasakmebulebi_muzeumebSi.xls', XLS, '2026-10-20T07:30:09Z'),
+    _source('geostat_ka_culture_theatres', 'Georgian version: main indicators of professional theatres', KA_CULTURE_PAGE,
+            'official/ka/Teatrebis-ZiriTadi-maCveneblebi.xls', XLS, '2026-10-20T07:30:11Z'),
+    _source('geostat_ka_culture_theatres_regions', 'Georgian version: main indicators of professional theatres by regions', KA_CULTURE_PAGE,
+            'official/ka/Teatrebis-ZiriTadi-maCveneblebi-regionebis-mixedvit.xls', XLS, '2026-10-20T07:30:13Z'),
+    _source('geostat_ka_culture_theatres_count_regions', 'Georgian version: number of professional theatres by regions', KA_CULTURE_PAGE,
+            'official/ka/Teatrebis_raodenoba_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:15Z'),
+    _source('geostat_ka_culture_theatre_staff', 'Georgian version: staff employed in theatres', KA_CULTURE_PAGE,
+            'official/ka/dasakmebulebi_propesiul_TeatrebSi.xls', XLS, '2026-10-20T07:30:17Z'),
+    _source('geostat_ka_culture_theatre_events', 'Georgian version: events held by theatres', KA_CULTURE_PAGE,
+            'official/ka/RonisZiebebi.xls', XLS, '2026-10-20T07:30:19Z'),
+    _source('geostat_ka_culture_museums_regions', 'Georgian version: museums, main characteristics by regions', KA_CULTURE_PAGE,
+            'official/ka/muzeumebis_ZiriTadi_maCveneblebi_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:31Z'),
     ('geostat_science_page', 'Geostat page: science (category 194)', SCIENCE_PAGE, 'https://www.geostat.ge/en/modules/categories/194',
-     SCIENCE_PAGE, 'official/geostat-category-194-2026-10-20.html', HTML, '2026-10-20T07:28:38Z'),
+     SCIENCE_PAGE, 'official/geostat-category-194-2026-10-20.html', HTML, _retrieved_at('geostat_science_page', '2026-10-20T07:28:38Z')),
     ('geostat_culture_page', 'Geostat page: culture (category 615)', CULTURE_PAGE, 'https://www.geostat.ge/en/modules/categories/615',
-     CULTURE_PAGE, 'official/geostat-category-615-2026-10-20.html', HTML, '2026-10-20T07:28:40Z'),
+     CULTURE_PAGE, 'official/geostat-category-615-2026-10-20.html', HTML, _retrieved_at('geostat_culture_page', '2026-10-20T07:28:40Z')),
 ]
 FILE = {source[0]: source[5] for source in SOURCES}
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
@@ -158,9 +173,12 @@ DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored doubl
 DASH_IS_ZERO = {RESEARCHERS, RD_STAFF, PATENTS, MUSEUM_STAFF, THEATRE_STAFF}
 EVENTS_FIRST_YEAR = 2021
 
-YEARS = {RESEARCHERS: (2019, 2024), RD_STAFF: (2019, 2024), INSTITUTIONS: (2019, 2024), PATENTS: (2016, 2025),
-         MUSEUMS: (2005, 2025), MUSEUMS_REGIONS: (2005, 2025), MUSEUMS_COUNT_REGIONS: (2005, 2025), MUSEUM_STAFF: (2020, 2025),
-         THEATRES: (2006, 2025), THEATRE_EVENTS: (2006, 2025), THEATRE_STAFF: (2020, 2025), THEATRES_REGIONS: (2006, 2025)}
+# The first year each table prints. Its last year is the last year in its heading that carries figures, so a year Geostat adds is
+# served without code edits; a heading with no figures below it yet (empty cells or "…") is not served.
+FIRST_YEAR = {RESEARCHERS: 2019, RD_STAFF: 2019, INSTITUTIONS: 2019, PATENTS: 2016, MUSEUMS: 2005, MUSEUMS_REGIONS: 2005,
+              MUSEUMS_COUNT_REGIONS: 2005, MUSEUM_STAFF: 2020, THEATRES: 2006, THEATRE_EVENTS: 2006, THEATRE_STAFF: 2020,
+              THEATRES_REGIONS: 2006}
+NOT_PUBLISHED = ('', '…', '...', '-')  # A year column holding only these is a heading printed before its figures.
 
 # Region labels, matched by their exact printed text (after collapsing spaces; Geostat prints " Tbilisi" and "Adjar AR").
 REGIONS = {
@@ -445,13 +463,32 @@ def check_title(rows, expected, where):
 
 
 def check_years(years, source_id, where):
-    first, last = YEARS[source_id]
-    if sorted(years) != list(range(first, last + 1)):
+    """The years a table serves run without a gap from its first year to the last year it prints figures for."""
+    if not years or sorted(years) != list(range(FIRST_YEAR[source_id], max(years) + 1)):
         raise ValueError(f'Unexpected years in {where}: {sorted(years)}')
 
 
+def has_figure(cell):
+    return cell is not None and (cell['kind'] == 'n' or text(cell) not in NOT_PUBLISHED)
+
+
+def with_figures(columns, cells):
+    """`columns` ({year: column or [columns]}) without the trailing years whose cells in `cells` (the table's rows) are all empty
+    or a placeholder: Geostat has printed the year's heading but not yet its figures."""
+    columns = dict(columns)
+    while columns:
+        last = max(columns)
+        wanted = columns[last] if isinstance(columns[last], list) else [columns[last]]
+        if any(has_figure(row.get(column)) for row in cells for column in wanted):
+            break
+        del columns[last]
+    return columns
+
+
 def year_row(rows, where):
-    numbers = [n for n, cells in sorted(rows.items()) if len(year_columns(cells)) > 1]
+    """The year heading: the first row with no label in column A and more than one year. A labelled row is data, whose counts
+    may repeat a number between 1900 and 2100 from one year to the next."""
+    numbers = [n for n, cells in sorted(rows.items()) if not text(cells.get('A')) and len(year_columns(cells)) > 1]
     if not numbers:
         raise ValueError(f'No year heading in {where}')
     return numbers[0]
@@ -494,7 +531,6 @@ def triple_table(source_id, sheet_name):
     check_title(rows, title, where)
     heading = year_row(rows, where)
     years = year_columns(rows[heading])
-    check_years(years, source_id, where)
     columns = {}
     for year, total in years.items():
         start = column_number(total)
@@ -505,7 +541,11 @@ def triple_table(source_id, sheet_name):
     spans = sorted(column_number(c['total']) for c in columns.values())
     if any(b - a != 3 for a, b in zip(spans, spans[1:])):
         raise ValueError(f'The year columns of {where} are not three columns wide')
-    return columns, labelled_rows(rows, heading + 2, labels, where)
+    found = labelled_rows(rows, heading + 2, labels, where)
+    shown = with_figures({year: list(c.values()) for year, c in columns.items()}, [rows[n] for n in found.values()])
+    columns = {year: c for year, c in columns.items() if year in shown}
+    check_years(columns, source_id, where)
+    return columns, found
 
 
 def triple_observations(source_id, sheet_name):
@@ -541,9 +581,10 @@ def plain_table(source_id):
     where = f'{source_id} sheet 1'
     check_title(rows, title, where)
     heading = year_row(rows, where)
-    years = year_columns(rows[heading])
+    found = labelled_rows(rows, heading + 1, labels, where)
+    years = with_figures(year_columns(rows[heading]), [rows[n] for n in found.values()])
     check_years(years, source_id, where)
-    return years, labelled_rows(rows, heading + 1, labels, where)
+    return years, found
 
 
 def plain_observations(source_id):
@@ -573,7 +614,6 @@ def museum_blocks():
     check_title(rows, MUSEUM_REGION_TITLE, where)
     heading = year_row(rows, where)
     years = year_columns(rows[heading])
-    check_years(years, MUSEUMS_REGIONS, where)
     blocks, current = {}, None
     for number in sorted(n for n in rows if n > heading):
         cells = rows[number]
@@ -594,6 +634,8 @@ def museum_blocks():
             raise ValueError(f'Unexpected rows in the {measure} block of {where}: {sorted(groups)}')
     if set(blocks) != set(MUSEUM_BLOCKS.values()):
         raise ValueError(f'Unexpected blocks in {where}: {sorted(blocks)}')
+    years = with_figures(years, [rows[n] for groups in blocks.values() for n in groups.values()])
+    check_years(years, MUSEUMS_REGIONS, where)
     return years, blocks
 
 
@@ -610,8 +652,6 @@ def museum_count_table():
     where = f'{MUSEUMS_COUNT_REGIONS} sheet 1'
     check_title(rows, MUSEUM_COUNT_REGION_TITLE, where)
     heading = year_row(rows, where)
-    years = year_columns(rows[heading])
-    check_years(years, MUSEUMS_COUNT_REGIONS, where)
     groups = {}
     for number in sorted(n for n in rows if n > heading):
         group = region_group(text(rows[number].get('A')))
@@ -620,6 +660,8 @@ def museum_count_table():
         groups[group] = number
     if set(groups) != {'total', *REGION_IDS}:
         raise ValueError(f'Unexpected rows in {where}: {sorted(groups)}')
+    years = with_figures(year_columns(rows[heading]), [rows[n] for n in groups.values()])
+    check_years(years, MUSEUMS_COUNT_REGIONS, where)
     return years, groups
 
 
@@ -652,7 +694,6 @@ def staff_blocks(source_id):
             if current is None or current['years'] is not None:
                 raise ValueError(f'Unexpected year heading in {where} row {number}')
             current['years'] = year_columns(cells)
-            check_years(current['years'], source_id, where)
         else:
             group = STAFF_LABELS.get(label)
             if current is None or current['years'] is None or group is None or group in current['rows']:
@@ -660,6 +701,9 @@ def staff_blocks(source_id):
             current['rows'][group] = number
     if list(blocks) != list(STAFF_BLOCKS):
         raise ValueError(f'Unexpected blocks in {where}: {list(blocks)}')
+    for block in blocks.values():
+        block['years'] = with_figures(block['years'], [rows[n] for n in block['rows'].values()])
+        check_years(block['years'], source_id, where)
     for name, block in blocks.items():
         if set(block['rows']) != set(STAFF_LABELS.values()) or block['years'] != blocks['Total']['years']:
             raise ValueError(f'The {name} block of {where} has other rows or years than the Total block')
@@ -706,6 +750,9 @@ def patent_table(sheet_name):
         if cell is None or cell['kind'] != 'n':
             break
         years[int(cell['value'])] = number
+    # Years run down column A here: a last year row without figures in the six columns is not published yet.
+    while years and not any(has_figure(rows[years[max(years)]].get(column)) for column in columns):
+        del years[max(years)]
     check_years(years, PATENTS, where)
     return columns, years
 
@@ -729,44 +776,52 @@ def extract():
 
 
 def expected_keys():
-    """Every served (indicator, year), from the spec's year ranges."""
+    """Every served (indicator, year): each table's rows over the years its heading prints figures for (events from 2021)."""
     keys = set()
 
-    def add(measure, groups, first, last, skip=()):
-        keys.update((f'science_culture.{measure}.{group}', year) for group in groups for year in range(first, last + 1)
-                    if year not in skip)
+    def add(measure, groups, years):
+        keys.update((f'science_culture.{measure}.{group}', year) for group in groups for year in years)
 
     people = ['total', 'women', 'men']
-    add('researchers', people + ['degree_doctoral', 'degree_master', 'degree_bachelor', 'degree_short_cycle', 'age_under25', 'age_25_34',
-                                 'age_35_44', 'age_45_54', 'age_55_64', 'age_65_plus', 'field_natural', 'field_engineering',
-                                 'field_medical', 'field_agricultural', 'field_social', 'field_humanities', 'field_not_identified'],
-        2019, 2024)
-    add('rd_staff', people + ['technicians', 'support', 'not_specified'], 2019, 2024)
-    add('institutions', ['total'], 2019, 2024)
-    add('rd_spending', ['total'], 2019, 2024)
-    for prefix in ('invention', 'utility'):
+    add('researchers', people + ['degree_doctoral', 'degree_master', 'degree_bachelor', 'degree_short_cycle'],
+        triple_table(RESEARCHERS, '1')[0])
+    add('researchers', ['age_under25', 'age_25_34', 'age_35_44', 'age_45_54', 'age_55_64', 'age_65_plus'], triple_table(RESEARCHERS, '2')[0])
+    add('researchers', ['field_natural', 'field_engineering', 'field_medical', 'field_agricultural', 'field_social', 'field_humanities',
+                        'field_not_identified'], triple_table(RESEARCHERS, '3')[0])
+    add('rd_staff', people + ['technicians', 'support', 'not_specified'], triple_table(RD_STAFF, '1')[0])
+    add('institutions', ['total'], plain_table(INSTITUTIONS)[0])
+    add('rd_spending', ['total'], plain_table(INSTITUTIONS)[0])
+    for name, (prefix, _) in PATENT_SHEETS.items():
         for kind in ('applications', 'patents'):
-            add(f'{prefix}_{kind}', ['local', 'foreign', 'international'], 2016, 2025)
-    add('museums', ['total', 'type_memorial', 'type_history', 'type_art', 'type_reserve', 'type_literature', 'type_other'] + REGION_IDS,
-        2005, 2025)
+            add(f'{prefix}_{kind}', ['local', 'foreign', 'international'], patent_table(name)[1])
+    add('museums', ['total', 'type_memorial', 'type_history', 'type_art', 'type_reserve', 'type_literature', 'type_other'],
+        plain_table(MUSEUMS)[0])
+    add('museums', REGION_IDS, museum_count_table()[0])
     for measure in ('museum_visitors', 'museum_tours', 'museum_exhibitions'):
-        add(measure, ['total'] + REGION_IDS, 2005, 2025)
+        add(measure, ['total'] + REGION_IDS, museum_blocks()[0])
     staff = people + ['permanent', 'contract', 'age_under25', 'age_25_54', 'age_55_plus']
-    add('museum_staff', staff, 2020, 2025)
-    add('theatre_staff', staff, 2020, 2025)
-    add('theatres', ['total', 'type_drama', 'type_puppet', 'type_opera_ballet', 'type_youth'], 2006, 2025)
-    add('theatre_seats', ['total'], 2006, 2025)
-    add('theatre_audience', ['total'], 2006, 2025)
-    add('theatre_shows', ['total', 'away', 'abroad'], 2006, 2025)
-    add('theatre_events', ['total', 'away', 'abroad'], EVENTS_FIRST_YEAR, 2025)
+    add('museum_staff', staff, staff_blocks(MUSEUM_STAFF)['Total']['years'])
+    add('theatre_staff', staff, staff_blocks(THEATRE_STAFF)['Total']['years'])
+    add('theatres', ['total', 'type_drama', 'type_puppet', 'type_opera_ballet', 'type_youth'], plain_table(THEATRES)[0])
+    add('theatre_seats', ['total'], plain_table(THEATRES)[0])
+    events = plain_table(THEATRE_EVENTS)[0]
+    add('theatre_audience', ['total'], events)
+    add('theatre_shows', ['total', 'away', 'abroad'], events)
+    add('theatre_events', ['total', 'away', 'abroad'], [year for year in events if year >= EVENTS_FIRST_YEAR])
     return keys
+
+
+def years_of(keys, indicator_id):
+    """The years an indicator is served for."""
+    return sorted(year for key, year in keys if key == indicator_id)
 
 
 # Cross-checks that read the workbooks directly.
 
 def repeated_totals_agree():
     """The researchers' total, women and men are printed on all three researcher sheets and as the "Researchers" row of the R&D
-    staff table; each copy equals sheet 1. Returns the number of cells compared."""
+    staff table; each copy equals sheet 1 in every year both print (Geostat may update one workbook before the other). Returns the
+    number of cells compared."""
     base_columns, base_found = triple_table(RESEARCHERS, '1')
     base = sheet(RESEARCHERS, '1')[base_found[('researchers', 'total')]]
     copies = [(RESEARCHERS, '2', '_total'), (RESEARCHERS, '3', '_total'), (RD_STAFF, '1', '_researchers')]
@@ -774,7 +829,7 @@ def repeated_totals_agree():
     for source_id, name, label in copies:
         columns, found = triple_table(source_id, name)
         copy = sheet(source_id, name)[found[label]]
-        for year in base_columns:
+        for year in sorted(set(base_columns) & set(columns)):
             for part in ('total', 'women', 'men'):
                 if number_or_zero(copy.get(columns[year][part]), source_id) != number_or_zero(base.get(base_columns[year][part]), RESEARCHERS):
                     raise ValueError(f'The researchers of {year} ({part}) differ between {source_id} sheet {name} and the researchers table')
@@ -783,11 +838,14 @@ def repeated_totals_agree():
 
 
 def national_visitors_agree(values):
-    """The national file's visitors (million persons) times 1000 equal the regional file's Georgia row (thousand) within 0.1."""
+    """The national file's visitors (million persons) times 1000 equal the regional file's Georgia row (thousand) within 0.1, in
+    every year both files print."""
     years, found = plain_table(MUSEUMS)
     row = sheet(MUSEUMS, '1')[found['_visitors_million']]
     checked = 0
     for year, column in years.items():
+        if ('science_culture.museum_visitors.total', year) not in values:
+            continue
         if abs(cell_number(row.get(column)) * 1000 - values[('science_culture.museum_visitors.total', year)]) > VISITORS_TOLERANCE:
             raise ValueError(f'The national visitors of {year} differ from the regional Georgia row by more than {VISITORS_TOLERANCE}')
         checked += 1
@@ -800,19 +858,22 @@ def theatre_regions_audience():
     where = f'{THEATRES_REGIONS} sheet 1'
     check_title(rows, THEATRE_REGION_TITLE, where)
     heading = year_row(rows, where)
-    years = year_columns(rows[heading])
-    check_years(years, THEATRES_REGIONS, where)
     marks = [n for n, cells in rows.items() if set(cells) == {'B'} and text(cells['B']) == 'Number of attendants, thsd']
     if len(marks) != 1 or text(rows.get(marks[0] + 1, {}).get('A')) != 'Georgia, total':
         raise ValueError(f'Expected one attendants block starting with the Georgia row in {where}')
+    years = with_figures(year_columns(rows[heading]), [rows[marks[0] + 1]])
+    check_years(years, THEATRES_REGIONS, where)
     return {year: cell_number(rows[marks[0] + 1].get(column)) for year, column in years.items()}
 
 
 def audience_agrees(values):
     """The audience in Events.xls equals the by-region workbook's Georgia row: exactly, or - in the years where Events.xls prints
-    one decimal - that number rounded half-up to one decimal. Returns the years that needed the rounding."""
+    one decimal - that number rounded half-up to one decimal, in every year both files print. Returns the years that needed the
+    rounding."""
     rounded = []
     for year, regional in theatre_regions_audience().items():
+        if ('science_culture.theatre_audience.total', year) not in values:
+            continue
         audience = values[('science_culture.theatre_audience.total', year)]
         if audience == regional:
             continue
@@ -837,42 +898,45 @@ def validate(rows):
             raise ValueError(f'Stored and published value disagree: {key}')
         values[key] = Decimal(row['value'])
         shown[key] = row['published_value']
-    if keys != expected_keys():
-        raise ValueError(f'Coverage mismatch: {len(expected_keys() - keys)} missing, {len(keys - expected_keys())} extra')
-    if any(year > 2025 for _, year in keys):
-        raise ValueError('A year after 2025 is served')
+    expected = expected_keys()
+    if keys != expected:
+        raise ValueError(f'Coverage mismatch: {len(expected - keys)} missing, {len(keys - expected)} extra')
 
-    def adds_up(measure, groups, label, first, last, tolerance=Decimal(0)):
+    def adds_up(measure, groups, label, tolerance=Decimal(0)):
+        """Every year the total is served, the parts add up to it; parts from another workbook (the museums by region) are
+        compared in the years both print."""
         known = KNOWN_DIFFERENCES.get(measure, {}) if label == 'regions' else {}
-        for year in range(first, last + 1):
+        for year in years_of(keys, f'science_culture.{measure}.total'):
+            if any((f'science_culture.{measure}.{group}', year) not in values for group in groups):
+                continue
             total = values[(f'science_culture.{measure}.total', year)]
             parts = sum(values[(f'science_culture.{measure}.{group}', year)] for group in groups)
             failed = parts - total != known[year] if year in known else abs(parts - total) > tolerance
             if failed:
                 raise ValueError(f'The {measure} {label} do not add up to the total in {year} as recorded')
 
-    for measure, first, last in (('researchers', 2019, 2024), ('rd_staff', 2019, 2024), ('museum_staff', 2020, 2025),
-                                 ('theatre_staff', 2020, 2025)):
-        adds_up(measure, ['women', 'men'], 'women and men', first, last)
+    for measure in ('researchers', 'rd_staff', 'museum_staff', 'theatre_staff'):
+        adds_up(measure, ['women', 'men'], 'women and men')
     for label, groups in (('degrees', ['degree_doctoral', 'degree_master', 'degree_bachelor', 'degree_short_cycle']),
                           ('age groups', ['age_under25', 'age_25_34', 'age_35_44', 'age_45_54', 'age_55_64', 'age_65_plus']),
                           ('fields', ['field_natural', 'field_engineering', 'field_medical', 'field_agricultural', 'field_social',
                                       'field_humanities', 'field_not_identified'])):
-        adds_up('researchers', groups, label, 2019, 2024)
-    for year in range(2019, 2025):
+        adds_up('researchers', groups, label)
+    # Two workbooks: checked in the years both print.
+    for year in sorted(set(years_of(keys, 'science_culture.researchers.total')) & set(years_of(keys, 'science_culture.rd_staff.total'))):
         parts = values[('science_culture.researchers.total', year)] + sum(
             values[(f'science_culture.rd_staff.{group}', year)] for group in ('technicians', 'support', 'not_specified'))
         if parts != values[('science_culture.rd_staff.total', year)]:
             raise ValueError(f'Researchers and the other R&D staff do not add up to all R&D staff in {year}')
     for measure in ('museum_staff', 'theatre_staff'):
-        adds_up(measure, ['permanent', 'contract'], 'contract types', 2020, 2025)
-        adds_up(measure, ['age_under25', 'age_25_54', 'age_55_plus'], 'age groups', 2020, 2025)
-    adds_up('museums', ['type_memorial', 'type_history', 'type_art', 'type_reserve', 'type_literature', 'type_other'], 'types', 2005, 2025)
-    adds_up('museums', REGION_IDS, 'regions', 2005, 2025)
-    adds_up('museum_visitors', REGION_IDS, 'regions', 2005, 2025)
-    adds_up('museum_exhibitions', REGION_IDS, 'regions', 2005, 2025)
-    adds_up('museum_tours', REGION_IDS, 'regions', 2005, 2025, TOURS_TOLERANCE)
-    adds_up('theatres', ['type_drama', 'type_puppet', 'type_opera_ballet', 'type_youth'], 'types', 2006, 2025)
+        adds_up(measure, ['permanent', 'contract'], 'contract types')
+        adds_up(measure, ['age_under25', 'age_25_54', 'age_55_plus'], 'age groups')
+    adds_up('museums', ['type_memorial', 'type_history', 'type_art', 'type_reserve', 'type_literature', 'type_other'], 'types')
+    adds_up('museums', REGION_IDS, 'regions')
+    adds_up('museum_visitors', REGION_IDS, 'regions')
+    adds_up('museum_exhibitions', REGION_IDS, 'regions')
+    adds_up('museum_tours', REGION_IDS, 'regions', TOURS_TOLERANCE)
+    adds_up('theatres', ['type_drama', 'type_puppet', 'type_opera_ballet', 'type_youth'], 'types')
     agreement = {'repeated_researcher_cells': repeated_totals_agree(), 'national_visitor_years': national_visitors_agree(values),
                  'audience_years_rounded_to_one_decimal': audience_agrees(values)}
     for (indicator_id, year), expected in ANCHORS.items():
@@ -897,9 +961,48 @@ def manifest():
     return records
 
 
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year never
+    disappears (a table that now ends earlier than before) without someone looking at why."""
+    previous = ROOT / 'science-culture-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['year']) for row in rows})
+    if removed:
+        indicator = removed[0][0]
+        last = max((row['year'] for row in rows if row['indicator_id'] == indicator), default=None)
+        committed = max(year for key, year in before if key == indicator)
+        shrunk = f'; {indicator} now ends in {last}, earlier than the committed {committed}' if last is None or last < committed else ''
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}{shrunk}')
+
+
+def _span(rows, *measures):
+    """'2005-2025': the first and last year served for a set of measures, as the report states them."""
+    years = [row['year'] for row in rows if row['indicator_id'].split('.')[1] in measures]
+    return f'{min(years)}-{max(years)}'
+
+
+def _science_scope(rows):
+    """The science part of the report's scope: the parts that share their years are named together."""
+    parts = [('researchers (total, women, men, by degree, age and field of science)', _span(rows, 'researchers')),
+             ('R&D staff', _span(rows, 'rd_staff')), ('research institutions', _span(rows, 'institutions')),
+             ('R&D spending', _span(rows, 'rd_spending'))]
+    groups = []
+    for name, span in parts:
+        if groups and groups[-1][1] == span:
+            groups[-1][0].append(name)
+        else:
+            groups.append(([name], span))
+    return '; '.join(f'{", ".join(names[:-1])} and {names[-1]}, {span}' if len(names) > 1 else f'{names[0]}, {span}'
+                     for names, span in groups)
+
+
 def build(check=False):
     rows = sorted(extract(), key=lambda r: (r['indicator_id'], r['year']))
     agreement = validate(rows)
+    assert_no_row_removed(rows)
     sources = manifest()
     by_indicator, by_source, by_measure = defaultdict(list), defaultdict(int), defaultdict(int)
     for row in rows:
@@ -910,12 +1013,16 @@ def build(check=False):
                       'unavailable_years': ';'.join(str(year) for year in range(min(y), max(y) + 1) if year not in y)}
                      for i, y in sorted(by_indicator.items())]
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_DATE,
-        'scope': 'Annual research only, calendar years: researchers (total, women, men, by degree, age and field of science), R&D '
-                 'staff, research institutions and R&D spending, 2019-2024; patent applications and registered patents (inventions '
-                 'and utility models; local, foreign and international), 2016-2025; museums (types, regions, visitors, group tours, '
-                 'exhibitions) 2005-2025 and museum staff 2020-2025; professional theatres (types, seats, audience, performances) '
-                 '2006-2025, events 2021-2025, and theatre staff 2020-2025; no derived value, no monthly or quarterly value',
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'][:10] for source in sources),
+        'scope': f'Annual research only, calendar years: {_science_scope(rows)}; patent applications and registered patents '
+                 f'(inventions and utility models; local, foreign and international), '
+                 f'{_span(rows, "invention_applications", "invention_patents", "utility_applications", "utility_patents")}; museums '
+                 f'(types, regions, visitors, group tours, exhibitions) '
+                 f'{_span(rows, "museums", "museum_visitors", "museum_tours", "museum_exhibitions")} and museum staff '
+                 f'{_span(rows, "museum_staff")}; professional theatres (types, seats, audience, performances) '
+                 f'{_span(rows, "theatres", "theatre_seats", "theatre_audience", "theatre_shows")}, events '
+                 f'{_span(rows, "theatre_events")}, and theatre staff {_span(rows, "theatre_staff")}; no derived value, no monthly or '
+                 'quarterly value',
         'primary_observation_count': len(rows), 'observations_by_measure': dict(sorted(by_measure.items())),
         'observations_by_source': dict(sorted(by_source.items())), 'indicator_count': len(by_indicator),
         'imputed_values': 0, 'calculated_values': 0, 'reconciliation_failed_count': 0,
