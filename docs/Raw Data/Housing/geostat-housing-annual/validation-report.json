@@ -1,7 +1,7 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-16",
-  "scope": "Annual research only: permits granted and completed objects (number and square metres) for Georgia and its 11 regions and by building type, 2006-2025, from the declared-data workbooks; the residential property price index (2020 average = 100), 2020-2025, and Tbilisi district prices per square metre, 2021-2025, both from the fourth quarter; no 2026 columns, no quarters, no municipalities, no construction cost index",
+  "retrieved_at": "2026-12-10",
+  "scope": "Annual research only: permits granted and completed objects (number and square metres) for Georgia and its 11 regions and by building type, 2006-2025, from the declared-data workbooks; the residential property price index (2020 average = 100), 2020-2025, and Tbilisi district prices per square metre, 2021-2025, both from the fourth quarter of each year with four quarters; no part years, no quarters, no municipalities, no construction cost index",
   "primary_observation_count": 3222,
   "observations_by_measure": {
     "completed_area": 771,
@@ -47,117 +47,116 @@
     "by_type_totals_equal_regional_workbooks": 960,
     "residential_never_exceeds_region_total": true,
     "prices_are_fourth_quarter_cells": true,
-    "no_2026_or_quarter_rows": true,
+    "no_part_year_or_quarter_rows": true,
     "type_columns_found_by_header_text": true,
     "anchor_values": {
-      "housing.permits_count.total:2025": "11578",
-      "housing.permits_area.total:2025": "11397190",
-      "housing.completed_count.total:2025": "3393",
-      "housing.completed_area.total:2025": "3509126",
-      "housing.permits_area.region_tbilisi:2025": "6423329",
-      "housing.permits_count.region_guria:2025": "150",
-      "housing.price_index.total:2020": "107.2",
-      "housing.price_index.total:2025": "159.4"
+      "housing.permits_count.total:2006": "2725",
+      "housing.permits_area.total:2006": "3201067",
+      "housing.completed_count.total:2006": "663",
+      "housing.completed_area.total:2006": "221849",
+      "housing.permits_area.region_tbilisi:2006": "1181615",
+      "housing.permits_count.region_guria:2006": "127",
+      "housing.price_index.total:2020": "107.2"
     },
     "workbook_value_anchors": {
-      "housing.price_flat.district_vake:2025": "5873.77"
+      "housing.price_flat.district_gldani:2022": "2698.18"
     }
   },
   "source_checks": [
     {
       "source_id": "geostat_housing_permits_regions",
-      "sha256": "FC7200972FF38153BF3EE6DF27A9F53045D88D45D66ADB6A9D10F77C5EE2F882",
+      "sha256": "D28B26CEA008D88D51DFCE9178463659D8E32BFBDD3850C01B623B83AFCF8DEA",
       "bytes": 34304,
       "passed": true
     },
     {
       "source_id": "geostat_housing_permits_zip",
-      "sha256": "B4A2567B92C85CE8C91847ABA68B29617A7B4CBFF999AD6D31C56BD12167F1D1",
-      "bytes": 161882,
+      "sha256": "20EE9F16E2DE233D9DCAF3053761CDF50C3490D53885178A524CBF3898875CE6",
+      "bytes": 165093,
       "passed": true
     },
     {
       "source_id": "geostat_housing_completed_regions",
-      "sha256": "50C240F046E8C9A9A174982B8BA964B8082C5B85097240971E0B729DED6E13F1",
-      "bytes": 33792,
+      "sha256": "16EA415F353243929670A197561E0BE59E25C2C9B4E3333F7EEAAF6C60D22FA5",
+      "bytes": 34304,
       "passed": true
     },
     {
       "source_id": "geostat_housing_completed_zip",
-      "sha256": "0A8699CAE91374209776901A385091718758895465AAB3A8F9EDE90A62923A99",
-      "bytes": 120084,
+      "sha256": "F18D9A9F39A07E6E7F63D7B6E9BF03A1512A1EEA9EA5549641086F170624E493",
+      "bytes": 122349,
       "passed": true
     },
     {
       "source_id": "geostat_housing_permits_municipalities",
-      "sha256": "0189B33747E9E2844EC071980D6B0F83055CD1903D8321F52E03D66FA9AC5B81",
+      "sha256": "6DF1ED546EDC24669B1425F4E01AB9CEEF79ADE1002B24F17486A1097F06356A",
       "bytes": 97280,
       "passed": true
     },
     {
       "source_id": "geostat_housing_permits_quarterly",
-      "sha256": "B2FEEEB9950C3C54DD2819F714502083BEFE6A636CCFD6E45036B872BCAB4BE1",
-      "bytes": 445440,
+      "sha256": "6D532901EDCBD5BB5C5D5FCBA2D3DF86F61AF4FF28DAF1032DF5F0CD91160D69",
+      "bytes": 459264,
       "passed": true
     },
     {
       "source_id": "geostat_housing_permits_types",
-      "sha256": "B6996C6B41934056F2DA77F61D1B162BE78E8D0F02126392F019B8AE88D4571C",
+      "sha256": "24694E0ADDAA80EB90420E340E1FB40C3471753CB37BA91644CEF4B60F2EFEA6",
       "bytes": 177152,
       "passed": true
     },
     {
       "source_id": "geostat_housing_completed_quarterly",
-      "sha256": "C77CCF0E88AA4C3BF0CA14F04AFA433A0C6C9687249EE6A8992F0350C337F44E",
-      "bytes": 423424,
+      "sha256": "CDF9A89624426E17C0790F84F81B4F8E1BA98A76C6282398F3B01A6868CBB36C",
+      "bytes": 438272,
       "passed": true
     },
     {
       "source_id": "geostat_housing_completed_types",
-      "sha256": "5CE17F687CF33245B3B5578F7612906F3559302DDE1532BE3A57C44061A40CF2",
+      "sha256": "4B53253A588D6471E5C991CCBB5C76A53F305923276998BA72D195F2ED7E66DA",
       "bytes": 188416,
       "passed": true
     },
     {
       "source_id": "geostat_housing_price_index_quarterly",
-      "sha256": "F1616A89D46CA9E07927F54759DC0F5CAEAA99E28681E2ED922D7C39E720EB9F",
-      "bytes": 12287,
+      "sha256": "CE20C16B47B40507654597CFB2D80B215242D8F9B249691F0AEC2DADD2EA8B9B",
+      "bytes": 12321,
       "passed": true
     },
     {
       "source_id": "geostat_housing_price_index_annual",
-      "sha256": "8BC3253C265E352AF69A55AFE06DCEB4305E338831D78D1AEA4BCD0513FDD000",
-      "bytes": 12030,
+      "sha256": "6C8160C4BD0280BCA788F127E62DC04C6FCD9A8B6431DB41565349F767D8F900",
+      "bytes": 12061,
       "passed": true
     },
     {
       "source_id": "geostat_housing_price_index",
-      "sha256": "AE95664D31A847C7C76193A6ED14673E44D43F1B8181C86992D2A79DBBED2CE2",
-      "bytes": 12174,
+      "sha256": "406BD32C1D89984D25ECB06C6AE26843EE0FE8FD9763A253450EE1F4A00112EA",
+      "bytes": 12220,
       "passed": true
     },
     {
       "source_id": "geostat_housing_tbilisi_prices",
-      "sha256": "A4723F94A71763CF647C6EF1E36032ECCAB34B82AC86E5BEE12A79744B4E157F",
-      "bytes": 17151,
+      "sha256": "580BBC40DB24A2ACE90FF7A3EDB72204CFC745C12342D10BFE95E49376F117F6",
+      "bytes": 17320,
       "passed": true
     },
     {
       "source_id": "geostat_housing_cci_monthly",
-      "sha256": "D42BB784C4529F1E6BB0B4C8529543429BEDDF30513E60D4EB96F19C7D645BC9",
-      "bytes": 15784,
+      "sha256": "7B0B299D59C8F89D61350A389CDC3DAE9056DC612C99612C128B9E7063AA6802",
+      "bytes": 15967,
       "passed": true
     },
     {
       "source_id": "geostat_housing_cci_2022",
-      "sha256": "AC3BF19D8BAC30607A3ED12524427B333B0D3E07FE4B512FBAC761EB373A515C",
-      "bytes": 15670,
+      "sha256": "112E97F21C7D16444B3ADFD57848EA500963BC191EC781091E13AB9295ABC2C3",
+      "bytes": 15834,
       "passed": true
     },
     {
       "source_id": "geostat_housing_cci_annual",
-      "sha256": "FAE9BD9D2E0E358B404F9C8AE3A7D15D216FD0D229E6105713FFE4688438BC39",
-      "bytes": 14807,
+      "sha256": "78C4CA42D287005B0CC1A5357D9F498E2F0945EC36E2681C756AFADB939A0233",
+      "bytes": 14986,
       "passed": true
     },
     {
@@ -168,8 +167,8 @@
     },
     {
       "source_id": "geostat_housing_infrastructure",
-      "sha256": "200F80FA96BB14BC67BB0C06F96028AB0AC85960FB273E558317DFC018BC1EEC",
-      "bytes": 60383,
+      "sha256": "895C1027D13AFD288F2D9A97615A4CD7C22FA52E56A7EBFB31A530B83330D705",
+      "bytes": 62805,
       "passed": true
     },
     {

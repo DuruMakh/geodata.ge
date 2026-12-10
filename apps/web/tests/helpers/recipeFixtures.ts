@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import Decimal from "decimal.js";
 import * as XLSX from "xlsx";
-import { annualColumns, cellText, editWorkbookBytes, sheetXmlOf, type SheetEdit } from "./workbookXml";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { annualColumns, cellPattern, cellText, editWorkbookBytes, sheetXmlOf, type SheetEdit } from "./workbookXml";
 
 /**
  * Scaffolding the Geostat economy recipe tests share: a temporary copy of the archived package, edits of one archived
@@ -69,4 +70,26 @@ export async function latestQuarterYear(workbook: string): Promise<number> {
     .map(([, cell]) => /^[IV]+\s+(\d\d)\*?$/.exec(String((cell as XLSX.CellObject).v).trim())?.[1])
     .filter((value): value is string => value !== undefined).map(value => 2000 + Number(value));
   return Math.max(...years);
+}
+
+/** The workbook with one stored number replaced: `cell` of the sheet named `sheetName` (a revision Geostat makes to a past value). */
+export function reviseCell(bytes: Buffer, sheetName: string, cell: string, value: string): Buffer {
+  const entries = unzipSync(bytes);
+  const workbook = strFromU8(entries["xl/workbook.xml"]), relations = strFromU8(entries["xl/_rels/workbook.xml.rels"]);
+  const id = new RegExp(`<sheet [^>]*name="${sheetName}"[^>]*r:id="([^"]+)"`).exec(workbook)![1];
+  const target = new RegExp(`<Relationship [^>]*Id="${id}"[^>]*Target="([^"]+)"|<Relationship [^>]*Target="([^"]+)"[^>]*Id="${id}"`).exec(relations)!;
+  const file = `xl/${(target[1] ?? target[2]).replace(/^\/?(xl\/)?/, "")}`;
+  entries[file] = strToU8(strFromU8(entries[file]).replace(cellPattern(cell), match => match.replace(/<v>[^<]*<\/v>/, `<v>${value}</v>`)));
+  return Buffer.from(zipSync(entries));
+}
+
+/** Records a file's new size and hash in its source-archives row, as the update tool leaves it after loading the file. */
+export async function updateArchiveRow(archiveCsv: string, repositorySourcePath: string, bytes: Buffer) {
+  const text = (await fs.readFile(archiveCsv, "utf8")).split("\n").map(line => {
+    if (!line.includes(repositorySourcePath)) return line;
+    const cells = line.split(",");
+    const index = cells.findIndex(cell => /^[0-9a-f]{64}$/.test(cell));
+    return [...cells.slice(0, index - 1), String(bytes.length), createHash("sha256").update(bytes).digest("hex"), ...cells.slice(index + 1)].join(",");
+  }).join("\n");
+  await fs.writeFile(archiveCsv, text);
 }
