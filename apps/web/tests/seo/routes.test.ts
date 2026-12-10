@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, test, vi } from "vitest";
 import sitemap from "../../lib/seo/sitemap";
 import { MUNICIPALITY_ROUTES } from "../../lib/explorer/municipalityRoutes";
 import { loadServedElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
+import { loadServedHealthData } from "../../lib/data/health/importHealth";
 import { loadServedExplorerData, loadServedGeneralGovernmentBalanceData, loadServedGovernmentDebtData, loadServedLandingData, loadServedMunicipalData } from "../../lib/data/servedData";
 import { citedReviewedAt } from "../../lib/data/sources";
 import { loadServedRegionalEconomyData } from "../../lib/data/regionalEconomies/importRegionalEconomies";
@@ -629,8 +630,9 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
     const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
     expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
-    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
-    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
+    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset, or Health,
+    // whose death rates by region Geostat revised in December 2026.
+    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers, await loadServedHealthData()));
   });
 
   it("includes both Products routes with their own review date", async () => {

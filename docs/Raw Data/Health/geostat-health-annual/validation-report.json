@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-15",
+  "retrieved_at": "2026-12-10",
   "scope": "Annual research only: Geostat healthcare tables 2002-2025 (staff, facilities, visits, illness) and causes of death and death rates by region 2014-2025; no derived values and no serving",
   "primary_observation_count": 4204,
   "observations_by_family": {
@@ -193,8 +193,8 @@
     },
     {
       "source_id": "geostat_death_rate_region",
-      "sha256": "219DA43232071042BC2349DE1F2E04E88E7BDFA9C0880F2833BCB0B3BCF0A186",
-      "bytes": 12763,
+      "sha256": "DD82024384D4ADDE969CF1EA661AE5913B9A3ED05540D5BC4B6595E61CD1B782",
+      "bytes": 12761,
       "passed": true
     },
     {
@@ -241,8 +241,8 @@
     },
     {
       "source_id": "geostat_deaths_23_11_suicide_rate_by_sex",
-      "sha256": "E25FA22CE4BD1AD815DB90EC9B8E3E5A36D5D16B23529A0684D4FA50F6096B24",
-      "bytes": 11168,
+      "sha256": "CE3D232AA53FB02AEC8B4B398C85651E424E49D465E7E24E22ADC8D1D1E4E36A",
+      "bytes": 11170,
       "passed": true
     },
     {
