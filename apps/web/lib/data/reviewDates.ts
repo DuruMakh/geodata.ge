@@ -84,6 +84,28 @@ export function keepReviewDates<T extends readonly Cell[]>(
   });
 }
 
+/**
+ * Stops a recipe that would drop a row of the CSV it replaces (`previousCsv`, null on a first run): a recipe never
+ * removes an official row, so a file that lost a year or a series (a stale download, a relabelled column) is stopped
+ * here instead of quietly shortening a page. `what` names the dataset in the message.
+ */
+export function refuseRemovedRows(
+  previousCsv: string | null,
+  headers: readonly string[],
+  rows: readonly (readonly Cell[])[],
+  keyColumns: readonly string[],
+  what: string,
+): void {
+  if (previousCsv === null) return;
+  const previous = parse(previousCsv, { columns: true, bom: true, skip_empty_lines: true }) as Row[];
+  const index = keyColumns.map((column) => headers.indexOf(column));
+  const now = new Set(rows.map((cells) => index.map((i) => text(cells[i])).join("\u0000")));
+  const missing = previous.map((row) => keyColumns.map((column) => row[column] ?? "").join("\u0000")).filter((id) => !now.has(id));
+  if (missing.length) {
+    throw new Error(`${what}: ${missing.length} row${missing.length === 1 ? "" : "s"} of the CSV being replaced ${missing.length === 1 ? "is" : "are"} missing (first: ${missing[0]!.split("\u0000").join(" ")}). A recipe never drops an official row; check the source file, or delete the CSV first if the removal is intended.`);
+  }
+}
+
 /** Today's date in Tbilisi (YYYY-MM-DD), the review date of rows a recipe changes; `DATA_REVIEWED_AT` overrides it. */
 export function reviewDateToday(now: Date = new Date()): string {
   const override = process.env.DATA_REVIEWED_AT;

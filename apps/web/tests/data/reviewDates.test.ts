@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { serializeBomCsvRows } from "../../lib/data/csvEscape";
-import { inferKeyColumns, keepReviewDates, reviewDateToday } from "../../lib/data/reviewDates";
+import { inferKeyColumns, keepReviewDates, refuseRemovedRows, reviewDateToday } from "../../lib/data/reviewDates";
 
 const csv = (rows: (string | number | null)[][]) => serializeBomCsvRows(rows);
 const HEADERS = ["year", "indicator_id", "value", "unit", "source_sheet", "source_cell", "last_reviewed_at"];
@@ -83,5 +83,18 @@ describe("reviewDateToday", () => {
     expect(reviewDateToday(new Date("2026-12-10T21:30:00Z"))).toBe("2026-12-11");
     process.env.DATA_REVIEWED_AT = "2027-01-20";
     expect(reviewDateToday()).toBe("2027-01-20");
+  });
+});
+
+describe("refuseRemovedRows", () => {
+  const key = ["year", "indicator_id"];
+  test("stops when a row of the CSV being replaced is missing, and names it", () => {
+    const rows = [[2023, "gdp.total", "100.5", "million_gel", "GDP", "C5", "x"], [2024, "gdp.total", "110", "million_gel", "GDP", "D5", "x"]];
+    expect(() => refuseRemovedRows(OLD, HEADERS, rows, key, "GDP")).toThrow(/GDP: 1 row .*2024 gdp\.growth/);
+  });
+  test("lets the same rows, new rows and a first run through", () => {
+    const rows = [[2023, "gdp.total", "1", "u", "s", "c", "x"], [2024, "gdp.total", "1", "u", "s", "c", "x"], [2024, "gdp.growth", "1", "u", "s", "c", "x"], [2025, "gdp.total", "1", "u", "s", "c", "x"]];
+    expect(() => refuseRemovedRows(OLD, HEADERS, rows, key, "GDP")).not.toThrow();
+    expect(() => refuseRemovedRows(null, HEADERS, [], key, "GDP")).not.toThrow();
   });
 });

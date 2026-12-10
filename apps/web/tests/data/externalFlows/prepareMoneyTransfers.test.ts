@@ -66,6 +66,13 @@ test("serves the next year once both NBG tables have it, and refuses a year miss
   await expect(run(gap, "write")).rejects.toThrow(/coverage/);
 }, 90_000);
 
+test("refuses a file that has lost the last year the site already serves", async () => {
+  const run = await prepare(), directory = await createMoneyTransfersPackageFixture();
+  await run(directory, "write"); // the CSV the site serves, to 2025
+  await editResearchCsvs(directory, { "money-transfers-annual.csv": withoutYear(2025), "prepared-reconciliation.csv": withoutYear(2025) });
+  await expect(run(directory, "write")).rejects.toThrow(/Money transfers: \d+ rows of the CSV being replaced are missing/);
+}, 90_000);
+
 test("rejects failing independent evidence, an unreviewed identity and a missing English label", async () => {
   const run = await prepare();
   const a = await createMoneyTransfersPackageFixture(), evidence = path.join(a, EXTERNAL_RESEARCH, "independent-verification.json");

@@ -6,7 +6,7 @@ import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedResearchPackage } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
 import { FOREIGN_INVESTMENT_DIMENSIONS, FOREIGN_INVESTMENT_SOURCES, FOREIGN_INVESTMENT_TOTAL_ID, FOREIGN_INVESTMENT_YEARS, foreignInvestmentFactKey, type ForeignInvestmentAcceptance, type ForeignInvestmentDimension, type ForeignInvestmentEntity, type ForeignInvestmentFact } from "./types";
 import { foreignInvestmentEnglishLabels, validateForeignInvestmentData } from "./foreignInvestmentValidation";
 
@@ -68,7 +68,9 @@ export async function prepareForeignInvestmentData(repositoryRoot: string, mode:
 
   facts.sort((a, b) => a.entityId.localeCompare(b.entityId, "en") || a.year - b.year);
   const previous = await fs.readFile(path.join(repositoryRoot, "data/imports/foreign-investment-annual.csv"), "utf8").catch(() => null);
-  const kept = keepReviewDates(previous, fields, facts.map(f => [f.entityId, f.year, f.valueUsd ?? "", f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt]), { keyColumns: ["entity_id", "year"] });
+  const values = facts.map(f => [f.entityId, f.year, f.valueUsd ?? "", f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt]);
+  refuseRemovedRows(previous, fields, values, ["entity_id", "year"], "Foreign investment");
+  const kept = keepReviewDates(previous, fields, values, { keyColumns: ["entity_id", "year"] });
   const content = serializeBomCsvRows([fields, ...kept]);
   const valueStatusCounts = { numeric: 0, not_applicable: 0 };
   facts.forEach(f => valueStatusCounts[f.valueStatus]++);

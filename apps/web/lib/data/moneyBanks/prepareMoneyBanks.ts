@@ -8,7 +8,7 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
 import type { CsvRecord } from "../csv";
 import { MONEY_BANKS_INDICATORS, MONEY_BANKS_PUBLIC_SOURCES, MONEY_BANKS_SOURCES, type MoneyBanksAcceptance, type MoneyBanksFact, type MoneyBanksSeriesBreak } from "./types";
 import { validateMoneyBanksFacts } from "./validation";
@@ -88,7 +88,9 @@ export async function prepareMoneyBanksData(repositoryRoot: string, mode: "write
   facts.sort((a, b) => MONEY_BANKS_INDICATORS.indexOf(a.indicatorId) - MONEY_BANKS_INDICATORS.indexOf(b.indicatorId) || a.year - b.year);
   const canonicalPath = path.join(repositoryRoot, "data/imports/money-banks-annual.csv");
   const previous = await fs.readFile(canonicalPath, "utf8").catch(() => null);
-  const kept = keepReviewDates(previous, MONEY_BANKS_CSV_HEADERS, facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]), { keyColumns: ["year", "indicator_id"] });
+  const values = facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]);
+  refuseRemovedRows(previous, MONEY_BANKS_CSV_HEADERS, values, ["year", "indicator_id"], "Money and banks");
+  const kept = keepReviewDates(previous, MONEY_BANKS_CSV_HEADERS, values, { keyColumns: ["year", "indicator_id"] });
   kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[10]); });
   const csv = serializeBomCsvRows([MONEY_BANKS_CSV_HEADERS, ...kept]);
   const breakRows = (parse(await fs.readFile(path.join(directory, "money-banks-series-breaks.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[]).map((row): MoneyBanksSeriesBreak => ({

@@ -6,7 +6,7 @@ import * as XLSX from "xlsx";
 import { strFromU8, unzipSync } from "fflate";
 import { serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { sharePercent } from "../economicSectors/calculations";
 import type { SectorDefinition, SectorObservation } from "../economicSectors/types";
@@ -118,7 +118,9 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
   facts.sort((a, b) => order.get(a.seriesId)! - order.get(b.seriesId)! || measures.indexOf(a.measure as typeof measures[number]) - measures.indexOf(b.measure as typeof measures[number]) || a.year - b.year);
   // A row keeps its previous review date unless its data changed, so a re-run on the same file writes the same bytes.
   const previous = await fs.readFile(path.join(repositoryRoot, EXPENDITURE_TYPES_CSV_PATH), "utf8").catch(() => null);
-  const kept = keepReviewDates(previous, CSV_HEADERS, facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]), { keyColumns: ["series_id", "year", "measure"] });
+  const values = facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]);
+  refuseRemovedRows(previous, CSV_HEADERS, values, ["series_id", "year", "measure"], "Spending by type");
+  const kept = keepReviewDates(previous, CSV_HEADERS, values, { keyColumns: ["series_id", "year", "measure"] });
   kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[11]); });
   const { rows: _rows, controlRows: _controls, firstYear: _firstYear, firstAnnualColumn, titles, ...contract } = source;
   const sourceSummary = { ...contract, annualYears: years, firstAnnualColumn, lastAnnualColumn: lastColumn, titles };
