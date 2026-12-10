@@ -4,12 +4,16 @@ import csv
 import hashlib
 import io
 import json
+import re
+import subprocess
+import sys
 from decimal import Decimal
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 TMP = ROOT.parents[4] / '.tmp'
@@ -153,12 +157,13 @@ class GoodsTests(PackageTests):
         report=self.module('model').check_coverage(rows,json.loads((ROOT/'expected-observation-inventory.json').read_text()),{r['family'] for r in rows})
         self.assertEqual(report['matched_observations'],len(rows))
         national=[r for r in rows if r['family']=='goods_national']
-        self.assertEqual({int(r['year']) for r in national},set(range(1995,2026)))
-        self.assertEqual(len(national),62)
-        current=next(r for r in national if r['year']=='2025' and r['flow']=='export')
-        self.assertEqual(Decimal(current['value_usd']),Decimal('7287805027.5742908'))
-        self.assertEqual({int(r['year']) for r in rows if r['flow']=='domestic_export'},set(range(2014,2026)))
-        self.assertTrue(all(int(r['year'])<=2025 for r in rows))
+        last=max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national' for y in t['year_columns'])
+        self.assertEqual({int(r['year']) for r in national},set(range(1995,last+1)))
+        self.assertEqual(len(national),2*(last-1994))
+        first=next(r for r in national if r['year']=='1995' and r['flow']=='export')
+        self.assertEqual(Decimal(first['value_usd']),Decimal('155199297.00000012'))
+        self.assertEqual({int(r['year']) for r in rows if r['flow']=='domestic_export'},set(range(2014,last+1)))
+        self.assertTrue(all(int(r['year'])<=last for r in rows))
 
     def test_domestic_selected_products_keep_other_commodities(self):
         rows=self.rows()
@@ -275,11 +280,14 @@ class RegionTests(PackageTests):
         rows=self.rows(); totals=[r for r in rows if r['role']=='total']
         expected={'region.tbilisi','region.adjara','region.guria','region.imereti','region.kakheti','region.mtskheta_mtianeti','region.racha_lechkhumi_kvemo_svaneti','region.samegrelo_zemo_svaneti','region.samtskhe_javakheti','region.kvemo_kartli','region.shida_kartli','region.unknown'}
         self.assertEqual({r['geography_id'] for r in totals},expected)
-        self.assertEqual(len(totals),96)
-        self.assertEqual({r['year'] for r in rows},{'2022','2023','2024','2025'})
+        years={y for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_regions' for y in t['year_columns']}
+        self.assertEqual(min(years),'2022')
+        self.assertEqual(years,{str(y) for y in range(2022,int(max(years))+1)})
+        self.assertEqual(len(totals),12*2*len(years))
+        self.assertEqual({r['year'] for r in rows},years)
         self.assertEqual({r['attribution_basis'] for r in rows},{'registered_address'})
-        self.assertTrue(any(r['source_cell']=='W4789' for r in totals))
-        self.assertTrue(any(r['source_cell']=='W8255' for r in totals))
+        self.assertTrue(any(r['source_cell']=='W4826' for r in totals))
+        self.assertTrue(any(r['source_cell']=='W8308' for r in totals))
         self.assertFalse(any(r['role']=='detail' and r['geography_id']=='region.unknown' for r in rows))
         report=self.module('model').check_coverage(rows,json.loads((ROOT/'expected-observation-inventory.json').read_text()),{'goods_regions'})
         self.assertEqual(report['matched_observations'],len(rows))
@@ -533,6 +541,164 @@ class ReviewRegressionTests(PackageTests):
         changed=dict(row,product_label_en='');del changed['product_label_en']
         with self.assertRaisesRegex(ValueError,'artifact_schema'):
             verifier.compare_primary_record(changed,dict(metadata,product_label_en=''),native)
+
+REPOSITORY_PACKAGE = Path('docs/Raw Data/Trade/geostat-external-trade/2026-10-07')
+GENERATED = ('source-observations','goods-products-annual','__pycache__','coverage.csv','artifact-manifest.csv','independent-verification.json')
+
+def repository_fixture(directory: Path) -> Path:
+    """A repository layout under `directory` holding the package's inputs (no generated files), the trade
+    source-archives register and the shared extra-year helper; returns the package copy."""
+    repository = ROOT.parents[4]
+    package = directory/REPOSITORY_PACKAGE
+    shutil.copytree(ROOT,package,ignore=lambda folder,names:[n for n in names if n in GENERATED or n.endswith('-annual.csv') or n.startswith('prepared-')])
+    (directory/'data/methodology/source-archives').mkdir(parents=True)
+    shutil.copy(repository/'data/methodology/source-archives/trade.csv',directory/'data/methodology/source-archives/trade.csv')
+    (directory/'docs/Raw Data/_tools').mkdir(parents=True,exist_ok=True)
+    shutil.copy(repository/'docs/Raw Data/_tools/extra_year.py',directory/'docs/Raw Data/_tools/extra_year.py')
+    return package
+
+def run_package(package: Path,*arguments: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable,*arguments],cwd=package,capture_output=True,text=True)
+
+def table_rows(path: Path) -> list[dict]:
+    with path.open(encoding='utf-8-sig',newline='') as stream: return list(csv.DictReader(stream))
+
+def drop_row(xlsx: bytes,sheet: str,number: int) -> bytes:
+    """The workbook without row `number` of `sheet`, later rows moved up, as if Geostat had deleted it."""
+    one_more_year=importlib.import_module('one_more_year'); shared=one_more_year._shared
+    part=dict(shared._sheet_paths(ZipFile(io.BytesIO(xlsx))))[sheet]
+    xml=ZipFile(io.BytesIO(xlsx)).read(part).decode('utf-8')
+    xml=re.sub(rf'<row r="{number}"[^>]*?(?:/>|>.*?</row>)','',xml,flags=re.S)
+    xml=re.sub(r'(<row\b[^>]*?\br=")(\d+)',lambda m:m.group(1)+str(int(m.group(2))-(int(m.group(2))>number)),xml)
+    xml=re.sub(r'(<c\b[^>]*?\br="[A-Z]+)(\d+)',lambda m:m.group(1)+str(int(m.group(2))-(int(m.group(2))>number)),xml)
+    return one_more_year._rewrite(xlsx,{part:xml.encode('utf-8')})
+
+class NewEditionTests(PackageTests):
+    """The recipe run, with no code or layout edit, on a copy whose goods workbooks carry one more year
+    (one_more_year.py: the overview's starred year completed, one more year on every other goods annual sheet)."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.directory=tempfile.TemporaryDirectory(dir=TMP)
+        cls.root=Path(cls.directory.name); cls.package=repository_fixture(cls.root)
+        cls.extended=run_package(cls.package,'-I','one_more_year.py',str(cls.root))
+        cls.first=run_package(cls.package,'prepare.py','--write')
+        cls.verified=run_package(cls.package,'verify_independent.py')
+        snapshot=lambda:{p.relative_to(cls.root).as_posix():p.read_bytes() for p in sorted(cls.root.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
+        cls.before=snapshot()
+        cls.second=run_package(cls.package,'prepare.py','--write')
+        cls.after=snapshot()
+        cls.check=run_package(cls.package,'prepare.py','--check')
+        cls.acceptance=run_package(cls.package,'prepare.py','--acceptance')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.directory.cleanup()
+
+    def assertRan(self,result):
+        self.assertEqual(result.returncode,0,result.stdout[-2000:]+result.stderr[-4000:])
+
+    def test_trade_runs_on_a_file_with_one_more_year_with_no_code_edit(self):
+        for result in (self.extended,self.first,self.verified): self.assertRan(result)
+        national=table_rows(self.package/'goods-national-annual.csv')
+        last=max(int(r['year']) for r in national)
+        self.assertEqual(last,max(int(y) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national' for y in t['year_columns'])+1)
+        year=str(last)
+        self.assertEqual({r['flow'] for r in national if r['year']==year},{'export','import'})
+        for name in ('goods-countries-annual.csv','goods-country-groups-annual.csv','goods-domestic-annual.csv','goods-regions-annual.csv','goods-products-annual/hs4-2020-2025.csv','goods-products-annual/hs6-2020-2025.csv','goods-products-annual/sitc1-2000-2025.csv','goods-products-annual/bec1-2000-2025.csv'):
+            self.assertIn(year,{r['year'] for r in table_rows(self.package/name)},name)
+        derived=table_rows(self.package/'derived-annual.csv')
+        self.assertEqual({r['dimension'] for r in derived if r['year']==year and r['indicator_id']=='reexports'},{'national','country','product'})
+        with (self.root/'data/methodology/source-archives/trade.csv').open(encoding='utf-8-sig',newline='') as stream:
+            coverage={r['source_id']:r['year'] for r in csv.DictReader(stream)}
+        self.assertEqual(coverage['geostat_trade_ftrade-1995-2026'],f'1995-{year}')
+        self.assertEqual(coverage['geostat_trade_export-product-by-4-digit-2015-2026'],f'2015-{year}')
+        self.assertEqual(coverage['geostat_trade_export-product-by-4-digit-2000-2014'],'2000-2014')
+        self.assertEqual(self.acceptance.returncode,2,self.acceptance.stdout[-2000:]+self.acceptance.stderr[-2000:])
+
+    def test_trade_re_run_on_unchanged_files_is_byte_identical(self):
+        self.assertRan(self.second); self.assertRan(self.check)
+        self.assertEqual(sorted(self.before),sorted(self.after))
+        self.assertEqual([n for n in self.before if self.before[n]!=self.after[n]],[])
+
+    def test_a_preliminary_whole_year_is_served_as_preliminary(self):
+        self.assertRan(self.first)
+        national=table_rows(self.package/'goods-national-annual.csv')
+        last=str(max(int(r['year']) for r in national))
+        self.assertEqual({r['publication_status'] for r in national if r['year']==last},{'preliminary'})
+        self.assertEqual({r['publication_status'] for r in national if r['year']!=last},{'unspecified'})
+        derived=table_rows(self.package/'derived-annual.csv')
+        self.assertEqual({r['publication_status'] for r in derived if r['year']==last and r['dimension']=='national'},{'preliminary'})
+        self.assertEqual({r['publication_status'] for r in table_rows(self.package/'goods-countries-annual.csv') if r['year']==last},{'unspecified'})
+
+class StarredYearTests(PackageTests):
+    """How a starred year column is read, on copies of the overview workbook alone."""
+    def overview(self,directory: Path,data: bytes):
+        layouts=self.module('layouts'); model=self.module('model')
+        tables=[t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national']
+        (directory/'official').mkdir(exist_ok=True); (directory/'official/FTrade_1995-2026.xlsx').write_bytes(data)
+        sources={tables[0]['source_id']:{'local_file':'official/FTrade_1995-2026.xlsx'}}
+        refreshed=layouts.refresh_layouts(sources,tables,directory)
+        return refreshed,model.extract_layouts(sources,refreshed,directory,{'goods_national'})
+
+    def test_a_preliminary_whole_year_is_read_and_clears_when_the_star_is_dropped(self):
+        one_more_year=self.module('one_more_year')
+        original=(ROOT/'official/FTrade_1995-2026.xlsx').read_bytes()
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            tables,rows=self.overview(Path(directory),one_more_year.complete_starred_year(original))
+            year=max(tables[0]['year_columns'],key=int)
+            self.assertEqual(tables[0]['preliminary_years'],[year])
+            self.assertEqual({r['publication_status'] for r in rows if r['year']==year},{'preliminary'})
+            tables,rows=self.overview(Path(directory),one_more_year.complete_starred_year(original,final=True))
+            self.assertEqual(max(tables[0]['year_columns'],key=int),year)
+            self.assertNotIn('preliminary_years',tables[0])
+            self.assertEqual({r['publication_status'] for r in rows},{'unspecified'})
+
+    def test_a_part_year_adds_nothing(self):
+        reviewed=json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8'))
+        last=max(int(y) for t in reviewed if t['family']=='goods_national' for y in t['year_columns'])
+        original=(ROOT/'official/FTrade_1995-2026.xlsx').read_bytes()
+        self.assertIn(f'{last+1}*',{str(c.value) for c in self.module('archive').read_stored_sheet(ROOT/'official/FTrade_1995-2026.xlsx','1995-2026').values()},'the archived overview prints a starred part year')
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            tables,rows=self.overview(Path(directory),original)
+            self.assertEqual(max(int(y) for t in tables for y in t['year_columns']),last)
+            self.assertFalse(any('preliminary_years' in t for t in tables))
+            self.assertEqual(max(int(r['year']) for r in rows),last)
+
+    def test_a_starred_year_the_file_cannot_place_stops(self):
+        layouts=self.module('layouts')
+        original=(ROOT/'official/FTrade_1995-2026.xlsx').read_bytes()
+        tables=[dict(t,excluded_rows=[]) for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['family']=='goods_national']
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            (Path(directory)/'official').mkdir(); (Path(directory)/'official/FTrade_1995-2026.xlsx').write_bytes(original)
+            with self.assertRaisesRegex(ValueError,r'cannot tell part year from preliminary whole year \d{4}\*'):
+                layouts.refresh_layouts({tables[0]['source_id']:{'local_file':'official/FTrade_1995-2026.xlsx'}},tables,Path(directory))
+
+class ChangedEditionTests(PackageTests):
+    def test_a_dropped_row_stops_the_recipe_with_its_name(self):
+        layouts=self.module('layouts')
+        tables=[t for t in json.loads((ROOT/'source-layouts.json').read_text(encoding='utf-8')) if t['source_id']=='geostat_trade_export-country-1995-2026']
+        austria=next(r for r in tables[0]['rows'] if r['dimensions'].get('partner_label_en')=='Austria')
+        local='official/Export-Country_1995-2026.xlsx'
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            (Path(directory)/'official').mkdir()
+            (Path(directory)/local).write_bytes(drop_row((ROOT/local).read_bytes(),tables[0]['source_sheet'],austria['row_index']))
+            with self.assertRaisesRegex(ValueError,rf"no longer has 1 reviewed row.*'Austria' \({re.escape(austria['item_id'])}\).*no official row may be dropped"):
+                layouts.refresh_layouts({tables[0]['source_id']:{'local_file':local}},tables,Path(directory))
+
+    def test_manifests_take_url_and_date_from_source_archives_and_files_must_match_their_rows(self):
+        archive=self.module('archive')
+        with tempfile.TemporaryDirectory(dir=TMP) as directory:
+            package=repository_fixture(Path(directory))
+            register=Path(directory)/'data/methodology/source-archives/trade.csv'
+            text=register.read_text(encoding='utf-8-sig')
+            row=next(r for r in csv.DictReader(io.StringIO(text)) if r['source_id']=='geostat_trade_ftrade-1995-2026')
+            register.write_text(text.replace(row['official_url_or_archive_url'],'https://www.geostat.ge/media/99999/FTrade_1995-2027.xlsx').replace(f"{row['retrieved_at']},{row['retrieved_at_basis']}",f"2027-01-20,{row['retrieved_at_basis']}"),encoding='utf-8-sig')
+            record=next(r for r in archive.manifest_records(package)['full-source-manifest'] if r['source_id']=='geostat_trade_ftrade-1995-2026')
+            self.assertEqual((record['resolved_file_url'],record['retrieved_file_url'],record['retrieved_at']),('https://www.geostat.ge/media/99999/FTrade_1995-2027.xlsx','https://www.geostat.ge/media/99999/FTrade_1995-2027.xlsx','2027-01-20'))
+            register.write_text(text.replace(row['sha256'],'0'*64),encoding='utf-8-sig')
+            with self.assertRaisesRegex(ValueError,'source_fingerprint: geostat_trade_ftrade-1995-2026 is not the file its source-archives row describes'):
+                archive.load_verified_sources(package)
 
 if __name__ == '__main__':
     unittest.main()
