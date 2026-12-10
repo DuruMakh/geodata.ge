@@ -31,9 +31,9 @@ export async function preparePovertyData(repositoryRoot: string, mode: "write" |
     const book = XLSX.read(bytes, { type: "buffer" });
     const xml = unzipSync(bytes);
     book.SheetNames.forEach((name, i) => {
-      for (const match of strFromU8(xml[`xl/worksheets/sheet${i + 1}.xml`]).matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)) {
+      for (const match of strFromU8(xml[`xl/worksheets/sheet${i + 1}.xml`]).matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
         const address = /\br="([A-Z]+\d+)"/.exec(match[1])?.[1];
-        const token = /<v>([^<]+)<\/v>/.exec(match[2])?.[1];
+        const token = /<v>([^<]+)<\/v>/.exec(match[2] ?? "")?.[1];
         if (address && token && book.Sheets[name][address]?.t === "n") numeric.set(`${source.source_id}:${name}:${address}`, token);
       }
     });

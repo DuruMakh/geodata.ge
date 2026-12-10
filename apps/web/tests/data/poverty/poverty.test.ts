@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, test } from "vitest";
 import { loadPovertyFactsFromMirror, povertyMirrorCreateRows } from "../../../lib/db/mirrorRows";
 import { assertPovertyParity, loadPovertyFacts, toClientPovertyFact } from "../../../lib/data/poverty/importPoverty";
@@ -108,6 +110,28 @@ describe("a new edition needs no code change", () => {
       // A coverage line that no longer starts in the fixed first year is a layout change
       fs.writeFileSync(coverage, fs.readFileSync(coverage, "utf8").replace(/^gini\.total_income,georgia,2006,/m, "gini.total_income,georgia,2007,"));
       expect(() => validatePovertyFacts(facts, copy)).toThrow(/Invalid poverty coverage line: gini.total_income:georgia/);
+    } finally {
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("an empty cell written self-closing does not take the next cell's value", async () => {
+    const copy = copyRoot();
+    try {
+      // Gini 2006 by total incomes (B3) left empty, as <c r="B3" s="4"/>, between the filled A3 and C3
+      const directory = path.join(copy, POVERTY_RESEARCH_DIRECTORY), workbook = path.join(directory, "official/303-gini-coefficients.xlsx");
+      const parts = unzipSync(fs.readFileSync(workbook));
+      const sheet = strFromU8(parts["xl/worksheets/sheet1.xml"]);
+      expect(sheet).toMatch(/<c r="A3" s="\d+"><v>2006<\/v><\/c><c r="B3" s="\d+"><v>[^<]+<\/v><\/c><c r="C3"/);
+      parts["xl/worksheets/sheet1.xml"] = strToU8(sheet.replace(/<c r="B3" s="(\d+)"><v>[^<]+<\/v><\/c>/, '<c r="B3" s="$1"/>'));
+      const bytes = Buffer.from(zipSync(parts));
+      fs.writeFileSync(workbook, bytes);
+      const manifestPath = path.join(directory, "source-manifest.json");
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { local_file: string; sha256: string; bytes: number }[];
+      Object.assign(manifest.find(source => source.local_file === "official/303-gini-coefficients.xlsx")!, { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+      // The blank cell is the one that fails; C3 (Gini by total cash inflows, read first) still holds its own value
+      await expect(preparePovertyData(copy, "check")).rejects.toThrow(/^Poverty source cell mismatch: geostat_gini:1:B3$/);
     } finally {
       fs.rmSync(copy, { recursive: true, force: true });
     }
