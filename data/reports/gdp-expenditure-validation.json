@@ -1,22 +1,20 @@
 {
   "status": "PASS",
-  "reviewedAt": "2026-10-20",
-  "capturedOn": "2026-10-20",
+  "reviewedAt": "2026-12-10",
+  "capturedOn": "2026-12-10",
   "counts": {
     "nominal": 256,
     "share_of_gdp": 256,
     "real_growth": 210
   },
-  "preliminaryYears": [
-    2025
-  ],
+  "preliminaryYears": [],
   "identityToleranceGel": "0.01",
   "growthCheckTolerancePercentagePoints": "0.0000000001",
-  "notServed": "Net acquisition of valuables (Geostat prints …), growth of change in inventories (x), quarterly and 2026 columns, GDP at basic prices, product taxes and subsidies.",
+  "notServed": "Net acquisition of valuables (Geostat prints …), growth of change in inventories (x), quarterly and current-year columns, GDP at basic prices, product taxes and subsidies.",
   "sourceHashes": {
-    "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx": "d5455e69eff2f37164441192de30b2cf62c9d4521dd4f03ca9c2c4e199dddf96",
-    "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx": "584d67a7cc9d71cb469a0a520c716eebcbe45bd438ace7aceb3b59975961db95",
-    "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx": "2d46069b6731492212c293823df36783aac659462e52673cc7ed34a5bb12ba6a"
+    "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx": "29459e1da18b072ecfd71c8c5be46d6ee521bc057b15c2842f57db76eecd25f3",
+    "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx": "1fd58c183b74b098a60ec941cb69202d0552f9cc4ba8256c1305b9a9090f4574",
+    "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx": "23fa0d134f660fa61cc8af0028b9b87492bc4037f7c7e63bc2a478a1cecd4e89"
   },
   "sources": [
     {
@@ -24,10 +22,9 @@
       "sourceId": "source.geostat_gdp_use_current",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx",
       "originalFilename": "08_GDP-by-use-categories.xlsx",
-      "url": "https://www.geostat.ge/media/83012/08_GDP-by-use-categories.xlsx",
-      "sha256": "d5455e69eff2f37164441192de30b2cf62c9d4521dd4f03ca9c2c4e199dddf96",
-      "bytes": 40966,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84076/08_GDP-by-use-categories.xlsx",
+      "sha256": "29459e1da18b072ecfd71c8c5be46d6ee521bc057b15c2842f57db76eecd25f3",
+      "bytes": 40962,
       "sheet": "GDP by categories of USE",
       "unit": "million_gel",
       "annualYears": [
@@ -48,14 +45,11 @@
         2024,
         2025
       ],
-      "firstAnnualColumn": "G",
-      "lastAnnualColumn": "CD",
-      "preliminaryYears": [
-        2025
-      ],
+      "preliminaryYears": [],
+      "releasedAt": "2026-11-13",
       "notes": [
-        "* Revised data will be published on November 13, 2026.",
-        "Last update: 28.09.2026"
+        "* Revised data will be published on November 15, 2027.",
+        "Last update: 13.11.2026"
       ]
     },
     {
@@ -63,10 +57,9 @@
       "sourceId": "source.geostat_gdp_use_growth",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx",
       "originalFilename": "09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "url": "https://www.geostat.ge/media/83016/09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "sha256": "584d67a7cc9d71cb469a0a520c716eebcbe45bd438ace7aceb3b59975961db95",
-      "bytes": 21303,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84078/09_Real-GDP-growth-by-categories-of-use.xlsx",
+      "sha256": "1fd58c183b74b098a60ec941cb69202d0552f9cc4ba8256c1305b9a9090f4574",
+      "bytes": 21316,
       "sheet": "Real GDP growth_USE category",
       "unit": "previous_year_100_index",
       "conversion": "subtract 100 using decimal arithmetic",
@@ -87,14 +80,11 @@
         2024,
         2025
       ],
-      "firstAnnualColumn": "C",
-      "lastAnnualColumn": "AO",
-      "preliminaryYears": [
-        2025
-      ],
+      "preliminaryYears": [],
+      "releasedAt": "2026-11-13",
       "notes": [
-        "* Revised data will be published on November 13, 2026.",
-        "Last update: 28.09.2026"
+        "* Revised data will be published on November 15, 2027.",
+        "Last update: 13.11.2026"
       ]
     },
     {
@@ -102,10 +92,9 @@
       "sourceId": "source.geostat_gdp_use_volume",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
       "originalFilename": "10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "url": "https://www.geostat.ge/media/83014/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "sha256": "2d46069b6731492212c293823df36783aac659462e52673cc7ed34a5bb12ba6a",
-      "bytes": 22044,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84077/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
+      "sha256": "23fa0d134f660fa61cc8af0028b9b87492bc4037f7c7e63bc2a478a1cecd4e89",
+      "bytes": 22015,
       "sheet": "GDP by USE side_2019 prices",
       "unit": "million_gel_constant_2019",
       "annualYears": [
@@ -126,14 +115,11 @@
         2024,
         2025
       ],
-      "firstAnnualColumn": "C",
-      "lastAnnualColumn": "AP",
-      "preliminaryYears": [
-        2025
-      ],
+      "preliminaryYears": [],
+      "releasedAt": "2026-11-13",
       "notes": [
-        "* Revised data will be published on November 13, 2026.",
-        "Last update: 28.09.2026"
+        "* Revised data will be published on November 15, 2027.",
+        "Last update: 13.11.2026"
       ]
     }
   ],
@@ -305,14 +291,14 @@
     },
     {
       "year": 2025,
-      "gdpByUseDifferenceGel": "0.000014",
-      "gdpCheckRowDifferenceGel": "0.00002",
-      "sectorsGdpDifferenceGel": "-0.00001",
-      "consumptionDifferenceGel": "0.0000019",
-      "governmentDifferenceGel": "-0.0000004",
-      "investmentDifferenceGel": "0.0000028",
-      "exportsDifferenceGel": "0",
-      "importsDifferenceGel": "0"
+      "gdpByUseDifferenceGel": "0.000018",
+      "gdpCheckRowDifferenceGel": "0",
+      "sectorsGdpDifferenceGel": "0.00002",
+      "consumptionDifferenceGel": "-0.0000004",
+      "governmentDifferenceGel": "-0.0000019",
+      "investmentDifferenceGel": "-0.0000042",
+      "exportsDifferenceGel": "-0.000004",
+      "importsDifferenceGel": "-0.000001"
     }
   ],
   "growthChecks": [
@@ -2279,142 +2265,142 @@
     {
       "seriesId": "economy.gdp_total",
       "year": 2025,
-      "publishedIndex": "107.46161492416432",
-      "growthPercent": "7.46161492416432",
-      "calculatedGrowthPercent": "7.46161492416433922153",
-      "differencePercentagePoints": "-0.00000000000001922153",
-      "indexLocator": "Real GDP growth_USE category!AO18 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP17 [2025*]; GDP by USE side_2019 prices!AK17 [2024]"
+      "publishedIndex": "108.43936448426629",
+      "growthPercent": "8.43936448426629",
+      "calculatedGrowthPercent": "8.43936448426632420649",
+      "differencePercentagePoints": "-0.00000000000003420649",
+      "indexLocator": "Real GDP growth_USE category!AO18 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP17 [2025]; GDP by USE side_2019 prices!AK17 [2024]"
     },
     {
       "seriesId": "gdp_use.consumption",
       "year": 2025,
-      "publishedIndex": "110.32708806032454",
-      "growthPercent": "10.32708806032454",
-      "calculatedGrowthPercent": "10.32708806032453000479",
-      "differencePercentagePoints": "0.00000000000000999521",
-      "indexLocator": "Real GDP growth_USE category!AO3 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP3 [2025*]; GDP by USE side_2019 prices!AK3 [2024]"
+      "publishedIndex": "109.03310891614422",
+      "growthPercent": "9.03310891614422",
+      "calculatedGrowthPercent": "9.03310891614423134422",
+      "differencePercentagePoints": "-0.00000000000001134422",
+      "indexLocator": "Real GDP growth_USE category!AO3 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP3 [2025]; GDP by USE side_2019 prices!AK3 [2024]"
     },
     {
       "seriesId": "gdp_use.households_npish",
       "year": 2025,
-      "publishedIndex": "108.62533753219843",
-      "growthPercent": "8.62533753219843",
-      "calculatedGrowthPercent": "8.62533753219843278012",
-      "differencePercentagePoints": "-0.00000000000000278012",
-      "indexLocator": "Real GDP growth_USE category!AO4 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP4 [2025*]; GDP by USE side_2019 prices!AK4 [2024]"
+      "publishedIndex": "108.82282517460588",
+      "growthPercent": "8.82282517460588",
+      "calculatedGrowthPercent": "8.82282517460588824906",
+      "differencePercentagePoints": "-0.00000000000000824906",
+      "indexLocator": "Real GDP growth_USE category!AO4 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP4 [2025]; GDP by USE side_2019 prices!AK4 [2024]"
     },
     {
       "seriesId": "gdp_use.government",
       "year": 2025,
-      "publishedIndex": "119.63903783211566",
-      "growthPercent": "19.63903783211566",
-      "calculatedGrowthPercent": "19.6390378321156718839",
-      "differencePercentagePoints": "-0.0000000000000118839",
-      "indexLocator": "Real GDP growth_USE category!AO5 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP5 [2025*]; GDP by USE side_2019 prices!AK5 [2024]"
+      "publishedIndex": "110.04358439000508",
+      "growthPercent": "10.04358439000508",
+      "calculatedGrowthPercent": "10.04358439000509118759",
+      "differencePercentagePoints": "-0.00000000000001118759",
+      "indexLocator": "Real GDP growth_USE category!AO5 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP5 [2025]; GDP by USE side_2019 prices!AK5 [2024]"
     },
     {
       "seriesId": "gdp_use.government_individual",
       "year": 2025,
-      "publishedIndex": "122.20231454274222",
-      "growthPercent": "22.20231454274222",
-      "calculatedGrowthPercent": "22.20231454274220944908",
-      "differencePercentagePoints": "0.00000000000001055092",
-      "indexLocator": "Real GDP growth_USE category!AO6 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP6 [2025*]; GDP by USE side_2019 prices!AK6 [2024]"
+      "publishedIndex": "108.18109344365767",
+      "growthPercent": "8.18109344365767",
+      "calculatedGrowthPercent": "8.18109344365767003389",
+      "differencePercentagePoints": "-0.00000000000000003389",
+      "indexLocator": "Real GDP growth_USE category!AO6 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP6 [2025]; GDP by USE side_2019 prices!AK6 [2024]"
     },
     {
       "seriesId": "gdp_use.government_collective",
       "year": 2025,
-      "publishedIndex": "117.45836409122265",
-      "growthPercent": "17.45836409122265",
-      "calculatedGrowthPercent": "17.45836409122264784625",
-      "differencePercentagePoints": "0.00000000000000215375",
-      "indexLocator": "Real GDP growth_USE category!AO7 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP7 [2025*]; GDP by USE side_2019 prices!AK7 [2024]"
+      "publishedIndex": "111.62807391566312",
+      "growthPercent": "11.62807391566312",
+      "calculatedGrowthPercent": "11.62807391566309342691",
+      "differencePercentagePoints": "0.00000000000002657309",
+      "indexLocator": "Real GDP growth_USE category!AO7 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP7 [2025]; GDP by USE side_2019 prices!AK7 [2024]"
     },
     {
       "seriesId": "gdp_use.investment",
       "year": 2025,
-      "publishedIndex": "94.531970655434066",
-      "growthPercent": "-5.468029344565934",
-      "calculatedGrowthPercent": "-5.46802934456592437397",
-      "differencePercentagePoints": "-0.00000000000000962603",
-      "indexLocator": "Real GDP growth_USE category!AO8 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP8 [2025*]; GDP by USE side_2019 prices!AK8 [2024]"
+      "publishedIndex": "103.85700594976579",
+      "growthPercent": "3.85700594976579",
+      "calculatedGrowthPercent": "3.85700594976576882231",
+      "differencePercentagePoints": "0.00000000000002117769",
+      "indexLocator": "Real GDP growth_USE category!AO8 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP8 [2025]; GDP by USE side_2019 prices!AK8 [2024]"
     },
     {
       "seriesId": "gdp_use.fixed_capital",
       "year": 2025,
-      "publishedIndex": "97.168814011412934",
-      "growthPercent": "-2.831185988587066",
-      "calculatedGrowthPercent": "-2.83118598858705407841",
-      "differencePercentagePoints": "-0.00000000000001192159",
-      "indexLocator": "Real GDP growth_USE category!AO9 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP9 [2025*]; GDP by USE side_2019 prices!AK9 [2024]"
+      "publishedIndex": "105.29813257525605",
+      "growthPercent": "5.29813257525605",
+      "calculatedGrowthPercent": "5.2981325752560396775",
+      "differencePercentagePoints": "0.0000000000000103225",
+      "indexLocator": "Real GDP growth_USE category!AO9 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP9 [2025]; GDP by USE side_2019 prices!AK9 [2024]"
     },
     {
       "seriesId": "gdp_use.exports",
       "year": 2025,
-      "publishedIndex": "107.01924776942187",
-      "growthPercent": "7.01924776942187",
-      "calculatedGrowthPercent": "7.01924776942187514263",
-      "differencePercentagePoints": "-0.00000000000000514263",
-      "indexLocator": "Real GDP growth_USE category!AO12 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP11 [2025*]; GDP by USE side_2019 prices!AK11 [2024]"
+      "publishedIndex": "106.61581472685407",
+      "growthPercent": "6.61581472685407",
+      "calculatedGrowthPercent": "6.61581472685406847559",
+      "differencePercentagePoints": "0.00000000000000152441",
+      "indexLocator": "Real GDP growth_USE category!AO12 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP11 [2025]; GDP by USE side_2019 prices!AK11 [2024]"
     },
     {
       "seriesId": "gdp_use.exports_goods",
       "year": 2025,
-      "publishedIndex": "107.10967391584747",
-      "growthPercent": "7.10967391584747",
-      "calculatedGrowthPercent": "7.10967391584748160685",
-      "differencePercentagePoints": "-0.00000000000001160685",
-      "indexLocator": "Real GDP growth_USE category!AO13 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP12 [2025*]; GDP by USE side_2019 prices!AK12 [2024]"
+      "publishedIndex": "105.75471670820384",
+      "growthPercent": "5.75471670820384",
+      "calculatedGrowthPercent": "5.75471670820385048816",
+      "differencePercentagePoints": "-0.00000000000001048816",
+      "indexLocator": "Real GDP growth_USE category!AO13 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP12 [2025]; GDP by USE side_2019 prices!AK12 [2024]"
     },
     {
       "seriesId": "gdp_use.exports_services",
       "year": 2025,
-      "publishedIndex": "106.91793770569768",
-      "growthPercent": "6.91793770569768",
-      "calculatedGrowthPercent": "6.91793770569767654353",
-      "differencePercentagePoints": "0.00000000000000345647",
-      "indexLocator": "Real GDP growth_USE category!AO14 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP13 [2025*]; GDP by USE side_2019 prices!AK13 [2024]"
+      "publishedIndex": "107.58055665814992",
+      "growthPercent": "7.58055665814992",
+      "calculatedGrowthPercent": "7.58055665814989792906",
+      "differencePercentagePoints": "0.00000000000002207094",
+      "indexLocator": "Real GDP growth_USE category!AO14 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP13 [2025]; GDP by USE side_2019 prices!AK13 [2024]"
     },
     {
       "seriesId": "gdp_use.imports",
       "year": 2025,
-      "publishedIndex": "105.67954159708877",
-      "growthPercent": "5.67954159708877",
-      "calculatedGrowthPercent": "5.67954159708877339111",
-      "differencePercentagePoints": "-0.00000000000000339111",
-      "indexLocator": "Real GDP growth_USE category!AO15 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP14 [2025*]; GDP by USE side_2019 prices!AK14 [2024]"
+      "publishedIndex": "105.74378472199162",
+      "growthPercent": "5.74378472199162",
+      "calculatedGrowthPercent": "5.74378472199160149977",
+      "differencePercentagePoints": "0.00000000000001850023",
+      "indexLocator": "Real GDP growth_USE category!AO15 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP14 [2025]; GDP by USE side_2019 prices!AK14 [2024]"
     },
     {
       "seriesId": "gdp_use.imports_goods",
       "year": 2025,
-      "publishedIndex": "106.46307106531037",
-      "growthPercent": "6.46307106531037",
-      "calculatedGrowthPercent": "6.4630710653103546683",
-      "differencePercentagePoints": "0.0000000000000153317",
-      "indexLocator": "Real GDP growth_USE category!AO16 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP15 [2025*]; GDP by USE side_2019 prices!AK15 [2024]"
+      "publishedIndex": "106.5380159369989",
+      "growthPercent": "6.5380159369989",
+      "calculatedGrowthPercent": "6.5380159369989241064",
+      "differencePercentagePoints": "-0.0000000000000241064",
+      "indexLocator": "Real GDP growth_USE category!AO16 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP15 [2025]; GDP by USE side_2019 prices!AK15 [2024]"
     },
     {
       "seriesId": "gdp_use.imports_services",
       "year": 2025,
-      "publishedIndex": "102.55855574174799",
-      "growthPercent": "2.55855574174799",
-      "calculatedGrowthPercent": "2.55855574174799639556",
-      "differencePercentagePoints": "-0.00000000000000639556",
-      "indexLocator": "Real GDP growth_USE category!AO17 [2025*]",
-      "volumeLocators": "GDP by USE side_2019 prices!AP16 [2025*]; GDP by USE side_2019 prices!AK16 [2024]"
+      "publishedIndex": "102.5801712416533",
+      "growthPercent": "2.5801712416533",
+      "calculatedGrowthPercent": "2.58017124165328584202",
+      "differencePercentagePoints": "0.00000000000001415798",
+      "indexLocator": "Real GDP growth_USE category!AO17 [2025]",
+      "volumeLocators": "GDP by USE side_2019 prices!AP16 [2025]; GDP by USE side_2019 prices!AK16 [2024]"
     }
   ]
 }

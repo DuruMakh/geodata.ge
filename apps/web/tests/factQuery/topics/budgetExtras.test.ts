@@ -91,7 +91,7 @@ describe("budget-extras topic adapter", () => {
     const households = csvRow("gdp-expenditure-annual", (row) => row.series_id === "gdp_use.households" && row.measure === "nominal" && row.year === "2024");
     expect(factOf("economy-expenditure", "gdp_use.households.nominal", 2024)).toMatchObject({ value: Number(households.value), basis: "published", status: "official", sourceIds: ["source.geostat_gdp_use_current"] });
     const growth = csvRow("gdp-expenditure-annual", (row) => row.series_id === "gdp_use.households_npish" && row.measure === "real_growth" && row.year === "2025");
-    expect(factOf("economy-expenditure", "gdp_use.households_npish.real_growth", 2025)).toMatchObject({ value: Number(growth.value), basis: "preliminary", status: "derived", sourceIds: ["source.geostat_gdp_use_growth"] });
+    expect(factOf("economy-expenditure", "gdp_use.households_npish.real_growth", 2025)).toMatchObject({ value: Number(growth.value), basis: "published", status: "derived", sourceIds: ["source.geostat_gdp_use_growth"] });
     expect(seriesOf("expenditure-types", "spending_type.compensation.nominal")).toEqual({
       seriesId: "spending_type.compensation.nominal", labelKa: "შრომის ანაზღაურება", labelEn: "Wages and salaries", headingKa: "მიმდინარე ხარჯები", headingEn: "Running costs",
       parentSeriesId: "spending_type.total.nominal", isTotal: false, unit: "gel",

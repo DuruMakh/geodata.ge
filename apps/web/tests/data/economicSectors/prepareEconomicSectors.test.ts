@@ -5,9 +5,9 @@ import path from "node:path";
 import Decimal from "decimal.js";
 import { parse } from "csv-parse/sync";
 import * as XLSX from "xlsx";
-import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { afterEach, expect, test } from "vitest";
 import { prepareEconomicSectors, writeEconomicSectorsArtifacts } from "../../../lib/data/economicSectors/prepareEconomicSectors";
+import { annualColumns, appendYear, cellText, editWorkbookBytes, setCell, type SheetEdit } from "../../helpers/workbookXml";
 
 const root = path.resolve(process.cwd(), "../..");
 const manifestPath = "docs/Raw Data/Economy/economic-sectors/source-manifest.json";
@@ -204,63 +204,19 @@ async function copyRoot() {
   return dir;
 }
 
-const SHEET_XML = "xl/worksheets/sheet1.xml";
-
-/**
- * Edits the worksheet XML of one archived workbook in the copy and records its new size and hash in the copy's manifest.
- * The XML is edited as text because SheetJS would rewrite every number with a shorter decimal than the original carries.
- */
-async function editWorkbookXml(dir: string, role: string, edit: (xml: string, annual: { column: number; year: number }[], lastColumn: number) => string) {
+/** Edits the worksheet XML of one archived workbook in the copy and records its new size and hash in the copy's manifest. */
+async function editWorkbookXml(dir: string, role: string, edit: SheetEdit) {
   const manifestFile = path.join(dir, manifestPath);
   const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
   const entry = manifest.files.find((f: { role: string }) => f.role === role);
-  const original = await fs.readFile(path.join(dir, entry.file));
-  const book = XLSX.read(original, { type: "buffer" });
-  const sheet = book.Sheets[book.SheetNames[0]];
-  const entries = unzipSync(original);
-  entries[SHEET_XML] = strToU8(edit(strFromU8(entries[SHEET_XML]), annualColumns(sheet), XLSX.utils.decode_range(sheet["!ref"]!).e.c));
-  const bytes = Buffer.from(zipSync(entries));
+  const bytes = editWorkbookBytes(await fs.readFile(path.join(dir, entry.file)), edit);
   await fs.writeFile(path.join(dir, entry.file), bytes);
   entry.sha256 = createHash("sha256").update(bytes).digest("hex");
   entry.bytes = bytes.length;
   await fs.writeFile(manifestFile, JSON.stringify(manifest));
 }
 
-const cellPattern = (address: string) => new RegExp(`<c r="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`);
-const cellText = (xml: string, address: string) => /<v>([^<]+)<\/v>/.exec(cellPattern(address).exec(xml)![0])![1];
-const setCell = (xml: string, address: string, cell: string) => xml.replace(cellPattern(address), () => cell);
-
-const annualColumns = (sheet: XLSX.WorkSheet) => {
-  const range = XLSX.utils.decode_range(sheet["!ref"]!);
-  const columns: { column: number; year: number }[] = [];
-  for (let column = range.s.c; column <= range.e.c; column++) {
-    const match = /^(\d{4})\*?$/.exec(String(sheet[XLSX.utils.encode_cell({ r: 1, c: column })]?.v ?? "").trim());
-    if (match) columns.push({ column, year: Number(match[1]) });
-  }
-  return columns;
-};
-
-/**
- * Adds the next year as a new last column: the last annual column's amounts times 1.1 (so every total still sums and
- * the constant-price volumes keep the index consistent) or, for the growth index, 110; the header carries an asterisk
- * when the year is preliminary.
- */
-function appendYear(role: string, { preliminary = false }: { preliminary?: boolean } = {}) {
-  return (xml: string, annual: { column: number; year: number }[], lastColumn: number) => {
-    const last = annual.at(-1)!;
-    const from = XLSX.utils.encode_col(last.column), to = XLSX.utils.encode_col(lastColumn + 1);
-    let out = xml.replace(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g, (row, number) => {
-      const r = Number(number);
-      if (r < 2 || r > 26) return row;
-      const style = /<c r="[A-Z]+\d+"( s="\d+")?/.exec(cellPattern(`${from}${r}`).exec(row)![0])![1] ?? "";
-      const header = preliminary ? `<c r="${to}2"${style} t="inlineStr"><is><t>${last.year + 1}*</t></is></c>` : `<c r="${to}2"${style}><v>${last.year + 1}</v></c>`;
-      const value = role === "growth" ? "110" : new Decimal(cellText(row, `${from}${r}`)).mul("1.1").toFixed();
-      return row.replace(/<\/row>$/, `${r === 2 ? header : `<c r="${to}${r}"${style}><v>${value}</v></c>`}</row>`);
-    });
-    out = out.replace(/<dimension ref="A1:[A-Z]+(\d+)"\/>/, (_, rows) => `<dimension ref="A1:${to}${rows}"/>`);
-    return out;
-  };
-}
+const addYear = (role: string, options: { preliminary?: boolean } = {}) => appendYear({ growthIndex: role === "growth", ...options });
 
 /** Adds the new last year to the GDP overview copy at the nominal workbook's own GDP figure, as the GDP overview recipe would. */
 async function addOverviewYear(dir: string) {
@@ -275,7 +231,7 @@ test("economic sectors runs on a file with one more year, with no code edit", as
   const before = await prepareEconomicSectors(root);
   const lastYear = before.reconciliation.at(-1)!.year;
   const dir = await copyRoot();
-  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, appendYear(role));
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, addYear(role));
   await addOverviewYear(dir);
 
   process.env.DATA_REVIEWED_AT = "2027-01-20";
@@ -311,7 +267,7 @@ test("economic sectors re-run on unchanged files is byte-identical", async () =>
 
 test("serves a newest year marked with an asterisk as preliminary and a year that lost it as published", async () => {
   const dir = await copyRoot();
-  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, appendYear(role, { preliminary: true }));
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, addYear(role, { preliminary: true }));
   const lastYear = (await prepareEconomicSectors(root)).reconciliation.at(-1)!.year;
   await addOverviewYear(dir);
   const result = await prepareEconomicSectors(dir);

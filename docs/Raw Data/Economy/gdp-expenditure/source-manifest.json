@@ -1,6 +1,4 @@
 {
-  "capturedOn": "2026-10-20",
-  "reviewedAt": "2026-10-20",
   "sourcePage": "https://www.geostat.ge/en/modules/categories/23/gross-domestic-product-gdp",
   "accountingStandard": "sna_2008",
   "identityToleranceGel": "0.01",
@@ -11,16 +9,11 @@
       "sourceId": "source.geostat_gdp_use_current",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx",
       "originalFilename": "08_GDP-by-use-categories.xlsx",
-      "url": "https://www.geostat.ge/media/83012/08_GDP-by-use-categories.xlsx",
-      "sha256": "d5455e69eff2f37164441192de30b2cf62c9d4521dd4f03ca9c2c4e199dddf96",
-      "bytes": 40966,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84076/08_GDP-by-use-categories.xlsx",
+      "sha256": "29459e1da18b072ecfd71c8c5be46d6ee521bc057b15c2842f57db76eecd25f3",
+      "bytes": 40962,
       "sheet": "GDP by categories of USE",
       "unit": "million_gel",
-      "annualYears": [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "G",
-      "lastAnnualColumn": "CD",
-      "preliminaryYears": [2025],
       "rows": {
         "economy.gdp_total": [7, "B.1*g", "(=) GDP at market prices"],
         "gdp_use.consumption": [9, "P.3", "Final Consumption Expenditures"],
@@ -42,25 +35,19 @@
       "controlRows": {
         "valuables": [18, "P.53", "Net Acquisition of Valuables"],
         "gdpCheck": [25, "B.1*g", "(=) GDP at market prices"]
-      },
-      "notes": ["* Revised data will be published on November 13, 2026.", "Last update: 28.09.2026"]
+      }
     },
     {
       "role": "growth",
       "sourceId": "source.geostat_gdp_use_growth",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx",
       "originalFilename": "09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "url": "https://www.geostat.ge/media/83016/09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "sha256": "584d67a7cc9d71cb469a0a520c716eebcbe45bd438ace7aceb3b59975961db95",
-      "bytes": 21303,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84078/09_Real-GDP-growth-by-categories-of-use.xlsx",
+      "sha256": "1fd58c183b74b098a60ec941cb69202d0552f9cc4ba8256c1305b9a9090f4574",
+      "bytes": 21316,
       "sheet": "Real GDP growth_USE category",
       "unit": "previous_year_100_index",
       "conversion": "subtract 100 using decimal arithmetic",
-      "annualYears": [2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "C",
-      "lastAnnualColumn": "AO",
-      "preliminaryYears": [2025],
       "rows": {
         "economy.gdp_total": [18, "B.1*g", "GDP at market prices"],
         "gdp_use.consumption": [3, "P.3", "Final Consumption Expenditures"],
@@ -80,24 +67,18 @@
       "controlRows": {
         "inventories": [10, "P.52", "Changes in Inventories"],
         "valuables": [11, "P.53", "Net Acquisition of Valuables"]
-      },
-      "notes": ["* Revised data will be published on November 13, 2026.", "Last update: 28.09.2026"]
+      }
     },
     {
       "role": "growth_validation",
       "sourceId": "source.geostat_gdp_use_volume",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
       "originalFilename": "10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "url": "https://www.geostat.ge/media/83014/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "sha256": "2d46069b6731492212c293823df36783aac659462e52673cc7ed34a5bb12ba6a",
-      "bytes": 22044,
-      "releasedAt": "2026-09-28",
+      "url": "https://www.geostat.ge/media/84077/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
+      "sha256": "23fa0d134f660fa61cc8af0028b9b87492bc4037f7c7e63bc2a478a1cecd4e89",
+      "bytes": 22015,
       "sheet": "GDP by USE side_2019 prices",
       "unit": "million_gel_constant_2019",
-      "annualYears": [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
-      "firstAnnualColumn": "C",
-      "lastAnnualColumn": "AP",
-      "preliminaryYears": [2025],
       "rows": {
         "economy.gdp_total": [17, "B.1*g", "GDP at market prices"],
         "gdp_use.consumption": [3, "P.3", "Final Consumption Expenditures"],
@@ -116,8 +97,7 @@
       },
       "controlRows": {
         "inventories": [10, "P.52", "Changes in Inventories"]
-      },
-      "notes": ["* Revised data will be published on November 13, 2026.", "Last update: 28.09.2026"]
+      }
     }
   ]
 }
