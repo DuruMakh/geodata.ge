@@ -50,16 +50,19 @@ KA_CULTURE_PAGE = 'https://www.geostat.ge/ka/modules/categories/615/kultura'
 
 @functools.lru_cache(maxsize=None)
 def _archive():
-    """{source_id: (official URL, retrieval date, basis of that date)} from the topic's source-archives rows."""
+    """{source_id: (official URL, retrieval date, basis of that date, local file, media type, official file name)} from the topic's
+    source-archives rows."""
     with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
-        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'])
+        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'],
+                                   row['repository_source_path'].removeprefix(f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'),
+                                   row['media_type'], row['official_filename'])
                 for row in csv.DictReader(handle)}
 
 
 def _retrieved_at(source_id, downloaded):
     """The first download's time (UTC) while the archive row still dates the file from this package's manifest; once the update
     tool has loaded a newer upload, the archive row's date."""
-    _, date, basis = _archive()[source_id]
+    _, date, basis, *_ = _archive()[source_id]
     if basis != 'source_manifest':
         return date
     if date != downloaded[:10]:
@@ -67,80 +70,67 @@ def _retrieved_at(source_id, downloaded):
     return downloaded
 
 
-def _source(source_id, title, page, local_file, content_type, downloaded):
-    """A workbook's record. Its address is its archive row's; the retrieved URL is the same link without "www.", the form
-    Geostat's pages print."""
-    resolved = _archive()[source_id][0]
-    return (source_id, title, page, resolved.replace('://www.', '://', 1), resolved, local_file, content_type,
-            _retrieved_at(source_id, downloaded))
+def _source(source_id, title, page, downloaded):
+    """A workbook's record. Its address, local file and media type are its archive row's, and a "{file}" in its title is the
+    row's official file name, so a file Geostat republishes under a new name needs no code edit; the retrieved URL is the same
+    link without "www.", the form Geostat's pages print."""
+    resolved, _, _, local_file, content_type, official_name = _archive()[source_id]
+    return (source_id, title.format(file=official_name), page, resolved.replace('://www.', '://', 1), resolved, local_file,
+            content_type, _retrieved_at(source_id, downloaded))
 
 
 # (source_id, title, page, URL, resolved URL, local file, content type, retrieval time in UTC). Times are the starts of the
 # first downloads; addresses and later retrieval dates are in ARCHIVE. Served sources are listed in SERVED; every other file is
 # archived for provenance, labels and cross-checks.
 SOURCES = [
-    _source('geostat_science_researchers', 'Number of researchers (Researchers.xlsx)', SCIENCE_PAGE,
-            'official/Researchers.xlsx', XLSX, '2026-10-20T07:29:16Z'),
-    _source('geostat_science_rd_staff', 'Persons working on R&D by status (R&D-Personal.xlsx)', SCIENCE_PAGE,
-            'official/R&D-Personal.xlsx', XLSX, '2026-10-20T07:29:19Z'),
-    _source('geostat_science_institutions', 'Institutions that conducted R&D and their expenditures (Institutions.xlsx)', SCIENCE_PAGE,
-            'official/Institutions.xlsx', XLSX, '2026-10-20T07:29:22Z'),
-    _source('geostat_science_patents', 'Inventions and utility models, Sakpatenti (Invention-Utility-Model.xlsx)', SCIENCE_PAGE,
-            'official/Invention-Utility-Model.xlsx', XLSX, '2026-10-20T07:29:24Z'),
-    _source('geostat_science_publications', 'Number of publications, Techinform (Number-of-publication.xlsx)', SCIENCE_PAGE,
-            'official/Number-of-publication.xlsx', XLSX, '2026-10-20T07:29:26Z'),
-    _source('geostat_culture_museums', 'Museums and museum reserves, main characteristics', CULTURE_PAGE,
-            'official/Main-charasteristics-of-Museums.xls', XLS, '2026-10-20T07:29:29Z'),
-    _source('geostat_culture_museums_count_regions', 'Number of museums by regions', CULTURE_PAGE,
-            'official/Number-of-Museums-by-Regions.xls', XLS, '2026-10-20T07:29:30Z'),
-    _source('geostat_culture_museums_regions', 'Museums, main characteristics by regions', CULTURE_PAGE,
-            'official/Main-charasteristics-of-Museums-by-Regions.xls', XLS, '2026-10-20T07:29:32Z'),
-    _source('geostat_culture_museum_staff', 'Staff employed in museums', CULTURE_PAGE,
-            'official/Employed-Staff-in-Museums.xls', XLS, '2026-10-20T07:29:35Z'),
-    _source('geostat_culture_museum_exhibits', 'The exhibits of museums (2011 only)', CULTURE_PAGE,
-            'official/The-exhibits-of-Museums.xls', XLS, '2026-10-20T07:29:37Z'),
-    _source('geostat_culture_theatres', 'Main indicators of professional theatres', CULTURE_PAGE,
-            'official/Main-Indicators-Of-Professional-Theatres.xls', XLS, '2026-10-20T07:29:39Z'),
+    _source('geostat_science_researchers', 'Number of researchers ({file})', SCIENCE_PAGE, '2026-10-20T07:29:16Z'),
+    _source('geostat_science_rd_staff', 'Persons working on R&D by status ({file})', SCIENCE_PAGE, '2026-10-20T07:29:19Z'),
+    _source('geostat_science_institutions', 'Institutions that conducted R&D and their expenditures ({file})', SCIENCE_PAGE,
+            '2026-10-20T07:29:22Z'),
+    _source('geostat_science_patents', 'Inventions and utility models, Sakpatenti ({file})', SCIENCE_PAGE,
+            '2026-10-20T07:29:24Z'),
+    _source('geostat_science_publications', 'Number of publications, Techinform ({file})', SCIENCE_PAGE, '2026-10-20T07:29:26Z'),
+    _source('geostat_culture_museums', 'Museums and museum reserves, main characteristics', CULTURE_PAGE, '2026-10-20T07:29:29Z'),
+    _source('geostat_culture_museums_count_regions', 'Number of museums by regions', CULTURE_PAGE, '2026-10-20T07:29:30Z'),
+    _source('geostat_culture_museums_regions', 'Museums, main characteristics by regions', CULTURE_PAGE, '2026-10-20T07:29:32Z'),
+    _source('geostat_culture_museum_staff', 'Staff employed in museums', CULTURE_PAGE, '2026-10-20T07:29:35Z'),
+    _source('geostat_culture_museum_exhibits', 'The exhibits of museums (2011 only)', CULTURE_PAGE, '2026-10-20T07:29:37Z'),
+    _source('geostat_culture_theatres', 'Main indicators of professional theatres', CULTURE_PAGE, '2026-10-20T07:29:39Z'),
     _source('geostat_culture_theatres_regions', 'Main indicators of professional theatres by regions', CULTURE_PAGE,
-            'official/Main-Indicators-Of-Professional-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:41Z'),
+            '2026-10-20T07:29:41Z'),
     _source('geostat_culture_theatres_count_regions', 'Number of professional theatres by regions', CULTURE_PAGE,
-            'official/Number-of-Theatres-by-Regions.xls', XLS, '2026-10-20T07:29:43Z'),
-    _source('geostat_culture_theatre_staff', 'Staff employed in theatres', CULTURE_PAGE,
-            'official/Employed-Staff-in-Theatres.xls', XLS, '2026-10-20T07:29:45Z'),
-    _source('geostat_culture_theatre_events', 'Events held by theatres (Events.xls)', CULTURE_PAGE,
-            'official/Events.xls', XLS, '2026-10-20T07:29:48Z'),
-    _source('geostat_culture_libraries', 'Public and universal libraries (2001-2008)', CULTURE_PAGE,
-            'official/Public-and-Universal-Libraries.xls', XLS, '2026-10-20T07:29:50Z'),
+            '2026-10-20T07:29:43Z'),
+    _source('geostat_culture_theatre_staff', 'Staff employed in theatres', CULTURE_PAGE, '2026-10-20T07:29:45Z'),
+    _source('geostat_culture_theatre_events', 'Events held by theatres ({file})', CULTURE_PAGE, '2026-10-20T07:29:48Z'),
+    _source('geostat_culture_libraries', 'Public and universal libraries (2001-2008)', CULTURE_PAGE, '2026-10-20T07:29:50Z'),
     _source('geostat_culture_libraries_regions', 'Number of libraries by regions (2003-2008)', CULTURE_PAGE,
-            'official/Number-of-Libraries-by-Regions.xls', XLS, '2026-10-20T07:29:53Z'),
+            '2026-10-20T07:29:53Z'),
     _source('geostat_culture_publishing', 'Calculation of data on publishing materials (2005-2020)', CULTURE_PAGE,
-            'official/Calculation-of-data-on-publishing-materials.xls', XLS, '2026-10-20T07:29:55Z'),
-    _source('geostat_ka_science_institutions', 'Georgian version: institutions (dawesebulebebi.xlsx)', KA_SCIENCE_PAGE,
-            'official/ka/dawesebulebebi.xlsx', XLSX, '2026-10-20T07:29:58Z'),
-    _source('geostat_ka_science_rd_staff', 'Georgian version: R&D staff (personali.xlsx)', KA_SCIENCE_PAGE,
-            'official/ka/personali.xlsx', XLSX, '2026-10-20T07:29:59Z'),
-    _source('geostat_ka_science_researchers', 'Georgian version: researchers (mkvlevarebi.xlsx)', KA_SCIENCE_PAGE,
-            'official/ka/mkvlevarebi.xlsx', XLSX, '2026-10-20T07:30:01Z'),
-    _source('geostat_ka_science_patents', 'Georgian version: inventions and utility models (patentebi.xlsx)', KA_SCIENCE_PAGE,
-            'official/ka/patentebi.xlsx', XLSX, '2026-10-20T07:30:03Z'),
+            '2026-10-20T07:29:55Z'),
+    _source('geostat_ka_science_institutions', 'Georgian version: institutions ({file})', KA_SCIENCE_PAGE,
+            '2026-10-20T07:29:58Z'),
+    _source('geostat_ka_science_rd_staff', 'Georgian version: R&D staff ({file})', KA_SCIENCE_PAGE, '2026-10-20T07:29:59Z'),
+    _source('geostat_ka_science_researchers', 'Georgian version: researchers ({file})', KA_SCIENCE_PAGE, '2026-10-20T07:30:01Z'),
+    _source('geostat_ka_science_patents', 'Georgian version: inventions and utility models ({file})', KA_SCIENCE_PAGE,
+            '2026-10-20T07:30:03Z'),
     _source('geostat_ka_culture_museums', 'Georgian version: museums, main characteristics', KA_CULTURE_PAGE,
-            'official/ka/muzeumebis_ZiriTadi_maCveneblebi.xls', XLS, '2026-10-20T07:30:05Z'),
+            '2026-10-20T07:30:05Z'),
     _source('geostat_ka_culture_museums_count_regions', 'Georgian version: number of museums by regions', KA_CULTURE_PAGE,
-            'official/ka/muzeumebis_raodenoba_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:07Z'),
+            '2026-10-20T07:30:07Z'),
     _source('geostat_ka_culture_museum_staff', 'Georgian version: staff employed in museums', KA_CULTURE_PAGE,
-            'official/ka/dasakmebulebi_muzeumebSi.xls', XLS, '2026-10-20T07:30:09Z'),
+            '2026-10-20T07:30:09Z'),
     _source('geostat_ka_culture_theatres', 'Georgian version: main indicators of professional theatres', KA_CULTURE_PAGE,
-            'official/ka/Teatrebis-ZiriTadi-maCveneblebi.xls', XLS, '2026-10-20T07:30:11Z'),
+            '2026-10-20T07:30:11Z'),
     _source('geostat_ka_culture_theatres_regions', 'Georgian version: main indicators of professional theatres by regions', KA_CULTURE_PAGE,
-            'official/ka/Teatrebis-ZiriTadi-maCveneblebi-regionebis-mixedvit.xls', XLS, '2026-10-20T07:30:13Z'),
+            '2026-10-20T07:30:13Z'),
     _source('geostat_ka_culture_theatres_count_regions', 'Georgian version: number of professional theatres by regions', KA_CULTURE_PAGE,
-            'official/ka/Teatrebis_raodenoba_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:15Z'),
+            '2026-10-20T07:30:15Z'),
     _source('geostat_ka_culture_theatre_staff', 'Georgian version: staff employed in theatres', KA_CULTURE_PAGE,
-            'official/ka/dasakmebulebi_propesiul_TeatrebSi.xls', XLS, '2026-10-20T07:30:17Z'),
+            '2026-10-20T07:30:17Z'),
     _source('geostat_ka_culture_theatre_events', 'Georgian version: events held by theatres', KA_CULTURE_PAGE,
-            'official/ka/RonisZiebebi.xls', XLS, '2026-10-20T07:30:19Z'),
+            '2026-10-20T07:30:19Z'),
     _source('geostat_ka_culture_museums_regions', 'Georgian version: museums, main characteristics by regions', KA_CULTURE_PAGE,
-            'official/ka/muzeumebis_ZiriTadi_maCveneblebi_regionebis_mixedviT.XLS', XLS, '2026-10-20T07:30:31Z'),
+            '2026-10-20T07:30:31Z'),
     ('geostat_science_page', 'Geostat page: science (category 194)', SCIENCE_PAGE, 'https://www.geostat.ge/en/modules/categories/194',
      SCIENCE_PAGE, 'official/geostat-category-194-2026-10-20.html', HTML, _retrieved_at('geostat_science_page', '2026-10-20T07:28:38Z')),
     ('geostat_culture_page', 'Geostat page: culture (category 615)', CULTURE_PAGE, 'https://www.geostat.ge/en/modules/categories/615',

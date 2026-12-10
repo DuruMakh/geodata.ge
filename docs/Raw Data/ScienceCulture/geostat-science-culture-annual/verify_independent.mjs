@@ -14,19 +14,12 @@ const root = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(root, '../../../../apps/web/package.json'));
 const XLSX = require('xlsx');
 
-const FILES = {
-  geostat_science_researchers: 'official/Researchers.xlsx',
-  geostat_science_rd_staff: 'official/R&D-Personal.xlsx',
-  geostat_science_institutions: 'official/Institutions.xlsx',
-  geostat_science_patents: 'official/Invention-Utility-Model.xlsx',
-  geostat_culture_museums: 'official/Main-charasteristics-of-Museums.xls',
-  geostat_culture_museums_regions: 'official/Main-charasteristics-of-Museums-by-Regions.xls',
-  geostat_culture_museums_count_regions: 'official/Number-of-Museums-by-Regions.xls',
-  geostat_culture_museum_staff: 'official/Employed-Staff-in-Museums.xls',
-  geostat_culture_theatres: 'official/Main-Indicators-Of-Professional-Theatres.xls',
-  geostat_culture_theatre_events: 'official/Events.xls',
-  geostat_culture_theatre_staff: 'official/Employed-Staff-in-Theatres.xls',
-};
+const SERVED = ['geostat_science_researchers', 'geostat_science_rd_staff', 'geostat_science_institutions', 'geostat_science_patents',
+  'geostat_culture_museums', 'geostat_culture_museums_regions', 'geostat_culture_museums_count_regions', 'geostat_culture_museum_staff',
+  'geostat_culture_theatres', 'geostat_culture_theatre_events', 'geostat_culture_theatre_staff'];
+// The archived file of each served source, as the package manifest names it (Geostat may republish a file under a new name).
+const FILES = Object.fromEntries(JSON.parse(readFileSync(join(root, 'source-manifest.json'), 'utf8'))
+  .filter(source => SERVED.includes(source.source_id)).map(source => [source.source_id, source.local_file]));
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
 
