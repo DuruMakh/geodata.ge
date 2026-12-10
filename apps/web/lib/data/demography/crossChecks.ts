@@ -4,7 +4,7 @@ import type { DensityRows } from "./densityRows";
 import type { DemographyGeography } from "./geography";
 import { CENSUS_SETTLEMENTS, CENSUS_SEXES, readCensusGrid } from "./readCensusAge";
 import { findYearBlocks, findYearColumns, findYearRows, readStoredSheet } from "./readStoredSheet";
-import { AGE_BANDS, CENSUS_STEP, COVERAGE, MOTHER_AGE_GROUPS, SERIES, SOURCE_ID } from "./series";
+import { AGE_BANDS, CENSUS_YEAR, COVERAGE, MOTHER_AGE_GROUPS, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources, Settlement, Sex } from "./types";
 
@@ -87,14 +87,13 @@ function yearTable(sources: DemographySources, sourceId: string, firstRow: numbe
 export type Balancing = {
   fromYear: number;
   toYear: number;
-  censusStep: { fromYear: number; residual: number };
   residuals: Array<{ fromYear: number; residual: number }>;
 };
 
 /**
  * The change in Georgia's 1 January population equals births minus deaths plus net migration, exactly
- * in whole persons, over every year the archive holds, served or not. The census step is the only
- * residual allowed, and it must equal the reviewed recalculation.
+ * in whole persons, over every year the archive holds, served or not. No residual is allowed: Geostat's
+ * revision after the 2024 census carries the population through 2025 without a step.
  */
 export function checkBalancing(sources: DemographySources): Balancing {
   const population = georgiaRow(sources, SOURCE_ID.populationUnits, "thousands");
@@ -112,20 +111,11 @@ export function checkBalancing(sources: DemographySources): Balancing {
       (need(births, year, "births") - need(deaths, year, "deaths") + need(net, year, "net migration")),
   }));
   for (const { fromYear, residual } of residuals) {
-    if (fromYear === CENSUS_STEP.fromYear) {
-      if (residual !== CENSUS_STEP.residual) {
-        throw new DemographyStopError("census_residual_changed", `The census step ${fromYear}→${fromYear + 1} is ${residual}, reviewed as ${CENSUS_STEP.residual}`);
-      }
-    } else if (residual !== 0) {
+    if (residual !== 0) {
       throw new DemographyStopError("balancing_residual", `The population does not balance ${fromYear}→${fromYear + 1}: residual ${residual}`);
     }
   }
-  return {
-    fromYear: years[0]!,
-    toYear: years.at(-1)!,
-    censusStep: { fromYear: CENSUS_STEP.fromYear, residual: CENSUS_STEP.residual },
-    residuals,
-  };
+  return { fromYear: years[0]!, toYear: years.at(-1)!, residuals };
 }
 
 /** Geostat's mid-year population in persons, which is a half where the two 1 January values it averages differ by an odd number. */
@@ -140,11 +130,7 @@ export function readMidYear(sources: DemographySources): Map<number, number> {
   return values;
 }
 
-/**
- * Mid-year population is the 1 January value plus half of that year's natural increase and net
- * migration. In 2024 that is the average of the 2024 value and the pre-census 2025 value, so the 2024
- * rates sit on the pre-census basis and the 2025 rates on the census basis.
- */
+/** Mid-year population is the 1 January value plus half of that year's natural increase and net migration. */
 export function checkMidYear(midYear: ReadonlyMap<number, number>, lookup: Lookup, years: readonly number[]) {
   let worst = 0;
   for (const year of years) {
@@ -181,7 +167,7 @@ export type CensusAnchor = {
 };
 
 /**
- * The census counts people at 14 November 2024 and the recalculated 1 January 2025 value follows 48
+ * The census counts people at 14 November 2024 and the 1 January 2025 value follows 48
  * days later. The difference for Georgia is reported; every municipality must be within 1% of its count.
  */
 export function checkCensusAnchor(sources: DemographySources, geography: DemographyGeography, lookup: Lookup): CensusAnchor {
@@ -203,13 +189,13 @@ export function checkCensusAnchor(sources: DemographySources, geography: Demogra
   for (const municipality of geography.municipalities) {
     const count = counts.get(municipality.code);
     if (count === undefined) throw new DemographyStopError("census_anchor", `The census table has no count for ${municipality.sourceLabel}`);
-    const percent = Math.abs(lookup(SERIES.populationTotal, municipality.code, CENSUS_STEP.toYear) / count - 1) * 100;
+    const percent = Math.abs(lookup(SERIES.populationTotal, municipality.code, CENSUS_YEAR + 1) / count - 1) * 100;
     if (percent > CENSUS_ANCHOR_PERCENT + EPSILON) {
       throw new DemographyStopError("census_anchor", `${municipality.sourceLabel} is ${percent.toFixed(3)}% from its census count, beyond ${CENSUS_ANCHOR_PERCENT}%`);
     }
     if (percent > largest.percent) largest = { percent, code: municipality.code };
   }
-  const january2025 = lookup(SERIES.populationTotal, GEORGIA, CENSUS_STEP.toYear);
+  const january2025 = lookup(SERIES.populationTotal, GEORGIA, CENSUS_YEAR + 1);
   return {
     censusCount,
     january2025,

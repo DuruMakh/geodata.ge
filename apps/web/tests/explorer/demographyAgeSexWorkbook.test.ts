@@ -95,19 +95,11 @@ describe.each(["en", "ka"] as const)("the age and sex workbooks (%s)", (locale) 
     expect(model.filename).toContain("2026-2004");
   });
 
-  it("pyramid: each year prints its own lineage, and the re-base year says so", () => {
+  it("pyramid: each year prints its own lineage", () => {
     const model = buildPyramidWorkbookExportModel({ ...input(), year: 2025, compare: 2004 }, presentation());
     const basisOf = (year: number) => model.analysis.rows.find((row) => row[0] === year)![5] as string;
-    expect(basisOf(2025)).not.toBe(basisOf(2004));
-    expect(basisOf(2025)).toContain(presentation().messages["demography.breakLabel" as never] as string);
-  });
-
-  it("pyramid: the subtitle carries the re-base label only when the two years straddle it", () => {
-    const label = presentation().messages["demography.breakLabel" as never] as string;
-    const across = buildPyramidWorkbookExportModel({ ...input(), year: 2026, compare: 2004 }, presentation());
-    const within = buildPyramidWorkbookExportModel({ ...input(), year: 2010, compare: 2004 }, presentation());
-    expect(across.readable.subtitle).toContain(label);
-    expect(within.readable.subtitle).not.toContain(label);
+    expect(basisOf(2025)).toBe(presentation().messages["demography.basisCensus" as never]);
+    expect(basisOf(2004)).toBe(presentation().messages["demography.basisRetro" as never]);
   });
 
   it("age by year: 18 group rows with the oldest first, as percents", () => {

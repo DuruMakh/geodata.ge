@@ -9,7 +9,7 @@ import type { MunicipalKpi } from "./municipalData";
 export type PopulationKpis = {
   heroLabel: string;
   heroValue: string;
-  /** `1 January 2026 · based on the 2024 census`. */
+  /** `1 January 2026 · based on the 2014 and 2024 censuses`. */
   heroBasis: string;
   /** One sentence under the hero: the place's share of Georgia or of its region; empty when there is none. */
   shareLine: string;

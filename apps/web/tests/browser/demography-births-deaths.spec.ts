@@ -39,7 +39,7 @@ test.describe("births, deaths and fertility page", () => {
     await expectAppReady(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Births, deaths and fertility");
     await expect(page.getByText("53 of 64")).toBeVisible();
-    await expect(page.getByTestId("fertility-section")).toContainText("Census re-base");
+    await expect(page.getByTestId("fertility-section").getByTestId("chart-break")).toHaveCount(0);
     await expect(page.getByTestId("asfr-legend")).toContainText("2014");
     await expect(page.getByTestId("life-section")).toBeVisible();
     await page.locator('a[href="/en/explorer/demography/population/batumi#births-deaths"]').first().click();

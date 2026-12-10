@@ -80,7 +80,7 @@ describe("buildAgeingChapter with served data", () => {
     expect(migration.years.at(-1)).toBe(2025);
     expect(migration.net).toHaveLength(migration.years.length);
     expect(migration.net.at(-1)).toBe(17127);
-    expect(migration.net.reduce((sum, value) => sum + value, 0)).toBe(-26795);
+    expect(migration.net.reduce((sum, value) => sum + value, 0)).toBe(199127);
   });
 
   it("births per place are aligned with the relief places", () => {

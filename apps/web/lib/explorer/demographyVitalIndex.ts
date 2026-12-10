@@ -54,8 +54,7 @@ function vitalRatios(facts: readonly ServedDemographyObservation[]): Array<{ geo
 
 /**
  * The national page's places block: the Budget index rows with births per 100 deaths in the money-named `valueGel`, the
- * convention the Population index already uses for persons. The ratio needs no population figure, so the census re-base
- * does not touch it.
+ * convention the Population index already uses for persons. The ratio needs no population figure.
  */
 export function buildVitalIndexModel({
   facts,

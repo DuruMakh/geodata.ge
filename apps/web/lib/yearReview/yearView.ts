@@ -112,27 +112,13 @@ export function glanceKpis(data: YearReviewData, year: number): GlanceKpi[] {
       sparkPlanFrom: planFrom < 0 ? null : planFrom,
     };
   };
-  // Per resident divides by a population re-based at the census: a null before the break draws the line in two parts,
-  // as the Population page's sparklines are (demographyPopulation sparkValues), and no change is computed across it.
-  const breakAt = budget.populationBreak === null ? -1 : budget.years.indexOf(budget.populationBreak);
-  const split = (item: GlanceKpi): GlanceKpi => {
-    if (breakAt <= 0) return item;
-    const shift = (index: number) => (index >= breakAt ? index + 1 : index);
-    return {
-      ...item,
-      previous: item.sparkIndex === breakAt ? null : item.previous,
-      spark: [...item.spark.slice(0, breakAt), null, ...item.spark.slice(breakAt)],
-      sparkIndex: shift(item.sparkIndex),
-      sparkPlanFrom: item.sparkPlanFrom === null ? null : shift(item.sparkPlanFrom),
-    };
-  };
   return [
     kpi("spend", budget.years, spend, budget.planned),
     kpi("tax", budget.years, taxTotals(data), budget.planned),
     kpi("balance", balance.years, balance.pctGdp, balance.projection),
     kpi("debt", debt.stock.years, debt.stock.total, null),
     kpi("breaks", taxBreaks.years, taxBreaks.all, null),
-    split(kpi("perResident", budget.years, perResident(data, budget.years, spend), budget.planned)),
+    kpi("perResident", budget.years, perResident(data, budget.years, spend), budget.planned),
   ];
 }
 

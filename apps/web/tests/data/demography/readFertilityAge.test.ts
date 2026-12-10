@@ -58,7 +58,7 @@ describe("age-specific fertility rates from Geostat's table 16", () => {
   });
 
   test("keeps the trailing zero of a whole-number rate, as the workbook displays it", () => {
-    expect(at("mother_25_29", 2023).value).toBe("102.0");
+    expect(at("mother_20_24", 2021).value).toBe("102.0");
   });
 
   test("matches the text the workbook displays for every carried value", () => {

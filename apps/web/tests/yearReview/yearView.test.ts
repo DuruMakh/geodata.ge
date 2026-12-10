@@ -80,17 +80,6 @@ describe("glanceKpis", () => {
     expect(byId.breaks!.sparkPlanFrom).toBeNull();
   });
 
-  test("per resident: a re-based population splits the spark, and the points after the break shift one place", () => {
-    const data = fixture();
-    data.budget.populationBreak = 2024;
-    const perResident = (year: number) => glanceKpis(data, year).find((kpi) => kpi.id === "perResident")!;
-    expect(perResident(2026)).toMatchObject({ value: 14.3, spark: [10, 10.5, null, 11.5, 12.5, 14.3], sparkIndex: 5, sparkPlanFrom: 5 });
-    expect(perResident(2023)).toMatchObject({ sparkIndex: 1, previous: { year: 2022, value: 10 } });
-    // Nothing is compared across the break.
-    expect(perResident(2024)).toMatchObject({ sparkIndex: 3, previous: null });
-    // The other headline numbers are not per resident and keep their line whole.
-    expect(glanceKpis(data, 2026).find((kpi) => kpi.id === "spend")!.spark).toEqual([100, 105, 115, 125, 143]);
-  });
 });
 
 describe("balanceRecord", () => {

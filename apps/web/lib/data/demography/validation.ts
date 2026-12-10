@@ -74,6 +74,8 @@ export type ValidationInput = {
   anomalies: ReviewedAnomalies;
   /** The committed canonical rows. A change to any of them stops preparation. Omit on a first build. */
   previous?: readonly DemographyObservation[];
+  /** Set by a reviewer who has read the stop's list: Geostat's changes to captured rows are kept. A removed row always stops. */
+  acceptRevisions?: boolean;
 };
 
 export type DemographyValidationReport = {
@@ -276,21 +278,22 @@ function checkCensusWholes(lookup: Lookup, geography: DemographyGeography): void
   }
 }
 
-/** Every change to a previously captured row, including a row that disappeared. New rows are not changes. */
-function findRevisions(previous: readonly DemographyObservation[], index: ReadonlyMap<string, DemographyObservation>): string[] {
-  const problems: string[] = [];
+/** Every change to a previously captured row, and every row that disappeared. New rows are not changes. */
+function findRevisions(previous: readonly DemographyObservation[], index: ReadonlyMap<string, DemographyObservation>) {
+  const removed: string[] = [];
+  const changed: string[] = [];
   for (const before of previous) {
     const key = keyOf(before);
     const after = index.get(key);
     if (!after) {
-      problems.push(`${key} removed`);
+      removed.push(`${key} removed`);
       continue;
     }
     for (const field of ["value", "unit", "estimateBasis", "sourceId"] as const) {
-      if (after[field] !== before[field]) problems.push(`${key} ${field} ${before[field]} → ${after[field]}`);
+      if (after[field] !== before[field]) changed.push(`${key} ${field} ${before[field]} → ${after[field]}`);
     }
   }
-  return problems;
+  return { removed, changed };
 }
 
 /**
@@ -327,10 +330,10 @@ function absentCitizenshipRows(rows: readonly DemographyObservation[]): number {
 /**
  * Validates the served rows against the audit's identities and the archive. Throws a named
  * DemographyStopError at the first check that fails, and otherwise returns the report. The order
- * matters: the archive balance runs before the identities, so a changed census step is named as such.
+ * matters: the archive balance runs before the identities, so a population that no longer balances is named as such.
  */
 export function validateDemography(input: ValidationInput): DemographyValidationReport {
-  const { observations: rows, sources, geography, density, anomalies, previous } = input;
+  const { observations: rows, sources, geography, density, anomalies, previous, acceptRevisions = false } = input;
   const index = indexRows(rows);
   const lookup: Lookup = (seriesId, geographyId, year, dims = {}) => {
     const key = keyOf({ seriesId, geographyId, year, ...dims });
@@ -362,7 +365,8 @@ export function validateDemography(input: ValidationInput): DemographyValidation
     ...checkMarriageRates(sources, geography, anomalies, lookup, marriageYears),
   ];
 
-  const problems = previous ? findRevisions(previous, index) : [];
+  const { removed, changed } = previous ? findRevisions(previous, index) : { removed: [], changed: [] };
+  const problems = [...removed, ...(acceptRevisions ? [] : changed)];
   if (problems.length > 0) {
     throw new DemographyStopError("revision", `Geostat revised previously captured history; review before accepting (${problems.length}):\n${problems.slice(0, 20).join("\n")}`);
   }

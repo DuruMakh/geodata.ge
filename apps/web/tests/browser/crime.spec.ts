@@ -63,8 +63,8 @@ test("the measure switch is two named icons, and per 100,000 people keeps the se
   await expect(pressed(page)).toHaveCount(2);
   for (const id of ["crime.recorded.total", "crime.recorded.property"]) await expect(page.locator(toggle(id))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("crime-latest")).toHaveText("Recorded crimes · 2025: 54,134");
-  // The rates also cross the census recalculation of the 2025 population.
-  await expect(page.getByTestId("chart-panel").getByTestId("chart-break")).toHaveCount(2);
+  // The rates carry the counts' 2018 change only: the population they divide by has no break.
+  await expect(page.getByTestId("chart-panel").getByTestId("chart-break")).toHaveCount(1);
 });
 
 test("convictions list four headings, and per 100,000 shows no rate before 2004 (Review Focus 2)", async ({ page }) => {

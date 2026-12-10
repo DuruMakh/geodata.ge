@@ -143,11 +143,10 @@ describe("series breaks", () => {
     expect(breakYears("recorded", ["crime.recorded.total"], "count")).toEqual([2018]);
   });
 
-  test("the census recalculation is drawn only on the per-100,000 view", () => {
-    expect(breakYears("recorded", ["crime.recorded.total"], "per100k", 2015, 2025)).toEqual([2018, 2025]);
+  test("the per-100,000 view carries the same breaks as the counts: the population it divides by has none", () => {
+    expect(breakYears("recorded", ["crime.recorded.total"], "per100k", 2015, 2025)).toEqual([2018]);
     expect(breakYears("prisons", ["crime.prison.total"], "count")).toEqual([]);
-    expect(breakYears("prisons", ["crime.prison.total"], "per100k")).toEqual([2025]);
-    expect(breakYears("prisons", ["crime.prison.total"], "per100k", 2025, 2025)).toEqual([]);
+    expect(breakYears("prisons", ["crime.prison.total"], "per100k")).toEqual([]);
   });
 
   test("the drunk-driving coverage change applies to its own series", () => {

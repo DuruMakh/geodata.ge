@@ -70,7 +70,6 @@ export function MarriageExplorer({ place, labels, listLabels, sources, lastRevie
   const rowDecimals = (group: string) => (group === "years" || state.measure === "per1000" ? 1 : 0);
   const rows = model.selected.map((series) => ({ itemId: series.id, kaLabel: labels[series.id], color: series.color, valuesByYear: series.valuesByYear }));
   const lineSeries = model.selected.map((series) => ({ id: series.id, label: labels[series.id], color: series.color, vals: model.years.map((year) => series.valuesByYear[year]) }));
-  const breakLabel = t("breakLabel");
   // The latest line is Georgia's published counts, whichever measure is shown.
   const latestOf = (id: string) => place.facts.filter((fact) => fact.indicatorId === id).sort((a, b) => a.year - b.year).at(-1)!;
   const [marriages, divorces] = [latestOf("marriages"), latestOf("divorces")];
@@ -91,7 +90,7 @@ export function MarriageExplorer({ place, labels, listLabels, sources, lastRevie
       }}
     />
   );
-  const chart = <EditorialLineChart years={model.years} series={lineSeries} share={false} unit={unit} shareLabel={title} formatTooltipValue={valueLabel} breaks={model.breaks.map((item) => ({ year: item.year, label: breakLabel }))} />;
+  const chart = <EditorialLineChart years={model.years} series={lineSeries} share={false} unit={unit} shareLabel={title} formatTooltipValue={valueLabel} />;
   const shareAction = model.selected.length ? <ChartShareButton title={title} caption={`${unitLabel} · ${model.range.start}–${model.range.end}`}
     legend={lineSeries.map(({ label, color }) => ({ label, color }))} source={t("marriageSource")} chart={chart} period={`${model.range.start}-${model.range.end}`} /> : undefined;
   return (
@@ -115,8 +114,7 @@ export function MarriageExplorer({ place, labels, listLabels, sources, lastRevie
             </div>
             {!model.selected.length ? <div className="mt-5"><Callout testId="no-selection-callout">{t("marriageEmpty")}</Callout></div>
               : state.mode === "line" ? <div className="mt-5">{chart}</div>
-              : <ExplorerTable caption={`${title} · ${unitLabel} · ${model.range.start}–${model.range.end}`} rows={rows} totalRow={null} showTotal={false} wrapRowLabels rowLabelsLocalized years={model.years} firstColumnLabel={t("seriesHeader")} unit={unit} share={false} showChangeColumn={false} shareValueForYear={() => null}
-                breakYears={model.breaks.map((item) => item.year)} breakLabel={breakLabel} />}
+              : <ExplorerTable caption={`${title} · ${unitLabel} · ${model.range.start}–${model.range.end}`} rows={rows} totalRow={null} showTotal={false} wrapRowLabels rowLabelsLocalized years={model.years} firstColumnLabel={t("seriesHeader")} unit={unit} share={false} showChangeColumn={false} shareValueForYear={() => null} />}
             <ChartSelectionAids series={lineSeries} chartShown={state.mode === "line"} share={false} unit={unit} formatValue={valueLabel} />
             <RangeStrip years={years} range={model.range} onChange={(patch) => update((s) => ({ ...s, range: rangeFromPatch(buildMarriageModel(place, s).range, patch) }))} />
           </section>

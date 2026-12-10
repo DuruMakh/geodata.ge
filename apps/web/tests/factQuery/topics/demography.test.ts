@@ -26,7 +26,6 @@ import { queryIndicators } from "../../../lib/factQuery/queryIndicators";
 import { demographyTopicAdapter } from "../../../lib/factQuery/topics/demography";
 import { TOPIC_PAGES } from "../../../lib/factQuery/topics/pages";
 import { TOPIC_ADAPTERS } from "../../../lib/factQuery/topics/registry";
-import { breakBetween } from "../../../lib/factQuery/topics/store";
 import type { TopicDatasetBuild, TopicFact } from "../../../lib/factQuery/topics/types";
 import type { FactQuerySnapshot } from "../../../lib/factQuery/types";
 import { message } from "../../../lib/i18n/messages";
@@ -38,7 +37,6 @@ const SHUAKHEVI = "10";
 const ADJARA = "region.adjara";
 const ORIGIN = "https://fiscal.ge";
 const LOCALES = ["ka", "en"] as const satisfies readonly Locale[];
-const CENSUS_BREAK = "census_recalculation_2025";
 
 type CsvRow = Record<string, string>;
 const readCsv = async (file: string) => parse(await readFile(path.resolve(process.cwd(), "../../data/imports", file)), { bom: true, columns: true, skip_empty_lines: true }) as CsvRow[];
@@ -163,25 +161,12 @@ describe("demography topic adapter", () => {
     expect([...units].sort()).toEqual(["births_per_1000_women", "children_per_woman", "divorces", "marriages", "persons", "persons_per_km2", "years"]);
   });
 
-  it("carries the census re-base onto every served series it applies to, and only there", () => {
-    const population = dataset("demography-population");
-    expect(population.breaks.map((entry) => [entry.breakId, entry.seriesIds])).toEqual([[CENSUS_BREAK, ["demography.population_total", "demography.population_density"]]]);
-    expect(breakBetween(population.breaks, "demography.population_total", 2024, 2025, "year")?.breakId).toBe(CENSUS_BREAK);
-    expect(breakBetween(population.breaks, "demography.population_total", 2015, 2024, "year")).toBeNull();
-    expect(breakBetween(population.breaks, "demography.population_total", 2025, 2026, "year")).toBeNull();
-    const ageSex = dataset("demography-age-sex").breaks[0]!;
-    expect(ageSex.seriesIds).toHaveLength(57);
-    expect(ageSex.seriesIds).toContain("demography.population_by_age_sex.male.age_0_4");
-    expect(ageSex.seriesIds.some((id) => id.startsWith("demography.census_"))).toBe(false);
-    const births = dataset("demography-births-deaths").breaks[0]!;
-    expect(births.seriesIds).toEqual(expect.arrayContaining(["demography.total_fertility_rate", "demography.age_specific_fertility_rate.mother_20_24", "demography.life_expectancy_female"]));
-    expect(births.seriesIds).not.toContain("demography.live_births");
-    expect(dataset("demography-migration").breaks).toEqual([]);
-    expect(dataset("demography-marriages-divorces").breaks).toEqual([]);
+  it("carries no series break: Geostat revised 2015–2024 to agree with the 2024 census", () => {
+    for (const build of builds) expect(build.breaks, build.page.datasetId).toEqual([]);
   });
 });
 
-describe("compare across the census re-base", () => {
+describe("compare across the 2024 census", () => {
   let snapshot: FactQuerySnapshot;
   beforeAll(() => {
     snapshot = testSnapshot({ releaseCommit: "test", generatedAt: "2026-11-11T00:00:00.000Z" });
@@ -192,14 +177,13 @@ describe("compare across the census re-base", () => {
     return (response.data as { comparisons: Comparison[] }).comparisons;
   };
 
-  it("refuses Georgia's and Shuakhevi's population 2024 → 2025 and keeps either side comparable", () => {
+  it("compares Georgia's and Shuakhevi's population 2024 → 2025", () => {
     for (const pair of pairs("demography-population", ["demography.population_total"], 2024, 2025, [GEORGIA_PLACE_ID, SHUAKHEVI])) {
-      expect(pair).toMatchObject({ comparability: "not_comparable", absoluteChange: null, percentageChange: null });
-      expect(pair.caveatIds).toContain("topic_series_break");
-      expect(pair.reasonsEn[0]).toContain("2025-01-01: ");
+      expect(pair.comparability).toBe("comparable");
+      expect(pair.caveatIds).not.toContain("topic_series_break");
+      expect(pair.percentageChange).not.toBeNull();
     }
-    expect(pairs("demography-population", ["demography.population_total"], 2015, 2024)[0]!.comparability).toBe("comparable");
-    expect(pairs("demography-population", ["demography.population_total"], 2025, 2026)[0]!.comparability).toBe("comparable");
+    expect(pairs("demography-population", ["demography.population_total"], 2015, 2026)[0]!.comparability).toBe("comparable");
   });
 
   // Full review data-accuracy M2: a population is the 1 January stock, and its definition says so.
@@ -214,9 +198,9 @@ describe("compare across the census re-base", () => {
     expect(definitionOf("demography-births-deaths", "demography.live_births").valueDefinitionEn).not.toContain("1 January");
   });
 
-  it("refuses the fertility rate and an age group across it, and compares births, which are counts of events", () => {
-    expect(pairs("demography-births-deaths", ["demography.total_fertility_rate"], 2020, 2025)[0]!.comparability).toBe("not_comparable");
-    expect(pairs("demography-age-sex", ["demography.population_by_age_sex.total.age_0_4"], 2024, 2025)[0]!.comparability).toBe("not_comparable");
+  it("compares the fertility rate, an age group and births across it", () => {
+    expect(pairs("demography-births-deaths", ["demography.total_fertility_rate"], 2020, 2025)[0]!.comparability).toBe("comparable");
+    expect(pairs("demography-age-sex", ["demography.population_by_age_sex.total.age_0_4"], 2024, 2025)[0]!.comparability).toBe("comparable");
     const births = pairs("demography-births-deaths", ["demography.live_births"], 2020, 2025)[0]!;
     expect(births.comparability).toBe("comparable");
     expect(births.percentageChange).not.toBeNull();

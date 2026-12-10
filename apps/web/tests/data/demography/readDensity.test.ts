@@ -51,14 +51,13 @@ describe("population density from Geostat's table 03", () => {
       lastReviewedAt: reviewDateToday(),
     });
     expect(at("region.tbilisi", 2025)).toMatchObject({ value: "2648.9", sourceLocator: "1!AG6 [2025-01-01]" });
-    expect(at("region.racha_lechkhumi_kvemo_svaneti", 2024).value).toBe("5.7");
+    expect(at("region.racha_lechkhumi_kvemo_svaneti", 2024).value).toBe("6.5");
     expect(at("region.imereti", 2026).value).toBe("76.8");
   });
 
-  test("carries the one column Geostat stores unrounded at the one decimal its workbook displays", () => {
-    // Adjara 2022 is stored 122.57310344827586 under a one-decimal format.
-    expect(at("region.adjara", 2022).value).toBe("122.6");
-    expect(at(GEORGIA, 2022).value).toBe("64.5");
+  test("carries each value at the one decimal its workbook displays, a trailing zero included", () => {
+    expect(at("region.adjara", 2022).value).toBe("128.0");
+    expect(at(GEORGIA, 2022).value).toBe("65.8");
   });
 
   test("starts Georgia in 2014 and the regions in 2015, where the March-2014 area basis and the regional population begin", () => {
@@ -72,8 +71,8 @@ describe("population density from Geostat's table 03", () => {
 
   test("labels the population behind each value as the 1 January population is labelled", () => {
     expect(at(GEORGIA, 2014).estimateBasis).toBe("retro_projection");
-    expect(at("region.guria", 2015).estimateBasis).toBe("pre_census");
-    expect(at("region.guria", 2024).estimateBasis).toBe("pre_census");
+    expect(at("region.guria", 2015).estimateBasis).toBe("census_based");
+    expect(at("region.guria", 2024).estimateBasis).toBe("census_based");
     expect(at("region.guria", 2025).estimateBasis).toBe("census_based");
   });
 

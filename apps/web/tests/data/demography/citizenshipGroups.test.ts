@@ -91,8 +91,8 @@ describe("citizenship groups: the derived rows", () => {
     expect(at(IMMIGRANTS, REST, "total", 2012).value).toBe("21720");
     // 2025 immigrants: 131,501 - 62,073 - 20,139 - 5,341 - 5,574 - 6,937
     expect(at(IMMIGRANTS, REST, "total", 2025).value).toBe("31437");
-    // 2023 emigrants: 245,064 - 163,480 - 35,344 - 7,049 - 1,946 - 7,675
-    expect(at(EMIGRANTS, REST, "total", 2023).value).toBe("29570");
+    // 2023 emigrants: 108,215 - 64,427 - 19,766 - 2,272 - 1,177 - 1,898
+    expect(at(EMIGRANTS, REST, "total", 2023).value).toBe("18675");
     expect(at(IMMIGRANTS, "citizenship.georgia", "total", 2012).value).toBe("29173");
   });
 
