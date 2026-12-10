@@ -63,6 +63,13 @@ const MANIFEST_HEADERS = [
   "notes",
 ];
 
+const POPULATION_ARCHIVE = (
+  parse(fs.readFileSync(path.resolve(process.cwd(), "../../data/methodology/source-archives/demography.csv"), "utf8"), {
+    bom: true,
+    columns: true,
+  }) as CsvRow[]
+).find((row) => row.repository_source_path.endsWith("/geostat-population-regional-gdp/official/01-population-by-self-governed-unit.xlsx"))!;
+
 const APPROVED_MANIFEST_ROWS: CsvRow[] = [
   {
     source_id: "geostat_population_self_governed_units",
@@ -70,16 +77,17 @@ const APPROVED_MANIFEST_ROWS: CsvRow[] = [
     publisher: "National Statistics Office of Georgia (Geostat)",
     role: "municipal population",
     source_page_url: "https://www.geostat.ge/en/modules/categories/41/population",
-    retrieved_file_url: "https://www.geostat.ge/media/78356/01-population-by-self-governed-unit.xlsx",
-    retrieved_at: "2026-08-03",
+    // The file is Population's archived original too: whatever version its archive row records.
+    retrieved_file_url: POPULATION_ARCHIVE.official_url_or_archive_url,
+    retrieved_at: POPULATION_ARCHIVE.retrieved_at,
     local_file: "official/01-population-by-self-governed-unit.xlsx",
-    sha256: "8BD7A1B56E756E8D6BC92192095795B204B23FD18274AAFF39B78C0B0A487A57",
-    bytes: "34994",
+    sha256: POPULATION_ARCHIVE.sha256.toUpperCase(),
+    bytes: POPULATION_ARCHIVE.byte_size,
     source_year_min: "1994",
     source_year_max: "2026",
     normalized_year_min: "2015",
     normalized_year_max: "2025",
-    notes: "2025 values were recalculated from the 2024 census; normalized output includes the 64 canonical municipalities and preserves official values without estimates.",
+    notes: "Values from 2015 follow Geostat's recalculation after the 2024 census; normalized output includes the 64 canonical municipalities and preserves official values without estimates.",
   },
   {
     source_id: "geostat_regional_gdp_current_prices",
