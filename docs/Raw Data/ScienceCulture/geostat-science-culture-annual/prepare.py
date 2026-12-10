@@ -167,6 +167,8 @@ UNITS = {'researchers': 'persons', 'rd_staff': 'persons', 'institutions': 'count
 WHOLE_UNITS = {'persons', 'count'}
 # Number formats the served cells use, and the decimals each shows. A General cell shows the decimals it stores.
 FORMAT_PLACES = {'General': 0, '#\\ ##0': 0, '#\\ ###': 0, '0': 0, '0.0': 1, '#,##0.0': 1}
+# Geostat's newer uploads store a none as the number 0 in a cell whose format prints "-" (older ones as the text "-").
+DASH_FORMAT = '\\-'
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
 # "-" is none (zero) in these sources, where the rows add up only with it read as zero. In the events rows of Events.xls it
 # means "not collected" before 2021 and produces no row.
@@ -337,6 +339,10 @@ def places_of(cell, unit):
     if is_dash(cell):
         if unit not in WHOLE_UNITS:
             raise ValueError(f'A dash in {cell["cell"]} is not a whole number')
+        return 0
+    if cell['format'] == DASH_FORMAT:
+        if token(cell) != '0' or unit not in WHOLE_UNITS:
+            raise ValueError(f'{cell["cell"]} prints "-" but stores {token(cell)} ({unit})')
         return 0
     if cell['format'] not in FORMAT_PLACES:
         raise ValueError(f'Unexpected number format {cell["format"]!r} in {cell["cell"]}')

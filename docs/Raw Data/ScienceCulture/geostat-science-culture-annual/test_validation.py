@@ -174,6 +174,11 @@ class SciencePackageTests(unittest.TestCase):
         # The audience and the performances are collected for every year.
         self.assertEqual(sorted(series(self.rows, 'theatre_audience', 'total')), list(range(2006, last + 1)))
         self.assertEqual(sorted(series(self.rows, 'theatre_shows', 'total')), list(range(2006, last + 1)))
+        # Newer uploads store the none as 0 in a cell formatted to print "-": a whole zero, and only a zero.
+        self.assertEqual(prepare.places_of({'value': Decimal(0), 'cell': 'B9', 'kind': 'n', 'format': '\\-'}, 'persons'), 0)
+        for value, unit in ((Decimal(5), 'persons'), (Decimal(0), 'gel_million')):
+            with self.assertRaisesRegex(ValueError, 'prints "-"'):
+                prepare.places_of({'value': value, 'cell': 'B9', 'kind': 'n', 'format': '\\-'}, unit)
         # A dash outside the tables where it means none stops the run.
         with self.assertRaisesRegex(ValueError, 'dash|Expected a number'):
             prepare.number_or_zero({'value': '-', 'cell': 'B4', 'kind': 's', 'format': ''}, 'geostat_culture_museums')

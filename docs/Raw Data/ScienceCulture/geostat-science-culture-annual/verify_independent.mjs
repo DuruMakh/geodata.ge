@@ -215,6 +215,8 @@ function formatPlaces(cell) {
 
 /** Published decimals: none for counts and persons; otherwise the larger of the format's decimals and the stored number's. */
 function publishedPlaces(cell, unit) {
+  // Newer uploads store a none as 0 in a cell whose format prints "-": a whole zero, and only a zero.
+  if (cell.z === '\\-') return cell.v === 0 && WHOLE.has(unit) ? 0 : null;
   const shown = formatPlaces(cell);
   const stored = (String(cell.v).split('.')[1] ?? '').length;
   if (shown === null) return null;
