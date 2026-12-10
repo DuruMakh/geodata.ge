@@ -22,14 +22,15 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-RETRIEVED_AT = '2026-10-20'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'environment.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 XLS = 'application/vnd.ms-excel'
@@ -46,67 +47,64 @@ PAGES = {  # category id: (English title, Georgian page path)
     822: 'Forest resources',
 }
 
-# (media id, published file name, local file, source id, title, category page). Georgian versions follow their English file.
+# (local file, source id, title, category page). Georgian versions follow their English file. Addresses and retrieval dates are in ARCHIVE.
 FILES = [
-    (72854, 'B-3.-Greenhouse-gas-emissions-ENG.XLSX', 'B-3.-Greenhouse-gas-emissions-ENG.XLSX', 'geostat_env_ghg', 'Table B-3: Greenhouse gas emissions', 565),
-    (72853, 'B-3.-Greenhouse-gas-emissions-GEO.xlsx', 'B-3.-Greenhouse-gas-emissions-GEO.xlsx', 'geostat_env_ghg_ka', 'Table B-3: Greenhouse gas emissions (Georgian version)', 565),
-    (81576, 'A-1.-Emissions-of-pollutants-into-the-atmospheric-air_ENG.XLSX', 'A-1.-Emissions-of-pollutants-into-the-atmospheric-air_ENG.XLSX',
+    ('B-3.-Greenhouse-gas-emissions-ENG.XLSX', 'geostat_env_ghg', 'Table B-3: Greenhouse gas emissions', 565),
+    ('B-3.-Greenhouse-gas-emissions-GEO.xlsx', 'geostat_env_ghg_ka', 'Table B-3: Greenhouse gas emissions (Georgian version)', 565),
+    ('A-1.-Emissions-of-pollutants-into-the-atmospheric-air_ENG.XLSX',
      'geostat_env_air_emissions', 'Table A-1: Emissions of pollutants into the atmospheric air', 565),
-    (81575, 'A-1.-Emissions-of-pollutants-into-the-atmospheric-air_GEO.XLSX', 'A-1.-Emissions-of-pollutants-into-the-atmospheric-air_GEO.XLSX',
+    ('A-1.-Emissions-of-pollutants-into-the-atmospheric-air_GEO.XLSX',
      'geostat_env_air_emissions_ka', 'Table A-1: Emissions of pollutants into the atmospheric air (Georgian version)', 565),
-    (81814, 'A-2_Ambient_air_quality_in_urban_areas_ENG.XLSX', 'A-2_Ambient_air_quality_in_urban_areas_ENG.XLSX', 'geostat_env_air_quality',
+    ('A-2_Ambient_air_quality_in_urban_areas_ENG.XLSX', 'geostat_env_air_quality',
      'Table A-2: Ambient air quality in urban areas', 565),
-    (81813, 'A-2-ატმოსფერული-ჰაერის-ხარისხი-ურბანულ-ტერიტორიებზე.xlsx', 'A-2-air-quality-GEO.xlsx', 'geostat_env_air_quality_ka',
+    ('A-2-air-quality-GEO.xlsx', 'geostat_env_air_quality_ka',
      'Table A-2: Ambient air quality in urban areas (Georgian version)', 565),
-    (74967, 'B-1_Air-Temperature_ENG.XLSX', 'B-1_Air-Temperature_ENG.XLSX', 'geostat_env_temperature', 'Table B-1: Air temperature', 565),
-    (74966, 'B-1-Air_Temperature_GEO.XLSX', 'B-1-Air_Temperature_GEO.XLSX', 'geostat_env_temperature_ka', 'Table B-1: Air temperature (Georgian version)', 565),
-    (74969, 'B-2_Atmospheric_precipitation_ENG.XLSX', 'B-2_Atmospheric_precipitation_ENG.XLSX', 'geostat_env_precipitation',
+    ('B-1_Air-Temperature_ENG.XLSX', 'geostat_env_temperature', 'Table B-1: Air temperature', 565),
+    ('B-1-Air_Temperature_GEO.XLSX', 'geostat_env_temperature_ka', 'Table B-1: Air temperature (Georgian version)', 565),
+    ('B-2_Atmospheric_precipitation_ENG.XLSX', 'geostat_env_precipitation',
      'Table B-2: Atmospheric precipitation', 565),
-    (74968, 'B-2-Atmospheric_precipitation_GEO.XLSX', 'B-2-Atmospheric_precipitation_GEO.XLSX', 'geostat_env_precipitation_ka',
+    ('B-2-Atmospheric_precipitation_GEO.XLSX', 'geostat_env_precipitation_ka',
      'Table B-2: Atmospheric precipitation (Georgian version)', 565),
-    (80741, 'C-4.-Household-water-use-per-capita_ENG.xlsx', 'C-4.-Household-water-use-per-capita_ENG.xlsx', 'geostat_env_water_household',
+    ('C-4.-Household-water-use-per-capita_ENG.xlsx', 'geostat_env_water_household',
      'Table C-4: Household water use per capita', 565),
-    (80740, 'C-4.-Household-water-use-per-capita_GEO.xlsx', 'C-4.-Household-water-use-per-capita_GEO.xlsx', 'geostat_env_water_household_ka',
+    ('C-4.-Household-water-use-per-capita_GEO.xlsx', 'geostat_env_water_household_ka',
      'Table C-4: Household water use per capita (Georgian version)', 565),
-    (80743, 'C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_ENG.xlsx',
-     'C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_ENG.xlsx', 'geostat_env_water_supply',
+    ('C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_ENG.xlsx', 'geostat_env_water_supply',
      'Table C-5: Water supply industry and population connected to water supply industry', 565),
-    (80742, 'C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_GEO.xlsx',
-     'C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_GEO.xlsx', 'geostat_env_water_supply_ka',
+    ('C-5.-Water-supply-industry-and-population-connected-to-water-supply-industry_GEO.xlsx', 'geostat_env_water_supply_ka',
      'Table C-5: Water supply industry and population connected to water supply industry (Georgian version)', 565),
-    (80745, 'C-7.-Water-losses_ENG.xlsx', 'C-7.-Water-losses_ENG.xlsx', 'geostat_env_water_losses', 'Table C-7: Water losses', 565),
-    (80744, 'C-7.-Water-losses_GEO.xlsx', 'C-7.-Water-losses_GEO.xlsx', 'geostat_env_water_losses_ka', 'Table C-7: Water losses (Georgian version)', 565),
-    (83030, 'C-14.-Population-connected-to-wastewater-treatment_ENG.XLSX', 'C-14.-Population-connected-to-wastewater-treatment_ENG.XLSX',
+    ('C-7.-Water-losses_ENG.xlsx', 'geostat_env_water_losses', 'Table C-7: Water losses', 565),
+    ('C-7.-Water-losses_GEO.xlsx', 'geostat_env_water_losses_ka', 'Table C-7: Water losses (Georgian version)', 565),
+    ('C-14.-Population-connected-to-wastewater-treatment_ENG.XLSX',
      'geostat_env_wastewater', 'Table C-14: Population connected to wastewater treatment', 565),
-    (83029, 'C-14.-Population-connected-to-wastewater-treatment_GEO.XLSX', 'C-14.-Population-connected-to-wastewater-treatment_GEO.XLSX',
+    ('C-14.-Population-connected-to-wastewater-treatment_GEO.XLSX',
      'geostat_env_wastewater_ka', 'Table C-14: Population connected to wastewater treatment (Georgian version)', 565),
-    (79501, 'Municipal_Waste_ENG.xlsx', 'Municipal_Waste_ENG.xlsx', 'geostat_env_waste', 'Amount of municipal waste disposed in landfills from the regions', 73),
-    (79500, 'Municipal_Waste_GEO.xlsx', 'Municipal_Waste_GEO.xlsx', 'geostat_env_waste_ka',
+    ('Municipal_Waste_ENG.xlsx', 'geostat_env_waste', 'Amount of municipal waste disposed in landfills from the regions', 73),
+    ('Municipal_Waste_GEO.xlsx', 'geostat_env_waste_ka',
      'Amount of municipal waste disposed in landfills from the regions (Georgian version)', 73),
-    (77539, 'Volume-of-felled-timber.xls', 'Volume-of-felled-timber.xls', 'geostat_env_timber', 'Volume of felled timber', 822),
-    (77538, 'ხე-ტყის_მოცულობა.xls', 'felled-timber-GEO.xls', 'geostat_env_timber_ka', 'Volume of felled timber (Georgian version)', 822),
-    (77535, 'Illegal-logging.xls', 'Illegal-logging.xls', 'geostat_env_illegal_logging', 'Illegal logging', 822),
-    (77534, 'ტყის_უკანონო_ჭრა.xls', 'illegal-logging-GEO.xls', 'geostat_env_illegal_logging_ka', 'Illegal logging (Georgian version)', 822),
-    (77533, 'Forest-and-field-fires.xls', 'Forest-and-field-fires.xls', 'geostat_env_fires', 'Forest and field fires', 822),
-    (77532, 'ტყის_და_ველის_ხანძრები.xls', 'forest-fires-GEO.xls', 'geostat_env_fires_ka', 'Forest and field fires (Georgian version)', 822),
+    ('Volume-of-felled-timber.xls', 'geostat_env_timber', 'Volume of felled timber', 822),
+    ('felled-timber-GEO.xls', 'geostat_env_timber_ka', 'Volume of felled timber (Georgian version)', 822),
+    ('Illegal-logging.xls', 'geostat_env_illegal_logging', 'Illegal logging', 822),
+    ('illegal-logging-GEO.xls', 'geostat_env_illegal_logging_ka', 'Illegal logging (Georgian version)', 822),
+    ('Forest-and-field-fires.xls', 'geostat_env_fires', 'Forest and field fires', 822),
+    ('forest-fires-GEO.xls', 'geostat_env_fires_ka', 'Forest and field fires (Georgian version)', 822),
     # Archived only: no cell of these is served.
-    (81578, 'A-3.-Consumption-of-ozone-depleting-substances-(ODS)_ENG.XLSX', 'A-3.-Consumption-of-ozone-depleting-substances-(ODS)_ENG.XLSX',
-     'geostat_env_ods', 'Table A-3: Consumption of ozone-depleting substances', 565),
-    (79546, 'D-1-Protected-areas.xlsx', 'D-1-Protected-areas.xlsx', 'geostat_env_protected_areas_indicator', 'Table D-1: Protected areas', 565),
-    (81580, 'F-2.-Fertilizer-consumption_ENG.XLSX', 'F-2.-Fertilizer-consumption_ENG.XLSX', 'geostat_env_fertilizer', 'Table F-2: Fertilizer consumption', 565),
-    (81582, 'F-4.-Pesticide-consumption_ENG.XLSX', 'F-4.-Pesticide-consumption_ENG.XLSX', 'geostat_env_pesticide', 'Table F-4: Pesticide consumption', 565),
-    (79549, 'G-1.-Final-energy-consumption_ENG.xlsx', 'G-1.-Final-energy-consumption_ENG.xlsx', 'geostat_env_final_energy', 'Table G-1: Final energy consumption', 565),
-    (79550, 'G-2.-Total-primary-energy-supply_ENG.xlsx', 'G-2.-Total-primary-energy-supply_ENG.xlsx', 'geostat_env_primary_energy',
+    ('A-3.-Consumption-of-ozone-depleting-substances-(ODS)_ENG.XLSX', 'geostat_env_ods', 'Table A-3: Consumption of ozone-depleting substances', 565),
+    ('D-1-Protected-areas.xlsx', 'geostat_env_protected_areas_indicator', 'Table D-1: Protected areas', 565),
+    ('F-2.-Fertilizer-consumption_ENG.XLSX', 'geostat_env_fertilizer', 'Table F-2: Fertilizer consumption', 565),
+    ('F-4.-Pesticide-consumption_ENG.XLSX', 'geostat_env_pesticide', 'Table F-4: Pesticide consumption', 565),
+    ('G-1.-Final-energy-consumption_ENG.xlsx', 'geostat_env_final_energy', 'Table G-1: Final energy consumption', 565),
+    ('G-2.-Total-primary-energy-supply_ENG.xlsx', 'geostat_env_primary_energy',
      'Table G-2: Total primary energy supply', 565),
-    (79553, 'G-4.-Renewable-energy-supply_ENG.xlsx', 'G-4.-Renewable-energy-supply_ENG.xlsx', 'geostat_env_renewable_energy', 'Table G-4: Renewable energy supply', 565),
-    (75359, 'Air-Pollution.xls', 'Air-Pollution.xls', 'geostat_env_stationary_air_pollution', 'Air pollution from stationary sources', 73),
-    (75361, 'Protected-Areas.xls', 'Protected-Areas.xls', 'geostat_env_protected_areas', 'Protected areas', 73),
-    (75363, 'Violations-of-Law.xls', 'Violations-of-Law.xls', 'geostat_env_violations', 'Violations of environmental law', 73),
-    (77559, 'Number-of-visitors-by-protected-areas.xlsx', 'Number-of-visitors-by-protected-areas.xlsx', 'geostat_env_protected_area_visitors',
+    ('G-4.-Renewable-energy-supply_ENG.xlsx', 'geostat_env_renewable_energy', 'Table G-4: Renewable energy supply', 565),
+    ('Air-Pollution.xls', 'geostat_env_stationary_air_pollution', 'Air pollution from stationary sources', 73),
+    ('Protected-Areas.xls', 'geostat_env_protected_areas', 'Protected areas', 73),
+    ('Violations-of-Law.xls', 'geostat_env_violations', 'Violations of environmental law', 73),
+    ('Number-of-visitors-by-protected-areas.xlsx', 'geostat_env_protected_area_visitors',
      'Number of visitors by protected areas', 73),
-    (83239, 'Water-quality_ENG.XLSX', 'Water-quality_ENG.XLSX', 'geostat_env_water_quality', 'Water quality', 73),
-    (77537, 'Forest_Area.xls', 'Forest_Area.xls', 'geostat_env_forest_area', 'Forest area', 822),
-    (59433, 'Volume-of-felled-timber-by-cutting-purpose.xls', 'Volume-of-felled-timber-by-cutting-purpose.xls', 'geostat_env_timber_purpose',
+    ('Water-quality_ENG.XLSX', 'geostat_env_water_quality', 'Water quality', 73),
+    ('Forest_Area.xls', 'geostat_env_forest_area', 'Forest area', 822),
+    ('Volume-of-felled-timber-by-cutting-purpose.xls', 'geostat_env_timber_purpose',
      'Volume of felled timber by cutting purpose', 822),
 ]
 
@@ -115,25 +113,38 @@ def _content_type(name):
     return XLSX if name.lower().endswith('.xlsx') else XLS
 
 
+def _archive():
+    """{local file: (official URL, retrieval date)} of every archived file, from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+    return {row['repository_source_path'].removeprefix(prefix): (row['official_url_or_archive_url'], row['retrieved_at']) for row in rows
+            if row['repository_source_path'].startswith(prefix)}
+
+
 def _sources():
-    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type): every workbook, then the six page captures."""
+    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type, retrieved at): every workbook, then
+    the six page captures. A workbook's resolved URL is its archived address; the retrieved URL is the same link without "www.",
+    the form Geostat's pages print."""
+    archive = _archive()
     out = []
-    for media, name, local, source_id, title, page in FILES:
+    for local, source_id, title, page in FILES:
         language = 'ka' if source_id.endswith('_ka') else 'en'
-        path = f'/media/{media}/{quote(name, safe="")}'
-        out.append((source_id, title, f'{SITE}/{language}/modules/categories/{page}', f'https://geostat.ge{path}', f'{SITE}{path}',
-                    f'official/{local}', _content_type(name)))
+        url, retrieved_at = archive[f'official/{local}']
+        out.append((source_id, title, f'{SITE}/{language}/modules/categories/{page}', url.replace('://www.', '://', 1), url,
+                    f'official/{local}', _content_type(local), retrieved_at))
     for page, title in PAGES.items():
         for language, suffix in (('en', ''), ('ka', ' (Georgian version)')):
             url = f'{SITE}/{language}/modules/categories/{page}'
+            local = f'official/page-{page}-{language}.html'
             out.append((f'geostat_env_page_{page}' + ('_ka' if language == 'ka' else ''), f'{title}{suffix} (source page capture)', url, url, url,
-                        f'official/page-{page}-{language}.html', HTML))
+                        local, HTML, archive[local][1]))
     return out
 
 
 SOURCES = _sources()
 LOCAL_FILE = {source[0]: source[5] for source in SOURCES}
-SERVED_SOURCES = [source_id for _, _, _, source_id, _, _ in FILES[:26] if not source_id.endswith('_ka')]
+SERVED_SOURCES = [source_id for _, source_id, _, _ in FILES[:26] if not source_id.endswith('_ka')]
 GEORGIAN_TWIN = {source_id: f'{source_id}_ka' for source_id in SERVED_SOURCES}
 
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'decimals', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
@@ -618,6 +629,16 @@ def _order():
 ORDER = _order()
 
 
+def printed_years(indicator):
+    """The years of the heading an indicator is read under (a city limit: its first station's heading)."""
+    key = indicator if indicator in SPECS else None
+    if key is None:
+        _, _, measure, city = indicator.split('.')
+        first = next(station_id(code) for code, found, _, _ in STATIONS if found == city)
+        key = f'environment.aq.{measure.replace("_limit", "_avg")}.{first}'
+    return set(header_columns(key).values())
+
+
 # ---------------------------------------------------------------- validation
 
 TOLERANCE = {'rounded': Decimal('0.15'), 'forest': Decimal('2')}
@@ -637,7 +658,7 @@ def validate(rows):
             raise ValueError(f'Unexpected basis or status: {key}')
         if not re.fullmatch(r'-?\d+(\.\d+)?', row['value']) or row['decimals'] != decimals(row['published_value']):
             raise ValueError(f'Value is not a plain decimal: {key} {row["value"]}')
-        if not 1990 <= row['year'] <= 2025:
+        if row['indicator_id'] in ORDER and row['year'] not in printed_years(row['indicator_id']):
             raise ValueError(f'Year outside the published tables: {key}')
         by_key[key] = Decimal(row['value'])
     expected = {(row['indicator_id'], row['year']): row for row in extract()}
@@ -679,11 +700,13 @@ def validate(rows):
     for year in years('environment.water.gross'):
         gross = v('environment.water.gross', year)
         agree('water_volumes', year, gross, [v('environment.water.lost', year), v('environment.water.net', year)], 'rounded')
+        if ('environment.water.lost_share', year) not in by_key:
+            continue  # C-7 does not print this C-5 year yet (Geostat updates the two tables on different days)
         share = (v('environment.water.lost', year) / gross * 100).quantize(Decimal('0.1'))
         if abs(share - v('environment.water.lost_share', year)) > TOLERANCE['rounded']:
             raise ValueError(f'Published water loss share does not match its volumes: {year}')
         for check, indicator in (('losses_gross', 'gross'), ('losses_net', 'net'), ('losses_lost', 'lost')):
-            if Decimal(cells_of(check)[year][1]) != v(f'environment.water.{indicator}', year):
+            if year not in cells_of(check) or Decimal(cells_of(check)[year][1]) != v(f'environment.water.{indicator}', year):
                 raise ValueError(f'C-7 and C-5 print different water volumes: {indicator} {year}')
     for year in years('environment.waste.collected.georgia'):
         agree('waste_regions', year, v('environment.waste.collected.georgia', year),
@@ -732,10 +755,10 @@ ANCHORS = [
 
 def manifest():
     records = []
-    for source_id, title, page, url, resolved, local_file, content_type in SOURCES:
+    for source_id, title, page, url, resolved, local_file, content_type, retrieved_at in SOURCES:
         data = (ROOT / local_file).read_bytes()
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': RETRIEVED_AT,
+                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': retrieved_at,
                         'local_file': local_file, 'sha256': hashlib.sha256(data).hexdigest().upper(), 'bytes': len(data),
                         'content_type': content_type})
     return records
@@ -760,39 +783,52 @@ def _ranges(found):
     return ';'.join(out)
 
 
+def _span(years):
+    """'1990, 1995 and 2000-2024': served years as the report states them."""
+    parts = _ranges(sorted(set(years))).split(';')
+    return parts[0] if len(parts) == 1 else f'{", ".join(parts[:-1])} and {parts[-1]}'
+
+
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year never
+    disappears (a table that now ends earlier than before) without someone looking at why."""
+    previous = ROOT / 'environment-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['year']) for row in rows})
+    if removed:
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}; a table ends earlier than before or lost a row')
+
+
 def build(check=False):
     rows = extract()
     differences = validate(rows)
+    assert_no_row_removed(rows)
     sources = manifest()
-    by_indicator, counts, families = defaultdict(list), defaultdict(int), defaultdict(int)
+    by_indicator, counts, families, spans = defaultdict(list), defaultdict(int), defaultdict(int), defaultdict(list)
     for row in rows:
         by_indicator[row['indicator_id']].append(row['year'])
         counts[row['source_id']] += 1
         families[row['indicator_id'].split('.')[1]] += 1
+        spans[row['indicator_id'].split('.')[1]].append(row['year'])
     starred = [{key: row[key] for key in ('indicator_id', 'year', 'source_sheet', 'source_cell', 'value')} |
                {'printed': clean(reread(row['source_id'], row['source_sheet'], row['source_cell'])['value'])}
                for row in rows if reread(row['source_id'], row['source_sheet'], row['source_cell'])['kind'] == 's' and row['value'] != '0']
     nil = [{key: row[key] for key in ('indicator_id', 'year', 'source_cell')} for row in rows
            if reread(row['source_id'], row['source_sheet'], row['source_cell'])['kind'] == 's' and row['value'] == '0']
-
-    def printed_years(indicator):
-        key = indicator if indicator in SPECS else None
-        if key is None:  # a city limit: its first station's heading
-            _, _, measure, city = indicator.split('.')
-            first = next(station_id(code) for code, found, _, _ in STATIONS if found == city)
-            key = f'environment.aq.{measure.replace("_limit", "_avg")}.{first}'
-        return set(header_columns(key).values())
-
     coverage_rows = []
     for indicator, found in by_indicator.items():
         gaps = sorted(year for year in printed_years(indicator) if min(found) < year < max(found) and year not in found)
         coverage_rows.append({'indicator_id': indicator, 'first_year': min(found), 'last_year': max(found), 'observations': len(found),
                               'unavailable_years': _ranges(gaps)})
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_AT,
-        'scope': 'Annual research only: Geostat environment statistics (greenhouse gases 2000-2022, air pollutant emissions 2013-2024, city air '
-                 'quality by monitoring station 2005-2025, temperature and precipitation 1990, 1995 and 2000-2024, water supply 2015-2025, '
-                 'municipal waste 2015-2024, timber, illegal logging and fires 2010-2024); no derived values and no serving',
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'] for source in sources),
+        'scope': f'Annual research only: Geostat environment statistics (greenhouse gases {_span(spans["ghg"])}, air pollutant emissions '
+                 f'{_span(spans["air"])}, city air quality by monitoring station {_span(spans["aq"])}, temperature and precipitation '
+                 f'{_span(spans["climate"])}, water supply {_span(spans["water"])}, municipal waste {_span(spans["waste"])}, timber, illegal '
+                 f'logging and fires {_span(spans["forest"])}); no derived values and no serving',
         'primary_observation_count': len(rows), 'observations_by_family': dict(sorted(families.items())),
         'observations_by_source': dict(sorted(counts.items())), 'indicators': len(by_indicator),
         'footnoted_number_cells': starred, 'magnitude_nil_cells': nil,

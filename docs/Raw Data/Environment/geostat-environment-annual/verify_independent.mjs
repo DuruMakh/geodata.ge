@@ -208,7 +208,9 @@ function crossChecks(rows) {
   const get = (id, year) => v.get(`${id}:${year}`) ?? 0;
   const out = [];
   const near = (a, b, tolerance, what) => { if (Math.abs(a - b) > tolerance + 1e-9) out.push(what); };
-  for (let year = 2000; year <= 2022; year += 1) {
+  // Each check runs on every year its total is served for, as read from the files
+  const yearsOf = id => rows.filter(r => r.indicator_id === id).map(r => Number(r.year));
+  for (const year of yearsOf('environment.ghg.total')) {
     const total = get('environment.ghg.total', year);
     near(total, ['energy', 'industry', 'agriculture', 'waste'].reduce((s, x) => s + get(`environment.ghg.sector_${x}`, year), 0), 0.15, `ghg sectors ${year}`);
     near(get('environment.ghg.sector_energy', year), ['stationary', 'transport', 'fugitive'].reduce((s, x) => s + get(`environment.ghg.energy_${x}`, year), 0), 0.15, `ghg energy ${year}`);
@@ -216,13 +218,13 @@ function crossChecks(rows) {
       (get('environment.ghg.gas_hfcs', year) + get('environment.ghg.gas_sf6', year)) / 1000, 0.15, `ghg gases ${year}`);
     near(get('environment.ghg.net', year), total + get('environment.ghg.sector_land', year), 0.15, `ghg net ${year}`);
   }
-  for (let year = 2013; year <= 2024; year += 1) {
-    for (const [p] of POLLUTANTS) near(get(`environment.air.${p}.total`, year), get(`environment.air.${p}.stationary`, year) + get(`environment.air.${p}.mobile`, year), 0.15, `air ${p} ${year}`);
+  for (const [p] of POLLUTANTS) {
+    for (const year of yearsOf(`environment.air.${p}.total`)) near(get(`environment.air.${p}.total`, year), get(`environment.air.${p}.stationary`, year) + get(`environment.air.${p}.mobile`, year), 0.15, `air ${p} ${year}`);
   }
-  for (let year = 2015; year <= 2025; year += 1) near(get('environment.water.gross', year), get('environment.water.lost', year) + get('environment.water.net', year), 0.15, `water ${year}`);
-  for (let year = 2015; year <= 2024; year += 1) near(get('environment.waste.collected.georgia', year), REGIONS.reduce((s, [id]) => s + get(`environment.waste.collected.${id}`, year), 0), 0.15, `waste ${year}`);
+  for (const year of yearsOf('environment.water.gross')) near(get('environment.water.gross', year), get('environment.water.lost', year) + get('environment.water.net', year), 0.15, `water ${year}`);
+  for (const year of yearsOf('environment.waste.collected.georgia')) near(get('environment.waste.collected.georgia', year), REGIONS.reduce((s, [id]) => s + get(`environment.waste.collected.${id}`, year), 0), 0.15, `waste ${year}`);
   for (const measure of ['timber_cut', 'illegal_logging']) {
-    for (let year = 2010; year <= 2024; year += 1) {
+    for (const year of yearsOf(`environment.forest.${measure}.georgia`)) {
       near(get(`environment.forest.${measure}.georgia`, year), [...REGIONS.map(([id]) => id), 'protected_areas'].reduce((s, id) => s + get(`environment.forest.${measure}.${id}`, year), 0), 2, `${measure} ${year}`);
     }
   }

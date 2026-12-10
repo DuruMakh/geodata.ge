@@ -15,6 +15,48 @@ import prepare  # noqa: E402
 POLLUTANTS = ['co', 'nox', 'so2', 'nh3', 'nmvoc', 'tsp', 'pm10', 'pm25']
 
 
+def clear_caches():
+    for cached in (prepare.workbook, prepare.locate, prepare.header_columns):
+        if hasattr(cached, 'cache_clear'):
+            cached.cache_clear()
+
+
+def with_extra_year(rows, drop_last=False):
+    """A copy of a parsed sheet as Geostat would print it a year later: a column right of each heading's last year, copying
+    that year's cells (or, with `drop_last`, that column removed, as if the file were truncated). Later columns shift. Works on
+    the reader's output, so it serves the old .xls workbooks as well as the .xlsx ones."""
+    headers = [number for number, cells in rows.items() if prepare._is_header(cells)]
+    out = {}
+    for number, cells in rows.items():
+        above = [header for header in headers if header <= number]
+        if not above:
+            out[number] = dict(cells)
+            continue
+        columns = {column: cell['value'] for column, cell in rows[max(above)].items() if column != 'A' and cell['kind'] == 'n'}
+        last = prepare._column_number(max(columns, key=lambda column: columns[column]))
+        shifted = {}
+        for column, cell in cells.items():
+            index = prepare._column_number(column)
+            if drop_last and index == last:
+                continue
+            new_index = index + ((-1 if drop_last else 1) if index > last else 0)
+            letters = prepare._column_letters(new_index - 1)
+            shifted[letters] = dict(cell, cell=f'{letters}{number}')
+            if index == last and not drop_last:
+                letters = prepare._column_letters(index)
+                value = cell['value'] + 1 if number == max(above) else cell['value']
+                shifted[letters] = dict(cell, value=value, cell=f'{letters}{number}')
+        out[number] = dict(sorted(shifted.items(), key=lambda item: prepare._column_number(item[0])))
+    return out
+
+
+def patched(source_ids, drop_last=False):
+    """A stand-in for the package's cell reader: the named workbooks changed by `with_extra_year`, every other one as read."""
+    original = prepare.workbook
+    changed = {source_id: {name: with_extra_year(rows, drop_last) for name, rows in original(source_id).items()} for source_id in source_ids}
+    return lambda source_id: changed.get(source_id) or original(source_id)
+
+
 def find(rows, indicator_id, year):
     return next(row for row in rows if row['indicator_id'] == indicator_id and row['year'] == year)
 
@@ -38,20 +80,25 @@ class EnvironmentPackageTests(unittest.TestCase):
     def values(self, indicator_id):
         return {row['year']: row['value'] for row in self.rows if row['indicator_id'] == indicator_id}
 
+    def count(self, indicator_id):
+        return len(self.values(indicator_id))
+
     def test_counts(self):
         counted = Counter(row['indicator_id'] for row in self.rows)
         self.assertEqual({line['indicator_id']: int(line['observations']) for line in self.coverage}, dict(counted))
         families = Counter(row['indicator_id'].split('.')[1] for row in self.rows)
         # Each family counted from its table's shape, not from the generated file
-        self.assertEqual(families['ghg'], 16 * 23 - 1 - 10)  # HFCs start in 2001, SF6 in 2010
-        self.assertEqual(families['air'], 8 * 3 * 12)
-        self.assertEqual(families['climate'], 12 * 27)
-        self.assertEqual(families['water'], 15 * 11)
-        self.assertEqual(families['waste'], 13 * 10)
-        self.assertEqual(families['forest'], 2 * 15 * 13 - 15 - 3 - 3 - 7 + 2 * 12)  # Tbilisi timber, protected areas 2010-2012, Tbilisi logging 2012-2018
-        self.assertEqual(families['aq'], 475)
+        ghg, forest = self.count('environment.ghg.total'), self.count('environment.forest.timber_cut.georgia')
+        self.assertEqual(families['ghg'], 16 * ghg - 1 - 10)  # HFCs start in 2001, SF6 in 2010
+        self.assertEqual(families['air'], 8 * 3 * self.count('environment.air.co.total'))
+        self.assertEqual(families['climate'], 12 * self.count('environment.climate.temperature.georgia'))
+        self.assertEqual(families['water'], 15 * self.count('environment.water.gross'))
+        self.assertEqual(families['waste'], 13 * self.count('environment.waste.collected.georgia'))
+        # Tbilisi timber in no year, protected areas 2010-2012 and Tbilisi logging 2012-2018 are "…"; fires and burnt area
+        self.assertEqual(families['forest'], 2 * 13 * forest - forest - 3 - 3 - 7 + 2 * self.count('environment.forest.fires'))
+        self.assertGreaterEqual(families['aq'], 475)  # the 2025 edition's count; a new year only adds rows
         print(f'\nServed rows: {len(self.rows)}')
-        self.assertEqual(len(self.rows), 2125)
+        self.assertGreaterEqual(len(self.rows), 2125)  # the 2025 edition's count
         prepare.validate(self.rows)
 
     def test_anchor_values(self):
@@ -78,7 +125,7 @@ class EnvironmentPackageTests(unittest.TestCase):
             self.assertEqual(Decimal(row['value']).quantize(places, rounding='ROUND_HALF_UP'), Decimal(row['published_value']))
         # The published value is the figure the table prints, which can have fewer decimals than the stored cell.
         shown = {(row['indicator_id'], row['year']): (row['value'], row['published_value']) for row in self.rows if row['published_value'] != row['value']}
-        self.assertEqual(len(shown), 89)
+        self.assertGreaterEqual(len(shown), 89)  # 89 in the 2025 edition
         self.assertEqual(shown[('environment.ghg.total', 2018)], ('17.66', '17.7'))
         self.assertEqual(shown[('environment.ghg.gas_sf6', 2022)], ('1.14', '1.1'))
         self.assertEqual(shown[('environment.aq.pm10_avg.rustavi_d2', 2025)], ('44.5', '45'))
@@ -104,11 +151,12 @@ class EnvironmentPackageTests(unittest.TestCase):
 
     def test_city_limits(self):
         pm25 = self.values('environment.aq.pm25_limit.kutaisi')
-        self.assertEqual(sorted(pm25), list(range(2018, 2026)))  # Kutaisi's stations measure from 2018, the printed limit from 1990
+        self.assertEqual(sorted(pm25), list(range(2018, max(pm25) + 1)))  # Kutaisi's stations measure from 2018, the printed limit from 1990
         self.assertEqual((pm25[2019], pm25[2020]), ('25', '20'))
         self.assertEqual(set(self.values('environment.aq.pm10_limit.tbilisi').values()), {'40'})
         self.assertFalse(any('zestaponi' in row['indicator_id'] and '_limit' in row['indicator_id'] for row in self.rows))
-        self.assertEqual(sorted(self.values('environment.aq.tsp_avg.zestaponi_e1')), list(range(2005, 2026)))
+        tsp = self.values('environment.aq.tsp_avg.zestaponi_e1')
+        self.assertEqual(sorted(tsp), list(range(2005, max(tsp) + 1)))
         self.assertFalse(any(row['indicator_id'] == 'environment.aq.pm10_days.zugdidi_f1' and row['year'] < 2024 for row in self.rows))
 
     def test_altered_cell_fails(self):
@@ -127,7 +175,7 @@ class EnvironmentPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Coverage'):
             prepare.validate(self.rows + [dict(find(self.rows, 'environment.ghg.gas_hfcs', 2001), year=2000)])  # a 0 over the "…" cell
         with self.assertRaisesRegex(ValueError, 'outside'):
-            prepare.validate(self.rows + [dict(find(self.rows, 'environment.water.gross', 2025), year=2026)])
+            prepare.validate(self.rows + [dict(find(self.rows, 'environment.water.gross', 2025), year=max(self.values('environment.water.gross')) + 1)])
         changed = [dict(row) for row in self.rows]
         find(changed, 'environment.water.gross', 2025)['unit'] = 'percent'
         with self.assertRaisesRegex(ValueError, 'Unexpected unit'):
@@ -145,17 +193,60 @@ class EnvironmentPackageTests(unittest.TestCase):
         manifest = json.loads((prepare.ROOT / 'source-manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(len(manifest), len(prepare.FILES) + 6)
         self.assertEqual(len({record['source_id'] for record in manifest}), len(manifest))
+        # Addresses and retrieval dates are the topic's source-archives rows, which the update tool rewrites
+        archive = prepare._archive()
         for record in manifest:
             self.assertTrue((prepare.ROOT / record['local_file']).exists(), record['local_file'])
+            self.assertEqual(record['retrieved_at'], archive[record['local_file']][1])
+            if not record['local_file'].endswith('.html'):
+                self.assertEqual(record['resolved_file_url'], archive[record['local_file']][0])
+                self.assertRegex(record['resolved_file_url'], r'^https://www\.geostat\.ge/media/\d+/')
         report = json.loads((prepare.ROOT / 'validation-report.json').read_text(encoding='utf-8'))
         self.assertEqual((report['status'], report['primary_observation_count'], report['imputed_values'], report['calculated_values']),
                          ('passed', len(self.rows), 0, 0))
         self.assertEqual(report['placeholder_cells_in_served_values'], 0)
         self.assertEqual(sum(report['observations_by_source'].values()), len(self.rows))
-        self.assertEqual(len(report['footnoted_number_cells']), 4)
+        self.assertGreaterEqual(len(report['footnoted_number_cells']), 4)  # four in the 2025 edition
 
     def test_generated_files_are_current(self):
         prepare.build(check=True)
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every served table one year longer (the .xls ones through a patched cell reader). Every
+        series that reached its table's last year gains the next one, re-read from its new cell, with no code edit; every check
+        still passes and no earlier row moves."""
+        original = prepare.workbook
+        try:
+            last = {indicator: max(prepare.printed_years(indicator)) for indicator in {row['indicator_id'] for row in self.rows}}
+            prepare.workbook = patched(prepare.SERVED_SOURCES)
+            clear_caches()
+            rows = prepare.extract()
+            prepare.validate(rows)
+            prepare.assert_no_row_removed(rows)
+            before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+            after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
+            self.assertEqual({key: after[key] for key in before}, before)
+            reaching = {indicator for indicator, year in before if year == last[indicator]}
+            self.assertEqual(set(after) - set(before), {(indicator, last[indicator] + 1) for indicator in reaching})
+            for indicator in reaching:
+                self.assertEqual(after[(indicator, last[indicator] + 1)], before[(indicator, last[indicator])])
+            self.assertEqual(len(rows), len(self.rows) + len(reaching))
+            self.assertIn(('environment.forest.fires', last['environment.forest.fires'] + 1), after)  # an .xls table
+        finally:
+            prepare.workbook = original
+            clear_caches()
+
+    def test_a_shorter_file_stops(self):
+        original = prepare.workbook
+        try:
+            prepare.workbook = patched([prepare.FIRES], drop_last=True)
+            clear_caches()
+            rows = prepare.extract()
+            with self.assertRaisesRegex(ValueError, 'removed.*earlier than'):
+                prepare.assert_no_row_removed(rows)
+        finally:
+            prepare.workbook = original
+            clear_caches()
 
 
 if __name__ == '__main__':
