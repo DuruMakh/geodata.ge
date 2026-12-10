@@ -17,6 +17,7 @@ Business demography (Main-results): the by-regions sheet gets a block for the ye
 import csv
 import hashlib
 import html
+import importlib.util
 import io
 import re
 import sys
@@ -26,26 +27,17 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.dont_write_bytecode = True
 
+_spec = importlib.util.spec_from_file_location('extra_year', Path(__file__).resolve().parents[2] / '_tools' / 'extra_year.py')
+_shared = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_shared)  # The workbook plumbing (cell and row patterns, sheet paths, reference shifting) is the shared helper's.
+_attr, _sheets, CELL, ROW = _shared._attr, _shared._sheet_paths, _shared.CELL, _shared.ROW
+
 PACKAGE = Path('docs/Raw Data/Business/geostat-business-annual')
 ARCHIVE = Path('data/methodology/source-archives/business.csv')
 SURVEY_FILES = ['official/0502EN0101_Turnover.xlsx', 'official/0502EN0103_Number-of-persons-employed.xlsx',
                 'official/0502EN0111_Investments-in-fixed-assets.xlsx', 'official/0502EN0114_Profit-and-loss.xlsx']
 DEMOGRAPHY_FILE = 'official/Main-results.xlsx'
 FACTOR = Decimal('1.1')
-ROW = re.compile(r'<row\b([^>]*?)(?:/>|>(.*?)</row>)', re.S)
-CELL = re.compile(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', re.S)
-
-
-def _attr(attrs, name):
-    found = re.search(rf'\b{name}="([^"]*)"', attrs)
-    return found.group(1) if found else None
-
-
-def _column(letters):
-    number = 0
-    for char in letters:
-        number = number * 26 + ord(char) - 64
-    return number
 
 
 def _number(attrs, body):
@@ -56,16 +48,12 @@ def _number(attrs, body):
     return Decimal(found.group(1)) if found else None
 
 
-def _shift(xml, after, by=1):
-    """The sheet XML with every row and cell below row `after` moved down by `by`, and the references that name them."""
-    def move(match):
-        number = int(match.group(2))
-        return f'{match.group(1)}{number + by if number > after else number}'
-    xml = re.sub(r'(<row\b[^>]*?\br=")(\d+)', move, xml)
-    xml = re.sub(r'(<c\b[^>]*?\br="[A-Z]+)(\d+)', move, xml)
-    xml = re.sub(r'(<mergeCell ref=")([^"]+)', lambda m: m.group(1) + re.sub(r'([A-Z]+)(\d+)', lambda c: f'{c.group(1)}{int(c.group(2)) + by if int(c.group(2)) > after else int(c.group(2))}', m.group(2)), xml)
-    xml = re.sub(r'(<dimension ref="[A-Z]+\d+:[A-Z]+)(\d+)', lambda m: f'{m.group(1)}{int(m.group(2)) + by}', xml)
-    return xml
+def _shift(xml, after):
+    """The sheet XML with every row and cell below row `after` moved down by one, and the references that name them."""
+    xml = re.sub(r'(<row\b[^>]*?\br=")(\d+)', lambda m: f'{m.group(1)}{int(m.group(2)) + (int(m.group(2)) > after)}', xml)
+    xml = re.sub(r'(<c\b[^>]*?\br=")([A-Z]+\d+)', lambda m: m.group(1) + _shared._shift_ref(m.group(2), 'down', after), xml)
+    xml = re.sub(r'(<mergeCell ref=")([^"]+)', lambda m: m.group(1) + _shared._widen(m.group(2), 'down', after), xml)
+    return re.sub(r'(<dimension ref=")([^"]+)', lambda m: m.group(1) + _shared._widen(m.group(2), 'down', after), xml)
 
 
 def _rows(xml):
@@ -125,17 +113,6 @@ def _insert_after(xml, number, row):
     return xml[:end] + row + xml[end:]
 
 
-def _sheets(archive):
-    workbook = archive.read('xl/workbook.xml').decode('utf-8')
-    rels = archive.read('xl/_rels/workbook.xml.rels').decode('utf-8')
-    targets = {_attr(a, 'Id'): _attr(a, 'Target') for a in re.findall(r'<Relationship\b([^>]*?)/?>', rels)}
-    found = []
-    for attrs in re.findall(r'<sheet\b([^>]*?)/>', workbook):
-        target = targets[_attr(attrs, 'r:id')].lstrip('/')
-        found.append((html.unescape(_attr(attrs, 'name')), target if target.startswith('xl/') else f'xl/{target}'))
-    return found
-
-
 def _write(entries):
     out = io.BytesIO()
     with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
@@ -154,7 +131,7 @@ def add_survey_year(data):
             xml = entries[path].decode('utf-8')
             if '<f>' in xml or '<f ' in xml:
                 raise ValueError(f'{name} holds formulas')
-            entries[path] = _extend_survey_sheet(xml, name.casefold().startswith(('by kind', 'by enterprise size'))).encode('utf-8')
+            entries[path] = _extend_survey_sheet(xml, True).encode('utf-8')
     return _write(entries)
 
 
@@ -178,7 +155,8 @@ def add_demography_year(data):
     end = min([n for n in year_rows if n > start] + [footnote])
     height = end - start
     block = [rows[n] for n in range(start, end)]
-    xml = _shift(xml, start - 1, height)
+    for _ in range(height):
+        xml = _shift(xml, start - 1)
     copies = []
     for offset, row in enumerate(block):
         number = start + offset

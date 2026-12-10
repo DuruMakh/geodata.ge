@@ -184,7 +184,7 @@ afterEach(async () => {
 /** A temporary copy of everything the Python recipe, the independent check and the promoter read, with the canonical CSV they replace. */
 async function copyBusinessRoot() {
   const dir = await copyRoot(temporary, root, "business-run-", [
-    PACKAGE, "docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py", "data/methodology/source-archives/business.csv",
+    PACKAGE, "docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py", "docs/Raw Data/_tools/extra_year.py", "data/methodology/source-archives/business.csv",
     "data/imports/business-annual.csv", "data/imports/business-series-breaks.csv", "data/reports/business-validation.json",
   ]);
   // verify_independent.mjs finds SheetJS through ../../../../apps/web.
@@ -228,10 +228,13 @@ test("business runs on a file with one more year, with no code edit", async () =
     const old = before.get(row.key)!;
     expect([row.value, row.published_value, row.last_reviewed_at]).toEqual([old.value, old.published_value, old.last_reviewed_at]);
   }
-  const lastYears = businessLastYears(next.map(row => ({ year: Number(row.year), indicatorId: row.indicator_id }) as BusinessFact));
-  expect(lastYears).toMatchObject({ turnover: 2026, employed: 2026, investment: 2026, profit: 2026, loss: 2026, active: 2026, births: 2026, deaths: 2026 });
+  const asFacts = (rows: typeof next) => rows.map(row => ({ year: Number(row.year), indicatorId: row.indicator_id }) as BusinessFact);
+  const lastYears = businessLastYears(asFacts(next));
+  const expectedYears = Object.fromEntries(Object.entries(businessLastYears(asFacts(committed))).map(([measure, year]) => [measure, year + 1]));
+  expect(lastYears).toEqual(expectedYears);
+  expect(Object.keys(lastYears)).toEqual(expect.arrayContaining(["turnover", "employed", "investment", "profit", "loss", "active", "births", "deaths"]));
   const acceptance = JSON.parse(await fs.readFile(path.join(dir, "data/reports/business-validation.json"), "utf8"));
-  expect(acceptance).toMatchObject({ status: "passed", observations: next.length, reviewedAt: "2027-01-20", years: { min: 1999, max: 2026 } });
+  expect(acceptance).toMatchObject({ status: "passed", observations: next.length, reviewedAt: "2027-01-20", years: { min: Math.min(...asFacts(committed).map(f => f.year)), max: Math.max(...asFacts(next).map(f => f.year)) } });
 }, 180_000);
 
 test("business re-run on unchanged files is byte-identical", async () => {
@@ -298,13 +301,20 @@ test("business stops when the new files no longer carry a published row", async 
   await expect(prepareBusinessData(dir, "write")).rejects.toThrow(/no longer carry 1 published observation[\s\S]*no official row is removed/);
 }, 60_000);
 
-test("regions of a year after the recorded ones may fall short of Georgia, never exceed it", async () => {
+test("firm regions add up exactly in every year; a new year's survey parts must reconcile too", async () => {
   const facts = (await loadFacts()).map(f => ({ ...f }));
+  // A firm measure's regions must equal Georgia exactly: a shortfall stops the run as an excess does, in every year.
+  for (const year of [2014, 2020, 2025]) {
+    for (const measure of ["active", "births", "deaths"]) {
+      expect(() => validateBusinessFacts(facts.map(f => ({ ...f })).map(f => { if (f.indicatorId === `business.${measure}.region_tbilisi` && f.year === year) plus(f, "-5"); return f; }))).toThrow(/regions do not add up/);
+    }
+  }
+  // A survey year nobody has recorded must reconcile within the tolerance, in either direction.
   const next = facts.filter(f => f.indicatorId.startsWith("business.profit.") && f.year === 2025).map(f => ({ ...f, year: 2026 }));
-  const withNextYear = (change: (rows: BusinessFact[]) => void) => { const rows = next.map(f => ({ ...f })); change(rows); return [...facts, ...rows]; };
+  // The copied year carries 2025's recorded printed shortfall (-7.4); balancing one region makes it a year that reconciles.
+  const withNextYear = (change: (rows: BusinessFact[]) => void) => { const rows = next.map(f => ({ ...f })); plus(find(rows, "business.profit.region_guria", 2026), "7.4"); change(rows); return [...facts, ...rows]; };
   expect(() => validateBusinessFacts(withNextYear(() => {}))).not.toThrow();
-  expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.region_guria", 2026), "-20"); }))).not.toThrow();
+  expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.region_guria", 2026), "-20"); }))).toThrow(/profit regions do not add up/);
   expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.region_guria", 2026), "20"); }))).toThrow(/profit regions do not add up/);
-  // Sizes and sectors must add up in a new year; nothing is recorded for it.
   expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.size_large", 2026), "20"); }))).toThrow(/profit sizes do not add up/);
 });

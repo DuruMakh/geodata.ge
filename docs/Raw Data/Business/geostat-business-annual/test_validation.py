@@ -154,6 +154,10 @@ class BusinessPackageTests(unittest.TestCase):
             prepare.validate(patched(self.rows, 'business.births.region_unknown', 2024, Decimal(1)))
         with self.assertRaisesRegex(ValueError, 'add up'):
             prepare.validate(patched(self.rows, 'business.active.sector_unknown', 2024, Decimal(1)))
+        for year in prepare.firm_years():  # The firm regions add up exactly in every year: a shortfall stops the run too.
+            for measure in FIRMS:
+                with self.assertRaisesRegex(ValueError, 'add up', msg=(measure, year)):
+                    prepare.validate(patched(self.rows, f'business.{measure}.region_tbilisi', year, Decimal(-5)))
         with self.assertRaisesRegex(ValueError, 'add up'):  # A year with a recorded difference must keep exactly that difference.
             prepare.validate(patched(self.rows, 'business.turnover.region_tbilisi', 2025, Decimal('0.1')))
         with self.assertRaisesRegex(ValueError, 'add up'):  # An earlier year that adds up must keep adding up.
@@ -243,11 +247,11 @@ def load_copy(root):
 
 
 def copy_repository(root):
-    """A repository layout holding only what the recipe reads: the package, the shared reader and the archive rows."""
+    """A repository layout holding only what the recipe and its fixture read: the package, the shared reader and helper, and the archive rows."""
     shutil.copytree(prepare.ROOT, root / Path(prepare.PACKAGE), ignore=shutil.ignore_patterns('__pycache__'))
-    reader = Path('docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py')
-    (root / reader).parent.mkdir(parents=True)
-    shutil.copyfile(prepare.REPO / reader, root / reader)
+    for shared in (Path('docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py'), Path('docs/Raw Data/_tools/extra_year.py')):
+        (root / shared).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(prepare.REPO / shared, root / shared)
     archive = root / prepare.ARCHIVE.relative_to(prepare.REPO)
     archive.parent.mkdir(parents=True)
     shutil.copyfile(prepare.ARCHIVE, archive)

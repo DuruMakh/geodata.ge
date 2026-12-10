@@ -137,10 +137,9 @@ export function validateBusinessFacts(facts: readonly BusinessFact[]): void {
     for (const year of years) {
       const total = `business.${measure}.total:${year}`;
       const difference = sum(values, year).minus(values.get(total)!);
-      // A region year after the recorded ones: the 11 regions fall short of Georgia, never exceed it.
       const failed = year in known
         ? sum(shown, year).minus(shown.get(total)!).toFixed(places) !== known[year]
-        : kind === "region" && year > Math.max(0, ...Object.keys(known).map(Number)) ? difference.gt(TOLERANCE[unit]) : difference.abs().gt(TOLERANCE[unit]);
+        : difference.abs().gt(TOLERANCE[unit]);
       if (failed) throw new Error(`The business ${measure} ${kind}s do not add up to the total in ${year} as recorded`);
     }
   };

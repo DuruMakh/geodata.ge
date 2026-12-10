@@ -565,12 +565,7 @@ def validate(rows):
             total = (f'business.{measure}.total', year)
             parts = sum(values[(f'business.{measure}.{group}', year)] for group in groups)
             printed = sum(shown[(f'business.{measure}.{group}', year)] for group in groups) - shown[total]
-            if year in known:
-                failed = str(printed) != known[year]
-            elif kind == 'region' and year > max(known, default=0):
-                failed = parts - values[total] > tolerance  # A year after the recorded ones: the regions fall short of Georgia, never exceed it.
-            else:
-                failed = abs(parts - values[total]) > tolerance
+            failed = str(printed) != known[year] if year in known else abs(parts - values[total]) > tolerance
             if failed:
                 raise ValueError(f'The {measure} {kind}s do not add up to the total in {year} as recorded')
 
