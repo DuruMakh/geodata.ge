@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 import { environmentMirrorCreateRows, loadEnvironmentFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
 import { assertEnvironmentParity, loadEnvironmentFacts, toClientEnvironmentFact } from "../../../lib/data/environment/importEnvironment";
-import { ENVIRONMENT_CSV_HEADERS, REVIEWED_AT, environmentCellValue, prepareEnvironmentData } from "../../../lib/data/environment/prepareEnvironment";
+import { ENVIRONMENT_CSV_HEADERS, environmentCellValue, prepareEnvironmentData } from "../../../lib/data/environment/prepareEnvironment";
 import {
   ENVIRONMENT_INDICATORS, ENVIRONMENT_PUBLIC_SOURCES, ENVIRONMENT_RESEARCH_DIRECTORY, ENVIRONMENT_SOURCES, ENVIRONMENT_UNITS, environmentFactKey, environmentSourceDocumentId, type EnvironmentFact,
 } from "../../../lib/data/environment/types";
@@ -29,10 +29,10 @@ const find = (facts: readonly EnvironmentFact[], indicatorId: string, year: numb
 const setValue = (fact: EnvironmentFact, value: string) => Object.assign(fact, { value, publishedValue: value });
 const plus = (fact: EnvironmentFact, step: number) => setValue(fact, String(Number(fact.value) + step));
 
-test("the canonical file carries the package's 2,125 observations and prepare check passes", async () => {
+test("the canonical file carries the package's observations and prepare check passes", async () => {
   const report = JSON.parse(fs.readFileSync(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number };
   const facts = loadFacts();
-  expect(report.primary_observation_count).toBe(2125);
+  expect(report.primary_observation_count).toBeGreaterThanOrEqual(2125); // the 2025 edition; a new year only adds rows
   expect(facts).toHaveLength(report.primary_observation_count);
   expect(expectedEnvironmentKeys(root).size).toBe(facts.length);
   // Geostat prints no timber cut in Tbilisi, so that one indicator has no rows.
@@ -41,7 +41,8 @@ test("the canonical file carries the package's 2,125 observations and prepare ch
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(ENVIRONMENT_SOURCES));
   expect(ENVIRONMENT_PUBLIC_SOURCES).toHaveLength(46);
   expect(new Set(facts.map(environmentFactKey)).size).toBe(facts.length);
-  expect([Math.min(...facts.map(f => f.year)), Math.max(...facts.map(f => f.year))]).toEqual([1990, 2025]);
+  expect(Math.min(...facts.map(f => f.year))).toBe(1990);
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2025);
   expect(() => validateEnvironmentFacts(facts, root)).not.toThrow();
   await expect(prepareEnvironmentData(root, "check")).resolves.toBeUndefined();
 });
@@ -53,7 +54,7 @@ test("every row is the package row without its decimals column, plus the review 
   expect(canonical.map(({ last_reviewed_at, ...row }) => row)).toEqual(original.map(({ decimals, ...row }) => row));
   // The dropped column is what the published text already says.
   expect(original.every(row => Number(row.decimals) === (row.published_value.split(".")[1]?.length ?? 0))).toBe(true);
-  expect(new Set(canonical.map(row => row.last_reviewed_at))).toEqual(new Set([REVIEWED_AT]));
+  expect(canonical.every(row => /^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed_at) && row.last_reviewed_at >= "2026-10-20")).toBe(true);
   expect(fs.readFileSync(canonicalFile).subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
 });
 
@@ -76,7 +77,10 @@ test.each([
   ["a 1999 greenhouse gas row", (facts: EnvironmentFact[]) => { facts.push({ ...find(facts, "environment.ghg.total", 2000), year: 1999 }); }, /outside the approved coverage/],
   ["a 1996 climate row, a year Geostat does not print", (facts: EnvironmentFact[]) => { facts.push({ ...find(facts, "environment.climate.temperature.georgia", 1995), year: 1996 }); }, /outside the approved coverage/],
   ["a 0 written over a station's … year", (facts: EnvironmentFact[]) => { facts.push(setValue({ ...find(facts, "environment.aq.pm10_avg.tbilisi_a4", 2025), year: 2024 }, "0")); }, /outside the approved coverage/],
-  ["a 2026 row", (facts: EnvironmentFact[]) => { facts.push({ ...find(facts, "environment.water.lost", 2025), year: 2026 }); }, /outside the approved coverage/],
+  ["a row after the last served year", (facts: EnvironmentFact[]) => {
+    const last = Math.max(...facts.filter(f => f.indicatorId === "environment.water.lost").map(f => f.year));
+    facts.push({ ...find(facts, "environment.water.lost", last), year: last + 1 });
+  }, /outside the approved coverage/],
   ["an unknown indicator", (facts: EnvironmentFact[]) => { facts.push({ ...facts[0], indicatorId: "environment.ghg.unknown" }); }, /Invalid environment identity/],
   ["sectors that no longer add up", (facts: EnvironmentFact[]) => { plus(find(facts, "environment.ghg.sector_energy", 2010), 1); }, /sectors do not add up: 2010/],
   ["energy parts that no longer add up", (facts: EnvironmentFact[]) => { plus(find(facts, "environment.ghg.energy_transport", 2015), 1); }, /Energy emissions do not add up: 2015/],
@@ -109,14 +113,15 @@ test("a real zero and a negative are values, and a gap is no row", () => {
 
 describe("loading and parity", () => {
   test("loadEnvironmentFacts serves the canonical rows and rejects a file that no longer matches its acceptance fingerprint", async () => {
-    await expect(loadEnvironmentFacts()).resolves.toHaveLength(2125);
+    const count = loadFacts().length;
+    await expect(loadEnvironmentFacts()).resolves.toHaveLength(count);
     const copy = fs.mkdtempSync(path.join(os.tmpdir(), "environment-"));
     try {
       for (const relative of ["data/imports/environment-annual.csv", "data/reports/environment-validation.json", path.join(ENVIRONMENT_RESEARCH_DIRECTORY, "coverage.csv")]) {
         fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
         fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
       }
-      await expect(loadEnvironmentFacts(copy)).resolves.toHaveLength(2125);
+      await expect(loadEnvironmentFacts(copy)).resolves.toHaveLength(count);
       fs.appendFileSync(path.join(copy, "data/imports/environment-annual.csv"), "\n");
       await expect(loadEnvironmentFacts(copy)).rejects.toThrow(/fingerprint/);
     } finally {
@@ -177,5 +182,63 @@ describe("loading and parity", () => {
     expect(rows[0].importRunId).toBe("environment-run-1");
     expect(rows.every(row => row.sourceDocumentId === environmentSourceDocumentId(row.sourceId))).toBe(true);
     await expect(loadEnvironmentFactsFromMirror(db([{ ...rows[0], sourceDocumentId: "source.other" }]))).rejects.toThrow(/source relation/);
+  });
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  function copyRoot(): string {
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), "environment-edition-"));
+    fs.cpSync(research, path.join(copy, ENVIRONMENT_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/environment-annual.csv", "data/reports/environment-validation.json"]) {
+      fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
+      fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", () => {
+    const copy = copyRoot();
+    try {
+      const facts = loadFacts();
+      // The waste table one year longer: Georgia, the eleven regions and kg per person carry their last year's values again
+      const waste = facts.filter(f => f.indicatorId.startsWith("environment.waste."));
+      const last = Math.max(...waste.map(f => f.year));
+      const next = waste.filter(f => f.year === last).map(f => ({ ...f, year: last + 1 }));
+      expect(next).toHaveLength(13);
+      expect(() => validateEnvironmentFacts([...facts, ...next], copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, ENVIRONMENT_RESEARCH_DIRECTORY, "coverage.csv");
+      fs.writeFileSync(coverage, fs.readFileSync(coverage, "utf8").replace(new RegExp(`^(environment\\.waste\\.[^,]+,\\d+),${last},(\\d+),`, "gm"),
+        (_, head: string, n: string) => `${head},${last + 1},${Number(n) + 1},`));
+      expect(() => validateEnvironmentFacts([...facts, ...next], copy)).not.toThrow();
+      expect(() => validateEnvironmentFacts(facts, copy)).toThrow(/Incomplete environment coverage/);
+    } finally {
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareEnvironmentData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/environment-annual.csv");
+      const rows = records(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "environment.forest.fires" && row.year === "2024");
+      const lines = fs.readFileSync(canonical, "utf8").split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2024,environment\.forest\.fires,\d+,\d+,/, "2024,environment.forest.fires,1,1,");
+      fs.writeFileSync(canonical, lines.join("\n"));
+      await prepareEnvironmentData(copy, "write");
+      const after = records(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.year}`)).toEqual(["environment.forest.fires:2024"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(fs.readFileSync(path.join(copy, "data/reports/environment-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
   });
 });

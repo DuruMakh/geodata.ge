@@ -1,27 +1,27 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-20",
-  "scope": "Annual research only: Geostat environment statistics (greenhouse gases 2000-2022, air pollutant emissions 2013-2024, city air quality by monitoring station 2005-2025, temperature and precipitation 1990, 1995 and 2000-2024, water supply 2015-2025, municipal waste 2015-2024, timber, illegal logging and fires 2010-2024); no derived values and no serving",
-  "primary_observation_count": 2125,
+  "retrieved_at": "2026-12-10",
+  "scope": "Annual research only: Geostat environment statistics (greenhouse gases 2000-2022, air pollutant emissions 2013-2024, city air quality by monitoring station 2005-2025, temperature and precipitation 1990, 1995 and 2000-2024, water supply 2015-2025, municipal waste 2015-2025, timber, illegal logging and fires 2010-2025); no derived values and no serving",
+  "primary_observation_count": 2165,
   "observations_by_family": {
     "air": 288,
     "aq": 475,
     "climate": 324,
-    "forest": 386,
+    "forest": 413,
     "ghg": 357,
-    "waste": 130,
+    "waste": 143,
     "water": 165
   },
   "observations_by_source": {
     "geostat_env_air_emissions": 288,
     "geostat_env_air_quality": 475,
-    "geostat_env_fires": 24,
+    "geostat_env_fires": 26,
     "geostat_env_ghg": 357,
-    "geostat_env_illegal_logging": 185,
+    "geostat_env_illegal_logging": 198,
     "geostat_env_precipitation": 108,
     "geostat_env_temperature": 216,
-    "geostat_env_timber": 177,
-    "geostat_env_waste": 130,
+    "geostat_env_timber": 189,
+    "geostat_env_waste": 143,
     "geostat_env_wastewater": 77,
     "geostat_env_water_household": 22,
     "geostat_env_water_losses": 11,
@@ -370,6 +370,11 @@
       "difference": "0.303"
     },
     {
+      "check": "forest_timber_cut",
+      "year": 2025,
+      "difference": "0.044"
+    },
+    {
       "check": "forest_illegal_logging",
       "year": 2013,
       "difference": "2"
@@ -487,98 +492,98 @@
     },
     {
       "source_id": "geostat_env_water_household",
-      "sha256": "58765DD65E33612EADF36B14BA3826499EC7863FBD81E8B7562DA37E7A5A04C9",
-      "bytes": 12650,
+      "sha256": "72ACDA6EF41BAD45F55D19BA565BFADA235A7CE48F6E71AB50039F13B5448E66",
+      "bytes": 12653,
       "passed": true
     },
     {
       "source_id": "geostat_env_water_household_ka",
-      "sha256": "1E842C89BE0E831B371D9D88CE58DDBA30F1D2C0136D7915D7C22B81B0689D0B",
-      "bytes": 14873,
+      "sha256": "F870721AE1744CB814A9AC737308B94AB9791C5A657BA048B409D9D8394EDE9A",
+      "bytes": 14872,
       "passed": true
     },
     {
       "source_id": "geostat_env_water_supply",
-      "sha256": "71BBBA91382197DA3B8C11472E860B5EFD340D90760006A56DC4642CA930593B",
-      "bytes": 11771,
+      "sha256": "8BDD63C7C7E8711D4F6C87E6E179761655DCC96728E0A2780F3EDC98DBFA6C61",
+      "bytes": 11785,
       "passed": true
     },
     {
       "source_id": "geostat_env_water_supply_ka",
-      "sha256": "412C87F0A3D9BD4CB2A6375E8510AF4C7D928A6FE6EE266EF8AA008CC651D0CC",
-      "bytes": 13152,
+      "sha256": "1AE4E2BEA2DD5FA4D199D01C581C906ED5251BC1C82D2BF108955865893B8E18",
+      "bytes": 13166,
       "passed": true
     },
     {
       "source_id": "geostat_env_water_losses",
-      "sha256": "BC9EAD793ABA83A4CA47167FF689521C11A540D9A43AB062331F240C29091020",
-      "bytes": 12895,
+      "sha256": "A3A4859B63851C2DD863F3C95434D1FAD9226CF72B669C80791510CE26C34FA0",
+      "bytes": 12927,
       "passed": true
     },
     {
       "source_id": "geostat_env_water_losses_ka",
-      "sha256": "2D10CF45DF88330EE3B827E1D674CE290B3DA73E274752AF1D2B6E2B4F165476",
-      "bytes": 13494,
+      "sha256": "913EB7F8A1C9E4FAAD7A975FFDEE6C564350F61054A1EB775028CAF9023AB1AD",
+      "bytes": 13502,
       "passed": true
     },
     {
       "source_id": "geostat_env_wastewater",
-      "sha256": "EC36CD4B220A576638774D3B3B6A3C217AFDDF3625CFF7DC08055BA45026349A",
-      "bytes": 13982,
+      "sha256": "621C0D3AFB54360DACFFCDC8AE0B0776B0514F3EA9510F566E43F675D57C852F",
+      "bytes": 13987,
       "passed": true
     },
     {
       "source_id": "geostat_env_wastewater_ka",
-      "sha256": "E380EB6EE5E3166A2A93944C2F0FEAFE9F088DC9DD02E549553701D9D82BB479",
-      "bytes": 14835,
+      "sha256": "A6CAD31884C89738717A132806085AAD13BE877DA86C2B799F1B9F0B1F57D990",
+      "bytes": 14900,
       "passed": true
     },
     {
       "source_id": "geostat_env_waste",
-      "sha256": "FC8635494FD1F1F3244D1ED6223157BCD2F87276CB4189533EED29356D88BE49",
-      "bytes": 14988,
+      "sha256": "75A1D77B813117F80429B2A4B93D223299C2213D06B1EA416C538474AD46C99D",
+      "bytes": 14388,
       "passed": true
     },
     {
       "source_id": "geostat_env_waste_ka",
-      "sha256": "0B9232C7996929C59E1B407CBBF7465D72B4B0EC08B0DD86999D807DC7AC1C65",
-      "bytes": 15464,
+      "sha256": "4DD8658172A1D2267CCDF70FA1DB2AC0FFD717ED5DE475F582340505464B3DF9",
+      "bytes": 14295,
       "passed": true
     },
     {
       "source_id": "geostat_env_timber",
-      "sha256": "8877BA0CAFD1AD376A65D9E45DD0ADE92B2DF44AEBE278259BE1AAFBB88BDF07",
+      "sha256": "93FE135D02B9C5EE22E8B51F59983203A9D041B16F9B233361D1EF4561713E00",
       "bytes": 38912,
       "passed": true
     },
     {
       "source_id": "geostat_env_timber_ka",
-      "sha256": "2D1179ED9BEB74AA8061172F877A6C60CCA7090040E1F7F7CCABB61213F8462D",
-      "bytes": 32256,
+      "sha256": "F57359F9AF26428CC2AF3A6D2FD05893AA3D8148B567D49E4D1904A02AAD4F0C",
+      "bytes": 31744,
       "passed": true
     },
     {
       "source_id": "geostat_env_illegal_logging",
-      "sha256": "65A98FD71BFBE247BC4A5D459CC4759559A65E3789426017356AD3782FB74BBD",
+      "sha256": "DDC7C01906A61C3EFE8E9323848D5A7B638362662A28D5653CC4A5E525DACD3F",
       "bytes": 28672,
       "passed": true
     },
     {
       "source_id": "geostat_env_illegal_logging_ka",
-      "sha256": "6A087C468D94F3727C385FB3A89C8EFC4A9075DAE934524DF73209D5820F393B",
+      "sha256": "20EBB58F110CACDE8357A0C04DB6DEE109CF12767FE72AC394ACFE87091A5933",
       "bytes": 28672,
       "passed": true
     },
     {
       "source_id": "geostat_env_fires",
-      "sha256": "CBC69A92EF23B9F9B56305DCA7F2863E8F7D7B9CABF502D0526A0F3F09EC11C2",
+      "sha256": "51E7840B3ED4EB8A6B8222CAFC41A0EE942FFA0813FF8DB9AA7FD0947F23B421",
       "bytes": 27648,
       "passed": true
     },
     {
       "source_id": "geostat_env_fires_ka",
-      "sha256": "51DA8554B321569814862D72DFB36237DFB7234AAFA41ABBF8A65E5D18F779EA",
-      "bytes": 34816,
+      "sha256": "AB0769EA7B2E7AB605EBB211E4FFD01570F398BD8E37875DB3EC9DED0024B1B2",
+      "bytes": 35328,
       "passed": true
     },
     {
@@ -589,8 +594,8 @@
     },
     {
       "source_id": "geostat_env_protected_areas_indicator",
-      "sha256": "60753D817185E3B257BB7194B6B54B3CEA4D11AF331B757D95A325D9CA29FC94",
-      "bytes": 12116,
+      "sha256": "3F46A834E6A75C1FA1A0A9AB1C5BDBE3138CE962317FC95E8F18D5E5918B9B86",
+      "bytes": 11891,
       "passed": true
     },
     {
@@ -625,20 +630,20 @@
     },
     {
       "source_id": "geostat_env_stationary_air_pollution",
-      "sha256": "FC5CD56C1EE8640A3655583C10B4C69EAC6D45CE80ACCEEFDFC9DB13ED4BA8E5",
+      "sha256": "DEB2A14AEF82CE40CBDD962AED21ABEB8E8AF61227F49B29C9EF24B3F7067A4F",
       "bytes": 50176,
       "passed": true
     },
     {
       "source_id": "geostat_env_protected_areas",
-      "sha256": "810E285B4D1CDF9A80C238332CB41F58E7B2A2903B47201BF3FEFD3D65B1779D",
+      "sha256": "9461B71703FB43CDB371FCEC67107D4A17B6642E0176D8957C5D1DD7ED666663",
       "bytes": 54784,
       "passed": true
     },
     {
       "source_id": "geostat_env_violations",
-      "sha256": "B4E680678471D7E4C49EF3E0DCBC076B7146D5D2E2EED54765793F3C89D5169C",
-      "bytes": 28672,
+      "sha256": "6500E6711F8448F07F5B619FD1D3238FE295870EDAF11DDC66932F530EA0DA61",
+      "bytes": 28160,
       "passed": true
     },
     {
@@ -655,7 +660,7 @@
     },
     {
       "source_id": "geostat_env_forest_area",
-      "sha256": "E8CCD8482E25F01215469B7D5AAC2C0B014020643E20F51A59098AACC1B337B3",
+      "sha256": "5640E4A1A3257F1A6E9B82159B337ABB2B268B398D506A08D0CCDE84C6977E95",
       "bytes": 36864,
       "passed": true
     },

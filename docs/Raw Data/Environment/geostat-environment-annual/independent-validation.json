@@ -2,12 +2,12 @@
   "status": "passed",
   "reader": "SheetJS 0.20.3",
   "workbooks": 26,
-  "observations": 2125,
-  "cells_found_again": 2125,
-  "source_cells_matched": 2125,
-  "values_matched": 2125,
-  "units_matched": 2125,
-  "basis_and_status_matched": 2125,
+  "observations": 2165,
+  "cells_found_again": 2165,
+  "source_cells_matched": 2165,
+  "values_matched": 2165,
+  "units_matched": 2165,
+  "basis_and_status_matched": 2165,
   "cross_checks": [
     "greenhouse gases: four sectors = total, three energy rows = energy, gases (HFCs and SF6 / 1,000) = total, total + land use = net (0.15)",
     "air pollutants: stationary + mobile = total (0.15)",
@@ -17,10 +17,27 @@
     "every station block of a city prints the same yearly limits"
   ],
   "georgian_copies": {
-    "served_cells_compared": 2125,
+    "served_cells_compared": 2165,
     "differences": 0,
-    "known_differences": [
-      "environment.aq.pm25_avg.rustavi_d2 2025: 21.7 != 22"
+    "rounding_differences": [
+      "environment.aq.pm25_avg.rustavi_d2 2025: 21.7 != 22",
+      "environment.forest.timber_cut.georgia 2017: 630462 != 630461.9",
+      "environment.forest.timber_cut.georgia 2020: 488773 != 488772.6",
+      "environment.forest.timber_cut.region_guria 2017: 13185 != 13184.7",
+      "environment.forest.timber_cut.region_guria 2019: 5039 != 5038.5",
+      "environment.forest.timber_cut.region_imereti 2017: 53277 != 53276.7",
+      "environment.forest.timber_cut.region_imereti 2019: 33854 != 33853.6",
+      "environment.forest.timber_cut.region_kakheti 2017: 132067 != 132067.4",
+      "environment.forest.timber_cut.region_kakheti 2019: 94698 != 94697.7",
+      "environment.forest.timber_cut.region_mtskheta_mtianeti 2017: 66790 != 66790.3",
+      "environment.forest.timber_cut.region_racha_lechkhumi_kvemo_svaneti 2019: 34466 != 34466.4",
+      "environment.forest.timber_cut.region_samegrelo_zemo_svaneti 2017: 49564 != 49563.5",
+      "environment.forest.timber_cut.region_samegrelo_zemo_svaneti 2019: 46763 != 46762.5",
+      "environment.forest.timber_cut.region_samtskhe_javakheti 2017: 81956 != 81955.6",
+      "environment.forest.timber_cut.region_kvemo_kartli 2017: 42799 != 42798.9",
+      "environment.forest.timber_cut.region_kvemo_kartli 2019: 45566 != 45565.8",
+      "environment.forest.timber_cut.region_shida_kartli 2017: 58267 != 58266.8",
+      "environment.forest.timber_cut.region_shida_kartli 2019: 41288 != 41287.7"
     ]
   },
   "manifest_files_matched": 46,
