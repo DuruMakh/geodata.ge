@@ -39,9 +39,7 @@
       "ext_debt.total:2025": "27046.9",
       "ext_debt.government:2025": "9202.9",
       "reserves.total:2025": "6159.3",
-      "reserves.total:1995": "196.2",
-      "reserves.total:2026": "8166.9",
-      "ext_debt.total:2026": "28166.2"
+      "reserves.total:1995": "196.2"
     }
   },
   "source_checks": [

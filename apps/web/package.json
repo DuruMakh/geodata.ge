@@ -180,7 +180,7 @@
     "data:check-foreign-investment": "tsx scripts/prepare-foreign-investment.ts --check",
     "data:prepare-current-account": "tsx scripts/prepare-current-account.ts --write",
     "data:check-current-account": "tsx scripts/prepare-current-account.ts --check",
-    "data:prepare-external-position": "tsx scripts/prepare-external-position.ts --write",
+    "data:prepare-external-position": "python3 \"../../docs/Raw Data/External/nbg-external-position/prepare.py\" && node \"../../docs/Raw Data/External/nbg-external-position/verify_independent.mjs\" && tsx scripts/prepare-external-position.ts --write",
     "data:check-external-position": "tsx scripts/prepare-external-position.ts --check"
   },
   "dependencies": {
