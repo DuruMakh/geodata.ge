@@ -38,8 +38,23 @@ export async function linkWebModules(dir: string) {
   await fs.symlink(path.resolve(process.cwd(), "node_modules"), path.join(dir, "apps/web/node_modules"), "dir");
 }
 
+let pythonReady = false;
+/**
+ * `npm test` runs the research packages' Python (business, housing, energy and food, trade). Checked once, before the
+ * first python3 command, so a missing interpreter or module stops with what to install instead of a bare traceback.
+ */
+function requirePython() {
+  if (pythonReady) return;
+  const result = spawnSync("python3", ["-I", "-c", "import sys\nassert sys.version_info >= (3, 12), sys.version\nimport openpyxl"], { encoding: "utf8" });
+  if (result.status !== 0) {
+    throw new Error(`The recipe tests need python3 3.12 or later with openpyxl (pip install openpyxl==3.1.5): ${result.error?.message ?? `${result.stdout}${result.stderr}`}`);
+  }
+  pythonReady = true;
+}
+
 /** Runs a command in `cwd` and throws, with its output, if it fails. */
 export function run(command: string, args: string[], cwd: string) {
+  if (command === "python3") requirePython();
   const result = spawnSync(command, args, { cwd, encoding: "utf8" });
   if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
 }
@@ -47,6 +62,7 @@ export function run(command: string, args: string[], cwd: string) {
 /** `run` without blocking the event loop: the tests go on while a long command (a package rebuild) runs. */
 export function runInBackground(command: string, args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (command === "python3") requirePython();
     const child = spawn(command, args, { cwd });
     let output = "";
     child.stdout.on("data", chunk => { output += chunk; });
