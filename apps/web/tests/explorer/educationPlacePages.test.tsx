@@ -47,10 +47,10 @@ describe("the indexes' every-year tables", () => {
   const crawl = (html: string) => html.match(/<div data-testid="crawl-tables" class="crawl-tables">(.*?)<\/div><\/div>/)?.[1] ?? "";
   it("Schools carries every school year for every municipality and region, in both languages", async () => {
     const en = crawl(await index("schools"));
-    expect(en).toContain("<caption>Schools · Pupils · persons · Municipalities · 2005/06–2025/26 · Published</caption>");
+    expect(en).toContain("<caption>Schools · Pupils · persons · Municipalities · 2005/06–2026/27 · Published</caption>");
     expect(en).toMatch(/<tr><th>Khulo<\/th>(<td>[^<]*<\/td>)*<td>3,936<\/td>/);
-    expect(en).toMatch(/<tr><th>Khulo<\/th>.*?<td>2,075<\/td><\/tr>/);
-    expect(en).toMatch(/<tr><th>Shuakhevi<\/th>.*?<td>2,410<\/td>.*?<td>1,137<\/td><\/tr>/);
+    expect(en).toMatch(/<tr><th>Khulo<\/th>.*?<td>1,919<\/td><\/tr>/);
+    expect(en).toMatch(/<tr><th>Shuakhevi<\/th>.*?<td>2,410<\/td>.*?<td>1,060<\/td><\/tr>/);
     expect(en.match(/<table>/g)).toHaveLength(2);
     const ka = crawl(await index("schools", "ka"));
     expect(ka).toMatch(/<tr><th>ხულო<\/th>.*?<td>3,936<\/td>/);
@@ -60,15 +60,15 @@ describe("the indexes' every-year tables", () => {
 describe("the indexes", () => {
   it("Schools: the one latest line in thousands, the map, Georgia first in thousands, every place linked, no indicators", async () => {
     const html = await index("schools");
-    expect(latest(html)).toBe("2025/26: 644.2 thousand pupils in 2,292 schools");
+    expect(latest(html)).toBe("2026/27: 640.3 thousand pupils in 2,293 schools");
     expect(count(html, /data-testid="education-latest"/g)).toBe(1);
     expect(html).toContain('data-testid="education-index-schools"');
-    expect(html).toContain("Map: Pupils by municipality, 2025/26");
+    expect(html).toContain("Map: Pupils by municipality, 2026/27");
     expect(html).not.toContain('data-testid="index-kpi-grid"');
-    expect(html).toMatch(/href="\/en\/explorer\/education\/schools\/georgia"[^>]*>.*?644\.2 thousand/);
+    expect(html).toMatch(/href="\/en\/explorer\/education\/schools\/georgia"[^>]*>.*?640\.3 thousand/);
     expect(html).toContain('href="/en/explorer/education/schools/region/tbilisi"');
     expect(html).toContain('href="/en/explorer/education/schools/lanchkhuti"');
-    expect(text(html)).toContain("Source: Geostat, general education · 2025/26 · Methodology and sources.");
+    expect(text(html)).toContain("Source: Geostat, general education · 2026/27 · Methodology and sources.");
     // Abkhazia AR and the occupied-territory units count in Georgia's totals but get no row and no page.
     const listed = [...html.matchAll(/data-testid="municipal-row-name"[^>]*>([^<]*)</g)].map(row => row[1]);
     expect(listed.length).toBeGreaterThan(0);
@@ -96,7 +96,7 @@ describe("place pages", () => {
   it("a region: Guria's latest line, three headings, its municipalities ranked by pupils and its neighbours", async () => {
     const html = await place({ kind: "region", id: "guria" });
     expect(html).toContain('data-testid="education-place-schools"');
-    expect(latest(html)).toBe("2025/26: 13,743 pupils · Guria");
+    expect(latest(html)).toBe("2026/27: 13,454 pupils · Guria");
     expect(count(html, /data-testid="series-heading"/g)).toBe(3);
     expect(count(html, /data-testid="series-row"/g)).toBe(5);
     expect(html).toContain('data-testid="education-excel-download"');
@@ -106,13 +106,13 @@ describe("place pages", () => {
     expect(html).toContain('href="/en/explorer/education/schools/region/imereti#view=line&amp;sel=education.pupils.total&amp;range=all"');
     const rows = [...html.matchAll(/<a([^>]*data-testid="region-member-row"[^>]*)>(.*?)<\/a>/g)].map(row => [row[1]!.match(/href="([^"]*)"/)?.[1], row[2]!.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()]);
     expect(rows).toEqual([
-      ["/en/explorer/education/schools/ozurgeti", "01 Ozurgeti 8,065"],
-      ["/en/explorer/education/schools/lanchkhuti", "02 Lanchkhuti 3,460"],
-      ["/en/explorer/education/schools/chokhatauri", "03 Chokhatauri 2,218"],
+      ["/en/explorer/education/schools/ozurgeti", "01 Ozurgeti 7,911"],
+      ["/en/explorer/education/schools/lanchkhuti", "02 Lanchkhuti 3,370"],
+      ["/en/explorer/education/schools/chokhatauri", "03 Chokhatauri 2,173"],
     ]);
     // School years everywhere: the range strip's ends, never a bare year.
     expect(html).toContain('data-testid="year-range-strip"');
-    expect(text(html.slice(html.indexOf('data-testid="year-range-strip"')))).toMatch(/Range 2005\/06–2025\/26/);
+    expect(text(html.slice(html.indexOf('data-testid="year-range-strip"')))).toMatch(/Range 2005\/06–2026\/27/);
     expect(text(html)).toContain("Source: Geostat, general education");
     expect(html).toContain('href="/en/methodology/education"');
     expect(html).not.toMatch(GEORGIAN);
@@ -120,7 +120,7 @@ describe("place pages", () => {
 
   it("Georgia: pupils in thousands, the public and private split, no neighbours and no member list", async () => {
     const html = await place({ kind: "country" });
-    expect(latest(html)).toBe("2025/26: 644.2 thousand pupils · Georgia");
+    expect(latest(html)).toBe("2026/27: 640.3 thousand pupils · Georgia");
     expect(count(html, /data-testid="series-row"/g)).toBe(11);
     expect(html).toContain("Private schools");
     expect(html).toContain("thousand pupils");
@@ -128,13 +128,13 @@ describe("place pages", () => {
     expect(html).not.toContain("region-member-row");
     expect(html).toContain("2000/01");
     // The list prints Georgia's pupils as Geostat's thousands.
-    expect(html).toMatch(/>644\.2</);
-    expect(html).not.toContain("644,200");
+    expect(html).toMatch(/>640\.3</);
+    expect(html).not.toContain("640,300");
   });
 
   it("a municipality: its crumbs pass through its region; Tbilisi and unknown places are not found", async () => {
     const html = await place({ kind: "municipality", slug: "ozurgeti" });
-    expect(latest(html)).toBe("2025/26: 8,065 pupils · Ozurgeti");
+    expect(latest(html)).toBe("2026/27: 7,911 pupils · Ozurgeti");
     expect(html).toContain('href="/en/explorer/education/schools/region/guria"');
     for (const route of [{ kind: "region", id: "nowhere" }, { kind: "municipality", slug: "nowhere" }, { kind: "municipality", slug: "tbilisi" }] as const) {
       await expect(renderEducationPlacePage(route, "en", "schools"), JSON.stringify(route)).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
@@ -155,7 +155,7 @@ describe("place pages", () => {
 
   it("has the section and place as its title", async () => {
     const metadata = await educationPlaceMetadata({ kind: "region", id: "guria" }, "en", "schools");
-    expect(metadata.title).toBe("Schools in Guria 2025/26 | Fiscal.ge");
+    expect(metadata.title).toBe("Schools in Guria 2026/27 | Fiscal.ge");
     expect(metadata.alternates?.canonical).toBe("https://fiscal.ge/en/explorer/education/schools/region/guria");
   });
 });
@@ -178,7 +178,7 @@ describe("what each page hands on", () => {
       "56": "/explorer/education/schools/ozurgeti",
       "country.georgia": "/explorer/education/schools/georgia",
     });
-    expect(explorer?.props.pickerOverrides.countryDetail).toBe("644.2 thousand · 64 municipalities");
+    expect(explorer?.props.pickerOverrides.countryDetail).toBe("640.3 thousand · 64 municipalities");
     // The places with no page are offered nowhere: not as an address, not in the picker's groups.
     const offered = [...Object.keys(explorer?.props.pickerOverrides.hrefById ?? {}), ...(explorer?.props.pickerGroups ?? []).flatMap(group => [group.regionId, ...group.members.map(member => member.code)])];
     expect(offered).toHaveLength(Object.keys(explorer?.props.pickerOverrides.hrefById ?? {}).length + 11 + 64);

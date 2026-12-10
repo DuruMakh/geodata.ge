@@ -30,6 +30,7 @@ KAKHETI,region.kakheti,Region row.,2026-10-16
 Akhmeta Municipality,12,Same name as in the Population geography map; municipal code 12 in data/imports/municipalities.csv.,2026-10-16
 Gurjaani Municipality,13,Same name as in the Population geography map; municipal code 13 in data/imports/municipalities.csv.,2026-10-16
 Dedoflis tskaros Municipality,14,"Geostat's spelling; the Population geography map writes ""Dedoplistsqaro Municipality""; municipal code 14 in data/imports/municipalities.csv.",2026-10-16
+Dedoplistskaro Municipality,14,"Geostat's spelling since its December 2026 uploads (table 11); earlier uploads print ""Dedoflis tskaros Municipality"". Municipal code 14 in data/imports/municipalities.csv.",2026-12-10
 Telavi Municipality,15,Same name as in the Population geography map; municipal code 15 in data/imports/municipalities.csv.,2026-10-16
 Lagodekhi Municipality,16,Same name as in the Population geography map; municipal code 16 in data/imports/municipalities.csv.,2026-10-16
 Sagarejo Municipality,17,Same name as in the Population geography map; municipal code 17 in data/imports/municipalities.csv.,2026-10-16
@@ -69,6 +70,7 @@ Bolnisi Municipality,49,Same name as in the Population geography map; municipal 
 Gardabani Municipality,50,Same name as in the Population geography map; municipal code 50 in data/imports/municipalities.csv.,2026-10-16
 Dmanisi Municipality,51,Same name as in the Population geography map; municipal code 51 in data/imports/municipalities.csv.,2026-10-16
 TeTri tskaro Municipality,52,"Geostat's spelling; the Population geography map writes ""Tetritsqaro Municipality""; municipal code 52 in data/imports/municipalities.csv.",2026-10-16
+Tetritskaro Municipality,52,"Geostat's spelling since its December 2026 uploads (table 11); earlier uploads print ""TeTri tskaro Municipality"". Municipal code 52 in data/imports/municipalities.csv.",2026-12-10
 Marneuli Municipality,53,Same name as in the Population geography map; municipal code 53 in data/imports/municipalities.csv.,2026-10-16
 Tsalka Municipality,54,Same name as in the Population geography map; municipal code 54 in data/imports/municipalities.csv.,2026-10-16
 SHIDA KARTLI,region.shida_kartli,Region row.,2026-10-16
@@ -79,3 +81,4 @@ Khashuri Municipality,47,Same name as in the Population geography map; municipal
 Eredvi,unit.eredvi,"Eredvi, a unit in the occupied territory that Geostat prints with values only in early years: not one of the 63 municipalities of the site. Printed under SHIDA KARTLI and part of its region row; kept with its own id, not drawn and no page.",2026-10-16
 Tighva,unit.tighva,"Tighva, a unit in the occupied territory that Geostat prints with values only in early years: not one of the 63 municipalities of the site. Printed under SHIDA KARTLI and part of its region row; kept with its own id, not drawn and no page.",2026-10-16
 QurTa,unit.kurta,"Kurta (printed ""QurTa""), a unit in the occupied territory that Geostat prints with values only in early years: not one of the 63 municipalities of the site. Printed under SHIDA KARTLI and part of its region row; kept with its own id, not drawn and no page.",2026-10-16
+Kurta,unit.kurta,"Geostat's spelling of Kurta since its December 2026 uploads (table 11); earlier uploads print ""QurTa"". Printed under SHIDA KARTLI and part of its region row; kept with its own id, not drawn and no page.",2026-12-10

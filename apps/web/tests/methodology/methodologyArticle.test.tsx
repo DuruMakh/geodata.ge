@@ -322,17 +322,16 @@ describe("housing methodology", () => {
 
 describe("education methodology", () => {
   it.each([
-    ["ka", "განათლება", "9,836", "14,490"],
-    ["en", "Education", "9,836", "14,490"],
-  ] as const)("renders the %s article with its 45 archived originals, Geostat's own sums and Dataset markup", async (locale, title, samegrelo, guria) => {
+    ["ka", "განათლება", "9,836"],
+    ["en", "Education", "9,836"],
+  ] as const)("renders the %s article with its 45 archived originals, Geostat's own sums and Dataset markup", async (locale, title, samegrelo) => {
     const { renderMethodologyArticle } = await import("../../lib/pages/methodology-article");
     const markup = renderToStaticMarkup(await renderMethodologyArticle(locale, { params: Promise.resolve({ dataset: "education" }) }));
     expect(markup).toContain(title);
-    expect(markup).toContain("2000–2025");
+    expect(markup).toContain("2000–2026");
     expect(markup).toContain('"@type":"Dataset"');
-    // The two published sums that do not add up are named with Geostat's printed figures.
+    // The published sum that does not add up is named with Geostat's printed figures.
     expect(markup).toContain(samegrelo);
-    expect(markup).toContain(guria);
     expect(markup).toContain("/downloads/methodology/education/files/01number-of-students-admission-graduates-by-programmes-and-sex.xlsx");
     expect(markup).toContain("/downloads/methodology/education/files/indicators-on-public-preschool-education-and-care-pec-institutions.xlsx");
     expect(markup).toContain("/downloads/methodology/education/files/number-of-educational-institutions-that-conducted-admission-of-students-in-vocational-education-programs.xlsx");

@@ -125,7 +125,7 @@ const CORE_DATA: LlmsLine[][] = [
     { href: "/explorer/health/social-package", name: "Social package", text: "recipients and money paid, 2013–2025; four disability rows from 2017, war participants from 2019." },
     { href: "/explorer/health/funded-pension", name: "Funded pension", text: "savings, assets, members and return, 2019–2025; securities gains and dividends from 2022." },
     { href: "/explorer/society", name: "Society and environment", text: "" },
-    { href: "/explorer/society#t-education", name: "Education", text: "schools (2000/01–2025/26), kindergartens (2017/18–2025/26), universities (2010/11–2025/26), vocational colleges (2013–2025)." },
+    { href: "/explorer/society#t-education", name: "Education", text: "schools (2000/01–2026/27), kindergartens (2017/18–2025/26), universities (2010/11–2025/26), vocational colleges (2013–2025)." },
     { href: "/explorer/education/schools", name: "Schools", text: "pupils, teachers and schools; Georgia from 2000/01." },
     { href: "/explorer/education/kindergartens", name: "Kindergartens", text: "children and staff, 2017/18–2025/26." },
     { href: "/explorer/education/universities", name: "Universities", text: "students (2011/12–2025/26), graduates (2010/11–2024/25)." },

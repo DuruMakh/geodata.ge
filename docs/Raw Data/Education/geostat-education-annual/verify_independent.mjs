@@ -25,22 +25,23 @@ const FILES = {
 };
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
-const EXPECTED_TOTAL = 8815;
+const EDITION_2025_TOTAL = 8815; // The 2025/26 edition's count; a new year only adds rows.
 const GEORGIA = 'country.georgia';
 
-// Written from the approved spec (section 9) and the task brief, not from prepare.py.
-const YEARS = {
-  national: [2000, 2025], teachersNational: [2006, 2025], municipal: [2005, 2025], municipalTeachers: [2016, 2025],
-  kindergartens: [2017, 2025], higher: [2011, 2025], graduates: [2010, 2024], vocational: [2013, 2025],
+// Written from the approved spec (section 9) and the task brief, not from prepare.py: each table's first year. It runs to the
+// last year its heading prints, so a year Geostat adds is checked without code edits.
+const FIRST_YEAR = {
+  national: 2000, teachersNational: 2006, municipal: 2005, municipalTeachers: 2016, kindergartens: 2017, higher: 2011, graduates: 2010,
+  vocational: 2013,
 };
 const NATIONAL_LABELS = {
   geostat_education_schools_national: {
     'General education schools, unit': ['schools', 'total'], 'Public general education schools': ['schools', 'public'],
-    'Private general education schools': ['schools', 'private'], 'Number of pupils - thsd.': ['pupils_national', 'total'],
+    'Private general education schools': ['schools', 'private'], 'Number of pupils, thousand': ['pupils_national', 'total'],
     'In public general education schools': ['pupils_national', 'public'], 'In private general education schools': ['pupils_national', 'private'],
   },
   geostat_education_teachers_national: {
-    'Teachers, total': ['teachers', 'total'], 'In Public schools': ['teachers', 'public'], 'In Private schools': ['teachers', 'private'],
+    'Teachers, total': ['teachers', 'total'], 'In public schools': ['teachers', 'public'], 'In private schools': ['teachers', 'private'],
   },
 };
 const HE_SHEETS = { Number: 'he_students', Admission: 'he_admitted', Graduates: 'he_graduates' };
@@ -158,10 +159,10 @@ function spans(years, last) {
   const ordered = [...years.entries()].sort((a, b) => a[1] - b[1]);
   return ordered.map(([year, c], i) => [year, c, i + 1 < ordered.length ? ordered[i + 1][1] : last + 1]);
 }
-function assertYears(years, [first, last], where) {
+function assertYears(years, first, where) {
   const got = [...years.keys()].sort((a, b) => a - b);
-  const want = Array.from({ length: last - first + 1 }, (_, i) => first + i);
-  if (got.join() !== want.join()) throw new Error(`${where}: years ${got.join()} are not ${first}-${last}`);
+  const want = Array.from({ length: got.length }, (_, i) => first + i);
+  if (got.join() !== want.join()) throw new Error(`${where}: years ${got.join()} do not run from ${first} without a gap`);
 }
 
 const units = new Map(parseCsv(readFileSync(join(root, '../../../../data/mappings/education/units.csv'), 'utf8'))
@@ -196,7 +197,7 @@ function placeRows(sheet, fromRow) {
 for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
   const sheet = books[source].Sheets['1'];
   const years = yearColumns(sheet, 1, cell => schoolYear(clean(cell.v)));
-  assertYears(years, source.endsWith('teachers_national') ? YEARS.teachersNational : YEARS.national, source);
+  assertYears(years, source.endsWith('teachers_national') ? FIRST_YEAR.teachersNational : FIRST_YEAR.national, source);
   const range = XLSX.utils.decode_range(sheet['!ref']);
   for (let r = 2; r <= range.e.r; r += 1) {
     const target = labels[clean(sheet[address(0, r)]?.v)];
@@ -211,7 +212,7 @@ for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
   for (const measure of ['schools', 'pupils']) {
     const sheet = books[source].Sheets[measure];
     const years = yearColumns(sheet, 1, cell => schoolYear(clean(cell.v)));
-    assertYears(years, YEARS.municipal, measure);
+    assertYears(years, FIRST_YEAR.municipal, measure);
     for (const [geography, r] of placeRows(sheet, 2)) {
       if (geography === GEORGIA) continue;
       for (const [year, c] of years) expect(source, measure, measure, 'total', geography, year, address(c, r));
@@ -219,7 +220,7 @@ for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
   }
   const sheet = books[source].Sheets.teachers;
   const years = yearColumns(sheet, 1, cell => schoolYear(clean(cell.v)));
-  assertYears(years, YEARS.municipalTeachers, 'teachers');
+  assertYears(years, FIRST_YEAR.municipalTeachers, 'teachers');
   const range = XLSX.utils.decode_range(sheet['!ref']);
   for (const [geography, r] of placeRows(sheet, 3)) {
     for (const [year, start, end] of spans(years, range.e.c)) {
@@ -238,7 +239,7 @@ for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
   const source = 'geostat_education_kindergartens';
   const sheet = books[source].Sheets['1'];
   const years = yearColumns(sheet, 1, cell => schoolYear(clean(cell.v)));
-  assertYears(years, YEARS.kindergartens, 'kindergartens');
+  assertYears(years, FIRST_YEAR.kindergartens, 'kindergartens');
   const range = XLSX.utils.decode_range(sheet['!ref']);
   for (const [geography, r] of placeRows(sheet, 3)) {
     for (const [year, start, end] of spans(years, range.e.c)) {
@@ -271,7 +272,7 @@ for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
     titles.forEach(([start, kind], i) => {
       const end = i + 1 < titles.length ? titles[i + 1][0] : range.e.r + 1;
       const years = yearColumns(sheet, start + 1, parse);
-      assertYears(years, sheetName === 'Graduates' ? YEARS.graduates : YEARS.higher, `${sheetName} ${kind}`);
+      assertYears(years, sheetName === 'Graduates' ? FIRST_YEAR.graduates : FIRST_YEAR.higher, `${sheetName} ${kind}`);
       let section = null;
       for (let r = start + 4; r < end; r += 1) {
         const label = loose(sheet[address(0, r)]?.v);
@@ -307,7 +308,7 @@ for (const [source, labels] of Object.entries(NATIONAL_LABELS)) {
   const sheet = books[source].Sheets['1'];
   const range = XLSX.utils.decode_range(sheet['!ref']);
   const years = yearColumns(sheet, 1, cell => (cell.t === 'n' && cell.v >= 2000 && cell.v < 2100 ? cell.v : null));
-  assertYears(years, YEARS.vocational, 'vocational');
+  assertYears(years, FIRST_YEAR.vocational, 'vocational');
   const columns = []; // [year, measure, sex, column]
   for (const [year, start, end] of spans(years, range.e.c)) {
     let measure = null;
@@ -371,7 +372,7 @@ function verify(rows) {
   }
   const missing = [...expected.keys()].filter(key => !seen.has(key));
   for (const key of missing.slice(0, 20)) failures.push(`${key}: missing`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
+  if (rows.length < EDITION_2025_TOTAL) failures.push(`expected at least ${EDITION_2025_TOTAL} observations, found ${rows.length}`);
   return { failures, valuesMatched, roundingMatched, contextMatched };
 }
 
