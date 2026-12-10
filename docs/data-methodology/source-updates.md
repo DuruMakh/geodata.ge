@@ -53,3 +53,44 @@ What each file status means:
 A dataset is **new** when any file changed, **needs attention** when a file is not listed or unreachable, **waiting for
 the owner's computer** when only blocked-site files remain, and **quiet** otherwise. The report also lists Geostat
 calendar releases from the last 14 days for datasets with no changed file and no archive dated on or after the release ("announced but not seen yet").
+
+## The change report
+
+`cd apps/web && npm run data:change-report -- --base <git ref> [--out <file>]` compares every
+`data/imports/*.csv` in the working tree with its version at `<ref>`, row by row rather than line by line. A row is
+identified by its non-figure columns; figures (`value`, `amount_gel`, `index_100` and the like) and publication status
+columns are compared. `last_reviewed_at` and cell locators are ignored. The report lists:
+
+- rows added, with the periods or years they add;
+- values revised, largest first; a revision over 10% or a sign change is marked ⚠;
+- rows or files removed, under **STOP**: the command then exits 1, and nothing is released until the cause is known.
+
+## The daily run
+
+A scheduled task wakes the "Data updates" thread every day at 10:20 Tbilisi. Its session:
+
+1. Starts its branch fresh from `main` (`git fetch origin main && git checkout -B <its branch> origin/main`). An update
+   already waiting on the owner is the exception: it continues that branch and adds to it.
+2. Runs `npm run data:check-sources -- --out /tmp/check` (about 10 minutes).
+3. Nothing changed: ends without a message.
+4. For each dataset with changed files whose register `handling` is `auto_prepare`, it:
+   - downloads the new files into the topic's archive folder (the latest version only, as the CPI rule says);
+   - updates that topic's `source-archives` rows (URL, size, SHA-256, retrieved date);
+   - runs the register's `recipe` commands.
+   For `notify_only` datasets it only notes "a new <report> is out" with the link.
+5. Runs `npm run data:change-report -- --base origin/main`. If it reports no change in what the site shows, the
+   archive bookkeeping stays on the branch as housekeeping and goes out with the next real update. There is no
+   message in that case. A STOP is reported to the owner as blocked.
+6. A recipe that fails because the publisher changed the file's layout is repaired in the same branch and the repair
+   is described in the message; if it cannot be repaired, the dataset is reported as blocked.
+7. Runs the narrow tests for the touched topics, `npm run data:validate`, and a local build, then takes screenshots of
+   the affected pages.
+8. Sends the owner one message: what changed in plain words (from the change report), the screenshots, and a decision
+   card: "Release it" / "Live preview first" / "Hold". Nothing is pushed before that choice. While a card waits, newer
+   changes join the same update.
+9. On "Release it": `npm run check` and `npm run build`, push, PR, CI, then merge in turn. It asks the coordinator for
+   the release slot first, and checks the live site after the release.
+
+Sources the cloud cannot reach (`needs_device` in the checker) are fetched with Claude's built-in browser on the
+owner's computer when it is connected; otherwise the message says "waiting for your computer" and the next run
+tries again.

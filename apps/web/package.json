@@ -29,6 +29,7 @@
     "data:validate-files": "tsx scripts/validate-data-files.ts",
     "data:check-update-register": "tsx scripts/check-update-register.ts",
     "data:check-sources": "tsx scripts/check-source-updates.ts",
+    "data:change-report": "tsx scripts/change-report.ts",
     "data:prepare-trade-composition": "tsx scripts/prepare-trade-composition.ts --write",
     "data:check-trade-composition": "tsx scripts/prepare-trade-composition.ts --check",
     "data:prepare-trade-services": "tsx scripts/prepare-trade-services.ts --write",
