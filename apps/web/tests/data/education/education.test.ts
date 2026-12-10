@@ -3,19 +3,19 @@ import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { assertEducationParity, loadEducationFacts, shownEducationFacts, toClientEducationFact } from "../../../lib/data/education/importEducation";
 import { educationMirrorCreateRows, loadEducationFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { EDUCATION_CSV_HEADERS, REVIEWED_AT, prepareEducationData } from "../../../lib/data/education/prepareEducation";
+import { EDUCATION_CSV_HEADERS, prepareEducationData } from "../../../lib/data/education/prepareEducation";
 import {
-  EDUCATION_GEORGIA, EDUCATION_HE_GROUPS, EDUCATION_INDICATORS, EDUCATION_MEASURES, EDUCATION_PUBLIC_SOURCES, EDUCATION_SOURCES, EDUCATION_VET_FIELDS, EDUCATION_VET_OLD_FIELDS,
-  educationFactKey, educationIndicator, educationSourceDocumentId, type EducationFact, type EducationIndicator,
+  EDUCATION_GEORGIA, EDUCATION_HE_GROUPS, EDUCATION_INDICATORS, EDUCATION_MEASURES, EDUCATION_PUBLIC_SOURCES, EDUCATION_RESEARCH_DIRECTORY, EDUCATION_SOURCES, EDUCATION_VET_FIELDS, EDUCATION_VET_OLD_FIELDS,
+  educationFactKey, educationIndicator, educationSourceDocumentId, type EducationFact, type EducationIndicator, type EducationMeasure,
 } from "../../../lib/data/education/types";
 import { educationDisplayDecimals, educationFactPeriodLabel, expectedEducationKeys, validateEducationFacts } from "../../../lib/data/education/validation";
 
 const root = path.resolve(process.cwd(), "../..");
-const research = path.join(root, "docs/Raw Data/Education/geostat-education-annual");
+const research = path.join(root, EDUCATION_RESEARCH_DIRECTORY);
 const readCsv = async (file: string) => parse(await fs.readFile(file), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
 const loadFacts = async (): Promise<EducationFact[]> =>
   (await readCsv(path.join(root, "data/imports/education-annual.csv"))).map(row => ({
@@ -39,7 +39,7 @@ test("serves every reviewed value of the research package over its coverage", as
   const facts = await loadFacts();
   const report = JSON.parse(await fs.readFile(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number };
   expect(facts).toHaveLength(report.primary_observation_count);
-  expect(facts).toHaveLength(8815);
+  expect(facts.length).toBeGreaterThanOrEqual(8815); // the 2025/26 edition; a new year only adds rows
   expect(EDUCATION_MEASURES).toHaveLength(12);
   expect(EDUCATION_INDICATORS).toHaveLength(105);
   expect(EDUCATION_HE_GROUPS).toHaveLength(16);
@@ -48,10 +48,10 @@ test("serves every reviewed value of the research package over its coverage", as
   expect(EDUCATION_PUBLIC_SOURCES).toHaveLength(46);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(EDUCATION_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(EDUCATION_SOURCES));
-  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && f.lastReviewedAt === REVIEWED_AT)).toBe(true);
+  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt) && f.lastReviewedAt >= "2026-10-16")).toBe(true);
   expect(facts.filter(f => !f.shown)).toHaveLength(170);
   expect(facts.every(f => f.shown === !f.indicatorId.split(".")[2].startsWith("old_"))).toBe(true);
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2025);
   expect(find(facts, "education.schools.total", EDUCATION_GEORGIA, 2025).publishedValue).toBe("2292");
   expect(find(facts, "education.pupils.total", "region.tbilisi", 2025).publishedValue).toBe("232134");
   expect(find(facts, "education.he_graduates.total", EDUCATION_GEORGIA, 2024)).toMatchObject({ publishedValue: "32494", periodLabel: "2024/25" });
@@ -118,7 +118,10 @@ test.each([
   ["a duplicate observation", (facts: EducationFact[]) => { facts.push({ ...facts[0] }); }, /Duplicate/],
   ["a missing observation", (facts: EducationFact[]) => { facts.pop(); }, /Incomplete/],
   ["a 2004 pupils row for a municipality", (facts: EducationFact[]) => { facts.push({ ...find(facts, "education.pupils.total", "06", 2005), year: 2004, periodLabel: "2004/05" }); }, /outside the approved coverage/],
-  ["a 2026 row", (facts: EducationFact[]) => { facts.push({ ...find(facts, "education.schools.total", EDUCATION_GEORGIA, 2025), year: 2026, periodLabel: "2026/27" }); }, /after 2025/],
+  ["a row a year after the table's last", (facts: EducationFact[]) => {
+    const last = Math.max(...facts.filter(f => f.indicatorId === "education.schools.total" && f.geographyId === EDUCATION_GEORGIA).map(f => f.year));
+    facts.push({ ...find(facts, "education.schools.total", EDUCATION_GEORGIA, last), year: last + 1, periodLabel: educationFactPeriodLabel("schools", last + 1) });
+  }, /outside the approved coverage/],
   ["a vet_admitted ICT row for 2018", (facts: EducationFact[]) => { facts.push({ ...find(facts, "education.vet_admitted.field_ict", EDUCATION_GEORGIA, 2019), year: 2018, periodLabel: "2018" }); }, /outside the approved coverage/],
   ["a row for municipal code 04", (facts: EducationFact[]) => { facts.push({ ...find(facts, "education.pupils.total", "06", 2020), geographyId: "04" }); }, /outside the approved coverage/],
   ["a calculated status", (facts: EducationFact[]) => { (find(facts, "education.schools.total", EDUCATION_GEORGIA, 2020) as { valueStatus: string }).valueStatus = "calculated"; }, /source contract/],
@@ -158,9 +161,8 @@ test("a changed table 11 Georgia row is caught by the cross-checks and the sum o
   expect(() => validateEducationFacts(facts, bump("teachers", 2020))).toThrow(/Georgia teachers|do not add up/);
 });
 
-test("loading serves the same 8,815 values as the canonical file, hidden rows included", async () => {
+test("loading serves the same values as the canonical file, hidden rows included", async () => {
   const facts = await loadEducationFacts();
-  expect(facts).toHaveLength(8815);
   expect(facts).toEqual(await loadFacts());
 });
 
@@ -222,7 +224,7 @@ test("Georgia's pupils convert from thousands to whole persons without floating-
 test("shown facts hold no old vocational field, and the file keeps all 170 hidden rows", async () => {
   const facts = await loadFacts();
   const shown = shownEducationFacts(facts);
-  expect(shown).toHaveLength(8815 - 170);
+  expect(shown).toHaveLength(facts.length - 170);
   expect(shown.some(f => f.indicatorId.split(".")[2].startsWith("old_"))).toBe(false);
   expect(facts.filter(f => f.indicatorId.split(".")[2].startsWith("old_"))).toHaveLength(170);
 });
@@ -243,4 +245,70 @@ test("every archived source has a source-document row", async () => {
   const csv = await fs.readFile(path.join(root, "data/sources/source-documents.csv"));
   const ids = new Set((parse(csv, { columns: true, bom: true }) as Record<string, string>[]).map(r => r.source_id));
   expect(EDUCATION_PUBLIC_SOURCES.filter(id => !ids.has(educationSourceDocumentId(id)))).toEqual([]);
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  async function copyRoot(): Promise<string> {
+    const copy = await fs.mkdtemp(path.join(os.tmpdir(), "education-edition-"));
+    await fs.cp(research, path.join(copy, EDUCATION_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/education-annual.csv", "data/imports/education-series-breaks.csv", "data/reports/education-validation.json",
+      "data/imports/municipalities.csv", "data/mappings/education/units.csv", "data/mappings/education/known-differences.csv"]) {
+      await fs.mkdir(path.dirname(path.join(copy, relative)), { recursive: true });
+      await fs.copyFile(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", async () => {
+    const copy = await copyRoot();
+    try {
+      const facts = await loadFacts();
+      const measureOf = (indicatorId: string) => indicatorId.split(".")[1] as EducationMeasure;
+      const lastOfMeasure = new Map<string, number>();
+      for (const f of facts) lastOfMeasure.set(measureOf(f.indicatorId), Math.max(lastOfMeasure.get(measureOf(f.indicatorId)) ?? 0, f.year));
+      const seriesLast = new Map<string, number>();
+      for (const f of facts) seriesLast.set(`${f.indicatorId}|${f.geographyId}`, Math.max(seriesLast.get(`${f.indicatorId}|${f.geographyId}`) ?? 0, f.year));
+      // Every series that reaches its measure's last year gains the next one; closed series (the old vocational fields) do not.
+      const next = facts.filter(f => f.year === lastOfMeasure.get(measureOf(f.indicatorId)) && seriesLast.get(`${f.indicatorId}|${f.geographyId}`) === f.year)
+        .map(f => ({ ...f, year: f.year + 1, periodLabel: educationFactPeriodLabel(measureOf(f.indicatorId), f.year + 1) }));
+      expect(() => validateEducationFacts([...facts, ...next], undefined, copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, EDUCATION_RESEARCH_DIRECTORY, "coverage.csv");
+      const lines = (await fs.readFile(coverage, "utf8")).split("\n");
+      await fs.writeFile(coverage, lines.map(line => {
+        const [indicatorId, geographyId, first, last, count, gaps] = line.split(",");
+        return indicatorId?.startsWith("education.") && Number(last) === lastOfMeasure.get(measureOf(indicatorId)) && seriesLast.get(`${indicatorId}|${geographyId}`) === Number(last)
+          ? [indicatorId, geographyId, first, Number(last) + 1, Number(count) + 1, gaps].join(",") : line;
+      }).join("\n"));
+      expect(() => validateEducationFacts([...facts, ...next], undefined, copy)).not.toThrow();
+      expect(() => validateEducationFacts(facts, undefined, copy)).toThrow(/Incomplete education coverage/);
+    } finally {
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = await copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareEducationData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/education-annual.csv");
+      const rows = await readCsv(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "education.schools.total" && row.geography_id === EDUCATION_GEORGIA && row.year === "2025");
+      const lines = (await fs.readFile(canonical, "utf8")).split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2025,2025\/26,education\.schools\.total,country\.georgia,\d+,\d+,/, "2025,2025/26,education.schools.total,country.georgia,1,1,");
+      await fs.writeFile(canonical, lines.join("\n"));
+      await prepareEducationData(copy, "write");
+      const after = await readCsv(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.geography_id}:${row.year}`)).toEqual(["education.schools.total:country.georgia:2025"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(await fs.readFile(path.join(copy, "data/reports/education-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

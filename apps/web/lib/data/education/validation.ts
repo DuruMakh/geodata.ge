@@ -1,22 +1,29 @@
+import fs from "node:fs";
+import path from "node:path";
+import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
 import {
   EDUCATION_GEORGIA, EDUCATION_HE_GROUPS, EDUCATION_INDICATORS, EDUCATION_MUNICIPALITIES, EDUCATION_OWNERSHIP_GROUPS,
-  EDUCATION_REGIONS, EDUCATION_SOURCES, EDUCATION_UNITS, EDUCATION_VET_FIELDS, educationFactKey, type EducationFact, type EducationMeasure,
+  EDUCATION_REGIONS, EDUCATION_RESEARCH_DIRECTORY, EDUCATION_SOURCES, EDUCATION_UNITS, EDUCATION_VET_FIELDS, educationFactKey, type EducationFact, type EducationMeasure,
 } from "./types";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
-const LAST_YEAR = 2025;
-/** School years are stored as their start year; each table serves its own span. */
-const NATIONAL_YEARS = range(2000, LAST_YEAR), TEACHER_YEARS = range(2006, LAST_YEAR);
-const MUNICIPAL_YEARS = range(2005, LAST_YEAR), MUNICIPAL_TEACHER_YEARS = range(2016, LAST_YEAR), KG_YEARS = range(2017, LAST_YEAR);
-const HE_YEARS = range(2011, LAST_YEAR), GRADUATE_YEARS = range(2010, LAST_YEAR - 1), VET_YEARS = range(2013, LAST_YEAR);
+/**
+ * School years are stored as their start year. Each table serves its own span: from its first year to the last year the
+ * research package read in that table's heading (its `coverage.csv`), so a year Geostat adds needs no code edit.
+ */
+const FIRST_YEAR = {
+  national: 2000, teachersNational: 2006, municipalSchools: 2005, municipalPupils: 2005, municipalTeachers: 2016, kindergartens: 2017,
+  he_students: 2011, he_admitted: 2011, he_graduates: 2010, vocational: 2013,
+} as const;
+type Table = keyof typeof FIRST_YEAR;
 const VET_CURRENT_ONLY_FROM = 2023;
-/** A vocational field's active span: Geostat prints 0 outside it and those cells produce no row. */
-const VET_SPANS: Record<string, readonly [number, number]> = {
-  field_agriculture_vet: [2019, 2025], field_arts_humanities: [2019, 2025], field_business_law: [2019, 2025], field_education: [2016, 2025],
-  field_engineering: [2019, 2025], field_health_welfare: [2019, 2025], field_ict: [2019, 2025], field_services: [2019, 2025],
-  field_social_journalism: [2020, 2025],
+/** A vocational field's active span: Geostat prints 0 outside it and those cells produce no row. A current field (null) runs to the table's last year. */
+const VET_SPANS: Record<string, readonly [number, number | null]> = {
+  field_agriculture_vet: [2019, null], field_arts_humanities: [2019, null], field_business_law: [2019, null], field_education: [2016, null],
+  field_engineering: [2019, null], field_health_welfare: [2019, null], field_ict: [2019, null], field_services: [2019, null],
+  field_social_journalism: [2020, null],
   old_agricultural_sciences: [2013, 2022], old_business_administration: [2013, 2022], old_engineering: [2013, 2022], old_natural_sciences: [2013, 2019],
   old_inter_directional: [2013, 2022], old_law: [2013, 2020], old_social_sciences: [2013, 2022], old_art: [2013, 2022], old_health: [2013, 2022],
 };
@@ -68,25 +75,52 @@ function isUnavailable(indicatorId: string, geographyId: string, year: number): 
   return false;
 }
 
+/** The table (or sheet) a series is read from. */
+function tableOf(measure: EducationMeasure, group: string, geographyId: string): Table {
+  if (measure === "schools") return geographyId === EDUCATION_GEORGIA ? "national" : "municipalSchools";
+  if (measure === "pupils_national") return "national";
+  if (measure === "pupils") return "municipalPupils";
+  if (measure === "teachers") return geographyId === EDUCATION_GEORGIA && EDUCATION_OWNERSHIP_GROUPS.includes(group as "total") ? "teachersNational" : "municipalTeachers";
+  if (measure === "kindergartens" || measure.startsWith("kg_")) return "kindergartens";
+  return measure.startsWith("vet_") ? "vocational" : measure as "he_students" | "he_admitted" | "he_graduates";
+}
+
+/** Each table's served years: its first year to the last year any of its series reaches in the research package's coverage. */
+function tableYears(repositoryRoot: string): Record<Table, number[]> {
+  const file = path.join(/* turbopackIgnore: true */ repositoryRoot, EDUCATION_RESEARCH_DIRECTORY, "coverage.csv");
+  const last = new Map<Table, number>();
+  for (const line of parse(fs.readFileSync(file), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[]) {
+    if (!(EDUCATION_INDICATORS as readonly string[]).includes(line.indicator_id)) throw new Error(`Invalid education coverage line: ${line.indicator_id}`);
+    const [, measure, group] = parts(line.indicator_id);
+    const table = tableOf(measure, group, line.geography_id);
+    last.set(table, Math.max(last.get(table) ?? 0, Number(line.last_year)));
+  }
+  return Object.fromEntries((Object.keys(FIRST_YEAR) as Table[]).map(table => {
+    if (!last.has(table)) throw new Error(`Education coverage holds no ${table} series`);
+    return [table, range(FIRST_YEAR[table], last.get(table)!)];
+  })) as Record<Table, number[]>;
+}
+
 /** Every key the serving package must contain, exactly once. */
-export function expectedEducationKeys(): Set<string> {
+export function expectedEducationKeys(repositoryRoot = path.resolve(/* turbopackIgnore: true */ process.cwd(), "../..")): Set<string> {
+  const years = tableYears(repositoryRoot);
   const keys = new Set<string>();
-  const add = (measure: EducationMeasure, group: string, geographyId: string, years: readonly number[]) => {
+  const add = (measure: EducationMeasure, group: string, geographyId: string, served: readonly number[] = years[tableOf(measure, group, geographyId)]) => {
     const indicatorId = `education.${measure}.${group}`;
-    for (const year of years) if (!isUnavailable(indicatorId, geographyId, year)) keys.add(`${indicatorId}:${geographyId}:${year}`);
+    for (const year of served) if (!isUnavailable(indicatorId, geographyId, year)) keys.add(`${indicatorId}:${geographyId}:${year}`);
   };
   const places = [...EDUCATION_REGIONS, ...MUNICIPALITIES, ...UNIT_IDS];
-  for (const measure of ["schools", "pupils_national"] as const) for (const group of EDUCATION_OWNERSHIP_GROUPS) add(measure, group, EDUCATION_GEORGIA, NATIONAL_YEARS);
-  for (const group of EDUCATION_OWNERSHIP_GROUPS) add("teachers", group, EDUCATION_GEORGIA, TEACHER_YEARS);
-  for (const geographyId of places) { add("schools", "total", geographyId, MUNICIPAL_YEARS); add("pupils", "total", geographyId, MUNICIPAL_YEARS); }
+  for (const measure of ["schools", "pupils_national"] as const) for (const group of EDUCATION_OWNERSHIP_GROUPS) add(measure, group, EDUCATION_GEORGIA);
+  for (const group of EDUCATION_OWNERSHIP_GROUPS) add("teachers", group, EDUCATION_GEORGIA);
+  for (const geographyId of places) { add("schools", "total", geographyId); add("pupils", "total", geographyId); }
   for (const geographyId of [EDUCATION_GEORGIA, ...places.filter(id => !EARLY_UNITS.includes(id))]) {
-    for (const group of geographyId === EDUCATION_GEORGIA ? ["women", "men"] : ["total", "women", "men"]) add("teachers", group, geographyId, MUNICIPAL_TEACHER_YEARS);
-    for (const measure of ["kindergartens", "kg_children", "kg_staff"] as const) add(measure, "total", geographyId, KG_YEARS);
+    for (const group of geographyId === EDUCATION_GEORGIA ? ["women", "men"] : ["total", "women", "men"]) add("teachers", group, geographyId);
+    for (const measure of ["kindergartens", "kg_children", "kg_staff"] as const) add(measure, "total", geographyId);
   }
-  for (const measure of ["he_students", "he_admitted", "he_graduates"] as const) for (const group of EDUCATION_HE_GROUPS) add(measure, group, EDUCATION_GEORGIA, measure === "he_graduates" ? GRADUATE_YEARS : HE_YEARS);
+  for (const measure of ["he_students", "he_admitted", "he_graduates"] as const) for (const group of EDUCATION_HE_GROUPS) add(measure, group, EDUCATION_GEORGIA);
   for (const measure of ["vet_admitted", "vet_graduates"] as const) {
-    for (const group of ["total", "women", "men"]) add(measure, group, EDUCATION_GEORGIA, VET_YEARS);
-    for (const [field, [first, last]] of Object.entries(VET_SPANS)) add(measure, field, EDUCATION_GEORGIA, range(first, last));
+    for (const group of ["total", "women", "men"]) add(measure, group, EDUCATION_GEORGIA);
+    for (const [field, [first, last]] of Object.entries(VET_SPANS)) add(measure, field, EDUCATION_GEORGIA, range(first, last ?? years.vocational.at(-1)!));
   }
   return keys;
 }
@@ -112,16 +146,16 @@ const memberOf = (region: string) => [...(EDUCATION_MUNICIPALITIES[region] ?? []
 /**
  * `municipalGeorgia` is table 11's own GEORGIA row, which is no fact: prepare reads it from the archived workbook. With it
  * the cross-checks against the national tables and the sums of regions to Georgia run for schools, pupils and teachers; without
- * it (a caller that only holds facts) they are skipped and everything else is checked.
+ * it (a caller that only holds facts) they are skipped and everything else is checked. `repositoryRoot` holds the research
+ * package whose coverage the facts must match.
  */
-export function validateEducationFacts(facts: readonly EducationFact[], municipalGeorgia?: EducationMunicipalGeorgia): void {
-  const expected = expectedEducationKeys();
+export function validateEducationFacts(facts: readonly EducationFact[], municipalGeorgia?: EducationMunicipalGeorgia, repositoryRoot?: string): void {
+  const expected = expectedEducationKeys(repositoryRoot);
   const values = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = educationFactKey(fact);
     if (!EDUCATION_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid education identity: ${key}`);
     const [, measure, group] = parts(fact.indicatorId);
-    if (fact.year > LAST_YEAR) throw new Error(`Education observation after 2025: ${key}`);
     if (!expected.has(key)) throw new Error(`Education observation outside the approved coverage: ${key}`);
     if (values.has(key)) throw new Error(`Duplicate education observation: ${key}`);
     if (fact.unit !== UNITS[measure] || fact.basis !== "actual" || fact.valueStatus !== "official" || fact.sourceId !== expectedSource(measure, group, fact.geographyId)
@@ -164,7 +198,7 @@ export function validateEducationFacts(facts: readonly EducationFact[], municipa
   }
   const teacherPlaces = new Set(facts.filter(f => f.indicatorId === "education.teachers.women").map(f => f.geographyId));
   for (const geographyId of [...teacherPlaces].sort()) {
-    const total = new Map([...series("education.teachers.total", geographyId)].filter(([year]) => MUNICIPAL_TEACHER_YEARS.includes(year)));
+    const total = new Map([...series("education.teachers.total", geographyId)].filter(([year]) => year >= FIRST_YEAR.municipalTeachers));
     compare(`teachers sex ${geographyId}`, [series("education.teachers.women", geographyId), series("education.teachers.men", geographyId)], total);
   }
   for (const measure of ["he_students", "he_admitted", "he_graduates"] as const) {
@@ -201,12 +235,13 @@ export function validateEducationFacts(facts: readonly EducationFact[], municipa
   if (gone) throw new Error(`The ${gone.check} parts add up differently from the recorded Geostat difference in ${gone.year}: recorded difference no longer occurs, expected ${gone.difference}, found ${found.find(f => f.check === gone.check && f.year === gone.year)?.difference ?? "none"}`);
 
   if (municipalGeorgia) {
+    // Compared in the years both tables print: Geostat may update table 11 before tables 01 and 06, or after.
     const national = series("education.pupils_national.total");
     for (const [year, token] of municipalGeorgia.pupils) {
-      if (new D(token).div(1000).toSignificantDigits(15).toFixed(1) !== national.get(year)!.toSignificantDigits(15).toFixed(1)) throw new Error(`Table 11 Georgia pupils / 1000 do not round to table 01 in ${year}`);
+      if (national.has(year) && new D(token).div(1000).toSignificantDigits(15).toFixed(1) !== national.get(year)!.toSignificantDigits(15).toFixed(1)) throw new Error(`Table 11 Georgia pupils / 1000 do not round to table 01 in ${year}`);
     }
     for (const [measure, nationalId] of [["schools", "education.schools.total"], ["teachers", "education.teachers.total"]] as const) {
-      for (const [year, token] of municipalGeorgia[measure]) if (!new D(token).eq(series(nationalId).get(year)!)) throw new Error(`Table 11 Georgia ${measure} differ from the national table in ${year}`);
+      for (const [year, token] of municipalGeorgia[measure]) if (series(nationalId).has(year) && !new D(token).eq(series(nationalId).get(year)!)) throw new Error(`Table 11 Georgia ${measure} differ from the national table in ${year}`);
     }
     if (municipalGeorgia.pupils.get(2025) !== MUNICIPAL_GEORGIA_PUPILS_2025) throw new Error("Education anchor value changed: table 11 Georgia pupils 2025");
   }

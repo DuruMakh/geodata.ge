@@ -37,8 +37,10 @@ clean, csv_bytes = _shared.clean, _shared.csv_bytes
 UNITS_FILE = REPO / 'data' / 'mappings' / 'education' / 'units.csv'
 KNOWN_DIFFERENCES_FILE = REPO / 'data' / 'mappings' / 'education' / 'known-differences.csv'
 MUNICIPALITIES_FILE = REPO / 'data' / 'imports' / 'municipalities.csv'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = REPO / 'data' / 'methodology' / 'source-archives' / 'education.csv'
 
-RETRIEVED_DATE = '2026-10-16'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 XLS = 'application/vnd.ms-excel'
@@ -49,161 +51,157 @@ VOCATIONAL_PAGE = 'https://www.geostat.ge/en/modules/categories/60/professional-
 HIGHER_PAGE = 'https://www.geostat.ge/en/modules/categories/61/higher-education'
 
 
-def _media(number, name):
-    return f'https://geostat.ge/media/{number}/{name}', f'https://www.geostat.ge/media/{number}/{name}'
+@functools.lru_cache(maxsize=None)
+def _archive():
+    """{source_id: (official URL, retrieval date, basis of that date)} from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'])
+                for row in csv.DictReader(handle)}
 
 
-def _source(source_id, title, page, number, url_name, local_name, content_type, retrieved_at):
-    return (source_id, title, page, *_media(number, url_name), f'official/{local_name}', content_type, retrieved_at)
+def _retrieved_at(source_id, downloaded):
+    """The first download's time (UTC) while the archive row still dates the file from this package's manifest; once the update
+    tool has loaded a newer upload, the archive row's date."""
+    _, date, basis = _archive()[source_id]
+    if basis != 'source_manifest':
+        return date
+    if date != downloaded[:10]:
+        raise ValueError(f'{source_id}: the archive row dates the file {date}, the manifest {downloaded}')
+    return downloaded
 
 
-# (source_id, title, page, URL, resolved URL, local file, content type, retrieval time in UTC). Titles are the
-# category pages' own headings; times are download completions. Every link redirects from geostat.ge to www.geostat.ge.
+def _source(source_id, title, page, local_name, content_type, downloaded, archived_as=None, url=None):
+    """A workbook's record. Its address is its archive row's (`archived_as`: the row of the file it shares; `url`: its own
+    address when that differs); the retrieved URL is the same link without "www.", the form Geostat's pages print."""
+    resolved = url or _archive()[archived_as or source_id][0]
+    return (source_id, title, page, resolved.replace('://www.', '://', 1), resolved, f'official/{local_name}', content_type,
+            _retrieved_at(archived_as or source_id, downloaded))
+
+
+# (source_id, title, page, URL, resolved URL, local file, content type, retrieval time). Titles are the category pages' own
+# headings; times are download completions in UTC. Every link redirects from geostat.ge to www.geostat.ge.
 SOURCES = [
     # The six served workbooks (spec section 9).
-    _source('geostat_education_schools_national', 'Number of General Education Schools and Pupils in them', GENERAL_PAGE, 75485,
-            '01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx',
+    _source('geostat_education_schools_national', 'Number of General Education Schools and Pupils in them', GENERAL_PAGE,
             '01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx', XLSX, '2026-10-16T16:51:34Z'),
-    _source('geostat_education_teachers_national', 'Number of general education school teachers', GENERAL_PAGE, 82976,
-            '06_Number-of-General-Education-School-Teachers.xlsx', '06_Number-of-General-Education-School-Teachers.xlsx', XLSX,
-            '2026-10-16T16:52:02Z'),
+    _source('geostat_education_teachers_national', 'Number of general education school teachers', GENERAL_PAGE,
+            '06_Number-of-General-Education-School-Teachers.xlsx', XLSX, '2026-10-16T16:52:02Z'),
     _source('geostat_education_municipal', 'Number of Public and Private Schools, Pupils and Teachers by Municipalities', GENERAL_PAGE,
-            82978, '11_Number-of-schools_Pupils_Teachers-by-Municipalities.xlsx',
             '11_Number-of-schools_Pupils_Teachers-by-Municipalities.xlsx', XLSX, '2026-10-16T16:52:04Z'),
     _source('geostat_education_kindergartens', 'Indicators on Public Preschool Education and Care (PEC) Institutions', PRESCHOOL_PAGE,
-            75474, 'Indicators-on-Public-Preschool-Education-and-Care-%28PEC%29-Institutions.xlsx',
             'Indicators-on-Public-Preschool-Education-and-Care-(PEC)-Institutions.xlsx', XLSX, '2026-10-16T16:51:31Z'),
     _source('geostat_education_higher', 'Admission, Number of Students and Graduates in Public and Private Higher Education '
-            'Institutions by Programme and Sex', HIGHER_PAGE, 77160, '01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx',
-            '01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx', XLSX, '2026-10-16T16:52:40Z'),
+            'Institutions by Programme and Sex', HIGHER_PAGE, '01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx',
+            XLSX, '2026-10-16T16:52:40Z'),
     _source('geostat_education_vocational', "Number of students in Public and Private Vocational Education Institutions' Education "
-            'Programs', VOCATIONAL_PAGE, 77195,
-            'Number-of-students-in-Public-and-Private-Vocational-Education-Institutions%27-Education-Programs.xlsx',
+            'Programs', VOCATIONAL_PAGE,
             "Number-of-students-in-Public-and-Private-Vocational-Education-Institutions'-Education-Programs.xlsx", XLSX,
             '2026-10-16T16:52:31Z'),
     # Archived only: general education (category 59).
-    _source('geostat_education_schools_by_stage_region', 'Number of Schools by Stages and Regions', GENERAL_PAGE, 75486,
-            '02_Number-of-schools-by-stages-and-regions.xlsx', '02_Number-of-schools-by-stages-and-regions.xlsx', XLSX,
-            '2026-10-16T16:51:36Z'),
-    _source('geostat_education_pupils_by_grade_age', 'Number of General Education School Pupils by Grades and Ages', GENERAL_PAGE, 75487,
-            '04_Number-of-general-Education-School-Pupils-by-grades-and-ages.XLSX',
+    _source('geostat_education_schools_by_stage_region', 'Number of Schools by Stages and Regions', GENERAL_PAGE,
+            '02_Number-of-schools-by-stages-and-regions.xlsx', XLSX, '2026-10-16T16:51:36Z'),
+    _source('geostat_education_pupils_by_grade_age', 'Number of General Education School Pupils by Grades and Ages', GENERAL_PAGE,
             '04_Number-of-general-Education-School-Pupils-by-grades-and-ages.XLSX', XLSX, '2026-10-16T16:51:38Z'),
-    _source('geostat_education_pupils_by_level_grade', 'Distribution of Public and Private General School Pupils by Level of Education '
-            'and Grades', GENERAL_PAGE, 75488,
-            '05_Distribution-of-Public-and-Private-General-School--Pupils-by-Level-of-Education-and-Grades.xlsx',
+    _source('geostat_education_pupils_by_level_grade', 'Distribution of Public and Private General School Pupils by Level of '
+            'Education and Grades', GENERAL_PAGE,
             '05_Distribution-of-Public-and-Private-General-School--Pupils-by-Level-of-Education-and-Grades.xlsx', XLSX,
             '2026-10-16T16:51:40Z'),
     _source('geostat_education_pupils_suspended', 'The number of pupils of General Education Schools whose status was suspended or '
-            'terminated categorized by grade and sex', GENERAL_PAGE, 75490, '08_suspended-or-terminated-out-studying.xlsx',
-            '08_suspended-or-terminated-out-studying.xlsx', XLSX, '2026-10-16T16:51:42Z'),
-    _source('geostat_education_pupils_ict', 'Number of Pupils studying ICT', GENERAL_PAGE, 75491, '10_ICT.xlsx', '10_ICT.xlsx', XLSX,
+            'terminated categorized by grade and sex', GENERAL_PAGE, '08_suspended-or-terminated-out-studying.xlsx', XLSX,
+            '2026-10-16T16:51:42Z'),
+    _source('geostat_education_pupils_ict', 'Number of Pupils studying ICT', GENERAL_PAGE, '10_ICT.xlsx', XLSX,
             '2026-10-16T16:51:44Z'),
-    _source('geostat_education_school_graduates', 'Graduates from primary, basic and secondary schools', GENERAL_PAGE, 75493,
-            '12_Graduation.xlsx', '12_Graduation.xlsx', XLSX, '2026-10-16T16:51:46Z'),
+    _source('geostat_education_school_graduates', 'Graduates from primary, basic and secondary schools', GENERAL_PAGE,
+            '12_Graduation.xlsx', XLSX, '2026-10-16T16:51:46Z'),
     _source('geostat_education_pupils_social_status', 'Number of Pupils of General Education Schools by Social Status', GENERAL_PAGE,
-            75494, '13_Social-status.xlsx', '13_Social-status.xlsx', XLSX, '2026-10-16T16:51:48Z'),
-    _source('geostat_education_enrolment_rates', 'Enrollment rate by sex and Level of Education', GENERAL_PAGE, 82622,
-            'Net-and-Gross-Enrollment.xlsx', 'Net-and-Gross-Enrollment.xlsx', XLSX, '2026-10-16T16:51:50Z'),
-    _source('geostat_education_proficiency', 'Percentage of students at each proficiency level', GENERAL_PAGE, 82692,
-            'proficiency-level_EN.xlsx', 'proficiency-level_EN.xlsx', XLSX, '2026-10-16T16:52:00Z'),
-    _source('geostat_education_grade_progression', 'Grade progression rates in general education schools', GENERAL_PAGE, 83261,
-            '14_transfer-from_to-grade.xlsx', '14_transfer-from_to-grade.xlsx', XLSX, '2026-10-16T16:52:06Z'),
-    _source('geostat_education_school_to_vet', 'Graduates of Basic General Education who Entered Vocational Education Institutions in '
-            'their Graduation Year', GENERAL_PAGE, 83263, '15_From-school-to-VET.xlsx', '15_From-school-to-VET.xlsx', XLSX,
-            '2026-10-16T16:52:07Z'),
-    _source('geostat_education_school_to_vet_sen', 'Persons with Special Educational Needs who Have Completed Basic Education, Enrolled '
-            'in Vocational Education Institutions', GENERAL_PAGE, 83265, '16_VET_Disabled.xlsx', '16_VET_Disabled.xlsx', XLSX,
-            '2026-10-16T16:52:09Z'),
+            '13_Social-status.xlsx', XLSX, '2026-10-16T16:51:48Z'),
+    _source('geostat_education_enrolment_rates', 'Enrollment rate by sex and Level of Education', GENERAL_PAGE,
+            'Net-and-Gross-Enrollment.xlsx', XLSX, '2026-10-16T16:51:50Z'),
+    _source('geostat_education_proficiency', 'Percentage of students at each proficiency level', GENERAL_PAGE,
+            'proficiency-level_EN.xlsx', XLSX, '2026-10-16T16:52:00Z'),
+    _source('geostat_education_grade_progression', 'Grade progression rates in general education schools', GENERAL_PAGE,
+            '14_transfer-from_to-grade.xlsx', XLSX, '2026-10-16T16:52:06Z'),
+    _source('geostat_education_school_to_vet', 'Graduates of Basic General Education who Entered Vocational Education Institutions '
+            'in their Graduation Year', GENERAL_PAGE, '15_From-school-to-VET.xlsx', XLSX, '2026-10-16T16:52:07Z'),
+    _source('geostat_education_school_to_vet_sen', 'Persons with Special Educational Needs who Have Completed Basic Education, '
+            'Enrolled in Vocational Education Institutions', GENERAL_PAGE, '16_VET_Disabled.xlsx', XLSX, '2026-10-16T16:52:09Z'),
     # Archived only: vocational education (category 60).
     _source('geostat_education_vet_institutions', 'Number of educational institutions, that conducted admission of students in '
-            'vocational education programs', VOCATIONAL_PAGE, 77194,
-            'Number-of-educational-institutions%2C-that-conducted-admission-of-students-in-vocational-education-programs.xlsx',
+            'vocational education programs', VOCATIONAL_PAGE,
             'Number-of-educational-institutions,-that-conducted-admission-of-students-in-vocational-education-programs.xlsx', XLSX,
             '2026-10-16T16:52:29Z'),
-    _source('geostat_education_vet_regions_sex', 'Indicators of Vocational Education by Regions and Sex', VOCATIONAL_PAGE, 77196,
-            'Indicators-of-Vocational-Education-by-Regions-and-Sex.XLSX', 'Indicators-of-Vocational-Education-by-Regions-and-Sex.XLSX',
-            XLSX, '2026-10-16T16:52:33Z'),
-    _source('geostat_education_vet_employees', 'Number of employees in public an private educational institutions', VOCATIONAL_PAGE, 77197,
-            'Number-of-employees-in-public-an-private-educational-institutions.xlsx',
+    _source('geostat_education_vet_regions_sex', 'Indicators of Vocational Education by Regions and Sex', VOCATIONAL_PAGE,
+            'Indicators-of-Vocational-Education-by-Regions-and-Sex.XLSX', XLSX, '2026-10-16T16:52:33Z'),
+    _source('geostat_education_vet_employees', 'Number of employees in public an private educational institutions', VOCATIONAL_PAGE,
             'Number-of-employees-in-public-an-private-educational-institutions.xlsx', XLSX, '2026-10-16T16:52:34Z'),
-    _source('geostat_education_vet_sen', 'Number of Admitted Students with Special Educational Needs by Sex and Regions', VOCATIONAL_PAGE,
-            77198, 'Disabled-Student.xlsx', 'Disabled-Student.xlsx', XLSX, '2026-10-16T16:52:36Z'),
-    _source('geostat_education_secondary_professional_types', 'General Secondary Professional Schools and Number of Pupils by Type of '
-            'studies', VOCATIONAL_PAGE, 27075, 'General-Secondary-Professional-Schools-and-Number-of-Pupils-by-Type.xls',
-            'General-Secondary-Professional-Schools-and-Number-of-Pupils-by-Type.xls', XLS, '2026-10-16T16:52:10Z'),
-    _source('geostat_education_secondary_professional_private', 'Private Secondary Professional Schools', VOCATIONAL_PAGE, 27076,
-            'Private-Secondary-Professional-Schools.xls', 'Private-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:12Z'),
-    _source('geostat_education_secondary_professional_specialization', 'Secondary professional schools and enrollment by specialization',
-            VOCATIONAL_PAGE, 27077, 'Number-of-Secondary-professional-schools-and-enrollment-by-specialization.xls',
-            'Number-of-Secondary-professional-schools-and-enrollment-by-specialization.xls', XLS, '2026-10-16T16:52:14Z'),
+    _source('geostat_education_vet_sen', 'Number of Admitted Students with Special Educational Needs by Sex and Regions',
+            VOCATIONAL_PAGE, 'Disabled-Student.xlsx', XLSX, '2026-10-16T16:52:36Z'),
+    _source('geostat_education_secondary_professional_types', 'General Secondary Professional Schools and Number of Pupils by Type '
+            'of studies', VOCATIONAL_PAGE, 'General-Secondary-Professional-Schools-and-Number-of-Pupils-by-Type.xls', XLS,
+            '2026-10-16T16:52:10Z'),
+    _source('geostat_education_secondary_professional_private', 'Private Secondary Professional Schools', VOCATIONAL_PAGE,
+            'Private-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:12Z'),
+    _source('geostat_education_secondary_professional_specialization', 'Secondary professional schools and enrollment by '
+            'specialization', VOCATIONAL_PAGE, 'Number-of-Secondary-professional-schools-and-enrollment-by-specialization.xls', XLS,
+            '2026-10-16T16:52:14Z'),
     # Category 60 links this second media item under "Number of secondary professional schools by Regions", but it serves a file
     # byte-identical to media 77194 under the same name, so both records point to the one archived copy.
     _source('geostat_education_secondary_professional_regions', 'Number of secondary professional schools by Regions', VOCATIONAL_PAGE,
-            77212, 'Number-of-educational-institutions%2C-that-conducted-admission-of-students-in-vocational-education-programs.xlsx',
             'Number-of-educational-institutions,-that-conducted-admission-of-students-in-vocational-education-programs.xlsx', XLSX,
-            '2026-10-16T16:52:37Z'),
+            '2026-10-16T16:52:37Z', archived_as='geostat_education_vet_institutions',
+            url='https://www.geostat.ge/media/77212/Number-of-educational-institutions%2C-that-conducted-admission-of-students-in-'
+                'vocational-education-programs.xlsx'),
     _source('geostat_education_secondary_professional_pupils_regions', 'Number of pupils of secondary professional schools by Regions',
-            VOCATIONAL_PAGE, 27079, 'Number-of-students-in-secondary-professional-schools.xls',
-            'Number-of-students-in-secondary-professional-schools.xls', XLS, '2026-10-16T16:52:17Z'),
+            VOCATIONAL_PAGE, 'Number-of-students-in-secondary-professional-schools.xls', XLS, '2026-10-16T16:52:17Z'),
     _source('geostat_education_secondary_professional_admitted', 'Number of Students Admitted to Secondary Professional Schools',
-            VOCATIONAL_PAGE, 27080, 'Number-of-Students-Admitted-to-Secondary-Professional-Schools.xls',
-            'Number-of-Students-Admitted-to-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:19Z'),
-    _source('geostat_education_secondary_professional_admitted_specialization', 'Number of students admitted to secondary professional '
-            'schools by specialization', VOCATIONAL_PAGE, 27081,
-            'Number-of-students-admitted-to-secondary-professional-schools-by-specialization.xls',
+            VOCATIONAL_PAGE, 'Number-of-Students-Admitted-to-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:19Z'),
+    _source('geostat_education_secondary_professional_admitted_specialization', 'Number of students admitted to secondary '
+            'professional schools by specialization', VOCATIONAL_PAGE,
             'Number-of-students-admitted-to-secondary-professional-schools-by-specialization.xls', XLS, '2026-10-16T16:52:21Z'),
-    _source('geostat_education_secondary_professional_graduates', 'Graduates from Secondary Professional Schools', VOCATIONAL_PAGE, 27082,
-            'Graduates-from-Secondary-Professional-Schools.xls', 'Graduates-from-Secondary-Professional-Schools.xls', XLS,
-            '2026-10-16T16:52:23Z'),
+    _source('geostat_education_secondary_professional_graduates', 'Graduates from Secondary Professional Schools', VOCATIONAL_PAGE,
+            'Graduates-from-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:23Z'),
     _source('geostat_education_secondary_professional_graduates_specialization', 'Graduates from secondary professional schools by '
-            'specialization', VOCATIONAL_PAGE, 27083, 'Graduates-from-secondary-professional-schools-by-specialization.xls',
-            'Graduates-from-secondary-professional-schools-by-specialization.xls', XLS, '2026-10-16T16:52:25Z'),
-    _source('geostat_education_secondary_professional_teachers', 'Number of Teachers of Secondary Professional Schools', VOCATIONAL_PAGE,
-            27084, 'Number-of-Teachers-of-Secondary-Professional-Schools.xls', 'Number-of-Teachers-of-Secondary-Professional-Schools.xls',
-            XLS, '2026-10-16T16:52:27Z'),
+            'specialization', VOCATIONAL_PAGE, 'Graduates-from-secondary-professional-schools-by-specialization.xls', XLS,
+            '2026-10-16T16:52:25Z'),
+    _source('geostat_education_secondary_professional_teachers', 'Number of Teachers of Secondary Professional Schools',
+            VOCATIONAL_PAGE, 'Number-of-Teachers-of-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:27Z'),
     # Archived only: higher education (category 61).
-    _source('geostat_education_higher_subprogrammes', 'Admission, Number of Students and Graduates in Higher Education Institutions by '
-            'Sub-Programme and Sex', HIGHER_PAGE, 77161, '02Number-of-students-admitted-in-institutions-by-subprogrammes-and-sex.xlsx',
-            '02Number-of-students-admitted-in-institutions-by-subprogrammes-and-sex.xlsx', XLSX, '2026-10-16T16:52:41Z'),
+    _source('geostat_education_higher_subprogrammes', 'Admission, Number of Students and Graduates in Higher Education Institutions '
+            'by Sub-Programme and Sex', HIGHER_PAGE, '02Number-of-students-admitted-in-institutions-by-subprogrammes-and-sex.xlsx',
+            XLSX, '2026-10-16T16:52:41Z'),
     _source('geostat_education_higher_age_citizenship', 'Number of Students in Institutions by Age, Sex and Citizenship', HIGHER_PAGE,
-            77162, '03Number-of-Students-in-Institutions-by-Age%2C-Sex-and-Cityzenship.xlsx',
             '03Number-of-Students-in-Institutions-by-Age,-Sex-and-Cityzenship.xlsx', XLSX, '2026-10-16T16:52:44Z'),
-    _source('geostat_education_higher_foreign_students', 'Number of Foreign Students In Institutions by Programmes and Sex', HIGHER_PAGE,
-            77173, '04Number-of-Foreign-Students-In-Institutions-by-Programmes-and-Sex.xlsx',
-            '04Number-of-Foreign-Students-In-Institutions-by-Programmes-and-Sex.xlsx', XLSX, '2026-10-16T16:52:53Z'),
-    _source('geostat_education_higher_abroad', 'Georgian Citizens Studying Abroad and Foreign Students by Sex', HIGHER_PAGE, 77166,
-            '05Georgian-Citizens-Studying-Abroad-and-Foreign-Students-by-Sex.xls',
+    _source('geostat_education_higher_foreign_students', 'Number of Foreign Students In Institutions by Programmes and Sex',
+            HIGHER_PAGE, '04Number-of-Foreign-Students-In-Institutions-by-Programmes-and-Sex.xlsx', XLSX, '2026-10-16T16:52:53Z'),
+    _source('geostat_education_higher_abroad', 'Georgian Citizens Studying Abroad and Foreign Students by Sex', HIGHER_PAGE,
             '05Georgian-Citizens-Studying-Abroad-and-Foreign-Students-by-Sex.xls', XLS, '2026-10-16T16:52:46Z'),
     _source('geostat_education_higher_professors', 'Number of Professors in Higher Education Institutions by Form of Ownership',
-            HIGHER_PAGE, 77167, '06Number-of-Professors-in-Higher-Education-Institutions-by-form-of-ownership.xls',
-            '06Number-of-Professors-in-Higher-Education-Institutions-by-form-of-ownership.xls', XLS, '2026-10-16T16:52:48Z'),
-    _source('geostat_education_higher_institutions', 'Number of Higher Education Institutions by Form of Ownership and Regions of Georgia',
-            HIGHER_PAGE, 77168, '07Number-of-Higher-Education-Institutions-by-Form-of-Ownership-and-Regions-of-Georgia.xls',
-            '07Number-of-Higher-Education-Institutions-by-Form-of-Ownership-and-Regions-of-Georgia.xls', XLS, '2026-10-16T16:52:50Z'),
-    _source('geostat_education_doctoral', 'Admission, Number of Doctoral Students and Graduates by Programme', HIGHER_PAGE, 77190,
-            '08_Admission_Number_Graduates.xls', '08_Admission_Number_Graduates.xls', XLS, '2026-10-16T16:52:54Z'),
-    _source('geostat_education_doctoral_age', 'Number of Persons Working for Doctoral Degree by Age and Citizenship', HIGHER_PAGE, 77192,
-            '9_Number_of_persons_working_for_doctoral_degree_by_age_groups.xls',
+            HIGHER_PAGE, '06Number-of-Professors-in-Higher-Education-Institutions-by-form-of-ownership.xls', XLS,
+            '2026-10-16T16:52:48Z'),
+    _source('geostat_education_higher_institutions', 'Number of Higher Education Institutions by Form of Ownership and Regions of '
+            'Georgia', HIGHER_PAGE, '07Number-of-Higher-Education-Institutions-by-Form-of-Ownership-and-Regions-of-Georgia.xls', XLS,
+            '2026-10-16T16:52:50Z'),
+    _source('geostat_education_doctoral', 'Admission, Number of Doctoral Students and Graduates by Programme', HIGHER_PAGE,
+            '08_Admission_Number_Graduates.xls', XLS, '2026-10-16T16:52:54Z'),
+    _source('geostat_education_doctoral_age', 'Number of Persons Working for Doctoral Degree by Age and Citizenship', HIGHER_PAGE,
             '9_Number_of_persons_working_for_doctoral_degree_by_age_groups.xls', XLS, '2026-10-16T16:52:56Z'),
-    _source('geostat_education_doctoral_heads', 'Number of Scientific Heads of Doctoral Candidates', HIGHER_PAGE, 77201,
-            '10_Number_of_scientific_heads_of_doctoral_candidates.xls', '10_Number_of_scientific_heads_of_doctoral_candidates.xls', XLS,
-            '2026-10-16T16:52:59Z'),
-    _source('geostat_education_doctoral_foreign', 'Number of foreign Persons Working for Doctoral Degree by countries', HIGHER_PAGE, 77193,
-            '11_Number_of_foreign_Persons_Working_for_Doctoral_Degree_by_countries.xls',
+    _source('geostat_education_doctoral_heads', 'Number of Scientific Heads of Doctoral Candidates', HIGHER_PAGE,
+            '10_Number_of_scientific_heads_of_doctoral_candidates.xls', XLS, '2026-10-16T16:52:59Z'),
+    _source('geostat_education_doctoral_foreign', 'Number of foreign Persons Working for Doctoral Degree by countries', HIGHER_PAGE,
             '11_Number_of_foreign_Persons_Working_for_Doctoral_Degree_by_countries.xls', XLS, '2026-10-16T16:52:58Z'),
     # The category pages the file links come from.
     ('geostat_education_preschool_page', 'Geostat page: early and preschool education (category 58)', PRESCHOOL_PAGE,
      'https://www.geostat.ge/en/modules/categories/58', PRESCHOOL_PAGE, 'official/geostat-category-58-2026-10-16.html', HTML,
-     '2026-10-16T16:53:26Z'),
+     _retrieved_at('geostat_education_preschool_page', '2026-10-16T16:53:26Z')),
     ('geostat_education_general_page', 'Geostat page: general education (category 59)', GENERAL_PAGE,
      'https://www.geostat.ge/en/modules/categories/59', GENERAL_PAGE, 'official/geostat-category-59-2026-10-16.html', HTML,
-     '2026-10-16T16:53:28Z'),
+     _retrieved_at('geostat_education_general_page', '2026-10-16T16:53:28Z')),
     ('geostat_education_vocational_page', 'Geostat page: professional education (category 60)', VOCATIONAL_PAGE,
      'https://www.geostat.ge/en/modules/categories/60', VOCATIONAL_PAGE, 'official/geostat-category-60-2026-10-16.html', HTML,
-     '2026-10-16T16:53:30Z'),
+     _retrieved_at('geostat_education_vocational_page', '2026-10-16T16:53:30Z')),
     ('geostat_education_higher_page', 'Geostat page: higher education (category 61)', HIGHER_PAGE,
      'https://www.geostat.ge/en/modules/categories/61', HIGHER_PAGE, 'official/geostat-category-61-2026-10-16.html', HTML,
-     '2026-10-16T16:53:31Z'),
+     _retrieved_at('geostat_education_higher_page', '2026-10-16T16:53:31Z')),
 ]
 FILE = {source[0]: source[5] for source in SOURCES}
 NATIONAL, TEACHERS, MUNICIPAL = 'geostat_education_schools_national', 'geostat_education_teachers_national', 'geostat_education_municipal'
@@ -228,10 +226,10 @@ CALC = Context(prec=28)
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
 FOOTNOTE = re.compile(r'(\*|\d\)|source:|note:)', re.IGNORECASE)  # "* As at 5 April 2011", "1)Actually operating ...", "Source: ..."
 
-# Years each table serves (school years by their starting year; vocational by calendar year).
-NATIONAL_YEARS, TEACHER_YEARS = range(2000, 2026), range(2006, 2026)
-MUNICIPAL_YEARS, MUNICIPAL_TEACHER_YEARS, KG_YEARS = range(2005, 2026), range(2016, 2026), range(2017, 2026)
-HE_YEARS, GRADUATE_YEARS, VET_YEARS = range(2011, 2026), range(2010, 2025), range(2013, 2026)
+# The first year each table serves (school years by their starting year; vocational by calendar year). Each table runs to the
+# last year its heading prints with figures, so a year Geostat adds is served without code edits.
+NATIONAL_FROM, TEACHERS_FROM, MUNICIPAL_FROM, MUNICIPAL_TEACHERS_FROM, KG_FROM = 2000, 2006, 2005, 2016, 2017
+HE_FROM, GRADUATES_FROM, VET_FROM = 2011, 2010, 2013
 
 NATIONAL_ROWS = {  # Table 01 and 06 row labels (spaces collapsed) -> (measure, group)
     NATIONAL: {'General education schools, unit': ('schools', 'total'), 'Public general education schools': ('schools', 'public'),
@@ -256,21 +254,27 @@ UNIT_REGIONS = {'unit.akhalgori': 'region.mtskheta_mtianeti', 'unit.eredvi': 're
                 'unit.tighva': 'region.shida_kartli', 'unit.kurta': 'region.shida_kartli'}
 
 
-def _years(first, last):
-    return set(range(first, last + 1))
+class Since:
+    """Every year from `first` on: a place for which Geostat prints no figures any more."""
+
+    def __init__(self, first, also=()):
+        self.first, self.also = first, frozenset(also)
+
+    def __contains__(self, year):
+        return year >= self.first or year in self.also
 
 
 # Every cell in a served range that prints '…', '...' or nothing; any other unavailable cell, or a value in one of
 # these, stops preparation. No row is written for these cells.
 UNAVAILABLE = {
     ('education.teachers.private', GEORGIA): {2010},  # Table 06 F7 '...'
-    ('education.schools.total', 'unit.akhalgori'): _years(2009, 2025),
-    ('education.pupils.total', 'unit.akhalgori'): _years(2009, 2025),
-    ('education.schools.total', 'unit.eredvi'): {2008} | _years(2011, 2025),
-    ('education.pupils.total', 'unit.eredvi'): {2008} | _years(2011, 2025),
-    **{(f'education.{measure}.total', unit): _years(2008, 2025) for measure in ('schools', 'pupils') for unit in ('unit.tighva', 'unit.kurta')},
-    **{(f'education.teachers.{group}', 'unit.akhalgori'): _years(2016, 2025) for group in ('total', 'women', 'men')},
-    **{(f'education.{measure}.total', 'unit.abkhazia_ar'): _years(2017, 2025) for measure in ('kindergartens', 'kg_children', 'kg_staff')},
+    ('education.schools.total', 'unit.akhalgori'): Since(2009),
+    ('education.pupils.total', 'unit.akhalgori'): Since(2009),
+    ('education.schools.total', 'unit.eredvi'): Since(2011, also={2008}),
+    ('education.pupils.total', 'unit.eredvi'): Since(2011, also={2008}),
+    **{(f'education.{measure}.total', unit): Since(2008) for measure in ('schools', 'pupils') for unit in ('unit.tighva', 'unit.kurta')},
+    **{(f'education.teachers.{group}', 'unit.akhalgori'): Since(2016) for group in ('total', 'women', 'men')},
+    **{(f'education.{measure}.total', 'unit.abkhazia_ar'): Since(2017) for measure in ('kindergartens', 'kg_children', 'kg_staff')},
 }
 
 HE_SHEETS = {'Number': 'he_students', 'Admission': 'he_admitted', 'Graduates': 'he_graduates'}
@@ -297,11 +301,12 @@ VET_FIELDS = {  # Geostat's current list (served) and the list it phased out ove
     'Inter directional branches and specialties': 'old_inter_directional', 'Law': 'old_law', 'Social Sciences': 'old_social_sciences',
     'Art': 'old_art', 'Health': 'old_health'}
 # A field's active span: the first to the last year in which either measure is non-zero. Geostat prints 0 outside it; those
-# cells produce no row. The spans are recorded here and must match the workbook.
+# cells produce no row. The spans are recorded here and must match the workbook; a current field (last year None) stays
+# active to the table's last year, an old one closed in the year recorded.
 VET_SPANS = {
-    'field_agriculture_vet': (2019, 2025), 'field_arts_humanities': (2019, 2025), 'field_business_law': (2019, 2025),
-    'field_education': (2016, 2025), 'field_engineering': (2019, 2025), 'field_health_welfare': (2019, 2025), 'field_ict': (2019, 2025),
-    'field_services': (2019, 2025), 'field_social_journalism': (2020, 2025),
+    'field_agriculture_vet': (2019, None), 'field_arts_humanities': (2019, None), 'field_business_law': (2019, None),
+    'field_education': (2016, None), 'field_engineering': (2019, None), 'field_health_welfare': (2019, None), 'field_ict': (2019, None),
+    'field_services': (2019, None), 'field_social_journalism': (2020, None),
     'old_agricultural_sciences': (2013, 2022), 'old_business_administration': (2013, 2022), 'old_engineering': (2013, 2022),
     'old_natural_sciences': (2013, 2019), 'old_inter_directional': (2013, 2022), 'old_law': (2013, 2020),
     'old_social_sciences': (2013, 2022), 'old_art': (2013, 2022), 'old_health': (2013, 2022)}
@@ -473,6 +478,16 @@ def year_spans(years):
     return {year: (column, ordered[i + 1][1] if i + 1 < len(ordered) else None) for i, (year, column) in enumerate(ordered)}
 
 
+def served_years(years, first, printed, where):
+    """The years a table serves: from its first year to the last heading year in which `printed(year)` finds a figure. A later
+    heading year that prints only blanks or placeholders (a year announced before its figures) is left out; a first year other
+    than `first`, or a year missing in between, stops."""
+    last = max((year for year in years if printed(year)), default=None)
+    if last is None or sorted(year for year in years if year <= last) != list(range(first, last + 1)):
+        raise ValueError(f'{where} does not run from {first} without a gap: {sorted(years)}')
+    return range(first, last + 1)
+
+
 # --- Places -----------------------------------------------------------------------------------------------------------
 
 def load_units():
@@ -562,7 +577,8 @@ def at(rows, column, number):
 
 
 def national_tables():
-    """Tables 01 and 06: {source: (years, {(measure, group): row})}, rows found by label below the year headings."""
+    """Tables 01 and 06: {source: ({year: column}, {(measure, group): row})}, rows found by label below the year headings and
+    the years those of the table's first year on that print figures."""
     tables = {}
     for source_id, labels in NATIONAL_ROWS.items():
         rows = sheet(source_id, '1')
@@ -577,19 +593,18 @@ def national_tables():
             found[labels[printed]] = number
         if set(found) != set(labels.values()):
             raise ValueError(f'Missing rows in {FILE[source_id]}: {set(labels.values()) - set(found)}')
-        tables[source_id] = (years, found)
+        served = served_years(years, NATIONAL_FROM if source_id == NATIONAL else TEACHERS_FROM,
+                              lambda year: any(not unavailable(at(rows, years[year], number)) for number in found.values()), FILE[source_id])
+        tables[source_id] = ({year: years[year] for year in served}, found)
     return tables
 
 
 def national_observations():
     out = []
     for source_id, (years, found) in national_tables().items():
-        served = NATIONAL_YEARS if source_id == NATIONAL else TEACHER_YEARS
-        if sorted(years) != list(served):
-            raise ValueError(f'{FILE[source_id]} does not run {served.start}-{served.stop - 1}: {sorted(years)}')
         rows = sheet(source_id, '1')
         for (measure, group), number in found.items():
-            for year in served:
+            for year in years:
                 cell = at(rows, years[year], number) or blank(years[year], number)
                 take(out, measure, group, GEORGIA, year, cell, source_id, '1')
     return out
@@ -612,13 +627,12 @@ def municipal_table(name, units_key):
     else:
         columns = {year: {'total': column} for year, column in years.items()}
         first = heading + 1
-    served = MUNICIPAL_TEACHER_YEARS if name == 'teachers' else MUNICIPAL_YEARS
-    if sorted(columns) != list(served):
-        raise ValueError(f'Sheet {name} does not run {served.start}-{served.stop - 1}: {sorted(columns)}')
     places, expected = unit_rows(MUNICIPAL, name, first, units), expected_units(units, 'teachers' if name == 'teachers' else 'municipal')
     if set(places) != expected:
         raise ValueError(f'Unexpected units in sheet {name}: {sorted(set(places) ^ expected)}')
-    return columns, places
+    served = served_years(columns, MUNICIPAL_TEACHERS_FROM if name == 'teachers' else MUNICIPAL_FROM, lambda year: any(
+        not unavailable(at(rows, column, number)) for column in columns[year].values() for number in places.values()), f'Sheet {name}')
+    return {year: columns[year] for year in served}, places
 
 
 def municipal_observations(units):
@@ -650,12 +664,12 @@ def kindergarten_table(units_key):
         if (KG_STAFF_WIDE in found) != (year >= KG_STAFF_FROM):
             raise ValueError(f'The staff heading under {year} is not the one recorded for the kindergarten_staff_2020 break')
         columns[year] = measures
-    if sorted(columns) != list(KG_YEARS):
-        raise ValueError(f'The kindergarten table does not run 2017-2025: {sorted(columns)}')
     places = unit_rows(KINDERGARTENS, '1', heading + 2, units)
     if set(places) != expected_units(units, 'kindergartens'):
         raise ValueError(f'Unexpected units in the kindergarten table: {sorted(set(places) ^ expected_units(units, "kindergartens"))}')
-    return columns, places
+    served = served_years(columns, KG_FROM, lambda year: any(
+        not unavailable(at(rows, column, number)) for column in columns[year].values() for number in places.values()), 'The kindergarten table')
+    return {year: columns[year] for year in served}, places
 
 
 def kindergarten_observations(units):
@@ -709,9 +723,6 @@ def he_blocks(name):
             if set(levels) != {'level_bachelor', 'level_master', 'level_professional'}:
                 raise ValueError(f'Missing level headings under {year} in {name}')
             columns[year] = {'total': first, **levels}
-        served = GRADUATE_YEARS if name == 'Graduates' else HE_YEARS
-        if sorted(columns) != list(served):
-            raise ValueError(f'{name} does not run {served.start}-{served.stop - 1}: {sorted(columns)}')
         found, section = {}, None
         for number in range(heading + 3, end):
             printed = text(rows.get(number, {}).get('A'))
@@ -733,7 +744,11 @@ def he_blocks(name):
                 found[role] = number
         if set(found) != {'total', 'women', 'men', *HE_FIELDS.values()}:
             raise ValueError(f'Missing rows in a {name} block: {sorted(found)}')
-        blocks[kind] = (columns, found)
+        served = served_years(columns, GRADUATES_FROM if name == 'Graduates' else HE_FROM, lambda year: any(
+            not unavailable(at(rows, column, number)) for column in columns[year].values() for number in found.values()), f'{name} ({kind})')
+        blocks[kind] = ({year: columns[year] for year in served}, found)
+    if len({tuple(columns) for columns, _ in blocks.values()}) != 1:
+        raise ValueError(f'The {name} blocks do not print the same years')
     return blocks
 
 
@@ -773,8 +788,6 @@ def vocational_table():
             if set(sexes) != set(SEX_COLUMNS) or sexes['total'] != first:
                 raise ValueError(f'Unexpected Total/Women/Men headings under {year} {key}')
             columns[year][VET_MEASURES[key]] = {SEX_COLUMNS[s]: column for s, column in sexes.items()}
-    if sorted(columns) != list(VET_YEARS):
-        raise ValueError(f'The vocational table does not run 2013-2025: {sorted(columns)}')
     found, ages = {}, False
     for number in sorted(n for n in rows if n > heading + 2):
         printed = text(rows[number].get('A'))
@@ -791,7 +804,16 @@ def vocational_table():
         found[role] = number
     if set(found) != {'total', *VET_FIELDS.values()}:
         raise ValueError(f'Missing rows in the vocational table: {sorted(found)}')
-    return columns, found
+    served = served_years(columns, VET_FROM, lambda year: any(not unavailable(at(rows, column, found['total']))
+                                                              for sexes in columns[year].values() for column in sexes.values()),
+                          'The vocational table')
+    return {year: columns[year] for year in served}, found
+
+
+def vet_span(field):
+    """A vocational field's active span, a current field's to the table's last year."""
+    first, last = VET_SPANS[field]
+    return first, last if last is not None else max(vocational_table()[0])
 
 
 def vocational_observations():
@@ -808,9 +830,9 @@ def vocational_observations():
             continue
         active = [year for year, measures in columns.items()
                   if any(cell_number(at(rows, sexes['total'], number)) != 0 for sexes in measures.values())]
-        if (min(active), max(active)) != VET_SPANS[field]:
-            raise ValueError(f'{field} is active {min(active)}-{max(active)}, not the recorded {VET_SPANS[field]}')
-        for year in range(VET_SPANS[field][0], VET_SPANS[field][1] + 1):
+        if (min(active), max(active)) != vet_span(field):
+            raise ValueError(f'{field} is active {min(active)}-{max(active)}, not the recorded {vet_span(field)}')
+        for year in range(vet_span(field)[0], vet_span(field)[1] + 1):
             for measure, sexes in columns[year].items():
                 take(out, measure, field, GEORGIA, year, at(rows, sexes['total'], number), VOCATIONAL, '1')
     return out
@@ -842,37 +864,50 @@ def georgia_row_values(measure, group):
 
 # --- Validation ---------------------------------------------------------------------------------------------------------
 
-def expected_keys(units=None):
+def coverage(units=None):
+    """(every served key, the number of cells inside the served years recorded as unavailable). The years are each table's,
+    as its headings print them."""
     units = load_units() if units is None else units
-    keys = set()
+    key = tuple(sorted(units.items()))
+    keys, gaps = set(), 0
 
     def add(indicator_id, geography_id, years):
-        keys.update((indicator_id, geography_id, year) for year in years
-                    if year not in UNAVAILABLE.get((indicator_id, geography_id), ()))
+        nonlocal gaps
+        for year in years:
+            if year in UNAVAILABLE.get((indicator_id, geography_id), ()):
+                gaps += 1
+            else:
+                keys.add((indicator_id, geography_id, year))
 
+    national = {source_id: list(years) for source_id, (years, _) in national_tables().items()}
     for measure in ('schools', 'pupils_national'):
         for group in ('total', 'public', 'private'):
-            add(f'education.{measure}.{group}', GEORGIA, NATIONAL_YEARS)
+            add(f'education.{measure}.{group}', GEORGIA, national[NATIONAL])
     for group in ('total', 'public', 'private'):
-        add(f'education.teachers.{group}', GEORGIA, TEACHER_YEARS)
+        add(f'education.teachers.{group}', GEORGIA, national[TEACHERS])
     for geography_id in expected_units(units, 'municipal') - {GEORGIA}:
-        add('education.schools.total', geography_id, MUNICIPAL_YEARS)
-        add('education.pupils.total', geography_id, MUNICIPAL_YEARS)
+        add('education.schools.total', geography_id, municipal_table('schools', key)[0])
+        add('education.pupils.total', geography_id, municipal_table('pupils', key)[0])
     for geography_id in expected_units(units, 'teachers'):
         for group in ('women', 'men') if geography_id == GEORGIA else ('total', 'women', 'men'):
-            add(f'education.teachers.{group}', geography_id, MUNICIPAL_TEACHER_YEARS)
+            add(f'education.teachers.{group}', geography_id, municipal_table('teachers', key)[0])
     for geography_id in expected_units(units, 'kindergartens'):
         for measure in ('kindergartens', 'kg_children', 'kg_staff'):
-            add(f'education.{measure}.total', geography_id, KG_YEARS)
-    for measure in HE_SHEETS.values():
+            add(f'education.{measure}.total', geography_id, kindergarten_table(key)[0])
+    for name, measure in HE_SHEETS.items():
         for group in HE_GROUPS:
-            add(f'education.{measure}.{group}', GEORGIA, GRADUATE_YEARS if measure == 'he_graduates' else HE_YEARS)
+            add(f'education.{measure}.{group}', GEORGIA, he_blocks(name)['all'][0])
     for measure in VET_MEASURES.values():
         for group in ('total', 'women', 'men'):
-            add(f'education.{measure}.{group}', GEORGIA, VET_YEARS)
-        for field, (first, last) in VET_SPANS.items():
+            add(f'education.{measure}.{group}', GEORGIA, vocational_table()[0])
+        for field in VET_SPANS:
+            first, last = vet_span(field)
             add(f'education.{measure}.{field}', GEORGIA, range(first, last + 1))
-    return keys
+    return keys, gaps
+
+
+def expected_keys(units=None):
+    return coverage(units)[0]
 
 
 def source_cell(row):
@@ -913,7 +948,7 @@ def mismatches(values, rows):
                 series(f'education.{measure}.total'), Decimal('0.15') if measure == 'pupils_national' else Decimal(0))
     for geography_id in sorted({g for (i, g) in indexed if i == 'education.teachers.women'}):
         compare(f'teachers sex {geography_id}', [series(f'education.teachers.{g}', geography_id) for g in ('women', 'men')],
-                {y: v for y, v in series('education.teachers.total', geography_id).items() if y in MUNICIPAL_TEACHER_YEARS})
+                {y: v for y, v in series('education.teachers.total', geography_id).items() if y >= MUNICIPAL_TEACHERS_FROM})
     for measure in HE_SHEETS.values():
         total = series(f'education.{measure}.total')
         for name, groups in (('ownership', ('public', 'private')), ('sex', ('women', 'men')),
@@ -945,16 +980,22 @@ def mismatches(values, rows):
 
 
 def cross_checks(values):
-    """Table 11's own GEORGIA row against the national tables; returns the number of years compared."""
+    """Table 11's own GEORGIA row against the national tables, in the years both print (Geostat may update one table before
+    the other); returns the number of years compared."""
     compared = 0
     national_pupils = {y: v for (i, g, y), v in values.items() if (i, g) == ('education.pupils_national.total', GEORGIA)}
     for year, value in georgia_row_values('pupils', 'total').items():
+        if year not in national_pupils:
+            continue
         if published(CALC.divide(value, 1000), 1) != published(national_pupils[year], 1):
             raise ValueError(f'Table 11 Georgia pupils / 1000 do not round to table 01 in {year}')
         compared += 1
-    for measure, first in (('schools', MUNICIPAL_YEARS.start), ('teachers', MUNICIPAL_TEACHER_YEARS.start)):
+    for measure in ('schools', 'teachers'):
         for year, value in georgia_row_values(measure, 'total').items():
-            if year >= first and value != values[(f'education.{measure}.total', GEORGIA, year)]:
+            national = values.get((f'education.{measure}.total', GEORGIA, year))
+            if national is None:
+                continue
+            if value != national:
                 raise ValueError(f'Table 11 Georgia {measure} differ from the national table in {year}')
             compared += 1
     if georgia_row_values('pupils', 'total')[2025] != MUNICIPAL_GEORGIA_PUPILS_2025:
@@ -1014,8 +1055,7 @@ def breaks(indicators):
     levels = [i for i in indicators if i.startswith('education.he_') and i.endswith(('.level_bachelor', '.level_master'))]
     graduate_levels = [i for i in levels if i.startswith('education.he_graduates.')]
     school_year_levels = [i for i in levels if i not in graduate_levels]
-    kg_url = _media(75474, 'Indicators-on-Public-Preschool-Education-and-Care-%28PEC%29-Institutions.xlsx')[0]
-    he_url = _media(77160, '01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx')[0]
+    kg_url, he_url = (next(source[3] for source in SOURCES if source[0] == source_id) for source_id in (KINDERGARTENS, HIGHER))
     return [
         {'break_id': 'kindergarten_staff_2020', 'applies_to': ';'.join(sorted(staff)), 'reference_date': '2020-09-01',
          'reason': 'From 2020/21 Geostat counts more kinds of kindergarten staff. Its staff column is headed "The number of '
@@ -1046,8 +1086,23 @@ def breaks(indicators):
     ]
 
 
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year or place
+    never disappears without someone looking at why."""
+    previous = ROOT / 'education-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], line['geography_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['geography_id'], row['year']) for row in rows})
+    if removed:
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]} (a table ending earlier than the committed file, '
+                         'or a published place or year gone)')
+
+
 def build(check=False):
     rows = sorted(extract(), key=lambda r: (r['indicator_id'], r['geography_id'], r['year']))
+    assert_no_row_removed(rows)
     result = validate(rows)
     sources = manifest()
     by_series, by_source, by_measure, by_indicator = defaultdict(list), defaultdict(int), defaultdict(int), set()
@@ -1066,24 +1121,28 @@ def build(check=False):
         for year in range(VET_CURRENT_FROM, VET_CURRENT_ONLY_FROM):
             current = sum(values.get((f'education.{measure}.{f}', year), Decimal(0)) for f in VET_SPANS if f.startswith('field_'))
             shortfall[measure][str(year)] = str(values[(f'education.{measure}.total', year)] - current)
+    key = tuple(sorted(load_units().items()))
+    teachers = list(municipal_table('teachers', key)[0])
+    teacher_span = f'{period_label("teachers", teachers[0])}-{period_label("teachers", teachers[-1])}'
+    graduates = list(he_blocks('Graduates')['all'][0])
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_DATE,
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'][:10] for source in sources),
         'scope': 'Annual research only: schools, pupils and teachers for Georgia (national tables 01 and 06) and by region, '
                  'municipality and kept unit (table 11); public kindergartens, children and staff by place; university students, '
                  'admissions and graduates by level, ownership, sex and field; vocational admissions and graduates by sex and field. '
                  'No grades, ages, dropouts, enrolment rates, exam results, doctoral students, professors or institutions by region.',
         'primary_observation_count': len(rows), 'observations_by_measure': dict(sorted(by_measure.items())),
         'observations_by_source': dict(sorted(by_source.items())), 'indicator_count': len(by_indicator),
-        'series_count': len(by_series), 'unavailable_cells': sum(len(years) for years in UNAVAILABLE.values()),
+        'series_count': len(by_series), 'unavailable_cells': coverage()[1],
         'imputed_values': 0, 'calculated_values': 0, 'reconciliation_failed_count': 0,
         'checks': {
             'coverage_matches_year_ranges': True, 'values_match_source_cells': True,
             'published_values_are_rounded_stored_values_at_cell_precision': True,
             'unavailable_cells_listed_in_prepare_py_produce_no_row': True,
-            'vocational_zeros_outside_a_field_span_produce_no_row': {field: f'{a}-{b}' for field, (a, b) in VET_SPANS.items()},
+            'vocational_zeros_outside_a_field_span_produce_no_row': {field: '{}-{}'.format(*vet_span(field)) for field in VET_SPANS},
             'parts_add_up_to_total': {'tolerance': {'pupils_national public+private': '0.15', 'all other checks': '0'},
                                       'checks': ['schools, pupils_national and teachers: public + private = total (Georgia)',
-                                                 'teachers: women + men = total for Georgia and every unit, 2016/17-2025/26',
+                                                 f'teachers: women + men = total for Georgia and every unit, {teacher_span}',
                                                  'he_*: public + private, women + men, the three levels and the eight fields = total',
                                                  'vet_*: women + men = total; old + current fields = total every year; current '
                                                  'fields alone = total from 2023',
@@ -1093,7 +1152,8 @@ def build(check=False):
             'recorded_mismatches_parts_minus_total': [{'check': c, 'year': y, 'difference': d} for c, y, d in result['mismatches']],
             'vocational_current_fields_shortfall_total_minus_current': shortfall,
             'table_11_georgia_cross_checks_years': result['cross_check_years'],
-            'graduates_stored_under_school_year_they_end': '"2011 year" ... "2025 year" -> 2010 ... 2024',
+            'graduates_stored_under_school_year_they_end': f'"{graduates[0] + 1} year" ... "{graduates[-1] + 1} year" -> {graduates[0]} ... '
+                                                           f'{graduates[-1]}',
             'anchor_values': {f'{i}:{g}:{y}': p for (i, g, y), p in ANCHORS.items()},
             'table_11_georgia_pupils_2025': str(MUNICIPAL_GEORGIA_PUPILS_2025)},
         'source_checks': [{'source_id': s['source_id'], 'sha256': s['sha256'], 'bytes': s['bytes'], 'passed': True} for s in sources],
