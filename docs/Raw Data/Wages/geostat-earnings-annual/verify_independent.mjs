@@ -114,10 +114,10 @@ function compare(workbooks, observations, unavailable) {
   for (const [sourceId, workbook] of workbooks) {
     for (const sheetName of workbook.SheetNames) {
       const sheet = workbook.Sheets[sheetName];
-      // Year headings sit in the first row holding whole numbers 1950-2030; values below may look like years.
+      // Year headings sit in the first row holding whole numbers 1950-2100; values below may look like years.
       const headingRow = Math.min(...Object.entries(sheet)
         .filter(([address, cell]) => !address.startsWith('!') && cell.t === 'n' && Number.isInteger(cell.v)
-          && cell.v >= 1950 && cell.v <= 2030)
+          && cell.v >= 1950 && cell.v <= 2100)
         .map(([address]) => XLSX.utils.decode_cell(address).r));
       for (const [address, cell] of Object.entries(sheet)) {
         if (address.startsWith('!')) continue;

@@ -46,7 +46,7 @@ The primary dataset has **1,917 annual values** in lari:
 | `source-manifest.csv` / `source-manifest.json` | Source URLs, retrieval date, local files, byte sizes and SHA-256 fingerprints. |
 | `official/` | The original Geostat files, unedited. |
 | `prepare.py` | Rebuilds every generated file from `official/`; standard-library Python, no network. It loads the worksheet reader, CSV writer and HTML table parser from `../../Unemployment/geostat-labour-force-annual/prepare.py`, so changes there affect this package; `--check` would reveal any changed output. |
-| `test_validation.py` | Sixteen regression tests (listed below). |
+| `test_validation.py` | Twenty regression tests (listed below). |
 | `verify_independent.mjs` | Re-reads all workbooks with SheetJS, the web app's own Excel library. |
 
 Every CSV uses UTF-8 with BOM so it opens correctly in Excel.
@@ -74,6 +74,8 @@ Every CSV uses UTF-8 with BOM so it opens correctly in Excel.
 - a source fingerprint or size mismatch
 - a missing or duplicated capture
 - a worksheet not listed in its inventory
+- a year heading that skips a year, or a sheet that starts in another year
+- a published cell of the committed package that the files no longer print (a workbook that ends earlier, or a lost row)
 - an unrecognised label or group heading
 - a blank cell
 - a non-numeric value other than the unavailable marker
@@ -85,8 +87,8 @@ It then validates:
 
 - **Activity mapping:** the mapping equals Geostat's own NACE Rev.2 section list.
 - **Labels match IDs:** every one of the 4,092 extracted cells has a section and group ID that match the row label and group heading printed beside it.
-- **Inventory:** every published cell is accounted for against an independent inventory of each sheet's groups, sections and years (3,941 numeric cells plus 151 unavailable cells). There is exactly one primary value per statistical key, and zero imputed values.
-- **232 repeated totals** in the breakdown workbooks equal the headline workbook at published precision.
+- **Inventory:** every published cell is accounted for against an independent inventory of each sheet's groups, sections and years (3,941 numeric cells plus 151 unavailable cells). Each sheet's first year is fixed; its last year is the last year its heading prints, except a newest column that is blank or `…` in every row (not yet published). The NACE Rev.1.1 sheets are closed at 2019. There is exactly one primary value per statistical key, and zero imputed values.
+- **232 repeated totals** in the breakdown workbooks equal the headline workbook at published precision. A year a breakdown workbook prints before the headline workbook does is compared, with the range checks below, once the headline workbook prints it.
 - **84 single-sector checks:** section O is identical nationally, in the public sector and in the non-business sector, and section K is identical nationally and in the non-business sector, in both classifications. Each identity must produce at least one comparison.
 - **313 range checks:** every total lies between the lowest and highest of its published parts (sexes, ownership types, business sectors, regions or activities). This is an expectation for averages and medians whose published parts make up the whole. Public-sector mining is suppressed but sits inside its group.
 - **The 4 annual values on the official source page** (2022–2025) match exactly.
@@ -106,7 +108,7 @@ The independent SheetJS reader (`node verify_independent.mjs`):
 
 Its nine negative controls detect an altered value, an omitted row, an omitted year-like value, a moved cell, a shifted year, swapped sections, swapped regions, swapped sexes and an unlisted unavailable marker.
 
-The sixteen regression tests prove the build rejects:
+The twenty regression tests prove that a new year needs no code change (every open sheet one year longer is served with the year, read from its new cell; a workbook that has the year before the headline workbook serves its own years; a newest column of `…` is not served) and that the build rejects a workbook that ends a year earlier, plus:
 - omitted cells, sections, years or workbooks
 - a lost or duplicated unavailable marker
 - a changed repeated total
@@ -130,7 +132,7 @@ From this directory:
 ```text
 python prepare.py
 python prepare.py --check
-python -B -m unittest discover -s . -p "test_*.py"
+python3 -I -B test_validation.py
 node verify_independent.mjs
 ```
 
