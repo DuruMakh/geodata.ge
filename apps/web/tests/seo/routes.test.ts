@@ -498,7 +498,8 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
   // The hub is the Energy and food section of the Society and environment page now, dated with the group.
   it("dates each energy and food page by its own facts", async () => {
     const dates = await sitemapDates();
-    for (const page of ["energy-supply", "electricity", "energy-use", "food-self-sufficiency"]) expect(dates.get(`${SITE}/explorer/energy-food/${page}`), page).toBe("2026-10-11");
+    for (const page of ["energy-supply", "electricity", "energy-use"]) expect(dates.get(`${SITE}/explorer/energy-food/${page}`), page).toBe("2026-12-10");
+    expect(dates.get(`${SITE}/explorer/energy-food/food-self-sufficiency`)).toBe("2026-10-11");
     expect(dates.get(`${SITE}/explorer/energy-food/farming`)).toBe("2026-10-20");
   });
 

@@ -232,7 +232,9 @@ source.geostat_energy_balance_2022_electricity,"ელექტროენე�
 source.geostat_energy_balance_2023_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2023",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2023-aggregated.xlsx,2026-10-11
 source.geostat_energy_balance_2023_electricity,"ელექტროენერგია და სითბო, 2023",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2023-electricity.xlsx,2026-10-11
 source.geostat_energy_balance_2024_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-aggregated.xlsx,2026-10-11
+source.geostat_energy_balance_2025_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2025-aggregated.xlsx,2026-12-10
 source.geostat_energy_balance_2024_electricity,"ელექტროენერგია და სითბო, 2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-electricity.xlsx,2026-10-11
+source.geostat_energy_balance_2025_electricity,"ელექტროენერგია და სითბო, 2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2025-electricity.xlsx,2026-12-10
 source.geostat_energy_efficiency,"ენერგოეფექტიანობის ინდიკატორები, 2013-2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-efficiency.xls,2026-10-11
 source.geostat_food_balance_sheets,"სურსათის ბალანსები, 2014-2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/food-balance-sheets.xlsx,2026-10-11
 source.geostat_energy_balance_2024_aggregated_ka,"აგრეგირებული ენერგეტიკული ბალანსი, 2024 (ქართული წარწერები)",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/ka/energy-balance-2024-aggregated-ka.xlsx,2026-10-11
@@ -249,6 +251,7 @@ source.geostat_energy_balance_page_2021,საქართველოს ენ
 source.geostat_energy_balance_page_2022,საქართველოს ენერგეტიკული ბალანსი 2022 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2022.html,2026-10-11
 source.geostat_energy_balance_page_2023,საქართველოს ენერგეტიკული ბალანსი 2023 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2023.html,2026-10-11
 source.geostat_energy_balance_page_2024,საქართველოს ენერგეტიკული ბალანსი 2024 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2024.html,2026-10-11
+source.geostat_energy_balance_page_2025,საქართველოს ენერგეტიკული ბალანსი 2025 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2025.html,2026-12-10
 source.geostat_energy_balance_index_page,საქართველოს ენერგეტიკული ბალანსი (საინდექსო გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-index-page.html,2026-10-11
 source.geostat_food_security_page,სურსათის უსაფრთხოება (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/food-security-page.html,2026-10-11
 source.geostat_farming_general,სოფლის მეურნეობის სექტორის ზოგადი სტატისტიკა,docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/farming-general.xlsx,2026-10-20

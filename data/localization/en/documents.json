@@ -4190,8 +4190,20 @@
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
   },
+  "geostat_energy_balance_2025_aggregated": {
+    "title": { "text": "Aggregated Energy Balance, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
   "geostat_energy_balance_2024_electricity": {
     "title": { "text": "Electricity and heat, 2024 (Energy Balance of Georgia 2024)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
+  "geostat_energy_balance_2025_electricity": {
+    "title": { "text": "Electricity and heat, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
     "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
@@ -4288,6 +4300,12 @@
   },
   "geostat_energy_balance_page_2024": {
     "title": { "text": "Energy Balance of Georgia 2024 (source page capture)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
+  "geostat_energy_balance_page_2025": {
+    "title": { "text": "Energy Balance of Georgia 2025 (source page capture)", "reviewedAt": "2026-10-11" },
     "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
