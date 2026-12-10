@@ -1,17 +1,17 @@
 {
   "status": "passed",
   "retrieved_at": {
-    "energy and food": "2026-10-11",
+    "energy and food": "2026-12-10",
     "farming": "2026-10-20"
   },
-  "scope": "Annual research only: Geostat energy balances 2013-2024 (supply, imports, exports, final consumption, electricity), food self-sufficiency ratios 2014-2025, and agriculture 2006-2025 (farm output, harvests, livestock, livestock products, farm-gate prices); no monthly or quarterly data, energy prices or serving",
-  "primary_observation_count": 1389,
+  "scope": "Annual research only: Geostat energy balances 2013-2025 (supply, imports, exports, final consumption, electricity), food self-sufficiency ratios 2014-2025, and agriculture 2006-2025 (farm output, harvests, livestock, livestock products, farm-gate prices); no monthly or quarterly data, energy prices or serving",
+  "primary_observation_count": 1434,
   "observations_by_group": {
-    "electricity": 165,
+    "electricity": 179,
     "farming": 708,
     "food": 144,
-    "supply page": 204,
-    "use page": 168
+    "supply page": 221,
+    "use page": 182
   },
   "observations_by_source": {
     "geostat_energy_balance_2013_aggregated": 31,
@@ -38,6 +38,8 @@
     "geostat_energy_balance_2023_electricity": 14,
     "geostat_energy_balance_2024_aggregated": 31,
     "geostat_energy_balance_2024_electricity": 14,
+    "geostat_energy_balance_2025_aggregated": 31,
+    "geostat_energy_balance_2025_electricity": 14,
     "geostat_farming_annual_crops": 140,
     "geostat_farming_general": 64,
     "geostat_farming_livestock_numbers": 100,
@@ -109,6 +111,7 @@
       "year": 2014
     }
   ],
+  "food_production_pending_years": [],
   "imputed_values": 0,
   "reconciliation_failed_count": 0,
   "checks": [
@@ -124,8 +127,9 @@
     "farm output total = crops + livestock + services within 0.5",
     "meat = beef + pork + sheep and goat + poultry + other meat within 0.2; milk = cow and buffalo + sheep and goat milk within 0.2",
     "dairy cows never exceed cattle",
-    "food balance domestic production repeats the farm table within 0.6, 2014-2025 (known difference: grapes 2014)",
-    "no farming dash (\"data not available\") in a served cell; only the starred 2025 farm output is preliminary",
+    "food balance domestic production repeats the farm table within 0.6, every year both print (known difference: grapes 2014)",
+    "every balance workbook names the year of its balance-years.csv row in its title",
+    "no farming dash (\"data not available\") in a served cell; a year is preliminary only where its heading is starred or its balance workbook says so",
     "efficiency workbook cross-check: see independent-validation.json"
   ],
   "source_checks": [
@@ -274,6 +278,18 @@
       "passed": true
     },
     {
+      "source_id": "geostat_energy_balance_2025_aggregated",
+      "sha256": "208CD91284F20D5638F03C73E6ADD6E2E6E46694563F14C45C1E32D46046E56B",
+      "bytes": 24077,
+      "passed": true
+    },
+    {
+      "source_id": "geostat_energy_balance_2025_electricity",
+      "sha256": "83A909A8947968CF4A808F9DB48816D6D3A1E930606579996B3E4967BD7F1709",
+      "bytes": 19804,
+      "passed": true
+    },
+    {
       "source_id": "geostat_energy_efficiency",
       "sha256": "03778583F447A4EE3CD10FCB652D6CACB7B4294D99000764F2D900107B87CC83",
       "bytes": 39424,
@@ -370,9 +386,15 @@
       "passed": true
     },
     {
+      "source_id": "geostat_energy_balance_page_2025",
+      "sha256": "2E02FA582B49D3CEFD4315887872B5BC046DC7C035094A2F54E84B12A5176322",
+      "bytes": 74708,
+      "passed": true
+    },
+    {
       "source_id": "geostat_energy_balance_index_page",
-      "sha256": "2C4B6CD26F084D29A633C026FB7A69EA892106E4917AF66AB318E80752C89AD3",
-      "bytes": 68941,
+      "sha256": "903E2F4302800B8CF2003583801433CEA659D912190EB1C5603A171199DF119B",
+      "bytes": 69540,
       "passed": true
     },
     {

@@ -1,16 +1,19 @@
 {
   "status": "passed",
   "reader": "SheetJS 0.20.3",
-  "workbooks": 31,
+  "workbooks": 33,
   "efficiency_workbook": "official/energy-efficiency.xls",
-  "observations": 1389,
-  "cells_found_again_from_labels": 1389,
-  "source_cells_matched": 1389,
-  "stored_values_matched": 1389,
-  "dash_status_matched": 1389,
-  "published_values_matched": 1389,
-  "labels_and_formats_matched": 1389,
+  "observations": 1434,
+  "cells_found_again_from_labels": 1434,
+  "source_cells_matched": 1434,
+  "stored_values_matched": 1434,
+  "dash_status_matched": 1434,
+  "published_values_matched": 1434,
+  "labels_and_formats_matched": 1434,
   "efficiency_values_matched": 24,
+  "efficiency_years_pending": [
+    2025
+  ],
   "efficiency_tolerance_ktoe": 0.05,
   "negative_controls": {
     "altered_value_detected": true,

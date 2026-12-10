@@ -312,8 +312,34 @@
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {
+    "source_id": "geostat_energy_balance_2025_aggregated",
+    "dataset_title": "Aggregated Energy Balance, 2025 (Energy Balance of Georgia 2025)",
+    "publisher": "National Statistics Office of Georgia (Geostat)",
+    "source_page_url": "https://www.geostat.ge/en/modules/categories/929",
+    "retrieved_file_url": "https://geostat.ge/media/84531/0503EN03031201_2025-Aggregated-Energy-Balance-ENG.xlsx",
+    "resolved_file_url": "https://www.geostat.ge/media/84531/0503EN03031201_2025-Aggregated-Energy-Balance-ENG.xlsx",
+    "retrieved_at": "2026-12-10",
+    "local_file": "official/energy-balance-2025-aggregated.xlsx",
+    "sha256": "208CD91284F20D5638F03C73E6ADD6E2E6E46694563F14C45C1E32D46046E56B",
+    "bytes": 24077,
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  },
+  {
+    "source_id": "geostat_energy_balance_2025_electricity",
+    "dataset_title": "Electricity and heat, 2025 (Energy Balance of Georgia 2025)",
+    "publisher": "National Statistics Office of Georgia (Geostat)",
+    "source_page_url": "https://www.geostat.ge/en/modules/categories/929",
+    "retrieved_file_url": "https://geostat.ge/media/84533/0503EN03031202_2025-Electricity-and-heat_ENG.xlsx",
+    "resolved_file_url": "https://www.geostat.ge/media/84533/0503EN03031202_2025-Electricity-and-heat_ENG.xlsx",
+    "retrieved_at": "2026-12-10",
+    "local_file": "official/energy-balance-2025-electricity.xlsx",
+    "sha256": "83A909A8947968CF4A808F9DB48816D6D3A1E930606579996B3E4967BD7F1709",
+    "bytes": 19804,
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  },
+  {
     "source_id": "geostat_energy_efficiency",
-    "dataset_title": "Energy efficiency indicators, 2013-2024",
+    "dataset_title": "Energy efficiency indicators",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/modules/categories/789",
     "retrieved_file_url": "https://geostat.ge/media/75778/Energy-efficiency_ENG.XLS",
@@ -520,16 +546,29 @@
     "content_type": "text/html; charset=UTF-8"
   },
   {
+    "source_id": "geostat_energy_balance_page_2025",
+    "dataset_title": "Energy Balance of Georgia 2025 (source page capture)",
+    "publisher": "National Statistics Office of Georgia (Geostat)",
+    "source_page_url": "https://www.geostat.ge/en/modules/categories/929",
+    "retrieved_file_url": "https://www.geostat.ge/en/modules/categories/929",
+    "resolved_file_url": "https://www.geostat.ge/en/modules/categories/929/energy-balance-of-georgia-2025",
+    "retrieved_at": "2026-12-10",
+    "local_file": "official/energy-balance-page-2025.html",
+    "sha256": "2E02FA582B49D3CEFD4315887872B5BC046DC7C035094A2F54E84B12A5176322",
+    "bytes": 74708,
+    "content_type": "text/html; charset=UTF-8"
+  },
+  {
     "source_id": "geostat_energy_balance_index_page",
     "dataset_title": "Energy Balance of Georgia (index page capture)",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/modules/categories/328",
     "retrieved_file_url": "https://www.geostat.ge/en/modules/categories/328",
     "resolved_file_url": "https://www.geostat.ge/en/modules/categories/328/energy-balance-of-georgia",
-    "retrieved_at": "2026-10-11",
+    "retrieved_at": "2026-12-10",
     "local_file": "official/energy-balance-index-page.html",
-    "sha256": "2C4B6CD26F084D29A633C026FB7A69EA892106E4917AF66AB318E80752C89AD3",
-    "bytes": 68941,
+    "sha256": "903E2F4302800B8CF2003583801433CEA659D912190EB1C5603A171199DF119B",
+    "bytes": 69540,
     "content_type": "text/html; charset=UTF-8"
   },
   {
