@@ -1,21 +1,22 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { BUSINESS_REGIONS } from "../../../lib/data/business/types";
 import { assertScienceCultureParity, loadScienceCultureBreaks, loadScienceCultureFacts, toClientScienceCultureFact } from "../../../lib/data/scienceCulture/importScienceCulture";
 import { scienceCultureMirrorCreateRows, loadScienceCultureFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { REVIEWED_AT, SCIENCE_CULTURE_CSV_HEADERS, prepareScienceCultureData } from "../../../lib/data/scienceCulture/prepareScienceCulture";
+import { SCIENCE_CULTURE_CSV_HEADERS, prepareScienceCultureData } from "../../../lib/data/scienceCulture/prepareScienceCulture";
 import {
   SCIENCE_CULTURE_GROUPS, SCIENCE_CULTURE_INDICATORS, SCIENCE_CULTURE_MEASURES, SCIENCE_CULTURE_PUBLIC_SOURCES, SCIENCE_CULTURE_REGIONS,
-  SCIENCE_CULTURE_SOURCES, scienceCultureIndicator, scienceCultureSourceDocumentId, type ScienceCultureFact, type ScienceCultureIndicator,
+  SCIENCE_CULTURE_RESEARCH_DIRECTORY, SCIENCE_CULTURE_SOURCES, scienceCultureIndicator, scienceCultureSourceDocumentId, type ScienceCultureFact, type ScienceCultureIndicator,
 } from "../../../lib/data/scienceCulture/types";
 import { expectedScienceCultureKeys, scienceCultureDisplayDecimals, validateScienceCultureFacts } from "../../../lib/data/scienceCulture/validation";
 
 const root = path.resolve(process.cwd(), "../..");
-const research = path.join(root, "docs/Raw Data/ScienceCulture/geostat-science-culture-annual");
+const research = path.join(root, SCIENCE_CULTURE_RESEARCH_DIRECTORY);
 const readCsv = async (file: string) => parse(await fs.readFile(file), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
 const loadFacts = async (): Promise<ScienceCultureFact[]> =>
   (await readCsv(path.join(root, "data/imports/science-culture-annual.csv"))).map(row => ({
@@ -23,6 +24,7 @@ const loadFacts = async (): Promise<ScienceCultureFact[]> =>
     unit: row.unit as ScienceCultureFact["unit"], basis: row.basis as "actual", valueStatus: row.value_status as "official",
     sourceId: row.source_id, sourceSheet: row.source_sheet, sourceCell: row.source_cell, lastReviewedAt: row.last_reviewed_at,
   }));
+const lastYearOf = (facts: readonly ScienceCultureFact[], indicatorId: string) => Math.max(...facts.filter(f => f.indicatorId === indicatorId).map(f => f.year));
 const find = (facts: readonly ScienceCultureFact[], indicatorId: string, year: number) => facts.find(f => f.indicatorId === indicatorId && f.year === year)!;
 /** Sets an exact value and keeps its published form consistent (the stored decimals, at least the display precision), so only the rule under test fails. */
 const setValue = (f: ScienceCultureFact, value: string) => {
@@ -39,7 +41,7 @@ test("serves every reviewed value of the research package over its coverage", as
   const facts = await loadFacts();
   const report = JSON.parse(await fs.readFile(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number };
   expect(facts).toHaveLength(report.primary_observation_count);
-  expect(facts).toHaveLength(1733);
+  expect(facts.length).toBeGreaterThanOrEqual(1733); // the 2025 edition; a new year only adds rows
   expect(SCIENCE_CULTURE_MEASURES).toHaveLength(19);
   expect(SCIENCE_CULTURE_INDICATORS).toHaveLength(123);
   expect(SCIENCE_CULTURE_REGIONS).toEqual(BUSINESS_REGIONS);
@@ -48,12 +50,12 @@ test("serves every reviewed value of the research package over its coverage", as
   expect(scienceCultureIndicator("museum_visitors", "region_guria")).toBe("science_culture.museum_visitors.region_guria");
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(SCIENCE_CULTURE_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(SCIENCE_CULTURE_SOURCES));
-  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && f.lastReviewedAt === REVIEWED_AT)).toBe(true);
+  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt) && f.lastReviewedAt >= "2026-10-20")).toBe(true);
   expect(find(facts, "science_culture.researchers.total", 2024)).toMatchObject({ publishedValue: "14046", unit: "persons" });
   expect(find(facts, "science_culture.rd_spending.total", 2022)).toMatchObject({ value: "171", publishedValue: "171.0", unit: "gel_million" });
   expect(find(facts, "science_culture.museum_visitors.total", 2025)).toMatchObject({ value: "1998.924", publishedValue: "1998.924" });
   expect(find(facts, "science_culture.theatre_audience.total", 2006)).toMatchObject({ value: "343.6", publishedValue: "343.6" });
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2025);
 });
 
 test("the research package's archived sources are all inventoried", async () => {
@@ -70,7 +72,7 @@ test("the expected keys and the indicator order are the package's coverage, with
     for (let year = Number(row.first_year); year <= Number(row.last_year); year++) if (!unavailable.includes(year)) keys.add(`${row.indicator_id}:${year}`);
   }
   expect(expectedScienceCultureKeys()).toEqual(keys);
-  expect(expectedScienceCultureKeys().size).toBe(1733);
+  expect(expectedScienceCultureKeys().size).toBe((await loadFacts()).length);
   expect(SCIENCE_CULTURE_INDICATORS).toEqual(coverage.map(row => row.indicator_id));
   expect(expectedScienceCultureKeys().has("science_culture.theatre_events.total:2020")).toBe(false);
   expect(expectedScienceCultureKeys().has("science_culture.theatre_events.total:2021")).toBe(true);
@@ -101,7 +103,7 @@ test("the canonical files are UTF-8 with a BOM, the agreed header, and the break
 test("the museum visitors of the 11 regions fall short of Georgia by exactly the three recorded amounts", async () => {
   const facts = await loadFacts();
   const differences: Record<number, string> = {};
-  for (let year = 2005; year <= 2025; year++) {
+  for (let year = 2005; year <= lastYearOf(facts, "science_culture.museum_visitors.total"); year++) {
     const parts = SCIENCE_CULTURE_REGIONS.reduce((sum, region) => sum.plus(find(facts, `science_culture.museum_visitors.${region}`, year).value), new Decimal(0));
     const difference = parts.minus(find(facts, "science_culture.museum_visitors.total", year).value);
     if (!difference.isZero()) differences[year] = difference.toString();
@@ -116,8 +118,14 @@ test.each([
   ["a whole-number unit with a decimal", (facts: ScienceCultureFact[]) => { setValue(find(facts, "science_culture.museums.total", 2025), "261.5"); }, /whole/],
   ["a duplicate observation", (facts: ScienceCultureFact[]) => { facts.push({ ...facts[0] }); }, /Duplicate/],
   ["a missing observation", (facts: ScienceCultureFact[]) => { facts.pop(); }, /Incomplete/],
-  ["a 2026 row", (facts: ScienceCultureFact[]) => { facts.push({ ...find(facts, "science_culture.museums.total", 2025), year: 2026 }); }, /after 2025/],
-  ["a 2025 researchers row", (facts: ScienceCultureFact[]) => { facts.push({ ...find(facts, "science_culture.researchers.total", 2024), year: 2025 }); }, /outside the approved coverage/],
+  ["a museums row after the last year", (facts: ScienceCultureFact[]) => {
+    const last = lastYearOf(facts, "science_culture.museums.total");
+    facts.push({ ...find(facts, "science_culture.museums.total", last), year: last + 1 });
+  }, /outside the approved coverage/],
+  ["a researchers row after the last year", (facts: ScienceCultureFact[]) => {
+    const last = lastYearOf(facts, "science_culture.researchers.total");
+    facts.push({ ...find(facts, "science_culture.researchers.total", last), year: last + 1 });
+  }, /outside the approved coverage/],
   ["a 2020 theatre events row", (facts: ScienceCultureFact[]) => { facts.push({ ...find(facts, "science_culture.theatre_events.total", 2021), year: 2020 }); }, /outside the approved coverage/],
   ["a 2019 museum staff row", (facts: ScienceCultureFact[]) => { facts.push({ ...find(facts, "science_culture.museum_staff.total", 2020), year: 2019 }); }, /outside the approved coverage/],
   ["an unknown indicator", (facts: ScienceCultureFact[]) => { facts.push({ ...facts[0], indicatorId: "science_culture.libraries.total" as ScienceCultureIndicator }); }, /identity/],
@@ -148,7 +156,6 @@ test.each([
 
 test("loading returns the reviewed canonical rows and the series-break register", async () => {
   const facts = await loadScienceCultureFacts();
-  expect(facts).toHaveLength(1733);
   expect(facts).toEqual(await loadFacts());
   const breaks = await loadScienceCultureBreaks();
   expect(breaks).toHaveLength(1);
@@ -202,4 +209,61 @@ test("every archived source has a source-document row", async () => {
   const csv = await fs.readFile(path.join(root, "data/sources/source-documents.csv"));
   const ids = new Set((parse(csv, { columns: true, bom: true }) as Record<string, string>[]).map(r => r.source_id));
   expect(SCIENCE_CULTURE_PUBLIC_SOURCES.filter(id => !ids.has(scienceCultureSourceDocumentId(id)))).toEqual([]);
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  async function copyRoot(): Promise<string> {
+    const copy = await fs.mkdtemp(path.join(os.tmpdir(), "science-culture-edition-"));
+    await fs.cp(research, path.join(copy, SCIENCE_CULTURE_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/science-culture-annual.csv", "data/imports/science-culture-series-breaks.csv", "data/reports/science-culture-validation.json"]) {
+      await fs.mkdir(path.dirname(path.join(copy, relative)), { recursive: true });
+      await fs.copyFile(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", async () => {
+    const copy = await copyRoot();
+    try {
+      const facts = await loadFacts();
+      const last = lastYearOf(facts, "science_culture.museums.total");
+      const museums = SCIENCE_CULTURE_INDICATORS.filter(id => id.startsWith("science_culture.museums."));
+      const next = facts.filter(f => museums.includes(f.indicatorId) && f.year === last).map(f => ({ ...f, year: last + 1 }));
+      expect(() => validateScienceCultureFacts([...facts, ...next], copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, SCIENCE_CULTURE_RESEARCH_DIRECTORY, "coverage.csv");
+      const lines = (await fs.readFile(coverage, "utf8")).split("\n").map(line => line.startsWith("science_culture.museums.")
+        ? line.replace(new RegExp(`,${last},(\\d+),`), (_, n: string) => `,${last + 1},${Number(n) + 1},`) : line);
+      await fs.writeFile(coverage, lines.join("\n"));
+      expect(() => validateScienceCultureFacts([...facts, ...next], copy)).not.toThrow();
+      expect(() => validateScienceCultureFacts(facts, copy)).toThrow(/Incomplete science and culture coverage/);
+    } finally {
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = await copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareScienceCultureData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/science-culture-annual.csv");
+      const rows = await readCsv(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "science_culture.museums.total" && row.year === "2025");
+      const lines = (await fs.readFile(canonical, "utf8")).split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2025,science_culture\.museums\.total,\d+,\d+,/, "2025,science_culture.museums.total,1,1,");
+      await fs.writeFile(canonical, lines.join("\n"));
+      await prepareScienceCultureData(copy, "write");
+      const after = await readCsv(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.year}`)).toEqual(["science_culture.museums.total:2025"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(await fs.readFile(path.join(copy, "data/reports/science-culture-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

@@ -50,6 +50,7 @@ export function scienceCultureIndicator<M extends ScienceCultureMeasure>(measure
 export const SCIENCE_CULTURE_INDICATORS: readonly ScienceCultureIndicator[] = SCIENCE_CULTURE_MEASURES
   .flatMap(measure => (SCIENCE_CULTURE_GROUPS[measure] as readonly ScienceCultureGroup[]).map(group => `science_culture.${measure}.${group}` as ScienceCultureIndicator))
   .sort();
+export const SCIENCE_CULTURE_RESEARCH_DIRECTORY = "docs/Raw Data/ScienceCulture/geostat-science-culture-annual";
 /** The eleven Geostat workbooks the observations are read from. */
 export const SCIENCE_CULTURE_SOURCES = [
   "geostat_science_researchers", "geostat_science_rd_staff", "geostat_science_institutions", "geostat_science_patents",

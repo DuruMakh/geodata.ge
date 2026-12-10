@@ -2,11 +2,11 @@
   "status": "passed",
   "reader": "SheetJS 0.20.3",
   "workbooks": 11,
-  "observations": 1733,
-  "stored_values_matched": 1733,
-  "published_values_matched_rounding": 1733,
-  "rows_with_matching_year_heading_and_label_context": 1733,
-  "dash_cells_read_as_zero": 16,
+  "observations": 1755,
+  "stored_values_matched": 1755,
+  "published_values_matched_rounding": 1755,
+  "rows_with_matching_year_heading_and_label_context": 1755,
+  "dash_cells_read_as_zero": 12,
   "negative_controls": {
     "altered_value_detected": true,
     "omitted_row_detected": true,
@@ -29,7 +29,7 @@
     "staff_total_read_from_women_block_detected": true,
     "audience_read_from_average_row_detected": true,
     "events_before_2021_served_detected": true,
-    "year_after_2025_detected": true
+    "year_after_last_printed_year_detected": true
   },
   "failures": []
 }
