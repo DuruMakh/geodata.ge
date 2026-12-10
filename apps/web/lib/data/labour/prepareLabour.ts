@@ -8,6 +8,7 @@ import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { sharedYears } from "../coverage";
 import type { CsvRecord } from "../csv";
 import { LABOUR_INDICATORS, LABOUR_PUBLIC_SOURCES, LABOUR_RESEARCH_DIRECTORY, LABOUR_SOURCES, labourFactKey, type LabourFact } from "./types";
 import { validateLabourFacts } from "./validation";
@@ -48,7 +49,8 @@ function numericCellText(bytes: Buffer): Map<string, string> {
 
 /**
  * The workbook is the served employment counts' own survey, so its totals must equal what the Unemployment pages already show, in
- * every year both serve from 2020 (when the sex sheet starts; one table may gain a year a few days before the other).
+ * every year both serve from 2020 (when the sex sheet starts; one table may gain a year a few days before the other, but a year
+ * inside the shared span that only one serves, or no shared year, stops).
  */
 function assertReconciles(facts: readonly LabourFact[], unemployment: readonly CsvRecord[]) {
   const served = (dimension: string, group: string, indicator: string, year: number) => {
@@ -57,8 +59,8 @@ function assertReconciles(facts: readonly LabourFact[], unemployment: readonly C
     return rows[0];
   };
   const fact = (indicator: string, year: number) => facts.find(f => f.indicatorId === indicator && f.year === year)!;
-  const servedYears = new Set(unemployment.filter(row => row.dimension === "national" && row.indicator_id === "employed").map(row => Number(row.year)));
-  for (const year of facts.filter(f => f.indicatorId === "labour.jobs.women.total" && servedYears.has(f.year)).map(f => f.year)) {
+  const servedYears = unemployment.filter(row => row.dimension === "national" && row.indicator_id === "employed").map(row => Number(row.year));
+  for (const year of sharedYears("Labour jobs and the served employed count", facts.filter(f => f.indicatorId === "labour.jobs.women.total").map(f => f.year), servedYears)) {
     for (const [group, dimension, groupId] of [["all", "national", "georgia"], ["women", "sex", "women"], ["men", "sex", "men"]]) {
       if (new Decimal(fact(`labour.jobs.${group}.total`, year).value).minus(served(dimension, groupId, "employed", year).value).abs().gte("0.000001")) {
         throw new Error(`Labour jobs do not reconcile with the served employed count: ${group} ${year}`);
