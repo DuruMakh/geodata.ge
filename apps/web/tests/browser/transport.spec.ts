@@ -135,7 +135,7 @@ test("an area page: headings, picker and neighbours carry a Roads selection, the
   await page.locator(pressed("transport.road_km.region_imereti_local")).click();
   await expect(ticked(page)).toHaveCount(1);
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "km");
-  await expect(page.getByTestId("year-range-strip")).toContainText("2011–2024");
+  await expect(page.getByTestId("year-range-strip")).toContainText("2011–2025");
   await page.getByTestId("region-picker-trigger").click();
   await expect(page.getByTestId("region-picker-option")).toHaveCount(12);
   await expect(page.getByTestId("region-picker-option").first()).toHaveText("საქართველო");
@@ -154,7 +154,7 @@ test("an area page: headings, picker and neighbours carry a Roads selection, the
   const promise = page.waitForEvent("download");
   await page.getByTestId("transport-excel-download").click();
   const download = await promise;
-  expect(download.suggestedFilename()).toMatch(/^fiscal-transport-guria-2011-2024-en\.xlsx$/);
+  expect(download.suggestedFilename()).toMatch(/^fiscal-transport-guria-2011-2025-en\.xlsx$/);
 });
 
 const AREAS = ["georgia", "tbilisi", "imereti", "kvemo_kartli", "kakheti", "adjara", "samegrelo_zemo_svaneti", "shida_kartli", "samtskhe_javakheti", "mtskheta_mtianeti", "guria", "racha_lechkhumi_kvemo_svaneti"];

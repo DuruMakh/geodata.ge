@@ -104,13 +104,11 @@ test("the series breaks cover the kindergarten staff counts and the master's-lev
   expect(new Set(rows[2].applies_to.split(";"))).toEqual(new Set(["education.he_graduates.level_bachelor", "education.he_graduates.level_master"]));
 });
 
-test("geostat's two own sum mismatches are the only ones accepted", async () => {
+test("no sum mismatch is accepted: Geostat's last recorded one was corrected", async () => {
   const facts = await loadFacts();
   expect(() => validateEducationFacts(facts)).not.toThrow();
   const rows = await readCsv(path.join(root, "data/mappings/education/known-differences.csv"));
-  expect(rows.map(r => `${r.check}|${r.year}|${r.difference}`).sort()).toEqual([
-    "education.kg_children.total georgia|2024|400", "education.kg_children.total region.samegrelo_zemo_svaneti|2024|-400",
-  ]);
+  expect(rows).toEqual([]);
 });
 
 test.each([
@@ -132,8 +130,6 @@ test.each([
   ["a municipality that no longer adds to its region", (facts: EducationFact[]) => { plus(find(facts, "education.teachers.women", "06", 2020), "1"); }, /do not add up/],
   ["a kept unit that no longer adds to its region", (facts: EducationFact[]) => { plus(find(facts, "education.schools.total", "unit.akhalgori", 2005), "1"); }, /do not add up/],
   ["regions no longer adding to Georgia", (facts: EducationFact[]) => { plus(find(facts, "education.kg_staff.total", "region.tbilisi", 2020), "1"); }, /do not add up/],
-  ["a recorded mismatch that stops recurring", (facts: EducationFact[]) => { plus(find(facts, "education.kg_children.total", "region.samegrelo_zemo_svaneti", 2024), "-400"); }, /recorded difference no longer occurs, expected -400, found none/],
-  ["a recorded mismatch that changes into another", (facts: EducationFact[]) => { plus(find(facts, "education.kg_children.total", "region.samegrelo_zemo_svaneti", 2024), "1"); }, /unrecorded difference found -401/],
   ["ownership not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.schools.private", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],
   ["university fields not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.he_students.field_science", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],
   ["vocational sexes not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.vet_graduates.men", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],

@@ -173,13 +173,13 @@
     "dataset_title": "Length of common use roads by region",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/modules/categories/797/road-transport-statistics",
-    "retrieved_file_url": "https://www.geostat.ge/media/74997/Length-of-road-Eng-2024.xls",
-    "resolved_file_url": "https://www.geostat.ge/media/74997/Length-of-road-Eng-2024.xls",
-    "retrieved_at": "2026-10-20T05:41:05Z",
-    "local_file": "official/Length-of-road-Eng-2024.xls",
-    "sha256": "F1F1C1275ABD3D0DF35ED9CB36856540253828168653E814E7F9223BEC67FE51",
-    "bytes": 47616,
-    "content_type": "application/vnd.ms-excel"
+    "retrieved_file_url": "https://www.geostat.ge/media/84034/0504EN030301_Length-of-road-Eng-2025.xlsx",
+    "resolved_file_url": "https://www.geostat.ge/media/84034/0504EN030301_Length-of-road-Eng-2025.xlsx",
+    "retrieved_at": "2026-12-10T06:49:21Z",
+    "local_file": "official/0504EN030301_Length-of-road-Eng-2025.xlsx",
+    "sha256": "BFFFD630DDFF9329FF4BE987E5B81B13B289495AA9055469DC5D0E694F6597A8",
+    "bytes": 40636,
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {
     "source_id": "geostat_transport_taxi_licences",

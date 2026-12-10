@@ -42,8 +42,6 @@ MUNICIPALITIES_FILE = REPO / 'data' / 'imports' / 'municipalities.csv'
 ARCHIVE = REPO / 'data' / 'methodology' / 'source-archives' / 'education.csv'
 
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
-XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-XLS = 'application/vnd.ms-excel'
 HTML = 'text/html; charset=UTF-8'
 PRESCHOOL_PAGE = 'https://www.geostat.ge/en/modules/categories/58/early-and-preschool-education'
 GENERAL_PAGE = 'https://www.geostat.ge/en/modules/categories/59/general-education'
@@ -53,16 +51,18 @@ HIGHER_PAGE = 'https://www.geostat.ge/en/modules/categories/61/higher-education'
 
 @functools.lru_cache(maxsize=None)
 def _archive():
-    """{source_id: (official URL, retrieval date, basis of that date)} from the topic's source-archives rows."""
+    """{source_id: (official URL, retrieval date, basis of that date, local file, media type)} from the topic's source-archives
+    rows."""
     with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
-        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'])
+        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'],
+                                   row['repository_source_path'].removeprefix(f'{ROOT.relative_to(REPO).as_posix()}/'), row['media_type'])
                 for row in csv.DictReader(handle)}
 
 
 def _retrieved_at(source_id, downloaded):
     """The first download's time (UTC) while the archive row still dates the file from this package's manifest; once the update
     tool has loaded a newer upload, the archive row's date."""
-    _, date, basis = _archive()[source_id]
+    _, date, basis, *_ = _archive()[source_id]
     if basis != 'source_manifest':
         return date
     if date != downloaded[:10]:
@@ -70,11 +70,13 @@ def _retrieved_at(source_id, downloaded):
     return downloaded
 
 
-def _source(source_id, title, page, local_name, content_type, downloaded, archived_as=None, url=None):
-    """A workbook's record. Its address is its archive row's (`archived_as`: the row of the file it shares; `url`: its own
-    address when that differs); the retrieved URL is the same link without "www.", the form Geostat's pages print."""
-    resolved = url or _archive()[archived_as or source_id][0]
-    return (source_id, title, page, resolved.replace('://www.', '://', 1), resolved, f'official/{local_name}', content_type,
+def _source(source_id, title, page, downloaded, archived_as=None, url=None):
+    """A workbook's record. Its address, local file and media type are its archive row's (`archived_as`: the row of the file it
+    shares; `url`: its own address when that differs), so a file Geostat republishes under a new name needs no code edit; the
+    retrieved URL is the same link without "www.", the form Geostat's pages print."""
+    archived, _, _, local_file, content_type = _archive()[archived_as or source_id]
+    resolved = url or archived
+    return (source_id, title, page, resolved.replace('://www.', '://', 1), resolved, local_file, content_type,
             _retrieved_at(archived_as or source_id, downloaded))
 
 
@@ -83,112 +85,95 @@ def _source(source_id, title, page, local_name, content_type, downloaded, archiv
 SOURCES = [
     # The six served workbooks (spec section 9).
     _source('geostat_education_schools_national', 'Number of General Education Schools and Pupils in them', GENERAL_PAGE,
-            '01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx', XLSX, '2026-10-16T16:51:34Z'),
+            '2026-10-16T16:51:34Z'),
     _source('geostat_education_teachers_national', 'Number of general education school teachers', GENERAL_PAGE,
-            '06_Number-of-General-Education-School-Teachers.xlsx', XLSX, '2026-10-16T16:52:02Z'),
+            '2026-10-16T16:52:02Z'),
     _source('geostat_education_municipal', 'Number of Public and Private Schools, Pupils and Teachers by Municipalities', GENERAL_PAGE,
-            '11_Number-of-schools_Pupils_Teachers-by-Municipalities.xlsx', XLSX, '2026-10-16T16:52:04Z'),
+            '2026-10-16T16:52:04Z'),
     _source('geostat_education_kindergartens', 'Indicators on Public Preschool Education and Care (PEC) Institutions', PRESCHOOL_PAGE,
-            'Indicators-on-Public-Preschool-Education-and-Care-(PEC)-Institutions.xlsx', XLSX, '2026-10-16T16:51:31Z'),
+            '2026-10-16T16:51:31Z'),
     _source('geostat_education_higher', 'Admission, Number of Students and Graduates in Public and Private Higher Education '
-            'Institutions by Programme and Sex', HIGHER_PAGE, '01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx',
-            XLSX, '2026-10-16T16:52:40Z'),
+            'Institutions by Programme and Sex', HIGHER_PAGE, '2026-10-16T16:52:40Z'),
     _source('geostat_education_vocational', "Number of students in Public and Private Vocational Education Institutions' Education "
-            'Programs', VOCATIONAL_PAGE,
-            "Number-of-students-in-Public-and-Private-Vocational-Education-Institutions'-Education-Programs.xlsx", XLSX,
-            '2026-10-16T16:52:31Z'),
+            'Programs', VOCATIONAL_PAGE, '2026-10-16T16:52:31Z'),
     # Archived only: general education (category 59).
     _source('geostat_education_schools_by_stage_region', 'Number of Schools by Stages and Regions', GENERAL_PAGE,
-            '02_Number-of-schools-by-stages-and-regions.xlsx', XLSX, '2026-10-16T16:51:36Z'),
+            '2026-10-16T16:51:36Z'),
     _source('geostat_education_pupils_by_grade_age', 'Number of General Education School Pupils by Grades and Ages', GENERAL_PAGE,
-            '04_Number-of-general-Education-School-Pupils-by-grades-and-ages.XLSX', XLSX, '2026-10-16T16:51:38Z'),
+            '2026-10-16T16:51:38Z'),
     _source('geostat_education_pupils_by_level_grade', 'Distribution of Public and Private General School Pupils by Level of '
-            'Education and Grades', GENERAL_PAGE,
-            '05_Distribution-of-Public-and-Private-General-School--Pupils-by-Level-of-Education-and-Grades.xlsx', XLSX,
-            '2026-10-16T16:51:40Z'),
+            'Education and Grades', GENERAL_PAGE, '2026-10-16T16:51:40Z'),
     _source('geostat_education_pupils_suspended', 'The number of pupils of General Education Schools whose status was suspended or '
-            'terminated categorized by grade and sex', GENERAL_PAGE, '08_suspended-or-terminated-out-studying.xlsx', XLSX,
-            '2026-10-16T16:51:42Z'),
-    _source('geostat_education_pupils_ict', 'Number of Pupils studying ICT', GENERAL_PAGE, '10_ICT.xlsx', XLSX,
-            '2026-10-16T16:51:44Z'),
+            'terminated categorized by grade and sex', GENERAL_PAGE, '2026-10-16T16:51:42Z'),
+    _source('geostat_education_pupils_ict', 'Number of Pupils studying ICT', GENERAL_PAGE, '2026-10-16T16:51:44Z'),
     _source('geostat_education_school_graduates', 'Graduates from primary, basic and secondary schools', GENERAL_PAGE,
-            '12_Graduation.xlsx', XLSX, '2026-10-16T16:51:46Z'),
+            '2026-10-16T16:51:46Z'),
     _source('geostat_education_pupils_social_status', 'Number of Pupils of General Education Schools by Social Status', GENERAL_PAGE,
-            '13_Social-status.xlsx', XLSX, '2026-10-16T16:51:48Z'),
+            '2026-10-16T16:51:48Z'),
     _source('geostat_education_enrolment_rates', 'Enrollment rate by sex and Level of Education', GENERAL_PAGE,
-            'Net-and-Gross-Enrollment.xlsx', XLSX, '2026-10-16T16:51:50Z'),
+            '2026-10-16T16:51:50Z'),
     _source('geostat_education_proficiency', 'Percentage of students at each proficiency level', GENERAL_PAGE,
-            'proficiency-level_EN.xlsx', XLSX, '2026-10-16T16:52:00Z'),
+            '2026-10-16T16:52:00Z'),
     _source('geostat_education_grade_progression', 'Grade progression rates in general education schools', GENERAL_PAGE,
-            '14_transfer-from_to-grade.xlsx', XLSX, '2026-10-16T16:52:06Z'),
+            '2026-10-16T16:52:06Z'),
     _source('geostat_education_school_to_vet', 'Graduates of Basic General Education who Entered Vocational Education Institutions '
-            'in their Graduation Year', GENERAL_PAGE, '15_From-school-to-VET.xlsx', XLSX, '2026-10-16T16:52:07Z'),
+            'in their Graduation Year', GENERAL_PAGE, '2026-10-16T16:52:07Z'),
     _source('geostat_education_school_to_vet_sen', 'Persons with Special Educational Needs who Have Completed Basic Education, '
-            'Enrolled in Vocational Education Institutions', GENERAL_PAGE, '16_VET_Disabled.xlsx', XLSX, '2026-10-16T16:52:09Z'),
+            'Enrolled in Vocational Education Institutions', GENERAL_PAGE, '2026-10-16T16:52:09Z'),
     # Archived only: vocational education (category 60).
     _source('geostat_education_vet_institutions', 'Number of educational institutions, that conducted admission of students in '
-            'vocational education programs', VOCATIONAL_PAGE,
-            'Number-of-educational-institutions,-that-conducted-admission-of-students-in-vocational-education-programs.xlsx', XLSX,
-            '2026-10-16T16:52:29Z'),
+            'vocational education programs', VOCATIONAL_PAGE, '2026-10-16T16:52:29Z'),
     _source('geostat_education_vet_regions_sex', 'Indicators of Vocational Education by Regions and Sex', VOCATIONAL_PAGE,
-            'Indicators-of-Vocational-Education-by-Regions-and-Sex.XLSX', XLSX, '2026-10-16T16:52:33Z'),
+            '2026-10-16T16:52:33Z'),
     _source('geostat_education_vet_employees', 'Number of employees in public an private educational institutions', VOCATIONAL_PAGE,
-            'Number-of-employees-in-public-an-private-educational-institutions.xlsx', XLSX, '2026-10-16T16:52:34Z'),
+            '2026-10-16T16:52:34Z'),
     _source('geostat_education_vet_sen', 'Number of Admitted Students with Special Educational Needs by Sex and Regions',
-            VOCATIONAL_PAGE, 'Disabled-Student.xlsx', XLSX, '2026-10-16T16:52:36Z'),
+            VOCATIONAL_PAGE, '2026-10-16T16:52:36Z'),
     _source('geostat_education_secondary_professional_types', 'General Secondary Professional Schools and Number of Pupils by Type '
-            'of studies', VOCATIONAL_PAGE, 'General-Secondary-Professional-Schools-and-Number-of-Pupils-by-Type.xls', XLS,
-            '2026-10-16T16:52:10Z'),
+            'of studies', VOCATIONAL_PAGE, '2026-10-16T16:52:10Z'),
     _source('geostat_education_secondary_professional_private', 'Private Secondary Professional Schools', VOCATIONAL_PAGE,
-            'Private-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:12Z'),
+            '2026-10-16T16:52:12Z'),
     _source('geostat_education_secondary_professional_specialization', 'Secondary professional schools and enrollment by '
-            'specialization', VOCATIONAL_PAGE, 'Number-of-Secondary-professional-schools-and-enrollment-by-specialization.xls', XLS,
-            '2026-10-16T16:52:14Z'),
+            'specialization', VOCATIONAL_PAGE, '2026-10-16T16:52:14Z'),
     # Category 60 links this second media item under "Number of secondary professional schools by Regions", but it serves a file
     # byte-identical to media 77194 under the same name, so both records point to the one archived copy.
     _source('geostat_education_secondary_professional_regions', 'Number of secondary professional schools by Regions', VOCATIONAL_PAGE,
-            'Number-of-educational-institutions,-that-conducted-admission-of-students-in-vocational-education-programs.xlsx', XLSX,
             '2026-10-16T16:52:37Z', archived_as='geostat_education_vet_institutions',
             url='https://www.geostat.ge/media/77212/Number-of-educational-institutions%2C-that-conducted-admission-of-students-in-'
                 'vocational-education-programs.xlsx'),
     _source('geostat_education_secondary_professional_pupils_regions', 'Number of pupils of secondary professional schools by Regions',
-            VOCATIONAL_PAGE, 'Number-of-students-in-secondary-professional-schools.xls', XLS, '2026-10-16T16:52:17Z'),
+            VOCATIONAL_PAGE, '2026-10-16T16:52:17Z'),
     _source('geostat_education_secondary_professional_admitted', 'Number of Students Admitted to Secondary Professional Schools',
-            VOCATIONAL_PAGE, 'Number-of-Students-Admitted-to-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:19Z'),
+            VOCATIONAL_PAGE, '2026-10-16T16:52:19Z'),
     _source('geostat_education_secondary_professional_admitted_specialization', 'Number of students admitted to secondary '
-            'professional schools by specialization', VOCATIONAL_PAGE,
-            'Number-of-students-admitted-to-secondary-professional-schools-by-specialization.xls', XLS, '2026-10-16T16:52:21Z'),
+            'professional schools by specialization', VOCATIONAL_PAGE, '2026-10-16T16:52:21Z'),
     _source('geostat_education_secondary_professional_graduates', 'Graduates from Secondary Professional Schools', VOCATIONAL_PAGE,
-            'Graduates-from-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:23Z'),
+            '2026-10-16T16:52:23Z'),
     _source('geostat_education_secondary_professional_graduates_specialization', 'Graduates from secondary professional schools by '
-            'specialization', VOCATIONAL_PAGE, 'Graduates-from-secondary-professional-schools-by-specialization.xls', XLS,
-            '2026-10-16T16:52:25Z'),
+            'specialization', VOCATIONAL_PAGE, '2026-10-16T16:52:25Z'),
     _source('geostat_education_secondary_professional_teachers', 'Number of Teachers of Secondary Professional Schools',
-            VOCATIONAL_PAGE, 'Number-of-Teachers-of-Secondary-Professional-Schools.xls', XLS, '2026-10-16T16:52:27Z'),
+            VOCATIONAL_PAGE, '2026-10-16T16:52:27Z'),
     # Archived only: higher education (category 61).
     _source('geostat_education_higher_subprogrammes', 'Admission, Number of Students and Graduates in Higher Education Institutions '
-            'by Sub-Programme and Sex', HIGHER_PAGE, '02Number-of-students-admitted-in-institutions-by-subprogrammes-and-sex.xlsx',
-            XLSX, '2026-10-16T16:52:41Z'),
+            'by Sub-Programme and Sex', HIGHER_PAGE, '2026-10-16T16:52:41Z'),
     _source('geostat_education_higher_age_citizenship', 'Number of Students in Institutions by Age, Sex and Citizenship', HIGHER_PAGE,
-            '03Number-of-Students-in-Institutions-by-Age,-Sex-and-Cityzenship.xlsx', XLSX, '2026-10-16T16:52:44Z'),
+            '2026-10-16T16:52:44Z'),
     _source('geostat_education_higher_foreign_students', 'Number of Foreign Students In Institutions by Programmes and Sex',
-            HIGHER_PAGE, '04Number-of-Foreign-Students-In-Institutions-by-Programmes-and-Sex.xlsx', XLSX, '2026-10-16T16:52:53Z'),
+            HIGHER_PAGE, '2026-10-16T16:52:53Z'),
     _source('geostat_education_higher_abroad', 'Georgian Citizens Studying Abroad and Foreign Students by Sex', HIGHER_PAGE,
-            '05Georgian-Citizens-Studying-Abroad-and-Foreign-Students-by-Sex.xls', XLS, '2026-10-16T16:52:46Z'),
+            '2026-10-16T16:52:46Z'),
     _source('geostat_education_higher_professors', 'Number of Professors in Higher Education Institutions by Form of Ownership',
-            HIGHER_PAGE, '06Number-of-Professors-in-Higher-Education-Institutions-by-form-of-ownership.xls', XLS,
-            '2026-10-16T16:52:48Z'),
+            HIGHER_PAGE, '2026-10-16T16:52:48Z'),
     _source('geostat_education_higher_institutions', 'Number of Higher Education Institutions by Form of Ownership and Regions of '
-            'Georgia', HIGHER_PAGE, '07Number-of-Higher-Education-Institutions-by-Form-of-Ownership-and-Regions-of-Georgia.xls', XLS,
-            '2026-10-16T16:52:50Z'),
+            'Georgia', HIGHER_PAGE, '2026-10-16T16:52:50Z'),
     _source('geostat_education_doctoral', 'Admission, Number of Doctoral Students and Graduates by Programme', HIGHER_PAGE,
-            '08_Admission_Number_Graduates.xls', XLS, '2026-10-16T16:52:54Z'),
+            '2026-10-16T16:52:54Z'),
     _source('geostat_education_doctoral_age', 'Number of Persons Working for Doctoral Degree by Age and Citizenship', HIGHER_PAGE,
-            '9_Number_of_persons_working_for_doctoral_degree_by_age_groups.xls', XLS, '2026-10-16T16:52:56Z'),
+            '2026-10-16T16:52:56Z'),
     _source('geostat_education_doctoral_heads', 'Number of Scientific Heads of Doctoral Candidates', HIGHER_PAGE,
-            '10_Number_of_scientific_heads_of_doctoral_candidates.xls', XLS, '2026-10-16T16:52:59Z'),
+            '2026-10-16T16:52:59Z'),
     _source('geostat_education_doctoral_foreign', 'Number of foreign Persons Working for Doctoral Degree by countries', HIGHER_PAGE,
-            '11_Number_of_foreign_Persons_Working_for_Doctoral_Degree_by_countries.xls', XLS, '2026-10-16T16:52:58Z'),
+            '2026-10-16T16:52:58Z'),
     # The category pages the file links come from.
     ('geostat_education_preschool_page', 'Geostat page: early and preschool education (category 58)', PRESCHOOL_PAGE,
      'https://www.geostat.ge/en/modules/categories/58', PRESCHOOL_PAGE, 'official/geostat-category-58-2026-10-16.html', HTML,
@@ -1061,7 +1046,7 @@ def breaks(indicators):
                    'caregiver-pedagogues/caregivers" for 2017/18-2019/20 and "The number of caregiver-pedagogues/caregivers/'
                    'assistant caregivers/Inclusive education special teachers" from 2020/21, so assistant caregivers and '
                    'inclusive-education special teachers are counted from then on. No change may be computed across this point.',
-         'source_note': f'Indicators-on-Public-Preschool-Education-and-Care-(PEC)-Institutions.xlsx ({kg_url}), sheet 1, row 3 '
+         'source_note': f'{Path(FILE[KINDERGARTENS]).name} ({kg_url}), sheet 1, row 3 '
                         'headings (D3 for 2017/18, M3 for 2020/21). Public kindergartens ("1)Actually operating institutions '
                         'during the accounting period").'},
         {'break_id': 'he_levels_2015', 'applies_to': ';'.join(sorted(school_year_levels)), 'reference_date': '2015-09-01',

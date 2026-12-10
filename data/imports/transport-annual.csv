@@ -3586,6 +3586,7 @@
 2022,transport.road_km.total,41073.3,41073.3,km,actual,official,geostat_transport_roads,Roads,AT6,2026-10-20
 2023,transport.road_km.total,41097.600000000006,41097.6,km,actual,official,geostat_transport_roads,Roads,AX6,2026-10-20
 2024,transport.road_km.total,41143.3,41143.3,km,actual,official,geostat_transport_roads,Roads,BB6,2026-10-20
+2025,transport.road_km.total,41331.28,41331.3,km,actual,official,geostat_transport_roads,Roads,BF6,2026-12-10
 2011,transport.road_km.total_international,1528,1528.0,km,actual,official,geostat_transport_roads,Roads,C6,2026-10-20
 2012,transport.road_km.total_international,1603,1603.0,km,actual,official,geostat_transport_roads,Roads,G6,2026-10-20
 2013,transport.road_km.total_international,1603,1603.0,km,actual,official,geostat_transport_roads,Roads,K6,2026-10-20
@@ -3600,6 +3601,7 @@
 2022,transport.road_km.total_international,1593.4,1593.4,km,actual,official,geostat_transport_roads,Roads,AU6,2026-10-20
 2023,transport.road_km.total_international,1593.4,1593.4,km,actual,official,geostat_transport_roads,Roads,AY6,2026-10-20
 2024,transport.road_km.total_international,1593.4,1593.4,km,actual,official,geostat_transport_roads,Roads,BC6,2026-10-20
+2025,transport.road_km.total_international,1597.3999999999999,1597.4,km,actual,official,geostat_transport_roads,Roads,BG6,2026-12-10
 2011,transport.road_km.total_secondary,5306.8,5306.8,km,actual,official,geostat_transport_roads,Roads,D6,2026-10-20
 2012,transport.road_km.total_secondary,5308.3,5308.3,km,actual,official,geostat_transport_roads,Roads,H6,2026-10-20
 2013,transport.road_km.total_secondary,5308.3,5308.3,km,actual,official,geostat_transport_roads,Roads,L6,2026-10-20
@@ -3614,6 +3616,7 @@
 2022,transport.road_km.total_secondary,5460.3,5460.3,km,actual,official,geostat_transport_roads,Roads,AV6,2026-10-20
 2023,transport.road_km.total_secondary,5460.3,5460.3,km,actual,official,geostat_transport_roads,Roads,AZ6,2026-10-20
 2024,transport.road_km.total_secondary,5460.300000000001,5460.3,km,actual,official,geostat_transport_roads,Roads,BD6,2026-10-20
+2025,transport.road_km.total_secondary,5595.999999999999,5596.0,km,actual,official,geostat_transport_roads,Roads,BH6,2026-12-10
 2011,transport.road_km.total_local,12019.400000000001,12019.4,km,actual,official,geostat_transport_roads,Roads,E6,2026-10-20
 2012,transport.road_km.total_local,12033.400000000001,12033.4,km,actual,official,geostat_transport_roads,Roads,I6,2026-10-20
 2013,transport.road_km.total_local,12468.900000000001,12468.9,km,actual,official,geostat_transport_roads,Roads,M6,2026-10-20
@@ -3628,6 +3631,7 @@
 2022,transport.road_km.total_local,34019.6,34019.6,km,actual,official,geostat_transport_roads,Roads,AW6,2026-10-20
 2023,transport.road_km.total_local,34043.9,34043.9,km,actual,official,geostat_transport_roads,Roads,BA6,2026-10-20
 2024,transport.road_km.total_local,34089.6,34089.6,km,actual,official,geostat_transport_roads,Roads,BE6,2026-10-20
+2025,transport.road_km.total_local,34137.88,34137.9,km,actual,official,geostat_transport_roads,Roads,BI6,2026-12-10
 2011,transport.road_km.region_tbilisi,0,0.0,km,actual,official,geostat_transport_roads,Roads,B8,2026-10-20
 2012,transport.road_km.region_tbilisi,52,52.0,km,actual,official,geostat_transport_roads,Roads,F8,2026-10-20
 2013,transport.road_km.region_tbilisi,52,52.0,km,actual,official,geostat_transport_roads,Roads,J8,2026-10-20
@@ -3642,6 +3646,7 @@
 2022,transport.road_km.region_tbilisi,52,52.0,km,actual,official,geostat_transport_roads,Roads,AT8,2026-10-20
 2023,transport.road_km.region_tbilisi,52,52.0,km,actual,official,geostat_transport_roads,Roads,AX8,2026-10-20
 2024,transport.road_km.region_tbilisi,73.8,73.8,km,actual,official,geostat_transport_roads,Roads,BB8,2026-10-20
+2025,transport.road_km.region_tbilisi,73.3,73.3,km,actual,official,geostat_transport_roads,Roads,BF8,2026-12-10
 2011,transport.road_km.region_tbilisi_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,C8,2026-10-20
 2012,transport.road_km.region_tbilisi_international,52,52.0,km,actual,official,geostat_transport_roads,Roads,G8,2026-10-20
 2013,transport.road_km.region_tbilisi_international,52,52.0,km,actual,official,geostat_transport_roads,Roads,K8,2026-10-20
@@ -3656,6 +3661,7 @@
 2022,transport.road_km.region_tbilisi_international,52,52.0,km,actual,official,geostat_transport_roads,Roads,AU8,2026-10-20
 2023,transport.road_km.region_tbilisi_international,52,52.0,km,actual,official,geostat_transport_roads,Roads,AY8,2026-10-20
 2024,transport.road_km.region_tbilisi_international,66.1,66.1,km,actual,official,geostat_transport_roads,Roads,BC8,2026-10-20
+2025,transport.road_km.region_tbilisi_international,66.1,66.1,km,actual,official,geostat_transport_roads,Roads,BG8,2026-12-10
 2011,transport.road_km.region_tbilisi_secondary,0,0.0,km,actual,official,geostat_transport_roads,Roads,D8,2026-10-20
 2012,transport.road_km.region_tbilisi_secondary,0,0.0,km,actual,official,geostat_transport_roads,Roads,H8,2026-10-20
 2013,transport.road_km.region_tbilisi_secondary,0,0.0,km,actual,official,geostat_transport_roads,Roads,L8,2026-10-20
@@ -3670,6 +3676,7 @@
 2022,transport.road_km.region_tbilisi_secondary,0,0.0,km,actual,official,geostat_transport_roads,Roads,AV8,2026-10-20
 2023,transport.road_km.region_tbilisi_secondary,0,0.0,km,actual,official,geostat_transport_roads,Roads,AZ8,2026-10-20
 2024,transport.road_km.region_tbilisi_secondary,7.7,7.7,km,actual,official,geostat_transport_roads,Roads,BD8,2026-10-20
+2025,transport.road_km.region_tbilisi_secondary,7.2,7.2,km,actual,official,geostat_transport_roads,Roads,BH8,2026-12-10
 2011,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,E8,2026-10-20
 2012,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,I8,2026-10-20
 2013,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,M8,2026-10-20
@@ -3684,6 +3691,7 @@
 2022,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,AW8,2026-10-20
 2023,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BA8,2026-10-20
 2024,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BE8,2026-10-20
+2025,transport.road_km.region_tbilisi_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BI8,2026-12-10
 2011,transport.road_km.region_adjara,1593.3,1593.3,km,actual,official,geostat_transport_roads,Roads,B9,2026-10-20
 2012,transport.road_km.region_adjara,1556.3,1556.3,km,actual,official,geostat_transport_roads,Roads,F9,2026-10-20
 2013,transport.road_km.region_adjara,1556.3,1556.3,km,actual,official,geostat_transport_roads,Roads,J9,2026-10-20
@@ -3698,6 +3706,7 @@
 2022,transport.road_km.region_adjara,5053.6,5053.6,km,actual,official,geostat_transport_roads,Roads,AT9,2026-10-20
 2023,transport.road_km.region_adjara,5053.599999999999,5053.6,km,actual,official,geostat_transport_roads,Roads,AX9,2026-10-20
 2024,transport.road_km.region_adjara,5093.7,5093.7,km,actual,official,geostat_transport_roads,Roads,BB9,2026-10-20
+2025,transport.road_km.region_adjara,5128.320000000001,5128.3,km,actual,official,geostat_transport_roads,Roads,BF9,2026-12-10
 2011,transport.road_km.region_adjara_international,48,48.0,km,actual,official,geostat_transport_roads,Roads,C9,2026-10-20
 2012,transport.road_km.region_adjara_international,56.5,56.5,km,actual,official,geostat_transport_roads,Roads,G9,2026-10-20
 2013,transport.road_km.region_adjara_international,56.5,56.5,km,actual,official,geostat_transport_roads,Roads,K9,2026-10-20
@@ -3712,6 +3721,7 @@
 2022,transport.road_km.region_adjara_international,57.9,57.9,km,actual,official,geostat_transport_roads,Roads,AU9,2026-10-20
 2023,transport.road_km.region_adjara_international,57.9,57.9,km,actual,official,geostat_transport_roads,Roads,AY9,2026-10-20
 2024,transport.road_km.region_adjara_international,55,55.0,km,actual,official,geostat_transport_roads,Roads,BC9,2026-10-20
+2025,transport.road_km.region_adjara_international,59.4,59.4,km,actual,official,geostat_transport_roads,Roads,BG9,2026-12-10
 2011,transport.road_km.region_adjara_secondary,152.7,152.7,km,actual,official,geostat_transport_roads,Roads,D9,2026-10-20
 2012,transport.road_km.region_adjara_secondary,152.7,152.7,km,actual,official,geostat_transport_roads,Roads,H9,2026-10-20
 2013,transport.road_km.region_adjara_secondary,152.7,152.7,km,actual,official,geostat_transport_roads,Roads,L9,2026-10-20
@@ -3726,6 +3736,7 @@
 2022,transport.road_km.region_adjara_secondary,180.5,180.5,km,actual,official,geostat_transport_roads,Roads,AV9,2026-10-20
 2023,transport.road_km.region_adjara_secondary,180.5,180.5,km,actual,official,geostat_transport_roads,Roads,AZ9,2026-10-20
 2024,transport.road_km.region_adjara_secondary,177.5,177.5,km,actual,official,geostat_transport_roads,Roads,BD9,2026-10-20
+2025,transport.road_km.region_adjara_secondary,172.7,172.7,km,actual,official,geostat_transport_roads,Roads,BH9,2026-12-10
 2011,transport.road_km.region_adjara_local,1392.6,1392.6,km,actual,official,geostat_transport_roads,Roads,E9,2026-10-20
 2012,transport.road_km.region_adjara_local,1347.1,1347.1,km,actual,official,geostat_transport_roads,Roads,I9,2026-10-20
 2013,transport.road_km.region_adjara_local,1347.1,1347.1,km,actual,official,geostat_transport_roads,Roads,M9,2026-10-20
@@ -3740,6 +3751,7 @@
 2022,transport.road_km.region_adjara_local,4815.2,4815.2,km,actual,official,geostat_transport_roads,Roads,AW9,2026-10-20
 2023,transport.road_km.region_adjara_local,4815.2,4815.2,km,actual,official,geostat_transport_roads,Roads,BA9,2026-10-20
 2024,transport.road_km.region_adjara_local,4861.2,4861.2,km,actual,official,geostat_transport_roads,Roads,BE9,2026-10-20
+2025,transport.road_km.region_adjara_local,4896.22,4896.2,km,actual,official,geostat_transport_roads,Roads,BI9,2026-12-10
 2011,transport.road_km.region_guria,881,881.0,km,actual,official,geostat_transport_roads,Roads,B11,2026-10-20
 2012,transport.road_km.region_guria,881,881.0,km,actual,official,geostat_transport_roads,Roads,F11,2026-10-20
 2013,transport.road_km.region_guria,881,881.0,km,actual,official,geostat_transport_roads,Roads,J11,2026-10-20
@@ -3754,6 +3766,7 @@
 2022,transport.road_km.region_guria,3884.9,3884.9,km,actual,official,geostat_transport_roads,Roads,AT11,2026-10-20
 2023,transport.road_km.region_guria,3886.9,3886.9,km,actual,official,geostat_transport_roads,Roads,AX11,2026-10-20
 2024,transport.road_km.region_guria,3891.8,3891.8,km,actual,official,geostat_transport_roads,Roads,BB11,2026-10-20
+2025,transport.road_km.region_guria,3925.1000000000004,3925.1,km,actual,official,geostat_transport_roads,Roads,BF11,2026-12-10
 2011,transport.road_km.region_guria_international,61.8,61.8,km,actual,official,geostat_transport_roads,Roads,C11,2026-10-20
 2012,transport.road_km.region_guria_international,61.8,61.8,km,actual,official,geostat_transport_roads,Roads,G11,2026-10-20
 2013,transport.road_km.region_guria_international,61.8,61.8,km,actual,official,geostat_transport_roads,Roads,K11,2026-10-20
@@ -3768,6 +3781,7 @@
 2022,transport.road_km.region_guria_international,65,65.0,km,actual,official,geostat_transport_roads,Roads,AU11,2026-10-20
 2023,transport.road_km.region_guria_international,65,65.0,km,actual,official,geostat_transport_roads,Roads,AY11,2026-10-20
 2024,transport.road_km.region_guria_international,65.9,65.9,km,actual,official,geostat_transport_roads,Roads,BC11,2026-10-20
+2025,transport.road_km.region_guria_international,64.7,64.7,km,actual,official,geostat_transport_roads,Roads,BG11,2026-12-10
 2011,transport.road_km.region_guria_secondary,219.2,219.2,km,actual,official,geostat_transport_roads,Roads,D11,2026-10-20
 2012,transport.road_km.region_guria_secondary,219.2,219.2,km,actual,official,geostat_transport_roads,Roads,H11,2026-10-20
 2013,transport.road_km.region_guria_secondary,219.2,219.2,km,actual,official,geostat_transport_roads,Roads,L11,2026-10-20
@@ -3782,6 +3796,7 @@
 2022,transport.road_km.region_guria_secondary,234.1,234.1,km,actual,official,geostat_transport_roads,Roads,AV11,2026-10-20
 2023,transport.road_km.region_guria_secondary,234.1,234.1,km,actual,official,geostat_transport_roads,Roads,AZ11,2026-10-20
 2024,transport.road_km.region_guria_secondary,238.1,238.1,km,actual,official,geostat_transport_roads,Roads,BD11,2026-10-20
+2025,transport.road_km.region_guria_secondary,272.6,272.6,km,actual,official,geostat_transport_roads,Roads,BH11,2026-12-10
 2011,transport.road_km.region_guria_local,600,600.0,km,actual,official,geostat_transport_roads,Roads,E11,2026-10-20
 2012,transport.road_km.region_guria_local,600,600.0,km,actual,official,geostat_transport_roads,Roads,I11,2026-10-20
 2013,transport.road_km.region_guria_local,600,600.0,km,actual,official,geostat_transport_roads,Roads,M11,2026-10-20
@@ -3796,6 +3811,7 @@
 2022,transport.road_km.region_guria_local,3585.8,3585.8,km,actual,official,geostat_transport_roads,Roads,AW11,2026-10-20
 2023,transport.road_km.region_guria_local,3587.8,3587.8,km,actual,official,geostat_transport_roads,Roads,BA11,2026-10-20
 2024,transport.road_km.region_guria_local,3587.8,3587.8,km,actual,official,geostat_transport_roads,Roads,BE11,2026-10-20
+2025,transport.road_km.region_guria_local,3587.8,3587.8,km,actual,official,geostat_transport_roads,Roads,BI11,2026-12-10
 2011,transport.road_km.region_imereti,2647,2647.0,km,actual,official,geostat_transport_roads,Roads,B14,2026-10-20
 2012,transport.road_km.region_imereti,2647,2647.0,km,actual,official,geostat_transport_roads,Roads,F14,2026-10-20
 2013,transport.road_km.region_imereti,2656,2656.0,km,actual,official,geostat_transport_roads,Roads,J14,2026-10-20
@@ -3810,6 +3826,7 @@
 2022,transport.road_km.region_imereti,7271.9,7271.9,km,actual,official,geostat_transport_roads,Roads,AT14,2026-10-20
 2023,transport.road_km.region_imereti,7271.9,7271.9,km,actual,official,geostat_transport_roads,Roads,AX14,2026-10-20
 2024,transport.road_km.region_imereti,7266.2,7266.2,km,actual,official,geostat_transport_roads,Roads,BB14,2026-10-20
+2025,transport.road_km.region_imereti,7326.5,7326.5,km,actual,official,geostat_transport_roads,Roads,BF14,2026-12-10
 2011,transport.road_km.region_imereti_international,140.9,140.9,km,actual,official,geostat_transport_roads,Roads,C14,2026-10-20
 2012,transport.road_km.region_imereti_international,140.9,140.9,km,actual,official,geostat_transport_roads,Roads,G14,2026-10-20
 2013,transport.road_km.region_imereti_international,140.9,140.9,km,actual,official,geostat_transport_roads,Roads,K14,2026-10-20
@@ -3824,6 +3841,7 @@
 2022,transport.road_km.region_imereti_international,134.4,134.4,km,actual,official,geostat_transport_roads,Roads,AU14,2026-10-20
 2023,transport.road_km.region_imereti_international,134.4,134.4,km,actual,official,geostat_transport_roads,Roads,AY14,2026-10-20
 2024,transport.road_km.region_imereti_international,133.8,133.8,km,actual,official,geostat_transport_roads,Roads,BC14,2026-10-20
+2025,transport.road_km.region_imereti_international,125.6,125.6,km,actual,official,geostat_transport_roads,Roads,BG14,2026-12-10
 2011,transport.road_km.region_imereti_secondary,795,795.0,km,actual,official,geostat_transport_roads,Roads,D14,2026-10-20
 2012,transport.road_km.region_imereti_secondary,795,795.0,km,actual,official,geostat_transport_roads,Roads,H14,2026-10-20
 2013,transport.road_km.region_imereti_secondary,795,795.0,km,actual,official,geostat_transport_roads,Roads,L14,2026-10-20
@@ -3838,6 +3856,7 @@
 2022,transport.road_km.region_imereti_secondary,856,856.0,km,actual,official,geostat_transport_roads,Roads,AV14,2026-10-20
 2023,transport.road_km.region_imereti_secondary,856,856.0,km,actual,official,geostat_transport_roads,Roads,AZ14,2026-10-20
 2024,transport.road_km.region_imereti_secondary,850.9000000000002,850.9,km,actual,official,geostat_transport_roads,Roads,BD14,2026-10-20
+2025,transport.road_km.region_imereti_secondary,919.4,919.4,km,actual,official,geostat_transport_roads,Roads,BH14,2026-12-10
 2011,transport.road_km.region_imereti_local,1711.1,1711.1,km,actual,official,geostat_transport_roads,Roads,E14,2026-10-20
 2012,transport.road_km.region_imereti_local,1711.1,1711.1,km,actual,official,geostat_transport_roads,Roads,I14,2026-10-20
 2013,transport.road_km.region_imereti_local,1720.1,1720.1,km,actual,official,geostat_transport_roads,Roads,M14,2026-10-20
@@ -3852,6 +3871,7 @@
 2022,transport.road_km.region_imereti_local,6281.5,6281.5,km,actual,official,geostat_transport_roads,Roads,AW14,2026-10-20
 2023,transport.road_km.region_imereti_local,6281.5,6281.5,km,actual,official,geostat_transport_roads,Roads,BA14,2026-10-20
 2024,transport.road_km.region_imereti_local,6281.5,6281.5,km,actual,official,geostat_transport_roads,Roads,BE14,2026-10-20
+2025,transport.road_km.region_imereti_local,6281.5,6281.5,km,actual,official,geostat_transport_roads,Roads,BI14,2026-12-10
 2011,transport.road_km.region_kakheti,2523.3,2523.3,km,actual,official,geostat_transport_roads,Roads,B15,2026-10-20
 2012,transport.road_km.region_kakheti,2580.3,2580.3,km,actual,official,geostat_transport_roads,Roads,F15,2026-10-20
 2013,transport.road_km.region_kakheti,2625.3,2625.3,km,actual,official,geostat_transport_roads,Roads,J15,2026-10-20
@@ -3866,6 +3886,7 @@
 2022,transport.road_km.region_kakheti,4558.6,4558.6,km,actual,official,geostat_transport_roads,Roads,AT15,2026-10-20
 2023,transport.road_km.region_kakheti,4558.6,4558.6,km,actual,official,geostat_transport_roads,Roads,AX15,2026-10-20
 2024,transport.road_km.region_kakheti,4561.4,4561.4,km,actual,official,geostat_transport_roads,Roads,BB15,2026-10-20
+2025,transport.road_km.region_kakheti,4598.96,4599.0,km,actual,official,geostat_transport_roads,Roads,BF15,2026-12-10
 2011,transport.road_km.region_kakheti_international,125,125.0,km,actual,official,geostat_transport_roads,Roads,C15,2026-10-20
 2012,transport.road_km.region_kakheti_international,125,125.0,km,actual,official,geostat_transport_roads,Roads,G15,2026-10-20
 2013,transport.road_km.region_kakheti_international,125,125.0,km,actual,official,geostat_transport_roads,Roads,K15,2026-10-20
@@ -3880,6 +3901,7 @@
 2022,transport.road_km.region_kakheti_international,125,125.0,km,actual,official,geostat_transport_roads,Roads,AU15,2026-10-20
 2023,transport.road_km.region_kakheti_international,125,125.0,km,actual,official,geostat_transport_roads,Roads,AY15,2026-10-20
 2024,transport.road_km.region_kakheti_international,124,124.0,km,actual,official,geostat_transport_roads,Roads,BC15,2026-10-20
+2025,transport.road_km.region_kakheti_international,123.80000000000001,123.8,km,actual,official,geostat_transport_roads,Roads,BG15,2026-12-10
 2011,transport.road_km.region_kakheti_secondary,730.1,730.1,km,actual,official,geostat_transport_roads,Roads,D15,2026-10-20
 2012,transport.road_km.region_kakheti_secondary,730.1,730.1,km,actual,official,geostat_transport_roads,Roads,H15,2026-10-20
 2013,transport.road_km.region_kakheti_secondary,730.1,730.1,km,actual,official,geostat_transport_roads,Roads,L15,2026-10-20
@@ -3894,6 +3916,7 @@
 2022,transport.road_km.region_kakheti_secondary,746.1,746.1,km,actual,official,geostat_transport_roads,Roads,AV15,2026-10-20
 2023,transport.road_km.region_kakheti_secondary,746.1,746.1,km,actual,official,geostat_transport_roads,Roads,AZ15,2026-10-20
 2024,transport.road_km.region_kakheti_secondary,749.9000000000001,749.9,km,actual,official,geostat_transport_roads,Roads,BD15,2026-10-20
+2025,transport.road_km.region_kakheti_secondary,780.7,780.7,km,actual,official,geostat_transport_roads,Roads,BH15,2026-12-10
 2011,transport.road_km.region_kakheti_local,1668.2000000000003,1668.2,km,actual,official,geostat_transport_roads,Roads,E15,2026-10-20
 2012,transport.road_km.region_kakheti_local,1725.2000000000003,1725.2,km,actual,official,geostat_transport_roads,Roads,I15,2026-10-20
 2013,transport.road_km.region_kakheti_local,1770.2000000000003,1770.2,km,actual,official,geostat_transport_roads,Roads,M15,2026-10-20
@@ -3908,6 +3931,7 @@
 2022,transport.road_km.region_kakheti_local,3687.5,3687.5,km,actual,official,geostat_transport_roads,Roads,AW15,2026-10-20
 2023,transport.road_km.region_kakheti_local,3687.5,3687.5,km,actual,official,geostat_transport_roads,Roads,BA15,2026-10-20
 2024,transport.road_km.region_kakheti_local,3687.5,3687.5,km,actual,official,geostat_transport_roads,Roads,BE15,2026-10-20
+2025,transport.road_km.region_kakheti_local,3694.46,3694.5,km,actual,official,geostat_transport_roads,Roads,BI15,2026-12-10
 2011,transport.road_km.region_mtskheta_mtianeti,1476.6,1476.6,km,actual,official,geostat_transport_roads,Roads,B16,2026-10-20
 2012,transport.road_km.region_mtskheta_mtianeti,1476.6,1476.6,km,actual,official,geostat_transport_roads,Roads,F16,2026-10-20
 2013,transport.road_km.region_mtskheta_mtianeti,1476.6,1476.6,km,actual,official,geostat_transport_roads,Roads,J16,2026-10-20
@@ -3922,6 +3946,7 @@
 2022,transport.road_km.region_mtskheta_mtianeti,2163.2,2163.2,km,actual,official,geostat_transport_roads,Roads,AT16,2026-10-20
 2023,transport.road_km.region_mtskheta_mtianeti,2165.2,2165.2,km,actual,official,geostat_transport_roads,Roads,AX16,2026-10-20
 2024,transport.road_km.region_mtskheta_mtianeti,2174.3,2174.3,km,actual,official,geostat_transport_roads,Roads,BB16,2026-10-20
+2025,transport.road_km.region_mtskheta_mtianeti,2174.6000000000004,2174.6,km,actual,official,geostat_transport_roads,Roads,BF16,2026-12-10
 2011,transport.road_km.region_mtskheta_mtianeti_international,172.3,172.3,km,actual,official,geostat_transport_roads,Roads,C16,2026-10-20
 2012,transport.road_km.region_mtskheta_mtianeti_international,172.3,172.3,km,actual,official,geostat_transport_roads,Roads,G16,2026-10-20
 2013,transport.road_km.region_mtskheta_mtianeti_international,172.3,172.3,km,actual,official,geostat_transport_roads,Roads,K16,2026-10-20
@@ -3936,6 +3961,7 @@
 2022,transport.road_km.region_mtskheta_mtianeti_international,179.9,179.9,km,actual,official,geostat_transport_roads,Roads,AU16,2026-10-20
 2023,transport.road_km.region_mtskheta_mtianeti_international,179.9,179.9,km,actual,official,geostat_transport_roads,Roads,AY16,2026-10-20
 2024,transport.road_km.region_mtskheta_mtianeti_international,165.1,165.1,km,actual,official,geostat_transport_roads,Roads,BC16,2026-10-20
+2025,transport.road_km.region_mtskheta_mtianeti_international,165.1,165.1,km,actual,official,geostat_transport_roads,Roads,BG16,2026-12-10
 2011,transport.road_km.region_mtskheta_mtianeti_secondary,460.3,460.3,km,actual,official,geostat_transport_roads,Roads,D16,2026-10-20
 2012,transport.road_km.region_mtskheta_mtianeti_secondary,460.3,460.3,km,actual,official,geostat_transport_roads,Roads,H16,2026-10-20
 2013,transport.road_km.region_mtskheta_mtianeti_secondary,460.3,460.3,km,actual,official,geostat_transport_roads,Roads,L16,2026-10-20
@@ -3950,6 +3976,7 @@
 2022,transport.road_km.region_mtskheta_mtianeti_secondary,428.4,428.4,km,actual,official,geostat_transport_roads,Roads,AV16,2026-10-20
 2023,transport.road_km.region_mtskheta_mtianeti_secondary,428.4,428.4,km,actual,official,geostat_transport_roads,Roads,AZ16,2026-10-20
 2024,transport.road_km.region_mtskheta_mtianeti_secondary,452.3,452.3,km,actual,official,geostat_transport_roads,Roads,BD16,2026-10-20
+2025,transport.road_km.region_mtskheta_mtianeti_secondary,452.6,452.6,km,actual,official,geostat_transport_roads,Roads,BH16,2026-12-10
 2011,transport.road_km.region_mtskheta_mtianeti_local,844,844.0,km,actual,official,geostat_transport_roads,Roads,E16,2026-10-20
 2012,transport.road_km.region_mtskheta_mtianeti_local,844,844.0,km,actual,official,geostat_transport_roads,Roads,I16,2026-10-20
 2013,transport.road_km.region_mtskheta_mtianeti_local,844,844.0,km,actual,official,geostat_transport_roads,Roads,M16,2026-10-20
@@ -3964,6 +3991,7 @@
 2022,transport.road_km.region_mtskheta_mtianeti_local,1554.9,1554.9,km,actual,official,geostat_transport_roads,Roads,AW16,2026-10-20
 2023,transport.road_km.region_mtskheta_mtianeti_local,1556.9,1556.9,km,actual,official,geostat_transport_roads,Roads,BA16,2026-10-20
 2024,transport.road_km.region_mtskheta_mtianeti_local,1556.9,1556.9,km,actual,official,geostat_transport_roads,Roads,BE16,2026-10-20
+2025,transport.road_km.region_mtskheta_mtianeti_local,1556.9,1556.9,km,actual,official,geostat_transport_roads,Roads,BI16,2026-12-10
 2011,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,1276.3,1276.3,km,actual,official,geostat_transport_roads,Roads,B12,2026-10-20
 2012,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,1282.3,1282.3,km,actual,official,geostat_transport_roads,Roads,F12,2026-10-20
 2013,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,1645.8,1645.8,km,actual,official,geostat_transport_roads,Roads,J12,2026-10-20
@@ -3978,6 +4006,7 @@
 2022,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,2119.9,2119.9,km,actual,official,geostat_transport_roads,Roads,AT12,2026-10-20
 2023,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,2140.2000000000003,2140.2,km,actual,official,geostat_transport_roads,Roads,AX12,2026-10-20
 2024,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,2149.5,2149.5,km,actual,official,geostat_transport_roads,Roads,BB12,2026-10-20
+2025,transport.road_km.region_racha_lechkhumi_kvemo_svaneti,2157.8,2157.8,km,actual,official,geostat_transport_roads,Roads,BF12,2026-12-10
 2011,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,C12,2026-10-20
 2012,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,G12,2026-10-20
 2013,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,K12,2026-10-20
@@ -3992,6 +4021,7 @@
 2022,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,AU12,2026-10-20
 2023,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,AY12,2026-10-20
 2024,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,BC12,2026-10-20
+2025,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_international,0,0.0,km,actual,official,geostat_transport_roads,Roads,BG12,2026-12-10
 2011,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,388.3,388.3,km,actual,official,geostat_transport_roads,Roads,D12,2026-10-20
 2012,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,388.3,388.3,km,actual,official,geostat_transport_roads,Roads,H12,2026-10-20
 2013,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,388.3,388.3,km,actual,official,geostat_transport_roads,Roads,L12,2026-10-20
@@ -4006,6 +4036,7 @@
 2022,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,401.8,401.8,km,actual,official,geostat_transport_roads,Roads,AV12,2026-10-20
 2023,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,401.8,401.8,km,actual,official,geostat_transport_roads,Roads,AZ12,2026-10-20
 2024,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,411.1,411.1,km,actual,official,geostat_transport_roads,Roads,BD12,2026-10-20
+2025,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_secondary,413.4,413.4,km,actual,official,geostat_transport_roads,Roads,BH12,2026-12-10
 2011,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,888,888.0,km,actual,official,geostat_transport_roads,Roads,E12,2026-10-20
 2012,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,894,894.0,km,actual,official,geostat_transport_roads,Roads,I12,2026-10-20
 2013,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,1257.5,1257.5,km,actual,official,geostat_transport_roads,Roads,M12,2026-10-20
@@ -4020,6 +4051,7 @@
 2022,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,1718.1,1718.1,km,actual,official,geostat_transport_roads,Roads,AW12,2026-10-20
 2023,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,1738.4,1738.4,km,actual,official,geostat_transport_roads,Roads,BA12,2026-10-20
 2024,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,1738.4,1738.4,km,actual,official,geostat_transport_roads,Roads,BE12,2026-10-20
+2025,transport.road_km.region_racha_lechkhumi_kvemo_svaneti_local,1744.4,1744.4,km,actual,official,geostat_transport_roads,Roads,BI12,2026-12-10
 2011,transport.road_km.region_samegrelo_zemo_svaneti,2789.2,2789.2,km,actual,official,geostat_transport_roads,Roads,B13,2026-10-20
 2012,transport.road_km.region_samegrelo_zemo_svaneti,2742.4,2742.4,km,actual,official,geostat_transport_roads,Roads,F13,2026-10-20
 2013,transport.road_km.region_samegrelo_zemo_svaneti,2742.4,2742.4,km,actual,official,geostat_transport_roads,Roads,J13,2026-10-20
@@ -4034,6 +4066,7 @@
 2022,transport.road_km.region_samegrelo_zemo_svaneti,6932.5,6932.5,km,actual,official,geostat_transport_roads,Roads,AT13,2026-10-20
 2023,transport.road_km.region_samegrelo_zemo_svaneti,6932.5,6932.5,km,actual,official,geostat_transport_roads,Roads,AX13,2026-10-20
 2024,transport.road_km.region_samegrelo_zemo_svaneti,6948.700000000001,6948.7,km,actual,official,geostat_transport_roads,Roads,BB13,2026-10-20
+2025,transport.road_km.region_samegrelo_zemo_svaneti,6941.900000000001,6941.9,km,actual,official,geostat_transport_roads,Roads,BF13,2026-12-10
 2011,transport.road_km.region_samegrelo_zemo_svaneti_international,116.1,116.1,km,actual,official,geostat_transport_roads,Roads,C13,2026-10-20
 2012,transport.road_km.region_samegrelo_zemo_svaneti_international,116.1,116.1,km,actual,official,geostat_transport_roads,Roads,G13,2026-10-20
 2013,transport.road_km.region_samegrelo_zemo_svaneti_international,116.1,116.1,km,actual,official,geostat_transport_roads,Roads,K13,2026-10-20
@@ -4048,6 +4081,7 @@
 2022,transport.road_km.region_samegrelo_zemo_svaneti_international,122.7,122.7,km,actual,official,geostat_transport_roads,Roads,AU13,2026-10-20
 2023,transport.road_km.region_samegrelo_zemo_svaneti_international,122.7,122.7,km,actual,official,geostat_transport_roads,Roads,AY13,2026-10-20
 2024,transport.road_km.region_samegrelo_zemo_svaneti_international,119.19999999999999,119.2,km,actual,official,geostat_transport_roads,Roads,BC13,2026-10-20
+2025,transport.road_km.region_samegrelo_zemo_svaneti_international,119.5,119.5,km,actual,official,geostat_transport_roads,Roads,BG13,2026-12-10
 2011,transport.road_km.region_samegrelo_zemo_svaneti_secondary,744.4,744.4,km,actual,official,geostat_transport_roads,Roads,D13,2026-10-20
 2012,transport.road_km.region_samegrelo_zemo_svaneti_secondary,744.4,744.4,km,actual,official,geostat_transport_roads,Roads,H13,2026-10-20
 2013,transport.road_km.region_samegrelo_zemo_svaneti_secondary,744.4,744.4,km,actual,official,geostat_transport_roads,Roads,L13,2026-10-20
@@ -4062,6 +4096,7 @@
 2022,transport.road_km.region_samegrelo_zemo_svaneti_secondary,735.7,735.7,km,actual,official,geostat_transport_roads,Roads,AV13,2026-10-20
 2023,transport.road_km.region_samegrelo_zemo_svaneti_secondary,735.7,735.7,km,actual,official,geostat_transport_roads,Roads,AZ13,2026-10-20
 2024,transport.road_km.region_samegrelo_zemo_svaneti_secondary,755.3999999999999,755.4,km,actual,official,geostat_transport_roads,Roads,BD13,2026-10-20
+2025,transport.road_km.region_samegrelo_zemo_svaneti_secondary,748.3,748.3,km,actual,official,geostat_transport_roads,Roads,BH13,2026-12-10
 2011,transport.road_km.region_samegrelo_zemo_svaneti_local,1928.6999999999998,1928.7,km,actual,official,geostat_transport_roads,Roads,E13,2026-10-20
 2012,transport.road_km.region_samegrelo_zemo_svaneti_local,1881.9,1881.9,km,actual,official,geostat_transport_roads,Roads,I13,2026-10-20
 2013,transport.road_km.region_samegrelo_zemo_svaneti_local,1881.9,1881.9,km,actual,official,geostat_transport_roads,Roads,M13,2026-10-20
@@ -4076,6 +4111,7 @@
 2022,transport.road_km.region_samegrelo_zemo_svaneti_local,6074.1,6074.1,km,actual,official,geostat_transport_roads,Roads,AW13,2026-10-20
 2023,transport.road_km.region_samegrelo_zemo_svaneti_local,6074.1,6074.1,km,actual,official,geostat_transport_roads,Roads,BA13,2026-10-20
 2024,transport.road_km.region_samegrelo_zemo_svaneti_local,6074.1,6074.1,km,actual,official,geostat_transport_roads,Roads,BE13,2026-10-20
+2025,transport.road_km.region_samegrelo_zemo_svaneti_local,6074.1,6074.1,km,actual,official,geostat_transport_roads,Roads,BI13,2026-12-10
 2011,transport.road_km.region_samtskhe_javakheti,1508.8,1508.8,km,actual,official,geostat_transport_roads,Roads,B17,2026-10-20
 2012,transport.road_km.region_samtskhe_javakheti,1514.8,1514.8,km,actual,official,geostat_transport_roads,Roads,F17,2026-10-20
 2013,transport.road_km.region_samtskhe_javakheti,1514.8,1514.8,km,actual,official,geostat_transport_roads,Roads,J17,2026-10-20
@@ -4090,6 +4126,7 @@
 2022,transport.road_km.region_samtskhe_javakheti,2830.2,2830.2,km,actual,official,geostat_transport_roads,Roads,AT17,2026-10-20
 2023,transport.road_km.region_samtskhe_javakheti,2830.2,2830.2,km,actual,official,geostat_transport_roads,Roads,AX17,2026-10-20
 2024,transport.road_km.region_samtskhe_javakheti,2817.5,2817.5,km,actual,official,geostat_transport_roads,Roads,BB17,2026-10-20
+2025,transport.road_km.region_samtskhe_javakheti,2813,2813.0,km,actual,official,geostat_transport_roads,Roads,BF17,2026-12-10
 2011,transport.road_km.region_samtskhe_javakheti_international,236.5,236.5,km,actual,official,geostat_transport_roads,Roads,C17,2026-10-20
 2012,transport.road_km.region_samtskhe_javakheti_international,236.5,236.5,km,actual,official,geostat_transport_roads,Roads,G17,2026-10-20
 2013,transport.road_km.region_samtskhe_javakheti_international,236.5,236.5,km,actual,official,geostat_transport_roads,Roads,K17,2026-10-20
@@ -4104,6 +4141,7 @@
 2022,transport.road_km.region_samtskhe_javakheti_international,234.5,234.5,km,actual,official,geostat_transport_roads,Roads,AU17,2026-10-20
 2023,transport.road_km.region_samtskhe_javakheti_international,234.5,234.5,km,actual,official,geostat_transport_roads,Roads,AY17,2026-10-20
 2024,transport.road_km.region_samtskhe_javakheti_international,235.9,235.9,km,actual,official,geostat_transport_roads,Roads,BC17,2026-10-20
+2025,transport.road_km.region_samtskhe_javakheti_international,233.89999999999998,233.9,km,actual,official,geostat_transport_roads,Roads,BG17,2026-12-10
 2011,transport.road_km.region_samtskhe_javakheti_secondary,286.1,286.1,km,actual,official,geostat_transport_roads,Roads,D17,2026-10-20
 2012,transport.road_km.region_samtskhe_javakheti_secondary,286.1,286.1,km,actual,official,geostat_transport_roads,Roads,H17,2026-10-20
 2013,transport.road_km.region_samtskhe_javakheti_secondary,286.1,286.1,km,actual,official,geostat_transport_roads,Roads,L17,2026-10-20
@@ -4118,6 +4156,7 @@
 2022,transport.road_km.region_samtskhe_javakheti_secondary,299.8,299.8,km,actual,official,geostat_transport_roads,Roads,AV17,2026-10-20
 2023,transport.road_km.region_samtskhe_javakheti_secondary,299.8,299.8,km,actual,official,geostat_transport_roads,Roads,AZ17,2026-10-20
 2024,transport.road_km.region_samtskhe_javakheti_secondary,285.70000000000005,285.7,km,actual,official,geostat_transport_roads,Roads,BD17,2026-10-20
+2025,transport.road_km.region_samtskhe_javakheti_secondary,283.20000000000005,283.2,km,actual,official,geostat_transport_roads,Roads,BH17,2026-12-10
 2011,transport.road_km.region_samtskhe_javakheti_local,986.1999999999999,986.2,km,actual,official,geostat_transport_roads,Roads,E17,2026-10-20
 2012,transport.road_km.region_samtskhe_javakheti_local,992.1999999999999,992.2,km,actual,official,geostat_transport_roads,Roads,I17,2026-10-20
 2013,transport.road_km.region_samtskhe_javakheti_local,992.1999999999999,992.2,km,actual,official,geostat_transport_roads,Roads,M17,2026-10-20
@@ -4132,6 +4171,7 @@
 2022,transport.road_km.region_samtskhe_javakheti_local,2295.9,2295.9,km,actual,official,geostat_transport_roads,Roads,AW17,2026-10-20
 2023,transport.road_km.region_samtskhe_javakheti_local,2295.9,2295.9,km,actual,official,geostat_transport_roads,Roads,BA17,2026-10-20
 2024,transport.road_km.region_samtskhe_javakheti_local,2295.9,2295.9,km,actual,official,geostat_transport_roads,Roads,BE17,2026-10-20
+2025,transport.road_km.region_samtskhe_javakheti_local,2295.9,2295.9,km,actual,official,geostat_transport_roads,Roads,BI17,2026-12-10
 2011,transport.road_km.region_kvemo_kartli,1980.5,1980.5,km,actual,official,geostat_transport_roads,Roads,B18,2026-10-20
 2012,transport.road_km.region_kvemo_kartli,2023.6,2023.6,km,actual,official,geostat_transport_roads,Roads,F18,2026-10-20
 2013,transport.road_km.region_kvemo_kartli,2028.1,2028.1,km,actual,official,geostat_transport_roads,Roads,J18,2026-10-20
@@ -4146,6 +4186,7 @@
 2022,transport.road_km.region_kvemo_kartli,3510.7,3510.7,km,actual,official,geostat_transport_roads,Roads,AT18,2026-10-20
 2023,transport.road_km.region_kvemo_kartli,3510.7,3510.7,km,actual,official,geostat_transport_roads,Roads,AX18,2026-10-20
 2024,transport.road_km.region_kvemo_kartli,3497.8,3497.8,km,actual,official,geostat_transport_roads,Roads,BB18,2026-10-20
+2025,transport.road_km.region_kvemo_kartli,3524.6,3524.6,km,actual,official,geostat_transport_roads,Roads,BF18,2026-12-10
 2011,transport.road_km.region_kvemo_kartli_international,229.2,229.2,km,actual,official,geostat_transport_roads,Roads,C18,2026-10-20
 2012,transport.road_km.region_kvemo_kartli_international,229.2,229.2,km,actual,official,geostat_transport_roads,Roads,G18,2026-10-20
 2013,transport.road_km.region_kvemo_kartli_international,229.2,229.2,km,actual,official,geostat_transport_roads,Roads,K18,2026-10-20
@@ -4160,6 +4201,7 @@
 2022,transport.road_km.region_kvemo_kartli_international,221.9,221.9,km,actual,official,geostat_transport_roads,Roads,AU18,2026-10-20
 2023,transport.road_km.region_kvemo_kartli_international,221.9,221.9,km,actual,official,geostat_transport_roads,Roads,AY18,2026-10-20
 2024,transport.road_km.region_kvemo_kartli_international,222.3,222.3,km,actual,official,geostat_transport_roads,Roads,BC18,2026-10-20
+2025,transport.road_km.region_kvemo_kartli_international,225.3,225.3,km,actual,official,geostat_transport_roads,Roads,BG18,2026-12-10
 2011,transport.road_km.region_kvemo_kartli_secondary,657.2,657.2,km,actual,official,geostat_transport_roads,Roads,D18,2026-10-20
 2012,transport.road_km.region_kvemo_kartli_secondary,657.2,657.2,km,actual,official,geostat_transport_roads,Roads,H18,2026-10-20
 2013,transport.road_km.region_kvemo_kartli_secondary,657.2,657.2,km,actual,official,geostat_transport_roads,Roads,L18,2026-10-20
@@ -4174,6 +4216,7 @@
 2022,transport.road_km.region_kvemo_kartli_secondary,638.7,638.7,km,actual,official,geostat_transport_roads,Roads,AV18,2026-10-20
 2023,transport.road_km.region_kvemo_kartli_secondary,638.7,638.7,km,actual,official,geostat_transport_roads,Roads,AZ18,2026-10-20
 2024,transport.road_km.region_kvemo_kartli_secondary,625.4000000000001,625.4,km,actual,official,geostat_transport_roads,Roads,BD18,2026-10-20
+2025,transport.road_km.region_kvemo_kartli_secondary,649.1999999999999,649.2,km,actual,official,geostat_transport_roads,Roads,BH18,2026-12-10
 2011,transport.road_km.region_kvemo_kartli_local,1094.1,1094.1,km,actual,official,geostat_transport_roads,Roads,E18,2026-10-20
 2012,transport.road_km.region_kvemo_kartli_local,1137.1999999999998,1137.2,km,actual,official,geostat_transport_roads,Roads,I18,2026-10-20
 2013,transport.road_km.region_kvemo_kartli_local,1141.6999999999998,1141.7,km,actual,official,geostat_transport_roads,Roads,M18,2026-10-20
@@ -4188,6 +4231,7 @@
 2022,transport.road_km.region_kvemo_kartli_local,2650.1,2650.1,km,actual,official,geostat_transport_roads,Roads,AW18,2026-10-20
 2023,transport.road_km.region_kvemo_kartli_local,2650.1,2650.1,km,actual,official,geostat_transport_roads,Roads,BA18,2026-10-20
 2024,transport.road_km.region_kvemo_kartli_local,2650.1,2650.1,km,actual,official,geostat_transport_roads,Roads,BE18,2026-10-20
+2025,transport.road_km.region_kvemo_kartli_local,2650.1,2650.1,km,actual,official,geostat_transport_roads,Roads,BI18,2026-12-10
 2011,transport.road_km.region_shida_kartli,1583.6,1583.6,km,actual,official,geostat_transport_roads,Roads,B19,2026-10-20
 2012,transport.road_km.region_shida_kartli,1582.8,1582.8,km,actual,official,geostat_transport_roads,Roads,F19,2026-10-20
 2013,transport.road_km.region_shida_kartli,1596.3,1596.3,km,actual,official,geostat_transport_roads,Roads,J19,2026-10-20
@@ -4202,6 +4246,7 @@
 2022,transport.road_km.region_shida_kartli,2090.2,2090.2,km,actual,official,geostat_transport_roads,Roads,AT19,2026-10-20
 2023,transport.road_km.region_shida_kartli,2090.2,2090.2,km,actual,official,geostat_transport_roads,Roads,AX19,2026-10-20
 2024,transport.road_km.region_shida_kartli,2089.2,2089.2,km,actual,official,geostat_transport_roads,Roads,BB19,2026-10-20
+2025,transport.road_km.region_shida_kartli,2087.7,2087.7,km,actual,official,geostat_transport_roads,Roads,BF19,2026-12-10
 2011,transport.road_km.region_shida_kartli_international,205.2,205.2,km,actual,official,geostat_transport_roads,Roads,C19,2026-10-20
 2012,transport.road_km.region_shida_kartli_international,208.7,208.7,km,actual,official,geostat_transport_roads,Roads,G19,2026-10-20
 2013,transport.road_km.region_shida_kartli_international,208.7,208.7,km,actual,official,geostat_transport_roads,Roads,K19,2026-10-20
@@ -4216,6 +4261,7 @@
 2022,transport.road_km.region_shida_kartli_international,196.1,196.1,km,actual,official,geostat_transport_roads,Roads,AU19,2026-10-20
 2023,transport.road_km.region_shida_kartli_international,196.1,196.1,km,actual,official,geostat_transport_roads,Roads,AY19,2026-10-20
 2024,transport.road_km.region_shida_kartli_international,202.4,202.4,km,actual,official,geostat_transport_roads,Roads,BC19,2026-10-20
+2025,transport.road_km.region_shida_kartli_international,210.2,210.2,km,actual,official,geostat_transport_roads,Roads,BG19,2026-12-10
 2011,transport.road_km.region_shida_kartli_secondary,471.90000000000003,471.9,km,actual,official,geostat_transport_roads,Roads,D19,2026-10-20
 2012,transport.road_km.region_shida_kartli_secondary,473.4,473.4,km,actual,official,geostat_transport_roads,Roads,H19,2026-10-20
 2013,transport.road_km.region_shida_kartli_secondary,473.4,473.4,km,actual,official,geostat_transport_roads,Roads,L19,2026-10-20
@@ -4230,6 +4276,7 @@
 2022,transport.road_km.region_shida_kartli_secondary,537.6,537.6,km,actual,official,geostat_transport_roads,Roads,AV19,2026-10-20
 2023,transport.road_km.region_shida_kartli_secondary,537.6,537.6,km,actual,official,geostat_transport_roads,Roads,AZ19,2026-10-20
 2024,transport.road_km.region_shida_kartli_secondary,530.6,530.6,km,actual,official,geostat_transport_roads,Roads,BD19,2026-10-20
+2025,transport.road_km.region_shida_kartli_secondary,521,521.0,km,actual,official,geostat_transport_roads,Roads,BH19,2026-12-10
 2011,transport.road_km.region_shida_kartli_local,906.4999999999998,906.5,km,actual,official,geostat_transport_roads,Roads,E19,2026-10-20
 2012,transport.road_km.region_shida_kartli_local,900.6999999999999,900.7,km,actual,official,geostat_transport_roads,Roads,I19,2026-10-20
 2013,transport.road_km.region_shida_kartli_local,914.1999999999999,914.2,km,actual,official,geostat_transport_roads,Roads,M19,2026-10-20
@@ -4244,6 +4291,7 @@
 2022,transport.road_km.region_shida_kartli_local,1356.5,1356.5,km,actual,official,geostat_transport_roads,Roads,AW19,2026-10-20
 2023,transport.road_km.region_shida_kartli_local,1356.5,1356.5,km,actual,official,geostat_transport_roads,Roads,BA19,2026-10-20
 2024,transport.road_km.region_shida_kartli_local,1356.2,1356.2,km,actual,official,geostat_transport_roads,Roads,BE19,2026-10-20
+2025,transport.road_km.region_shida_kartli_local,1356.5,1356.5,km,actual,official,geostat_transport_roads,Roads,BI19,2026-12-10
 2011,transport.road_km.region_abkhazia,594.6,594.6,km,actual,official,geostat_transport_roads,Roads,B10,2026-10-20
 2012,transport.road_km.region_abkhazia,605.6,605.6,km,actual,official,geostat_transport_roads,Roads,F10,2026-10-20
 2013,transport.road_km.region_abkhazia,605.6,605.6,km,actual,official,geostat_transport_roads,Roads,J10,2026-10-20
@@ -4258,6 +4306,7 @@
 2022,transport.road_km.region_abkhazia,605.6,605.6,km,actual,official,geostat_transport_roads,Roads,AT10,2026-10-20
 2023,transport.road_km.region_abkhazia,605.6,605.6,km,actual,official,geostat_transport_roads,Roads,AX10,2026-10-20
 2024,transport.road_km.region_abkhazia,579.4,579.4,km,actual,official,geostat_transport_roads,Roads,BB10,2026-10-20
+2025,transport.road_km.region_abkhazia,579.5,579.5,km,actual,official,geostat_transport_roads,Roads,BF10,2026-12-10
 2011,transport.road_km.region_abkhazia_international,193,193.0,km,actual,official,geostat_transport_roads,Roads,C10,2026-10-20
 2012,transport.road_km.region_abkhazia_international,204,204.0,km,actual,official,geostat_transport_roads,Roads,G10,2026-10-20
 2013,transport.road_km.region_abkhazia_international,204,204.0,km,actual,official,geostat_transport_roads,Roads,K10,2026-10-20
@@ -4272,6 +4321,7 @@
 2022,transport.road_km.region_abkhazia_international,204,204.0,km,actual,official,geostat_transport_roads,Roads,AU10,2026-10-20
 2023,transport.road_km.region_abkhazia_international,204,204.0,km,actual,official,geostat_transport_roads,Roads,AY10,2026-10-20
 2024,transport.road_km.region_abkhazia_international,203.7,203.7,km,actual,official,geostat_transport_roads,Roads,BC10,2026-10-20
+2025,transport.road_km.region_abkhazia_international,203.8,203.8,km,actual,official,geostat_transport_roads,Roads,BG10,2026-12-10
 2011,transport.road_km.region_abkhazia_secondary,401.6,401.6,km,actual,official,geostat_transport_roads,Roads,D10,2026-10-20
 2012,transport.road_km.region_abkhazia_secondary,401.6,401.6,km,actual,official,geostat_transport_roads,Roads,H10,2026-10-20
 2013,transport.road_km.region_abkhazia_secondary,401.6,401.6,km,actual,official,geostat_transport_roads,Roads,L10,2026-10-20
@@ -4286,6 +4336,7 @@
 2022,transport.road_km.region_abkhazia_secondary,401.6,401.6,km,actual,official,geostat_transport_roads,Roads,AV10,2026-10-20
 2023,transport.road_km.region_abkhazia_secondary,401.6,401.6,km,actual,official,geostat_transport_roads,Roads,AZ10,2026-10-20
 2024,transport.road_km.region_abkhazia_secondary,375.7,375.7,km,actual,official,geostat_transport_roads,Roads,BD10,2026-10-20
+2025,transport.road_km.region_abkhazia_secondary,375.7,375.7,km,actual,official,geostat_transport_roads,Roads,BH10,2026-12-10
 2011,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,E10,2026-10-20
 2012,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,I10,2026-10-20
 2013,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,M10,2026-10-20
@@ -4300,3 +4351,4 @@
 2022,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,AW10,2026-10-20
 2023,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BA10,2026-10-20
 2024,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BE10,2026-10-20
+2025,transport.road_km.region_abkhazia_local,0,0.0,km,actual,official,geostat_transport_roads,Roads,BI10,2026-12-10

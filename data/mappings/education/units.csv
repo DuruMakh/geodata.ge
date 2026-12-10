@@ -2,7 +2,9 @@
 GEORGIA – total,country.georgia,The country total row.,2026-10-16
 TBILISI,region.tbilisi,"The capital, a region of its own; served as region.tbilisi, never as municipal code 04.",2026-10-16
 ABKHAZIA AR,unit.abkhazia_ar,"Abkhazia Autonomous Republic: part of the Georgia total in Geostat's rows; kept with its own id, not drawn and no page.",2026-10-16
+ABKHAZIA A/R,unit.abkhazia_ar,"Geostat's spelling in its kindergarten table since the 2026/27 upload; other tables print ""ABKHAZIA AR"". Part of the Georgia total; kept with its own id, not drawn and no page.",2026-12-10
 ADJARA AR,region.adjara,Region row (Adjara Autonomous Republic).,2026-10-16
+ADJARA A/R,region.adjara,"Geostat's spelling in its kindergarten table since the 2026/27 upload; other tables print ""ADJARA AR"". Region row (Adjara Autonomous Republic).",2026-12-10
 City of Batumi,06,"Self-governing city; the Population geography map names it ""C. Batumi Municipality""; municipal code 06 in data/imports/municipalities.csv.",2026-10-16
 Keda Municipality,09,Same name as in the Population geography map; municipal code 09 in data/imports/municipalities.csv.,2026-10-16
 Kobuleti Municipality,07,Same name as in the Population geography map; municipal code 07 in data/imports/municipalities.csv.,2026-10-16

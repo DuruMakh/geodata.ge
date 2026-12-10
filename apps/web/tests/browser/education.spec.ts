@@ -197,7 +197,7 @@ test("2009 reads 2009/10 on the range strip, the chart, its tooltip, the table a
 test("Kindergartens in Tbilisi start at 2017/18", async ({ page }) => {
   await page.goto("/explorer/education/kindergartens/region/tbilisi");
   await ready(page);
-  await expect(page.getByTestId("education-latest")).toContainText("2025/26");
+  await expect(page.getByTestId("education-latest")).toContainText("2026/27");
   await expect(page.getByTestId("series-heading")).toHaveText(["ბავშვები", "პერსონალი", "ბაღები"]);
   await expect(page.locator(toggle("education.kg_children.total"))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("year-range-strip")).toContainText("2017/18");

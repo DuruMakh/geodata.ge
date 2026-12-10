@@ -19,7 +19,7 @@ Geostat's metadata for railway (`0527_200526_EN.PDF`), air (`0526_200526_EN.PDF`
 | `transport.tonne_km.*` | Freight transport demand, million tonne-km, total and by mode | H-2 | 2000–2025 (sea 2000–2008, 2011, 2012) |
 | `transport.freight_tonnes.*` | Goods carried, thousand tonnes: railway (total, national, exports, imports, transit), sea ports (total, liquid, general, dry bulk), airports (freight and mail), Georgian airlines | `0504EN030102`, `030403`, `030202`, `030201` | as for passengers |
 | `transport.registered.*` | Registered vehicles at the end of the year, thousand: Georgia, 11 regions, Abkhazia, region unknown, each by type, fuel, owner and age band | `Number-of-Registered-Vehicles.xlsx` | 2017–2025 where the year has the column |
-| `transport.road_km.*` | Length of common use roads, km: Georgia, 11 regions, Abkhazia, each by international, secondary and local roads | `Length-of-road-Eng-2024.xls` | 2011–2024 |
+| `transport.road_km.*` | Length of common use roads, km: Georgia, 11 regions, Abkhazia, each by international, secondary and local roads | `0504EN030301_Length-of-road-Eng-2025.xlsx` | 2011–2025 |
 
 All rows use `basis=actual` and `value_status=official`. Nothing is calculated, interpolated or imputed.
 
