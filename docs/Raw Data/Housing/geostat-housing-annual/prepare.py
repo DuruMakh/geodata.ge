@@ -320,8 +320,8 @@ def observation(indicator_id, year, cell, source_id, source_sheet):
 @functools.lru_cache(maxsize=None)
 def regional_table(source_id):
     """({year: (count column, area column)}, {group: row}, sheet) for the years the file prints in full. A column pair headed
-    by a year and a span of months ("2026 January-September") is a part year: it must come after the last full year, and is
-    left out."""
+    by a year and a span of months ("2026 January-September") is a part year: it must be the year after the last full year,
+    and is left out."""
     (name,) = sheet_names(source_id)
     rows = sheet(source_id, name)
     heading = [n for n, cells in rows.items() if text(cells.get('A')) == 'Region']
@@ -343,7 +343,7 @@ def regional_table(source_id):
             part_years.append(int(found.group(1)))
         else:
             raise ValueError(f'Unexpected heading {text(cell)!r} in {name}')
-    if not years or sorted(years) != list(range(FIRST_YEAR, max(years) + 1)) or any(year <= max(years) for year in part_years) or len(part_years) > 1:
+    if not years or sorted(years) != list(range(FIRST_YEAR, max(years) + 1)) or any(year != max(years) + 1 for year in part_years) or len(part_years) > 1:
         raise ValueError(f'Unexpected years in {name}: {sorted(years)}, part years {part_years}')
     groups, number = {}, heading[0] + 2
     while text(rows.get(number, {}).get('A')):
@@ -659,7 +659,8 @@ def validate(rows):
 def sync_members(write):
     """Each workbook unzipped into official/ must be its zip's member, byte for byte: the zip is what the archive row describes,
     the workbook is what is read. Another copy with the same code is left from an earlier edition (unzipping over the folder keeps
-    it): it is removed, or with `write` false reported."""
+    it): it is returned, for `build` to remove once the data has validated, or with `write` false reported."""
+    stale_copies = []
     for source_id, (_, folder, code) in MEMBERS.items():
         name, data = zip_member(source_id)
         target = ROOT / FILE[source_id]
@@ -670,7 +671,8 @@ def sync_members(write):
         for stale in sorted(path for path in (ROOT / folder).glob(f'{code}*') if path.name != name):
             if not write:
                 raise ValueError(f'{stale.relative_to(ROOT).as_posix()} is a copy from an earlier edition of its zip; run prepare.py to remove it')
-            stale.unlink()
+            stale_copies.append(stale)
+    return stale_copies
 
 
 def member_title(title, name):
@@ -739,7 +741,7 @@ def manifest(records):
 
 
 def build(check=False):
-    sync_members(write=not check)
+    stale_copies = sync_members(write=not check)
     rows = sorted(extract(), key=lambda r: (r['indicator_id'], r['year']))
     agreement = validate(rows)
     by_indicator, by_source, by_measure, served = defaultdict(list), defaultdict(int), defaultdict(int), defaultdict(list)
@@ -797,6 +799,8 @@ def build(check=False):
             raise ValueError('The source-archives rows are stale (year coverage, files inside the zips); run prepare.py')
     elif archive != current:
         ARCHIVE.write_bytes(b'\xef\xbb\xbf' + archive.encode('utf-8'))
+    for stale in stale_copies:  # only now that the data validated and the outputs are written
+        stale.unlink()
     return report
 
 

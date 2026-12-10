@@ -34,7 +34,7 @@ import sys
 import tempfile
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import xlrd
 
@@ -87,6 +87,14 @@ def read_book(data, name):
     return out
 
 
+def _entry(name):
+    """A compressed zip entry with a fixed date, so a fixture written twice is the same bytes (writestr with a bare name stamps the
+    current time)."""
+    info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.compress_type = ZIP_DEFLATED
+    return info
+
+
 def write_book(book):
     """An .xlsx holding the sheets, with inline strings and one cell style per number format."""
     formats = sorted({cell['f'] for rows in book.values() for cells in rows.values() for cell in cells.values() if cell['k'] == 'n' and cell['f'] != 'General'})
@@ -128,7 +136,7 @@ def write_book(book):
     out = io.BytesIO()
     with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
         for name, content in parts.items():
-            archive.writestr(name, content)
+            archive.writestr(_entry(name), content)
     return out.getvalue()
 
 
@@ -242,9 +250,9 @@ def _replace_member(zip_bytes, code, member, name=None):
         for info in source.infolist():
             data, base = source.read(info), info.filename.rsplit('/', 1)[-1]
             if base.startswith(code):
-                target.writestr(info.filename[:len(info.filename) - len(base)] + (name or base), member)
+                target.writestr(_entry(info.filename[:len(info.filename) - len(base)] + (name or base)), member)
             else:
-                target.writestr(info.filename, data)
+                target.writestr(_entry(info.filename), data)
     return out.getvalue()
 
 

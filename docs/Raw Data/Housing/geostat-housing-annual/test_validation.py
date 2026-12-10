@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
@@ -457,6 +458,55 @@ class NextYearTests(unittest.TestCase):
                 quarters = [package.text(cells[year_row + 1].get(package.column_letters(n))) for n in range(start, start + 4)]
                 self.assertEqual(quarters, ['I', 'II', 'III', ''], measure)  # three quarters printed, not four
                 self.assertFalse([row for row in rows if row['indicator_id'].split('.')[1] == measure and row['year'] > max(columns)])
+
+    def test_a_part_year_that_is_not_the_year_after_the_last_full_year_stops_the_run(self):
+        # "2027 January-September" after a last full year of 2025 would mean Geostat skipped a whole year: stop, do not skip it.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            relative = one_more_year.PACKAGE / one_more_year.REGIONAL_FILES[0]
+            book = one_more_year.read_book((root / relative).read_bytes(), 'regional')
+            (rows,) = book.values()
+            head = next(n for n, cells in rows.items() if one_more_year._text(cells.get('A')) == 'Region')
+            column = next(c for c, cell in rows[head].items() if cell['k'] == 's' and prepare.PART_YEAR.fullmatch(one_more_year._text(cell)))
+            rows[head][column] = {**rows[head][column], 'v': f'{LAST + 2} January-September'}
+            data = one_more_year.write_book(book)
+            (root / relative).write_bytes(data)
+            one_more_year.update_archive_rows(root, {relative.as_posix(): data})
+            with self.assertRaisesRegex(ValueError, r'Unexpected years in .*part years \[%d\]' % (LAST + 2)):
+                load_copy(root).build()
+
+    def test_a_stale_member_copy_is_removed_only_after_the_data_validates(self):
+        # official/ is never edited by a run that fails: the copy left from an earlier edition goes only once validation passed.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy_repository(root)
+            folder = root / prepare.PACKAGE / 'official/Permissions_ENG'
+            current = next(folder.glob('0503EN020102c*'))
+            stale = folder / '0503EN020102c_Permissions by type_ 2006-2024 ENG.xls'
+            shutil.copyfile(current, stale)
+            package = load_copy(root)
+
+            def failing(rows):
+                raise ValueError('validation failed')
+            package.validate = failing
+            with self.assertRaisesRegex(ValueError, 'validation failed'):
+                package.build()
+            self.assertTrue(stale.exists())
+            load_copy(root).build()
+            self.assertFalse(stale.exists())
+            self.assertTrue(current.exists())
+
+    def test_fixture_workbooks_and_zips_are_the_same_bytes_whenever_they_are_written(self):
+        relative = one_more_year.REGIONAL_FILES[0]
+        book = one_more_year.read_book((prepare.ROOT / relative).read_bytes(), 'regional')
+        zip_relative, (code, _) = next(iter(one_more_year.TYPE_FILES.items()))
+        zipped = (prepare.ROOT / zip_relative).read_bytes()
+
+        def written(now):
+            with mock.patch('time.time', return_value=now):
+                return one_more_year.write_book(book), one_more_year._replace_member(zipped, code, b'member')
+        self.assertEqual(written(1_000_000_000), written(1_700_000_000))
 
     def test_workbooks_that_end_in_different_years_stop_the_run(self):
         with tempfile.TemporaryDirectory() as directory:
