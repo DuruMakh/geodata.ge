@@ -6,6 +6,7 @@ import * as XLSX from "xlsx";
 import { strFromU8, unzipSync } from "fflate";
 import { serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { sharePercent } from "../economicSectors/calculations";
 import type { SectorDefinition, SectorObservation } from "../economicSectors/types";
@@ -17,13 +18,14 @@ const MANIFEST_PATH = "docs/Raw Data/Budget/expenditure-types/source-manifest.js
 const REPORT_PATH = "data/reports/expenditure-types-validation.json";
 const GDP_CSV_PATH = "data/imports/national-gdp-annual-1996-2025.csv";
 const measures = ["nominal", "share_of_gdp"] as const;
+const CSV_HEADERS = ["series_id", "year", "measure", "value", "unit", "valuation", "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at"];
 type RowMapping = [row: number, code: string, label: string];
 type Source = {
   sourceId: string; file: string; originalFilename: string; url: string; sha256: string; bytes: number;
-  sheet: string; unit: string; decimals: number; headerRow: number; annualYears: number[]; firstAnnualColumn: string; lastAnnualColumn: string;
+  sheet: string; unit: string; decimals: number; headerRow: number; firstYear: number; firstAnnualColumn: string;
   titles: string[]; rows: Record<string, RowMapping>; controlRows: { consumptionOfFixedCapital: RowMapping };
 };
-type Manifest = { reviewedAt: string; capturedOn: string; sourcePage: string; identityToleranceMillionGel: string; file: Source };
+type Manifest = { capturedOn: string; sourcePage: string; identityToleranceMillionGel: string; file: Source };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 // Self-closing empty cells (`<c r="B5" s="3"/>`) must not take the next cell's value.
 const CELL = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
@@ -47,11 +49,13 @@ function openSource(source: Source, bytes: Buffer) {
   if (!source.titles.every(title => labels.includes(title))) throw new Error("Spending by type source title mismatch");
   for (const [name, [row, code, label]] of [...Object.entries(source.rows), ["consumptionOfFixedCapital", source.controlRows.consumptionOfFixedCapital] as const])
     if (text(`B${row}`) !== code || text(`A${row}`) !== label) throw new Error(`Source code/label mismatch: ${name} row ${row}`);
-  const first = XLSX.utils.decode_col(source.firstAnnualColumn), last = XLSX.utils.decode_col(source.lastAnnualColumn);
+  // Every year column from the first one rightwards: one run of consecutive years, side by side, from the first year.
+  const first = XLSX.utils.decode_col(source.firstAnnualColumn);
   const range = XLSX.utils.decode_range(sheet["!ref"]!);
   const headers = Array.from({ length: range.e.c + 1 }, (_, c) => text(XLSX.utils.encode_cell({ r: source.headerRow - 1, c })));
   const years = headers.flatMap((header, c) => /^\d{4}$/.test(header) ? [[Number(header), c] as const] : []);
-  if (!same(years.map(([y]) => y), source.annualYears) || years[0][1] !== first || years.at(-1)![1] !== last) throw new Error("Spending by type annual coverage mismatch");
+  if (!years.length || years[0][0] !== source.firstYear || years[0][1] !== first || years.some(([year, c], i) => year !== source.firstYear + i || c !== first + i))
+    throw new Error("Spending by type annual coverage mismatch");
   const column = new Map(years);
   const cell = ([row]: RowMapping, year: number) => {
     const at = XLSX.utils.encode_cell({ r: row - 1, c: column.get(year)! });
@@ -62,7 +66,7 @@ function openSource(source: Source, bytes: Buffer) {
     if (value.minus(raw).abs().gt("0.000000001")) throw new Error(`Source cell has more precision than ${source.decimals} decimal: ${at}`);
     return { value, locator: `${source.sheet}!${at} [${year}]` };
   };
-  return { cell };
+  return { cell, years: years.map(([year]) => year), lastColumn: XLSX.utils.encode_col(years.at(-1)![1]) };
 }
 
 export async function prepareExpenditureTypes(repositoryRoot: string) {
@@ -74,12 +78,14 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
     throw new Error("Unreviewed spending by type source contract");
   if (!same(Object.keys(source.rows), registry.map(r => r.id))) throw new Error("Source rows do not match the spending by type registry");
   const { bytes, sha256 } = await readVerifiedPackageFile(repositoryRoot, source.file, source, `Spending by type source hash mismatch: ${source.file}`);
-  const { cell } = openSource(source, bytes);
+  const { cell, years, lastColumn } = openSource(source, bytes);
 
   const gdpRows = parse(await read(GDP_CSV_PATH), { columns: true, bom: true }) as Record<string, string>[];
   const tolerance = new D(manifest.identityToleranceMillionGel);
+  const today = reviewDateToday();
   const facts: SectorObservation[] = [];
-  const identities = source.annualYears.map(year => {
+  // A new Ministry year waits for Geostat's GDP of that year (shares of GDP); see docs/data-methodology/expenditure-types.md.
+  const identities = years.map(year => {
     const amount = (id: string) => cell(source.rows[id], year).value;
     const fixedCapital = cell(source.controlRows.consumptionOfFixedCapital, year).value;
     if (!fixedCapital.isZero()) throw new Error(`Consumption of fixed capital ${year} is not zero`);
@@ -97,7 +103,7 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
       const value = input.value.mul(1000000).toFixed();
       const fact: SectorObservation = {
         seriesId: id, year, measure: "nominal", value, unit: "gel", valuation: "market_prices", priceBasis: "current_prices",
-        calculation: "published", status: "published", sourceId: source.sourceId, sourceLocator: input.locator, lastReviewedAt: manifest.reviewedAt,
+        calculation: "published", status: "published", sourceId: source.sourceId, sourceLocator: input.locator, lastReviewedAt: today,
       };
       facts.push(fact, {
         ...fact, measure: "share_of_gdp", value: sharePercent(value, gdp[0].gdp_current_prices_gel)!, unit: "percent", calculation: "ratio_to_gdp",
@@ -110,9 +116,14 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
   validateExpenditureTypeObservations(facts, registry);
   const order = new Map(registry.map((r, i) => [r.id, i]));
   facts.sort((a, b) => order.get(a.seriesId)! - order.get(b.seriesId)! || measures.indexOf(a.measure as typeof measures[number]) - measures.indexOf(b.measure as typeof measures[number]) || a.year - b.year);
-  const { rows: _rows, controlRows: _controls, ...sourceSummary } = source;
+  // A row keeps its previous review date unless its data changed, so a re-run on the same file writes the same bytes.
+  const previous = await fs.readFile(path.join(repositoryRoot, EXPENDITURE_TYPES_CSV_PATH), "utf8").catch(() => null);
+  const kept = keepReviewDates(previous, CSV_HEADERS, facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]), { keyColumns: ["series_id", "year", "measure"] });
+  kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[11]); });
+  const { rows: _rows, controlRows: _controls, firstYear: _firstYear, firstAnnualColumn, titles, ...contract } = source;
+  const sourceSummary = { ...contract, annualYears: years, firstAnnualColumn, lastAnnualColumn: lastColumn, titles };
   return { facts, validation: {
-    status: "PASS", reviewedAt: manifest.reviewedAt, capturedOn: manifest.capturedOn, sourcePage: manifest.sourcePage,
+    status: "PASS", reviewedAt: facts.map(f => f.lastReviewedAt).sort().at(-1)!, capturedOn: manifest.capturedOn, sourcePage: manifest.sourcePage,
     counts: Object.fromEntries(measures.map(m => [m, facts.filter(f => f.measure === m).length])),
     identityToleranceMillionGel: manifest.identityToleranceMillionGel,
     preliminaryShareYears: [...new Set(facts.filter(f => f.status === "preliminary").map(f => f.year))],
@@ -126,7 +137,7 @@ export async function prepareExpenditureTypes(repositoryRoot: string) {
 export async function writeExpenditureTypesArtifacts(write: boolean, repositoryRoot = path.resolve(process.cwd(), "../..")) {
   const result = await prepareExpenditureTypes(repositoryRoot);
   const canonical = serializeBomCsvRows([
-    ["series_id", "year", "measure", "value", "unit", "valuation", "price_basis", "calculation", "status", "source_id", "source_locator", "last_reviewed_at"],
+    CSV_HEADERS,
     ...result.facts.map(f => [f.seriesId, f.year, f.measure, f.value, f.unit, f.valuation, f.priceBasis, f.calculation, f.status, f.sourceId, f.sourceLocator, f.lastReviewedAt]),
   ]);
   for (const [file, content] of [[EXPENDITURE_TYPES_CSV_PATH, canonical], [REPORT_PATH, JSON.stringify(result.validation, null, 2) + "\n"]]) {

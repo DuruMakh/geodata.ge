@@ -95,3 +95,28 @@ test("a relabelled row is refused", async () => {
   await fs.writeFile(path.join(dir, manifestPath), JSON.stringify(manifest));
   await expect(prepareExpenditureTypes(dir)).rejects.toThrow(/code\/label mismatch: spending_type.interest/);
 });
+
+test("reads one more year column once GDP has that year", async () => {
+  // The Ministry adds a 2026 column after 2025 (column Z); here it repeats 2025's amounts.
+  const dir = await tampered(bytes => editSheetXml(bytes, xml => xml
+    .replace(/<dimension ref="A1:Z(\d+)"\/>/, '<dimension ref="A1:AA$1"/>')
+    .replace(/<c r="Z(\d+)"([^>]*?)(\/>|>[\s\S]*?<\/c>)/g, (cell, row: string, attributes: string, rest: string) =>
+      `${cell}${row === "6" ? '<c r="AA6"><v>2026</v></c>' : `<c r="AA${row}"${attributes}${rest}`}`)), true);
+  const gdpPath = path.join(dir, "data/imports/national-gdp-annual-1996-2025.csv");
+  const gdp = await fs.readFile(gdpPath, "utf8");
+  await expect(prepareExpenditureTypes(dir)).rejects.toThrow(/Missing GDP for 2026/);
+  const last = gdp.trimEnd().split("\n").at(-1)!;
+  await fs.writeFile(gdpPath, `${gdp.trimEnd()}\n${last.replace(/^2025,/, "2026,")}\n`);
+  const { facts, validation } = await prepareExpenditureTypes(dir);
+  expect(validation.counts).toEqual({ nominal: 250, share_of_gdp: 250 });
+  expect(find(facts, "total", "nominal", 2026)?.value).toBe(find(facts, "total", "nominal", 2025)?.value);
+  expect(find(facts, "total", "nominal", 2026)?.year).toBe(2026);
+});
+
+test("a first year other than 2002 is refused", async () => {
+  const dir = await tampered(bytes => bytes, true);
+  const manifest = JSON.parse(await fs.readFile(path.join(dir, manifestPath), "utf8"));
+  manifest.file.firstYear = 2003;
+  await fs.writeFile(path.join(dir, manifestPath), JSON.stringify(manifest));
+  await expect(prepareExpenditureTypes(dir)).rejects.toThrow(/annual coverage/);
+});
