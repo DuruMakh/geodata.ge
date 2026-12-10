@@ -48,7 +48,7 @@ const FOOTNOTES = [
   '** Includes Guria, Samtskhe-Javakheti and Mtskheta-Mtianeti regions.',
   '… The data is not available due to small sample size of the survey. Survey sample size has been increased since 2019.',
 ];
-const EXPECTED_ROWS = 10638;
+const MIN_ROWS = 10638; // the 2025 edition's count; a new year only adds rows
 
 function parseCsv(text) {
   const [header, ...lines] = text.replace(/^﻿/, '').trim().split('\n');
@@ -157,7 +157,7 @@ function verify(rows) {
   }
   const unavailable = new Set(['region.samtskhe_javakheti', 'region.guria', 'region.mtskheta_mtianeti', 'region.racha_lechkhumi_kvemo_svaneti']);
   if (rows.some(row => unavailable.has(row.area_id) && Number(row.year) < 2019)) failures.push('a region is served before 2019');
-  if (rows.length !== EXPECTED_ROWS) failures.push(`expected ${EXPECTED_ROWS} observations, found ${rows.length}`);
+  if (rows.length < MIN_ROWS) failures.push(`expected at least ${MIN_ROWS} observations, found ${rows.length}`);
   return { failures, matchedValues, matchedDisplay, matchedContext, numericCells, checkOnlyCells, placeholderCells };
 }
 

@@ -1,13 +1,14 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { loadHouseholdFactsFromMirror, householdMirrorCreateRows } from "../../../lib/db/mirrorRows";
 import { assertHouseholdParity, loadHouseholdFacts, toClientHouseholdFact } from "../../../lib/data/household/importHousehold";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { readSheetCellTokens } from "../../../lib/data/household/prepareHousehold";
-import { HOUSEHOLD_INDICATORS, householdSourceId, type HouseholdFact } from "../../../lib/data/household/types";
+import { prepareHouseholdData, readSheetCellTokens } from "../../../lib/data/household/prepareHousehold";
+import { HOUSEHOLD_INDICATORS, HOUSEHOLD_RESEARCH_DIRECTORY, householdSourceId, type HouseholdFact } from "../../../lib/data/household/types";
 import { expectedHouseholdKeys, householdPublishedValue, validateHouseholdFacts } from "../../../lib/data/household/validation";
 
 vi.mock("node:fs/promises", async importOriginal => {
@@ -30,14 +31,17 @@ const find = (facts: readonly HouseholdFact[], indicatorId: string, areaId: stri
 /** Sets an exact value and keeps its published rounding consistent, so only the rule under test fails. */
 const setValue = (f: HouseholdFact, value: string) => Object.assign(f, { value, publishedValue: householdPublishedValue(value) });
 
-test("serves all 10,638 reviewed values", () => {
+test("serves every reviewed value of the package", async () => {
   const facts = loadFacts();
-  expect(facts).toHaveLength(10638);
-  expect(expectedHouseholdKeys().size).toBe(10638);
+  const report = JSON.parse(fs.readFileSync(path.join(root, HOUSEHOLD_RESEARCH_DIRECTORY, "validation-report.json"), "utf8")) as { primary_observation_count: number };
+  expect(report.primary_observation_count).toBeGreaterThanOrEqual(10638); // the 2025 edition; a new year only adds rows
+  expect(facts).toHaveLength(report.primary_observation_count);
+  expect(expectedHouseholdKeys().size).toBe(facts.length);
   expect(HOUSEHOLD_INDICATORS).toHaveLength(27);
   expect(find(facts, "income.total", "georgia", "per_household", 2025).publishedValue).toBe("2025.8");
   expect(find(facts, "spending.consumption", "georgia", "per_household", 2025).publishedValue).toBe("1438.7");
   expect(() => validateHouseholdFacts(facts)).not.toThrow();
+  await expect(prepareHouseholdData(root, "check")).resolves.toBeUndefined();
 });
 
 test("derives the served source id", () => {
@@ -80,7 +84,7 @@ test.each([
 
 test("the loader serves the validated canonical facts", async () => {
   const facts = await loadHouseholdFacts();
-  expect(facts).toHaveLength(10638);
+  expect(facts).toHaveLength(loadFacts().length);
   expect(find(facts, "income.total", "georgia", "per_household", 2025).publishedValue).toBe("2025.8");
 });
 
@@ -128,4 +132,59 @@ test.each(["household-income-spending-annual.csv", "household-income-spending-va
   } finally {
     vi.mocked(readFile).mockImplementation(original.readFile);
   }
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  function copyRoot(): string {
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), "household-edition-"));
+    fs.cpSync(path.join(root, HOUSEHOLD_RESEARCH_DIRECTORY), path.join(copy, HOUSEHOLD_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/household-income-spending-annual.csv", "data/reports/household-income-spending-validation.json"]) {
+      fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
+      fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", () => {
+    const copy = copyRoot();
+    try {
+      const facts = loadFacts();
+      const last = Math.max(...facts.map(f => f.year));
+      const next = facts.filter(f => f.year === last).map(f => ({ ...f, year: last + 1 }));
+      expect(() => validateHouseholdFacts([...facts, ...next], copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, HOUSEHOLD_RESEARCH_DIRECTORY, "coverage.csv");
+      fs.writeFileSync(coverage, fs.readFileSync(coverage, "utf8").replace(new RegExp(`,${last},(\\d+)$`, "gm"), (_, n: string) => `,${last + 1},${Number(n) + 1}`));
+      expect(() => validateHouseholdFacts([...facts, ...next], copy)).not.toThrow();
+      expect(() => validateHouseholdFacts(facts, copy)).toThrow(/Incomplete household coverage/);
+    } finally {
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-06-01";
+      await prepareHouseholdData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/household-income-spending-annual.csv");
+      const read = () => parse(fs.readFileSync(canonical), { columns: true, bom: true, skip_empty_lines: true }) as Record<string, string>[];
+      const rows = read();
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "income.total" && row.area_id === "georgia" && row.measure === "per_household" && row.year === "2024");
+      const lines = fs.readFileSync(canonical, "utf8").split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2024,income\.total,georgia,per_household,[^,]+,[^,]+,/, "2024,income.total,georgia,per_household,1,1.0,");
+      fs.writeFileSync(canonical, lines.join("\n"));
+      await prepareHouseholdData(copy, "write");
+      const after = read();
+      expect(after.filter(row => row.last_reviewed_at === "2027-06-01").map(row => `${row.indicator_id}:${row.area_id}:${row.measure}:${row.year}`)).toEqual(["income.total:georgia:per_household:2024"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(fs.readFileSync(path.join(copy, "data/reports/household-income-spending-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-06-01");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
 });
