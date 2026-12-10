@@ -53,3 +53,17 @@ What each file status means:
 A dataset is **new** when any file changed, **needs attention** when a file is not listed or unreachable, **waiting for
 the owner's computer** when only blocked-site files remain, and **quiet** otherwise. The report also lists Geostat
 calendar releases from the last 14 days for datasets with no changed file and no archive dated on or after the release ("announced but not seen yet").
+
+## Loading a change
+
+`npm run data:apply-source-updates -- --report <dir>/report.json --dataset <id> [--dataset <id>]...` (from
+`apps/web`) loads every `changed` file of the named datasets into the archive. It downloads each file again, stops
+before writing anything if the bytes differ from the report's SHA-256 (the file changed since the check), and writes it
+over its `repository_source_path`. It then updates, in place, every record that describes the file: the
+source-archives row of **every** topic that archives that path (URL, `byte_size`, `sha256`, `retrieved_at` = the run
+date in Tbilisi, `retrieved_at_basis` = `exact`), any research-package manifest record under `docs/Raw Data` that
+carries the old hash (hash in the same letter case, size, URLs with the same file name, retrieval date in the same
+format), and `last_reviewed_at` in `data/sources/source-documents.csv`. CSV and JSON files keep their layout; only the
+touched values change. A file that another topic also archives (for example the population file read by Population and
+Pensions and social help) is refused unless that topic is named too, so no recipe is left reading a file it was not
+re-run on. The `year` coverage column is left to each topic's recipe. Run the named topics' recipes next.
