@@ -148,7 +148,7 @@ describe("buildTopicsSnapshot", () => {
     expect(topics.units).toEqual({ institutions: { labelKa: "დაწესებულება", labelEn: "institutions" } });
     expect(sources.map((source) => source.sourceId)).toEqual(["source.geostat_education_schools_national"]);
     expect(sources[0]!.documents.map((document) => document.documentId)).toEqual(["geostat_education_schools_national"]);
-    expect(sources[0]!.documents[0]!.officialUrl).toBe("https://www.geostat.ge/media/75485/01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx");
+    expect(sources[0]!.documents[0]!.officialUrl).toBe("https://www.geostat.ge/media/84574/01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx");
   });
 
   it("fails on a source id no archive resolves", async () => {

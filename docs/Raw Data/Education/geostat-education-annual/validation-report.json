@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-16",
+  "retrieved_at": "2026-12-10",
   "scope": "Annual research only: schools, pupils and teachers for Georgia (national tables 01 and 06) and by region, municipality and kept unit (table 11); public kindergartens, children and staff by place; university students, admissions and graduates by level, ownership, sex and field; vocational admissions and graduates by sex and field. No grades, ages, dropouts, enrolment rates, exam results, doctoral students, professors or institutions by region.",
-  "primary_observation_count": 8815,
+  "primary_observation_count": 9201,
   "observations_by_measure": {
     "he_admitted": 240,
     "he_graduates": 240,
@@ -10,24 +10,24 @@
     "kg_children": 684,
     "kg_staff": 684,
     "kindergartens": 684,
-    "pupils": 1590,
-    "pupils_national": 78,
-    "schools": 1668,
-    "teachers": 2329,
+    "pupils": 1665,
+    "pupils_national": 81,
+    "schools": 1746,
+    "teachers": 2559,
     "vet_admitted": 189,
     "vet_graduates": 189
   },
   "observations_by_source": {
     "geostat_education_higher": 720,
     "geostat_education_kindergartens": 2052,
-    "geostat_education_municipal": 5450,
-    "geostat_education_schools_national": 156,
-    "geostat_education_teachers_national": 59,
+    "geostat_education_municipal": 5827,
+    "geostat_education_schools_national": 162,
+    "geostat_education_teachers_national": 62,
     "geostat_education_vocational": 378
   },
   "indicator_count": 105,
   "series_count": 712,
-  "unavailable_cells": 196,
+  "unavailable_cells": 207,
   "imputed_values": 0,
   "calculated_values": 0,
   "reconciliation_failed_count": 0,
@@ -63,18 +63,13 @@
       },
       "checks": [
         "schools, pupils_national and teachers: public + private = total (Georgia)",
-        "teachers: women + men = total for Georgia and every unit, 2016/17-2025/26",
+        "teachers: women + men = total for Georgia and every unit, 2016/17-2026/27",
         "he_*: public + private, women + men, the three levels and the eight fields = total",
         "vet_*: women + men = total; old + current fields = total every year; current fields alone = total from 2023",
         "schools, pupils, teachers (total, women, men), kindergartens, kg_children, kg_staff: municipalities and kept units = region row; regions + Abkhazia AR = Georgia row"
       ]
     },
     "recorded_mismatches_parts_minus_total": [
-      {
-        "check": "education.pupils.total region.guria",
-        "year": 2022,
-        "difference": "205"
-      },
       {
         "check": "education.kg_children.total region.samegrelo_zemo_svaneti",
         "year": 2024,
@@ -100,7 +95,7 @@
         "2022": "546"
       }
     },
-    "table_11_georgia_cross_checks_years": 52,
+    "table_11_georgia_cross_checks_years": 55,
     "graduates_stored_under_school_year_they_end": "\"2011 year\" ... \"2025 year\" -> 2010 ... 2024",
     "anchor_values": {
       "education.schools.total:country.georgia:2025": "2292",
@@ -122,20 +117,20 @@
   "source_checks": [
     {
       "source_id": "geostat_education_schools_national",
-      "sha256": "81E5C472322967528AD2453DA4FF43506A72AD4BB9B8C602DAFA65309FE4AAF5",
-      "bytes": 12977,
+      "sha256": "99B366998505A6F9E8D2DFFF7A60FFB0DC4F8F6F3E1D79155E251AF38F11C597",
+      "bytes": 12873,
       "passed": true
     },
     {
       "source_id": "geostat_education_teachers_national",
-      "sha256": "874A68FEC736DC6A07FEE219C8AC00A177B278EAABB5010B94AE116DD7358EBC",
-      "bytes": 15921,
+      "sha256": "C4982133EE289C5A83FF3E2DDB7961F94F4E493D25DE959DF787B5C188C07707",
+      "bytes": 13336,
       "passed": true
     },
     {
       "source_id": "geostat_education_municipal",
-      "sha256": "FAFA48CFA91C9FB983348E96A225AB2942CA2380BC8D3146708BEBAE6187DE43",
-      "bytes": 50498,
+      "sha256": "A786DB6C0203575BA853BACD6D5FBA953F1751B08C3B07BC2FA11681BF64889F",
+      "bytes": 53349,
       "passed": true
     },
     {
@@ -158,44 +153,44 @@
     },
     {
       "source_id": "geostat_education_schools_by_stage_region",
-      "sha256": "A69D5F290E3C24630FE370DBB1C526950BA616DFF36B3818B1BEF969D8CE05EB",
-      "bytes": 37957,
+      "sha256": "2C316AF0F6C04A8C9733AB3ED2AD917479AF4167491D51C6CB20B4B24DE8C5B7",
+      "bytes": 33292,
       "passed": true
     },
     {
       "source_id": "geostat_education_pupils_by_grade_age",
-      "sha256": "43957390174A55BCAE8689CB4111CBD8B82D0B9F28831B83BE0713E376452906",
-      "bytes": 16199,
+      "sha256": "932556F6D49E809B15D2208C9B98DB663451AAA57EDA3EB05FCDBE42A22D09B2",
+      "bytes": 16604,
       "passed": true
     },
     {
       "source_id": "geostat_education_pupils_by_level_grade",
-      "sha256": "55CE30CF3FB08A05966AAD9B60C1C1C6F64907B477E5880F627A2421F885AC10",
-      "bytes": 24917,
+      "sha256": "CFF1A9F3198AA6D24AB4AE11B06371FC9284AB0618010CA87D5E715E72464501",
+      "bytes": 22414,
       "passed": true
     },
     {
       "source_id": "geostat_education_pupils_suspended",
-      "sha256": "75498A2D143C489A9244BA18715905ECFB3B05702D655769EDD57DAE6C1CC32D",
-      "bytes": 20893,
+      "sha256": "D8E15C55B94712BEE85F6F46AD846444CEAAA1B49156848447FA650D583EB630",
+      "bytes": 21086,
       "passed": true
     },
     {
       "source_id": "geostat_education_pupils_ict",
-      "sha256": "7B55130F6F2C209A4B80F2D080D3427F3D16C310B32D981A5D6FB0FA53167EDF",
-      "bytes": 12772,
+      "sha256": "F961AC39694BF636E889AFF812A60E957BB4C12331E9FEEC65C1ED63EFEA2BBB",
+      "bytes": 12098,
       "passed": true
     },
     {
       "source_id": "geostat_education_school_graduates",
-      "sha256": "037F2F84B6D45765E47674653F3EF86A819AB1A91C9E26D6CE17BAE14246CF16",
-      "bytes": 13714,
+      "sha256": "6D609F372F2A3F09C3EE6FABD87FFFA1D7AB0C9036A3588B343E594697DC1578",
+      "bytes": 13205,
       "passed": true
     },
     {
       "source_id": "geostat_education_pupils_social_status",
-      "sha256": "1903D0D394C16061D454B7D3C9BB3DAC9D4B8965E123A4EB0893C1725325163D",
-      "bytes": 30027,
+      "sha256": "EEFC075A0C6668C116EF442ECF8460B474197F93C9AC5F3FBEC93CCA785A79CB",
+      "bytes": 27424,
       "passed": true
     },
     {

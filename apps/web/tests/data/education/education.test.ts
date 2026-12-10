@@ -104,12 +104,12 @@ test("the series breaks cover the kindergarten staff counts and the master's-lev
   expect(new Set(rows[2].applies_to.split(";"))).toEqual(new Set(["education.he_graduates.level_bachelor", "education.he_graduates.level_master"]));
 });
 
-test("geostat's three own sum mismatches are the only ones accepted", async () => {
+test("geostat's two own sum mismatches are the only ones accepted", async () => {
   const facts = await loadFacts();
   expect(() => validateEducationFacts(facts)).not.toThrow();
   const rows = await readCsv(path.join(root, "data/mappings/education/known-differences.csv"));
   expect(rows.map(r => `${r.check}|${r.year}|${r.difference}`).sort()).toEqual([
-    "education.kg_children.total georgia|2024|400", "education.kg_children.total region.samegrelo_zemo_svaneti|2024|-400", "education.pupils.total region.guria|2022|205",
+    "education.kg_children.total georgia|2024|400", "education.kg_children.total region.samegrelo_zemo_svaneti|2024|-400",
   ]);
 });
 
@@ -132,8 +132,8 @@ test.each([
   ["a municipality that no longer adds to its region", (facts: EducationFact[]) => { plus(find(facts, "education.teachers.women", "06", 2020), "1"); }, /do not add up/],
   ["a kept unit that no longer adds to its region", (facts: EducationFact[]) => { plus(find(facts, "education.schools.total", "unit.akhalgori", 2005), "1"); }, /do not add up/],
   ["regions no longer adding to Georgia", (facts: EducationFact[]) => { plus(find(facts, "education.kg_staff.total", "region.tbilisi", 2020), "1"); }, /do not add up/],
-  ["a recorded mismatch that stops recurring", (facts: EducationFact[]) => { plus(find(facts, "education.pupils.total", "region.guria", 2022), "205"); }, /recorded difference no longer occurs, expected 205, found none/],
-  ["a recorded mismatch that changes into another", (facts: EducationFact[]) => { plus(find(facts, "education.pupils.total", "region.guria", 2022), "1"); }, /unrecorded difference found 204/],
+  ["a recorded mismatch that stops recurring", (facts: EducationFact[]) => { plus(find(facts, "education.kg_children.total", "region.samegrelo_zemo_svaneti", 2024), "-400"); }, /recorded difference no longer occurs, expected -400, found none/],
+  ["a recorded mismatch that changes into another", (facts: EducationFact[]) => { plus(find(facts, "education.kg_children.total", "region.samegrelo_zemo_svaneti", 2024), "1"); }, /unrecorded difference found -401/],
   ["ownership not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.schools.private", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],
   ["university fields not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.he_students.field_science", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],
   ["vocational sexes not adding up", (facts: EducationFact[]) => { plus(find(facts, "education.vet_graduates.men", EDUCATION_GEORGIA, 2020), "1"); }, /do not add up/],
@@ -173,7 +173,7 @@ test("loading refuses a canonical file whose fingerprint differs from the report
     await fs.mkdir(path.join(dir, "data/imports"), { recursive: true });
     await fs.mkdir(path.join(dir, "data/reports"), { recursive: true });
     const csv = await fs.readFile(path.join(root, "data/imports/education-annual.csv"), "utf8");
-    const altered = csv.replace("644.20000000000005", "644.30000000000005");
+    const altered = csv.replace("644.24300000000005", "644.34300000000005");
     expect(altered).not.toBe(csv);
     await fs.writeFile(path.join(dir, "data/imports/education-annual.csv"), altered);
     await fs.copyFile(path.join(root, "data/reports/education-validation.json"), path.join(dir, "data/reports/education-validation.json"));
@@ -195,10 +195,10 @@ test("parity accepts equal decimals written differently and rejects a changed or
   expect(() => assertEducationParity(facts, facts.map(f => ({ ...f })))).not.toThrow();
   const padded = facts.map(f => ({ ...f }));
   // Validation requires the published value at its display precision, so the same decimal is written differently in the exact value.
-  padded[pupils].value = "644.200000000000050";
+  padded[pupils].value = "644.243000000000050";
   expect(() => assertEducationParity(facts, padded)).not.toThrow();
   const changed = facts.map(f => ({ ...f }));
-  changed[pupils].value = "644.30000000000005";
+  changed[pupils].value = "644.34300000000005";
   changed[pupils].publishedValue = "644.3";
   expect(() => assertEducationParity(facts, changed)).toThrow();
   expect(() => assertEducationParity(facts, facts.slice(1))).toThrow();

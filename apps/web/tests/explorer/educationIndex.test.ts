@@ -25,7 +25,7 @@ describe("education index history", () => {
   it("reads Tbilisi through its region and Georgia from the national table", () => {
     const [pupils] = schools.history.figures;
     expect(pupils!.valueAt("04", 2025)).toBe(232134);
-    expect(pupils!.valueAt("country.georgia", 2025)).toBe(schools.country.valueGel);
+    expect(pupils!.valueAt("country.georgia", schools.history.years.at(-1)!)).toBe(schools.country.valueGel);
     expect(schools.history.years[0]).toBe(2000);
     expect(pupils!.valueAt("11", 2000)).toBeNull();
   });

@@ -35,7 +35,6 @@ const UNITS: Record<EducationMeasure, EducationFact["unit"]> = {
 export const EDUCATION_KNOWN_DIFFERENCES: readonly { check: string; year: number; difference: string }[] = [
   { check: "education.kg_children.total region.samegrelo_zemo_svaneti", year: 2024, difference: "-400" },
   { check: "education.kg_children.total georgia", year: 2024, difference: "400" },
-  { check: "education.pupils.total region.guria", year: 2022, difference: "205" },
 ];
 /** What Geostat prints, as published. */
 const ANCHORS: readonly (readonly [string, string, number, string])[] = [

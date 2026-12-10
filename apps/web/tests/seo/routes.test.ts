@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, test, vi } from "vitest";
 import sitemap from "../../lib/seo/sitemap";
 import { MUNICIPALITY_ROUTES } from "../../lib/explorer/municipalityRoutes";
 import { loadServedElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
+import { loadServedEducationData } from "../../lib/data/education/importEducation";
 import { loadServedExplorerData, loadServedGeneralGovernmentBalanceData, loadServedGovernmentDebtData, loadServedLandingData, loadServedMunicipalData } from "../../lib/data/servedData";
 import { citedReviewedAt } from "../../lib/data/sources";
 import { loadServedRegionalEconomyData } from "../../lib/data/regionalEconomies/importRegionalEconomies";
@@ -629,8 +630,9 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
     const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
     expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
-    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
-    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
+    // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset, or a topic whose
+    // official files were loaded since (Education's, from the December 2026 uploads).
+    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers, await loadServedEducationData()));
   });
 
   it("includes both Products routes with their own review date", async () => {
