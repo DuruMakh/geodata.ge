@@ -70,3 +70,12 @@ Routes are `/explorer/internet` with `/homes`, `/homes/[id]` (Georgia and the 11
 Later integration must preserve annual frequency, survey-estimate status, the 2020 start of five regions and the pre-2020 Imereti area. The activity-count tables, the 2016 mobile internet value, tables 10, 13, 15 and 17, any regional figure for people, any calculated ratio and any statement of causes would each be a separately reviewed addition.
 
 Original sources: Geostat's [ICT usage in households](https://www.geostat.ge/en/modules/categories/106/ict-usage-in-households) page ([Georgian](https://www.geostat.ge/ka/modules/categories/106)).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `internet` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs` in the package and then `npm run data:prepare-internet` rebuild everything with no code edit:
+
+- Each table's first survey is fixed (2016; smartphones 2019; Kvemo Kartli, Samtskhe-Javakheti, Guria, Mtskheta-Mtianeti and Racha-Lechkhumi and Kvemo Svaneti 2020). Its last survey is the last "June, YYYY" or "July, YYYY" label that prints figures, so a new survey is added on its own; a survey printed with only `…` or empty cells is not served. Tables are read one by one, so a table Geostat updates before the others is served to its own last survey. The expected rows and counts are derived from the surveys found.
+- Source URLs come from `data/methodology/source-archives/internet.csv`; retrieval times stay the first download's until a newer upload is loaded, then the archive row's date.
+- The run stops when a table's last survey is earlier than the one already served or an official row that was served before disappears, when a survey in the middle or one of its rows is missing, when a printed heading or row label changes, when a distribution no longer adds up to 100, when the Georgian edition differs from the English one, or when an anchor value above changes.
+- `last_reviewed_at` moves only on rows whose value changed or that are new; re-running on the same files gives byte-identical CSVs.
