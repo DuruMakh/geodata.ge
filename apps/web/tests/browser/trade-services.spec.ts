@@ -65,7 +65,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await page.getByTestId("series-toggle-all").click();
     await expect(page.getByTestId("trade-partners-excel-download")).toBeDisabled();
     await page.getByTestId("series-toggle-all").click();
-    await expect(page.getByTestId("series-status")).toContainText("154 / 150");
+    await expect(page.getByTestId("series-status")).toContainText("150 / 150");
     await expect(page.getByTestId("trade-partners-ranking-row")).toHaveCount(10);
     await page.getByTestId("series-toggle-all").click();
     await page.reload();

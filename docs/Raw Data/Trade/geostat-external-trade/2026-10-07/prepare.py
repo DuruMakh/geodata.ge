@@ -87,6 +87,8 @@ def inventory_guard(previous: dict,current: dict,approved: set[tuple]=frozenset(
     key=lambda b:tuple(b[f] for f in ('source_id','source_block','family','flow','year'))
     now={key(b):b for b in current['blocks']}
     removable=Counter(a[0] for a in approved)
+    # The per-block allowance is safe only because align enforces the exact approved removals: a cell a year may go missing here
+    # only if align has already matched it to a row approved-removals.csv lists.
     for block in previous['blocks']:
         found=now.get(key(block))
         if found is None: raise ValueError(f'source_inventory: block {key(block)} is no longer in the files; no official row may be dropped')

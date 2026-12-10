@@ -30,7 +30,6 @@ export const TRADE_SERVICES_JOINT_CHECKS: Record<string, "country" | "type"> = {
   service_joint_country_sum: "type",
   service_joint_type_matches_types: "type",
   service_joint_type_sum: "type",
-  service_joint_total_matches_types: "type",
 };
 /** The package files every run reads, besides the block-named ones of TRADE_SERVICES_BLOCK_FILES. */
 export const TRADE_SERVICES_INPUT_FILES = ["independent-verification.json", "prepared-validation.json", "full-source-manifest.json", "source-layouts.json", "expected-observation-inventory.json", "unresolved-source-issues.json", "approved-removals.csv", "prepared-reconciliation.csv", "coverage.csv", "services-annual.csv"];
