@@ -7,6 +7,7 @@ import * as XLSX from "xlsx";
 import { csvEscape, serializeBomCsv, serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved, readPreviousCsv } from "../recipeRows";
 import type {
   GdpAccountingStandard,
   NationalGdpFact,
@@ -323,26 +324,23 @@ export async function prepareNationalGdp({
     "transformation",
     "last_reviewed_at",
   ];
-  const previousCanonical = await fs.readFile(canonicalPath, "utf8").catch(() => null);
-  const canonicalCells = keepReviewDates(
-    previousCanonical,
-    canonicalHeaders,
-    canonicalFacts.map((row) => [
-      row.year,
-      row.gdpCurrentPricesMillionGel.toFixed(1),
-      row.gdpCurrentPricesGel,
-      "market_prices",
-      row.accountingStandard,
-      row.status,
-      row.sourceId,
-      row.sourceSheet,
-      row.sourceCell,
-      row.sourceUnit,
-      row.transformation,
-      row.lastReviewedAt,
-    ]),
-    { keyColumns: ["year"] },
-  );
+  const previousCanonical = await readPreviousCsv(repositoryRoot, path.join(...CANONICAL_PARTS));
+  const newCanonicalCells = canonicalFacts.map((row) => [
+    row.year,
+    row.gdpCurrentPricesMillionGel.toFixed(1),
+    row.gdpCurrentPricesGel,
+    "market_prices",
+    row.accountingStandard,
+    row.status,
+    row.sourceId,
+    row.sourceSheet,
+    row.sourceCell,
+    row.sourceUnit,
+    row.transformation,
+    row.lastReviewedAt,
+  ]);
+  assertNoOfficialRowRemoved(previousCanonical, canonicalHeaders, newCanonicalCells, ["year"], "The GDP workbooks");
+  const canonicalCells = keepReviewDates(previousCanonical, canonicalHeaders, newCanonicalCells, { keyColumns: ["year"] });
   canonicalFacts.forEach((fact, index) => {
     fact.lastReviewedAt = String(canonicalCells[index]!.at(-1));
   });

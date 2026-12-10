@@ -14,6 +14,7 @@ export const GDP_SOURCE_ROOT = path.resolve(
 import { validateGdpObservations } from "./validation";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved, readPreviousCsv } from "../recipeRows";
 export { validateGdpObservations } from "./validation";
 
 type GdpSourceManifest = {
@@ -209,24 +210,21 @@ export async function writeGdpOverviewArtifacts(
     "source_locator",
     "last_reviewed_at",
   ];
-  const csvPath = path.join(repositoryRoot, "data/imports/gdp-overview-annual.csv");
+  const previousCsv = await readPreviousCsv(repositoryRoot, "data/imports/gdp-overview-annual.csv");
+  const newRows = result.facts.map((f) => [
+    f.seriesId,
+    f.year,
+    f.value,
+    f.unit,
+    f.status,
+    f.accountingStandard ?? "",
+    f.sourceId,
+    f.sourceLocator,
+    f.lastReviewedAt,
+  ]);
+  assertNoOfficialRowRemoved(previousCsv, headers, newRows, ["series_id", "year"], "The GDP files");
   // Rows are stamped with today's review date; a row whose data did not change keeps the date it had.
-  const rows = keepReviewDates(
-    await fs.readFile(csvPath, "utf8").catch(() => null),
-    headers,
-    result.facts.map((f) => [
-      f.seriesId,
-      f.year,
-      f.value,
-      f.unit,
-      f.status,
-      f.accountingStandard ?? "",
-      f.sourceId,
-      f.sourceLocator,
-      f.lastReviewedAt,
-    ]),
-    { keyColumns: ["series_id", "year"] },
-  );
+  const rows = keepReviewDates(previousCsv, headers, newRows, { keyColumns: ["series_id", "year"] });
   const csv = serializeBomCsvRows([headers, ...rows]);
   for (const [file, content] of [
     ["data/imports/gdp-overview-annual.csv", csv],

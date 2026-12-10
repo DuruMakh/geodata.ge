@@ -360,4 +360,17 @@ describe("prepareNationalGdp", () => {
       /annual columns must run from 2010 without a gap/,
     );
   });
+
+  it("stops and names the year when the file no longer carries the last year the CSV has", async () => {
+    const root = await copyRoot();
+    let lastYear = 0;
+    await editCurrentWorkbook(root, (sheet) => {
+      const last = annualColumns(sheet).at(-1)!;
+      lastYear = last.year;
+      sheet[XLSX.utils.encode_cell({ c: last.column, r: 1 })] = { t: "s", v: "removed" };
+    });
+    await expect(prepareNationalGdp({ write: true, repositoryRoot: root })).rejects.toThrow(
+      new RegExp(`no longer carry 1 published observation\\(s\\), first ${lastYear}; no official row is removed`),
+    );
+  });
 });

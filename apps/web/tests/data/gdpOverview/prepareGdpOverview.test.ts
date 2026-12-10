@@ -178,6 +178,29 @@ describe("GDP overview source integration", () => {
     expect(moved.map((row) => [row[0], row[1], row.at(-1)])).toEqual([["per_capita_usd", "2024", "2027-01-20"]]);
   });
 
+  it("stops and names the observation when the files no longer carry the last year the CSV has", async () => {
+    // Coverage checks alone let both World Bank series end a year early (they may trail Geostat by one year).
+    const root = await copyRoot();
+    const manifestPath = path.join(root, ...PACKAGE, "source-manifest.json");
+    const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+    let lastYear = "";
+    for (const code of ["NY.GDP.MKTP.KD", "NY.GDP.MKTP.KD.ZG"]) {
+      const file = `sources/${code}.json`;
+      const response = JSON.parse(await fs.readFile(path.join(root, ...PACKAGE, file), "utf8"));
+      lastYear = response[1][0].date;
+      response[1][0].value = null;
+      const bytes = Buffer.from(JSON.stringify(response));
+      await fs.writeFile(path.join(root, ...PACKAGE, file), bytes);
+      const entry = manifest.files.find((candidate: { file: string }) => candidate.file === file);
+      entry.bytes = bytes.byteLength;
+      entry.sha256 = createHash("sha256").update(bytes).digest("hex");
+    }
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    await expect(writeGdpOverviewArtifacts(true, root)).rejects.toThrow(
+      new RegExp(`no longer carry 2 published observation\\(s\\), first real_growth_percent ${lastYear}; no official row is removed`),
+    );
+  });
+
   it("leaves the quarter columns of a year without an annual figure out of the series", async () => {
     const { facts } = await prepareGdpOverview();
     const workbook = XLSX.read(await fs.readFile(path.join(GDP_SOURCE_ROOT, "sources/geostat_nominal_current.xlsx")), { type: "buffer" });
