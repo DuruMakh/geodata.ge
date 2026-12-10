@@ -10,8 +10,9 @@ import { normalizeFileName } from "./geostat";
 /**
  * Loads the files the source check found changed into the archive (automatic data updates, design §5.3 step 3):
  * writes each new file over its archived copy and updates, in place, every record that describes it — the
- * source-archives rows of every topic that archives it, the research packages' manifests, and the review date in
- * data/sources/source-documents.csv. CSV and JSON files keep their layout; only the touched values change.
+ * source-archives rows of every topic that archives it and the research packages' manifests. CSV and JSON files keep their
+ * layout; only the touched values change. Review dates (data/sources/source-documents.csv, the data CSVs) are not touched:
+ * they move only when a recipe finds that a figure changed, so a re-upload of the same figures does not re-date a page.
  */
 
 export type AppliedFile = { repository_source_path: string; datasets: string[]; old_sha256: string; new_sha256: string; url: string };
@@ -20,7 +21,6 @@ type Change = AppliedFile & { bytes: Uint8Array };
 
 const sha256 = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 const ARCHIVES = "data/methodology/source-archives";
-const SOURCE_DOCUMENTS = "data/sources/source-documents.csv";
 
 // ---- CSV records edited in place -------------------------------------------------------------------------------
 
@@ -218,16 +218,6 @@ export async function applySourceUpdates(input: {
       if (out !== null) { text = out; touched = true; }
     }
     if (touched) await writeFile(file, text);
-  }
-
-  const documentsPath = path.join(root, SOURCE_DOCUMENTS);
-  const documents = await readFile(documentsPath, "utf8").catch(() => null);
-  if (documents !== null) {
-    const out = editCsv(documents, (get, set) => {
-      const named = (get("source_url_or_file") ?? "").split(" + ").map(s => s.trim());
-      if (named.some(file => changes.has(file))) set("last_reviewed_at", today);
-    });
-    if (out !== null) await writeFile(documentsPath, out);
   }
 
   return [...changes.values()].map(({ repository_source_path, datasets, old_sha256, new_sha256, url }) => ({ repository_source_path, datasets, old_sha256, new_sha256, url }));
