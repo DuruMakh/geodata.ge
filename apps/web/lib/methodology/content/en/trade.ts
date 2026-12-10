@@ -5,7 +5,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
   "slug": "trade",
   "title": "External trade in goods and services",
   "summary": "Georgia’s annual goods trade and separately reviewed services trade in nominal USD.",
-  "reviewedAt": "2026-10-14",
+  "reviewedAt": "2026-12-10",
   "archiveManifestId": "trade",
   "coverageSource": {
     "kind": "archive"
@@ -76,7 +76,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "limitations",
       "title": "Annual data and publication status",
       "paragraphs": [
-        "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality."
+        "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality. A whole year that a later Geostat file still marks with a star is recorded as preliminary in the data until the star is dropped; a part year is not added."
       ]
     },
     {
@@ -146,7 +146,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "Twenty-four frozen Geostat originals are available: the national workbook, four partner-country/group workbooks, six product workbooks, two domestic-export workbooks, two services type and two services country workbooks, four SITC/BEC workbooks, services metadata PDF, brief merchandise-trade methodology and external-trade metadata page, retrieved on 7 October 2026. HTML captures download as plain-text attachments. Excel includes the chosen measure, every selected year and all committed series, beyond the visible table page. Products downloads are limited to 2020 onward and follow the selected date range. Product codes, actual basis, unspecified publication status and applicable original-source links are retained. Missing amounts stay blank. Public workbooks do not expose internal cell metadata."
+        "Twenty-four frozen Geostat originals are available: the national workbook, four partner-country/group workbooks, six product workbooks, two domestic-export workbooks, two services type and two services country workbooks, four SITC/BEC workbooks, services metadata PDF, brief merchandise-trade methodology and external-trade metadata page, retrieved on 7 October 2026; the goods workbooks were refreshed to Geostat’s December editions on 10 December 2026. HTML captures download as plain-text attachments. Excel includes the chosen measure, every selected year and all committed series, beyond the visible table page. Products downloads are limited to 2020 onward and follow the selected date range. Product codes, actual basis, unspecified publication status and applicable original-source links are retained. Missing amounts stay blank. Public workbooks do not expose internal cell metadata."
       ]
     }
   ],
@@ -189,7 +189,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "trade",
       "title": "Annual data and publication status",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality.",
+      "summary": "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality. A whole year that a later Geostat file still marks with a star is recorded as preliminary in the data until the star is dropped; a part year is not added.",
       "detail": [],
       "canonicalDecisionIds": [
         "trade.publication"

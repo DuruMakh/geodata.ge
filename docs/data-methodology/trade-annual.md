@@ -28,6 +28,15 @@ The private `TradeDomesticEntity` and `TradeDomesticFact` mirror uses Decimal(40
 
 Approved scope: 2026-10-07. This is a research package, with source acceptance holds where the publisher's tables disagree. Product presentation and serving integration require a separate approved design.
 
+## How this updates
+
+Geostat publishes preliminary annual goods trade around 20 January and the monthly files around the 19th of each month (`data/methodology/update-schedule.csv`, row `trade`).
+
+1. Load the changed files with `npm run data:apply-source-updates -- --report <report.json> --dataset trade` (it records each file's URL, size, hash and retrieval date in `data/methodology/source-archives/trade.csv`). Run `python3 prepare.py --write` and `python3 verify_independent.py` in the package folder (not with `-I`: the scripts import their neighbours), then `npm run data:prepare-trade-overview`, `-partners`, `-products`, `-domestic` and `-composition`, and their `data:check-trade-*` counterparts.
+2. No code is edited. The manifests, sheet layouts, observation inventory and the archive rows' year column are regenerated from the files; a sheet named after its last year is found under its new name, and inserted rows are aligned by label and code. The last annual year is the last year heading without a star. A starred year is served as a preliminary whole year only when the file shows all its months (numeric monthly cells, four quarters, or January-December in the monthly sheet); otherwise it is a part year and adds nothing, and the run stops when it cannot tell. Preliminary status comes from the file and clears when Geostat drops the star.
+3. Review dates move only on rows whose figure or status changed, so a re-run on the same files writes the same bytes; a row the new files no longer carry, a new partner or product without a catalogue entry, or a changed publisher discrepancy stops the run and names it. Tests cover a year added, a part year, a revision, a dropped row and a re-run (`test_prepare.py`, `apps/web/tests/data/trade/tradeRecipe.test.ts`).
+4. A person still reviews the change report, the two UK services holds (and any new one the run reports), and new catalogue names; source-block names such as `1995-2025` are stable identities, not coverage.
+
 ## Source capture and coverage
 
 The frozen package is `docs/Raw Data/Trade/geostat-external-trade/2026-10-07/`. It preserves 45 original files, including 31 Geostat workbooks with 79 worksheets, official methodology/source pages and NBG reference material. `full-source-manifest.*` records URLs, retrieval time, byte size and SHA-256. Originals are not edited, and Git preserves their exact bytes.
@@ -43,7 +52,7 @@ The frozen package is `docs/Raw Data/Trade/geostat-external-trade/2026-10-07/`. 
 | Registered-address regions | 2022-2025 | Eleven regions plus Unknown; identified-region SITC detail |
 | Services | 2020-2024 | Twelve types, country tables and sparse type-country tables |
 
-The reviewed layouts contain 364,495 annual source observations, including blanks, symbols, repeated totals and supporting rows. The originals also contain monthly/quarterly data and 2026 periods; those are archived evidence only. No annual 2026 estimate or NBG historical backfill is prepared.
+The reviewed layouts contain 364,855 annual source observations, including blanks, symbols, repeated totals and supporting rows. The goods files were refreshed to Geostat's December 2026 editions on 2026-12-10: annual figures to 2025 are unchanged, and the regional tables gained 90 newly published rows and 3,587 revised cells (regional data is research-only, not served). The originals also contain monthly/quarterly data and the January-October 2026 part year; those are archived evidence only. No annual 2026 estimate or NBG historical backfill is prepared. The services files stay at their October 2026 capture.
 
 Primary numerical sources are Geostat's [goods overview](https://www.geostat.ge/en/modules/categories/765/external-merchandise-trade), [exports](https://www.geostat.ge/en/modules/categories/637/export), [imports](https://www.geostat.ge/en/modules/categories/638/import), [domestic exports](https://www.geostat.ge/en/modules/categories/639/domestic-exports) and [services](https://www.geostat.ge/en/modules/categories/766/international-trade-in-services). NBG [external-sector statistics](https://nbg.gov.ge/en/statistics/statistics-data) and its [2024 balance-of-payments publication](https://nbg.gov.ge/en/publications/balance-of-payments) are supplementary reference material.
 
@@ -85,7 +94,7 @@ The preparation checks the original national workbook's SHA-256, stored XML deci
 
 The scoped report records `national_goods_overview` acceptance separately from the wider research package. The two UK services holds remain unchanged and do not become accepted comparisons. A hold affecting the selected national goods observations blocks this subset. The original research files are never rewritten by the serving preparer.
 
-Historical records use actual basis to distinguish observed trade from forecasts. Their source publication status remains unspecified; a complete annual period is not labelled final. Exports retain FOB valuation, imports retain CIF valuation, and both remain nominal USD. Total exports include re-exports; the public page adds no separate re-export series, services, partial 2026 periods, GDP ratios or inflation adjustment.
+Historical records use actual basis to distinguish observed trade from forecasts. Their source publication status remains unspecified; a complete annual period is not labelled final. A whole year that Geostat's file still marks with a star is served as preliminary until the star is dropped. Exports retain FOB valuation, imports retain CIF valuation, and both remain nominal USD. Total exports include re-exports; the public page adds no separate re-export series, services, part-year periods, GDP ratios or inflation adjustment.
 
 The exact native source identity `geostat_trade_ftrade-1995-2026` remains in the facts and cell references. Its database source document uses the existing stable-ID convention, `source.geostat_trade_ftrade_1995_2026`. The native filename remains `FTrade_1995-2026.xlsx`; the public archive URL uses lowercase `ftrade_1995-2026.xlsx`, as required by the archive registry. The private mirror stores amounts as Decimal(40,20), retains native text and nullable derived metadata, and checks every canonical field before the import transaction commits.
 

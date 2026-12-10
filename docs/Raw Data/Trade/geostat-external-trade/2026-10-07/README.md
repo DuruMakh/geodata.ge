@@ -2,7 +2,7 @@
 
 The source capture and reproducible research files are prepared. **Overall source acceptance is held** for two publisher discrepancies in UK service imports (2022 and 2024). Both published representations remain unchanged and the relevant comparisons remain failed. No product integration has been authorized.
 
-The core capture preserves 45 original files, including 31 Geostat Excel workbooks. Preparation covers **364,495 source observations**, **364,461 primary observations** and **3,473 reviewed derivations**. The reconciliation report contains **59,166 passed checks**, **3,220 unavailable comparisons**, **82 source-code allocation exceptions** and **2 unresolved failures**. Source fidelity and the publisher's internal agreement are separate checks.
+The core capture preserves 45 original files, including 31 Geostat Excel workbooks. Preparation covers **364,855 source observations**, **364,821 primary observations** and **3,473 reviewed derivations**. The reconciliation report contains **59,166 passed checks**, **3,220 unavailable comparisons**, **82 source-code allocation exceptions** and **2 unresolved failures**. Source fidelity and the publisher's internal agreement are separate checks.
 
 See [the methodology](../../../../data-methodology/trade-annual.md), `source-review.md`, `source-limitations.csv` and `unresolved-source-issues.json`. The two UK differences are approximately USD 192,237 (2022) and USD 379,884 (2024). Historical source-code allocation exceptions retain their measured differences and never receive a passing prefix label.
 
@@ -22,6 +22,8 @@ $tradePackage = 'docs/Raw Data/Trade/geostat-external-trade/2026-10-07'
 & $tradePython -X utf8 "$tradePackage/prepare.py" --acceptance
 & $tradePython -X utf8 "$tradePackage/test_prepare.py"
 ```
+
+`prepare.py --write` also regenerates the manifests (URL, retrieval date, size and hash from the file's row in `data/methodology/source-archives/trade.csv`), `source-layouts.json` and the observation inventory from the archived workbooks, and rewrites the year column of the archive rows, so a new Geostat edition needs no code edit; run the scripts as above, without Python's `-I` flag, because they import their neighbours. `one_more_year.py` (standard library, `python3 -I one_more_year.py <root> [--final]`) is the test helper that adds a year to a copy.
 
 Write/check commands reproduce source-faithful files and return 0 on byte parity. The acceptance command returns **2** while the two source discrepancies remain; a passing reproduction or independent cell match does not clear that hold. The independent report is regenerated only by its separate reader. All commands are offline and leave original workbooks untouched.
 
