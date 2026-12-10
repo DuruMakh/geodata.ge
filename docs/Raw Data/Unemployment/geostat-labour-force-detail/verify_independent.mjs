@@ -105,7 +105,6 @@ const NEET_TITLE = {
   age_15_24: 'Percentage of youth age 15-24 years not in employment, education or training (NEETs) (%)',
   age_15_29: 'Percentage of youth age 15-29 years not in employment, education or training (NEETs) (%)',
 };
-const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const TABLE = [];
 const add = (id, workbook, sheet, titles, title, label, unit) => TABLE.push({ id, workbook, sheet, titles, title, label, unit });
 for (const [group, sheet, title] of [['all', 'NACE2', null], ['women', 'NACE2 sex', 'Women'], ['men', 'NACE2 sex', 'Men']]) {
@@ -135,6 +134,12 @@ for (const entry of TABLE) {
 }
 // Table 10's all-persons block, read only to be compared with table 09's
 const settlementAll = new Map(HOURS_SECTOR.map(([item, label]) => [item, readRow('hoursSettlement', '1', ['Urban', 'Rural'], null, label)]));
+/** The years the workbooks print a value for in a row, as found above (each table to its own last year). */
+const yearsOf = id => [...expected.keys()].filter(key => key.startsWith(`${id}|`)).map(key => Number(key.split('|')[1])).sort((a, b) => a - b);
+// Pairs of tables are compared in the years both print (one may be published a few days earlier)
+const sexYears = yearsOf('labour.jobs.women.total').filter(year => yearsOf('labour.jobs.all.total').includes(year));
+const hoursYears = yearsOf('labour.hours.all.total').filter(year => settlementAll.get('total')[year] !== undefined);
+const span = years => `${years[0]}-${years[years.length - 1]}`;
 
 /** One decimal after 15 significant digits, half up, from the double (JavaScript prints digits exactly, so no float arithmetic). */
 function publish(value) {
@@ -169,7 +174,7 @@ function crossChecks(rows) {
       if (!(Math.abs(sum - v(`labour.jobs.${group}.total`, year)) < TOLERANCE)) failures.push(`jobs ${group} ${year}: industries add up to ${sum}, total ${v(`labour.jobs.${group}.total`, year)}`);
     }
   }
-  for (const year of range(2020, 2025)) {
+  for (const year of sexYears) {
     const both = v('labour.jobs.women.total', year) + v('labour.jobs.men.total', year);
     if (!(Math.abs(both - v('labour.jobs.all.total', year)) < TOLERANCE)) failures.push(`jobs women + men ${year}: ${both} != ${v('labour.jobs.all.total', year)}`);
   }
@@ -181,7 +186,7 @@ function hoursChecks(sexValue) {
   const failures = [];
   for (const [item] of HOURS_SECTOR) {
     const other = settlementAll.get(item);
-    for (const year of range(2020, 2025)) {
+    for (const year of hoursYears) {
       const a = sexValue(item, year), b = other[year]?.value;
       if (a === undefined || b === undefined) failures.push(`hours ${item} ${year}: missing in one table`);
       else if (!(Math.abs(a - b) < HOURS_TOLERANCE) || publish(a) !== publish(b)) failures.push(`hours ${item} ${year}: table 09 ${a}, table 10 ${b}`);
@@ -264,7 +269,7 @@ const negative = {
   wrong_sheet_detected: detects(edit('labour.jobs.women.total', 2020, { source_sheet: 'NACE2' })),
   wrong_unit_detected: detects(edit('labour.hours.all.total', 2025, { unit: 'percent' })),
   wrong_status_detected: detects(edit('labour.informal.total', 2025, { value_status: 'official' })),
-  extra_2026_row_detected: detects([...observations, { ...observations[0], year: '2026' }]),
+  extra_next_year_row_detected: detects([...observations, { ...observations[0], year: String(Math.max(...observations.map(row => Number(row.year))) + 1) }]),
   placeholder_served_detected: detects([...observations, { ...observations.find(row => row.indicator_id === 'labour.hours.women.sector_t'), indicator_id: 'labour.hours.men.sector_t' }]),
   jobs_sum_break_detected: crossChecks(edit('labour.jobs.women.sector_g', 2022, { value: plusOne('labour.jobs.women.sector_g', 2022) })).length > 0,
   jobs_total_break_detected: crossChecks(edit('labour.jobs.all.total', 2017, { value: plusOne('labour.jobs.all.total', 2017) })).length > 0,
@@ -288,8 +293,8 @@ const report = {
   units_matched: result.units,
   basis_and_status_matched: result.statuses,
   cross_checks: ['the 19 industry rows of each jobs group = its total, every year (tolerance 0.000001)',
-    'jobs of women + men = jobs of all persons, 2020-2025 (tolerance 0.000001)',
-    'hours table 10 all-persons block = table 09 all-persons block, 17 rows x 6 years (tolerance 0.000000001, equal published values)'],
+    `jobs of women + men = jobs of all persons, ${span(sexYears)} (tolerance 0.000001)`,
+    `hours table 10 all-persons block = table 09 all-persons block, ${HOURS_SECTOR.length} rows x ${hoursYears.length} years (tolerance 0.000000001, equal published values)`],
   georgian_copies: { pairs: georgian.pairs, numeric_cells_compared: georgian.numeric_cells_compared, differences: georgian.differences.length },
   manifest_files_matched: MANIFEST.length - manifestFailures.length,
   negative_controls: negative,

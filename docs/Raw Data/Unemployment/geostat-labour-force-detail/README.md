@@ -106,7 +106,7 @@ Quoted as printed (spaces collapsed).
 
 `prepare.py` rejects:
 
-- a duplicate, missing or extra observation, a served year outside a table's coverage (the numeric cells of each row must be exactly the served years), and any 2026 or part-year value;
+- a duplicate, missing or extra observation, a served year outside a table's coverage (the numeric cells of each row must be exactly the served years), and any quarterly or part-year value;
 - a `...`, `…` or `-` served as a value, any other text in a year column, any cell outside the year columns, and any heading that is not a whole-number year;
 - a value that is not a non-negative number, a published value that differs from the rounding of the stored value, and a unit, basis, status, source or sheet that differs from the cell map;
 - a row that differs from a fresh read of its source cell address, stored value, row label and year heading;
@@ -114,7 +114,7 @@ Quoted as printed (spaces collapsed).
 - hours table 10's all-persons block differing from table 09's, beyond the floating-point noise above or in a published value;
 - a Georgian workbook holding a different number from its English original, and a workbook whose URL is not linked from the captured page of its language.
 
-`test_validation.py` also checks the anchor values of the design spec (published values: jobs of all persons 2025 `1389.7`; agriculture 2017 `289.5` and 2025 `218.3`; construction 2017 `84.3` and 2025 `122.6`; usual weekly hours of all persons 2025 `41.0`; informal employment 2025 `28.3`; composite underutilization 2020 `39.5` and 2025 `27.8`; NEET 15-24 2025 `17.6` and 15-29 `23.4`), the 160 indicator IDs and their order, the source cells of the repeated labels in each block, that exponent values keep their stored text, and that an altered value, published value, cell, unit, status, year or an extra 2026 row is rejected.
+`test_validation.py` also checks the anchor values of the design spec (published values: jobs of all persons 2025 `1389.7`; agriculture 2017 `289.5` and 2025 `218.3`; construction 2017 `84.3` and 2025 `122.6`; usual weekly hours of all persons 2025 `41.0`; informal employment 2025 `28.3`; composite underutilization 2020 `39.5` and 2025 `27.8`; NEET 15-24 2025 `17.6` and 15-29 `23.4`), the 160 indicator IDs and their order, the source cells of the repeated labels in each block, that exponent values keep their stored text, and that an altered value, published value, cell, unit, status, year or an extra row for the year after the last is rejected.
 
 `verify_independent.mjs` re-reads the six English workbooks with SheetJS (the web app's own `xlsx` dependency). It finds every cell again from label tables written separately from `prepare.py` (it counts every numeric cell in a row's year columns, so the served year ranges are derived rather than copied), recomputes each published value from the cell's number (SheetJS keeps a number as a double, not as its stored text, so stored values are compared as numbers there; `prepare.py` compares the text), and compares value, cell address, sheet, unit, published value, source ID, basis and status of every row. It repeats the jobs sum, women-plus-men and hours-block checks, compares the six Georgian workbooks with their English originals, re-hashes every archived file against the manifest, and runs 15 negative controls that must each be detected.
 

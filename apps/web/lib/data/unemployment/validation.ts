@@ -9,17 +9,18 @@ const tolerance = new D("0.000001");
 const sourceIds: Record<UnemploymentBreakdown, string> = {
   national: "geostat_lfs_annual_total", sex: "geostat_lfs_annual_sex", settlement: "geostat_lfs_annual_settlement", age: "geostat_lfs_annual_age", region: "geostat_lfs_annual_region", education: "geostat_lfs_annual_education", long_term: "geostat_lfs_annual_long_term",
 };
-const readInventory = (name: string): Record<string, string>[] => parse(readFileSync(path.resolve(/* turbopackIgnore: true */ process.cwd(), "../../docs/Raw Data/Unemployment/geostat-labour-force-annual", name), "utf8"), { columns: true, bom: true, skip_empty_lines: true });
+const readInventory = (repositoryRoot: string, name: string): Record<string, string>[] => parse(readFileSync(path.join(/* turbopackIgnore: true */ repositoryRoot, "docs/Raw Data/Unemployment/geostat-labour-force-annual", name), "utf8"), { columns: true, bom: true, skip_empty_lines: true });
 
-export function assertCompleteUnemploymentCoverage(facts: readonly UnemploymentObservation[]): void {
+/** Every group, year and indicator the research package's coverage files list (the years Geostat's headings print) is served exactly once. */
+export function assertCompleteUnemploymentCoverage(facts: readonly UnemploymentObservation[], repositoryRoot = path.resolve(/* turbopackIgnore: true */ process.cwd(), "../..")): void {
   const expected = new Set<string>();
-  for (const row of readInventory("coverage.csv")) {
+  for (const row of readInventory(repositoryRoot, "coverage.csv")) {
     for (const year of row.years.split("|").map(Number)) for (const indicator of unemploymentIndicators(row.dimension as UnemploymentBreakdown)) {
       if (row.dimension === "region" && EMPLOYMENT_STATUS_INDICATORS.includes(indicator) && year < REGIONAL_EMPLOYMENT_STATUS_FIRST_YEAR) continue;
       expected.add([row.dimension, row.group_id, row.dimension === "sex" ? row.group_id : "total", indicator, year].join(":"));
     }
   }
-  for (const row of readInventory("supplemental-coverage.csv")) {
+  for (const row of readInventory(repositoryRoot, "supplemental-coverage.csv")) {
     for (let year = Number(row.year_min); year <= Number(row.year_max); year++) for (const indicator of unemploymentIndicators(row.dataset as UnemploymentBreakdown)) {
       expected.add([row.dataset, row.group_id, row.sex, indicator, year].join(":"));
     }

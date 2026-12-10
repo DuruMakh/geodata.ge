@@ -20,14 +20,15 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-RETRIEVED_AT = '2026-10-20'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'unemployment.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 HTML = 'text/html; charset=UTF-8'
@@ -43,34 +44,44 @@ JOBS, HOURS_SEX, HOURS_SETTLEMENT, INFORMAL, UNDERUSE, NEET = (
     'geostat_lfs_jobs_industry', 'geostat_lfs_hours_sex', 'geostat_lfs_hours_settlement', 'geostat_lfs_informal', 'geostat_lfs_underuse',
     'geostat_lfs_neet')
 
-# (source ID, English media ID, English file, Georgian media ID, Georgian file, title)
+# (source ID, English file, Georgian file, title), the files as archived under official/. Their addresses and retrieval dates are in
+# ARCHIVE.
 FILES = [
-    (JOBS, 78741, '07-Employment-by-branch-NACE_Eng.xlsx', 78723, '07-dasaqmeba-Nace.xlsx', 'Employed persons by economic activity'),
-    (HOURS_SEX, 78743, '09-Hours-by-sex.xlsx', 78725, '09-dasaqmeba-saatebi-sqesi.xlsx', 'Average weekly hours of work by economic activity and sex'),
-    (HOURS_SETTLEMENT, 78744, '10-Hours-by-urban-rular-areas.xlsx', 78726, '10-dasaqmeba-saatebi-qalaqi-sofeli.xlsx',
+    (JOBS, '07-employment-by-branch-nace_eng.xlsx', '07-dasaqmeba-nace.xlsx', 'Employed persons by economic activity'),
+    (HOURS_SEX, '09-hours-by-sex.xlsx', '09-dasaqmeba-saatebi-sqesi.xlsx', 'Average weekly hours of work by economic activity and sex'),
+    (HOURS_SETTLEMENT, '10-hours-by-urban-rular-areas.xlsx', '10-dasaqmeba-saatebi-qalaqi-sofeli.xlsx',
      'Average weekly hours of work by economic activity and urban or rural area'),
-    (INFORMAL, 78745, '11-Informal-Employment.xlsx', 78727, '11-araformaluri-dasaqmeba.xlsx', 'Share of informal employment in non-agricultural employment'),
-    (UNDERUSE, 78746, '12-Labour-underutilization.xlsx', 78728, '12-arasrulad-gamoyenebuli-samushao-dzala.xlsx', 'Indicators of labour underutilization'),
-    (NEET, 78748, '14-NEET_Eng.xlsx', 78730, '14-NEET.xlsx', 'Youth not in employment, education or training (NEET)'),
+    (INFORMAL, '11-informal-employment.xlsx', '11-araformaluri-dasaqmeba.xlsx', 'Share of informal employment in non-agricultural employment'),
+    (UNDERUSE, '12-labour-underutilization.xlsx', '12-arasrulad-gamoyenebuli-samushao-dzala.xlsx', 'Indicators of labour underutilization'),
+    (NEET, '14-neet_eng.xlsx', '14-neet.xlsx', 'Youth not in employment, education or training (NEET)'),
 ]
 
 
+def _archive():
+    """{local file: (official URL, retrieval date)} of every archived file of this package, from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        rows = list(csv.DictReader(handle))
+    prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+    return {row['repository_source_path'].removeprefix(prefix): (row['official_url_or_archive_url'], row['retrieved_at']) for row in rows
+            if row['repository_source_path'].startswith(prefix)}
+
+
 def _sources():
-    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type): the six English workbooks, their six
-    Georgian versions, then the two page captures. The retrieved URL is the link as the source page prints it; Geostat redirects it to
-    www.geostat.ge, the resolved URL."""
-    out = []
-    for source_id, media, name, _, _, title in FILES:
-        path = f'/media/{media}/{quote(name, safe="")}'
-        out.append((source_id, title, PAGE_EN, f'https://geostat.ge{path}', f'{SITE}{path}', f'official/{name.lower()}', XLSX))
-    for source_id, _, _, media, name, title in FILES:
-        path = f'/media/{media}/{quote(name, safe="")}'
-        out.append((f'{source_id}_ka', f'{title} (Georgian version)', PAGE_KA, f'https://geostat.ge{path}', f'{SITE}{path}',
-                    f'official/{name.lower()}', XLSX))
+    """(source_id, title, source page, retrieved URL, resolved URL, local file, content type, retrieved at): the six English workbooks,
+    their six Georgian versions, then the two page captures. A workbook's resolved URL is its archived address (Geostat redirects to
+    www.geostat.ge); the retrieved URL is the same link without "www.", the form the source page prints."""
+    archive = _archive()
+
+    def workbook(source_id, title, page, name):
+        url, retrieved_at = archive[f'official/{name}']
+        return (source_id, title, page, url.replace('://www.', '://', 1), url, f'official/{name}', XLSX, retrieved_at)
+
+    out = [workbook(source_id, title, PAGE_EN, name) for source_id, name, _, title in FILES]
+    out += [workbook(f'{source_id}_ka', f'{title} (Georgian version)', PAGE_KA, name) for source_id, _, name, title in FILES]
     out += [('geostat_lfs_detail_page', 'Employment and Unemployment (source page capture)', PAGE_EN, PAGE_EN, PAGE_EN_RESOLVED,
-             'official/labour-page.html', HTML),
+             'official/labour-page.html', HTML, archive['official/labour-page.html'][1]),
             ('geostat_lfs_detail_page_ka', 'Employment and Unemployment, Georgian (source page capture)', PAGE_KA, PAGE_KA, PAGE_KA_RESOLVED,
-             'official/labour-page-ka.html', HTML)]
+             'official/labour-page-ka.html', HTML, archive['official/labour-page-ka.html'][1])]
     return out
 
 
@@ -109,46 +120,42 @@ BLOCK_TITLES = {
 }
 
 
-def years(first, last):
-    return list(range(first, last + 1))
-
-
 class Spec:
     """Where one indicator lives: workbook sheet, the block title above it (None for a sheet's untitled first block), its row label,
-    unit and served years."""
+    unit and first served year (None for a row that never carries a value). The series runs from `start` to the last year its row
+    prints a value for, every year in between; a new year Geostat adds is served without code edits."""
 
-    def __init__(self, source_id, sheet, block, label, unit, served):
-        self.source_id, self.sheet, self.block, self.label, self.unit, self.years = source_id, sheet, block, label, unit, list(served)
+    def __init__(self, source_id, sheet, block, label, unit, start):
+        self.source_id, self.sheet, self.block, self.label, self.unit, self.start = source_id, sheet, block, label, unit, start
 
 
 def _specs():
     out = {}
-    for group, sheet, block, served in (('all', 'NACE2', None, years(2017, 2025)), ('women', 'NACE2 sex', 'Women', years(2020, 2025)),
-                                        ('men', 'NACE2 sex', 'Men', years(2020, 2025))):
+    for group, sheet, block, start in (('all', 'NACE2', None, 2017), ('women', 'NACE2 sex', 'Women', 2020), ('men', 'NACE2 sex', 'Men', 2020)):
         for item in JOBS_ITEMS:
-            out[f'labour.jobs.{group}.{item}'] = Spec(JOBS, sheet, block, SECTOR_LABEL[item], 'thousand_persons', served)
+            out[f'labour.jobs.{group}.{item}'] = Spec(JOBS, sheet, block, SECTOR_LABEL[item], 'thousand_persons', start)
     for group, source_id, block in (('all', HOURS_SEX, None), ('women', HOURS_SEX, 'Women'), ('men', HOURS_SEX, 'Men'),
                                     ('urban', HOURS_SETTLEMENT, 'Urban'), ('rural', HOURS_SETTLEMENT, 'Rural')):
         for item in HOURS_ITEMS:
             # Men in households as employers: "..." or blank in every year, so no observation
-            served = [] if (group, item) == ('men', 'sector_t') else years(2020, 2025)
-            out[f'labour.hours.{group}.{item}'] = Spec(source_id, '1', block, SECTOR_LABEL[item], 'hours', served)
+            start = None if (group, item) == ('men', 'sector_t') else 2020
+            out[f'labour.hours.{group}.{item}'] = Spec(source_id, '1', block, SECTOR_LABEL[item], 'hours', start)
     for item, label in (('total', 'Total'), ('women', 'Women'), ('men', 'Men'), ('urban', 'Urban'), ('rural', 'Rural')):
-        out[f'labour.informal.{item}'] = Spec(INFORMAL, '1', None, label, 'percent', years(2020, 2025))
+        out[f'labour.informal.{item}'] = Spec(INFORMAL, '1', None, label, 'percent', 2020)
     for item, label in (('unemployment_rate', 'Unemployment rate'),
                         ('time_related', 'Combined rate of time-related underemployment* and unemployment'),
                         ('potential', 'Combined rate of unemployed and potential labour force'),
                         ('composite', 'Composite measure of labour underutilization')):
-        out[f'labour.underuse.{item}'] = Spec(UNDERUSE, '1', None, label, 'percent', years(2020, 2025))
+        out[f'labour.underuse.{item}'] = Spec(UNDERUSE, '1', None, label, 'percent', 2020)
     for band, title in NEET_TITLES.items():
         for item, label in (('total', 'Total'), ('women', 'Women'), ('men', 'Men')):
-            out[f'labour.neet.{band}.{item}'] = Spec(NEET, '1', title, label, 'percent', years(2020, 2025))
+            out[f'labour.neet.{band}.{item}'] = Spec(NEET, '1', title, label, 'percent', 2020)
     return out
 
 
 SPECS = _specs()
 # Table 10's first block repeats table 09's all-persons block; it is read only to check that the two agree, and never served
-CHECKS = {f'check.hours_settlement_all.{item}': Spec(HOURS_SETTLEMENT, '1', None, SECTOR_LABEL[item], 'hours', years(2020, 2025))
+CHECKS = {f'check.hours_settlement_all.{item}': Spec(HOURS_SETTLEMENT, '1', None, SECTOR_LABEL[item], 'hours', 2020)
           for item in HOURS_ITEMS}
 ORDER = {indicator: number for number, indicator in enumerate(SPECS)}
 SUM_TOLERANCE = Decimal('0.000001')
@@ -307,9 +314,11 @@ def header_columns(key):
     return found
 
 
+@functools.lru_cache(maxsize=None)
 def cells_of(key):
-    """{year: cell} of the numeric cells in an indicator's row, which must be exactly the served years. Anything else in a year column
-    must be blank or a Geostat placeholder, and nothing may sit outside the year columns."""
+    """{year: cell} of the numeric cells in an indicator's row: every year from the spec's first year to the last year the row prints a
+    value for (none for a row that never carries one). A missing year in between or a value before the first year is an error. Anything
+    else in a year column must be blank or a Geostat placeholder, and nothing may sit outside the year columns."""
     spec = _spec(key)
     row = sheet_rows(spec.source_id, spec.sheet)[locate(key)]
     columns = header_columns(key)
@@ -324,9 +333,15 @@ def cells_of(key):
         if cell['kind'] != 'n':
             raise ValueError(f'Unexpected cell content for {key} {columns[column]}: {cell}')
         found[columns[column]] = cell
-    if sorted(found) != spec.years:
+    expected = [] if spec.start is None else list(range(spec.start, max(found, default=spec.start) + 1))
+    if sorted(found) != expected or (spec.start is not None and not found):
         raise ValueError(f'Coverage mismatch for {key}: found {sorted(found)}')
     return found
+
+
+def served_years(key):
+    """The years an indicator (or check row) is served for, as read from its workbook."""
+    return sorted(cells_of(key))
 
 
 def published_value(raw):
@@ -349,23 +364,32 @@ def extract():
 # ---------------------------------------------------------------- validation
 
 def sum_differences(by_key):
-    """{(group, year): |sum of the 19 rows - the total|} of each jobs group, and {year: |women + men - all|}."""
+    """{(group, year): |sum of the 19 rows - the total|} of each jobs group, and {year: |women + men - all|} for every year both sheets
+    print (the sex sheet may gain a year a few days before the other)."""
+    def v(indicator, year):
+        if (indicator, year) not in by_key:
+            raise ValueError(f'A breakdown cannot add up: {indicator} has no {year} value')
+        return by_key[(indicator, year)]
+
     parts = {}
     for group in ('all', 'women', 'men'):
-        for year in SPECS[f'labour.jobs.{group}.total'].years:
-            whole = by_key[(f'labour.jobs.{group}.total', year)]
-            parts[(group, year)] = abs(sum(by_key[(f'labour.jobs.{group}.{item}', year)] for item in JOBS_ITEMS[1:]) - whole)
-    sexes = {year: abs(by_key[('labour.jobs.women.total', year)] + by_key[('labour.jobs.men.total', year)] - by_key[('labour.jobs.all.total', year)])
-             for year in SPECS['labour.jobs.women.total'].years}
+        for year in served_years(f'labour.jobs.{group}.total'):
+            whole = v(f'labour.jobs.{group}.total', year)
+            parts[(group, year)] = abs(sum(v(f'labour.jobs.{group}.{item}', year) for item in JOBS_ITEMS[1:]) - whole)
+    both = set(served_years('labour.jobs.women.total')) & set(served_years('labour.jobs.all.total'))
+    sexes = {year: abs(v('labour.jobs.women.total', year) + v('labour.jobs.men.total', year) - v('labour.jobs.all.total', year))
+             for year in sorted(both)}
     return parts, sexes
 
 
 def hours_block_difference(item):
-    """The largest difference between tables 09 and 10 for one row of the all-persons block; their published values must be equal."""
+    """The largest difference between tables 09 and 10 for one row of the all-persons block, in every year both print (one may be
+    published a few days earlier); their published values must be equal."""
     sex, settlement = cells_of(f'labour.hours.all.{item}'), cells_of(f'check.hours_settlement_all.{item}')
-    if any(published_value(sex[year]['raw']) != published_value(settlement[year]['raw']) for year in sex):
+    both = sorted(set(sex) & set(settlement))
+    if any(published_value(sex[year]['raw']) != published_value(settlement[year]['raw']) for year in both):
         return Decimal('Infinity')
-    return max(abs(sex[year]['value'] - settlement[year]['value']) for year in sex)
+    return max(abs(sex[year]['value'] - settlement[year]['value']) for year in both)
 
 
 def validate(rows):
@@ -386,7 +410,7 @@ def validate(rows):
         if row['published_value'] != published_value(row['value']):
             raise ValueError(f'Stored and published value disagree: {key}')
         by_key[key] = Decimal(row['value'])
-    expected = {(indicator, year) for indicator, spec in SPECS.items() for year in spec.years}
+    expected = {(indicator, year) for indicator in SPECS for year in served_years(indicator)}
     if keys != expected:
         raise ValueError(f'Coverage mismatch: {len(expected - keys)} missing, {len(keys - expected)} extra')
 
@@ -427,7 +451,7 @@ def georgian_copies():
 
 def check_page_links(sources):
     """Each workbook's retrieved URL must be a link printed on the captured source page of its language."""
-    for source_id, _, _, url, _, _, _ in sources:
+    for source_id, _, _, url, _, _, _, _ in sources:
         if source_id.endswith('_page') or source_id.endswith('_page_ka'):
             continue
         capture = PAGE_OF['ka' if source_id.endswith('_ka') else 'en']
@@ -439,10 +463,10 @@ def check_page_links(sources):
 
 def manifest():
     records = []
-    for source_id, title, page, url, resolved, local_file, content_type in SOURCES:
+    for source_id, title, page, url, resolved, local_file, content_type, retrieved_at in SOURCES:
         data = (ROOT / local_file).read_bytes()
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': page,
-                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': RETRIEVED_AT,
+                        'retrieved_file_url': url, 'resolved_file_url': resolved, 'retrieved_at': retrieved_at,
                         'local_file': local_file, 'sha256': hashlib.sha256(data).hexdigest().upper(), 'bytes': len(data),
                         'content_type': content_type})
     return records
@@ -467,9 +491,29 @@ def _ranges(found):
     return ';'.join(out)
 
 
+def _span(indicator_ids):
+    """'2020-2025': the first and last served year of a set of indicators, as the report states them."""
+    found = [year for indicator in indicator_ids for year in served_years(indicator)]
+    return f'{min(found)}-{max(found)}'
+
+
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a published year never
+    disappears without someone looking at why (a table that now ends earlier than before stops here)."""
+    previous = ROOT / 'labour-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = {(line['indicator_id'], int(line['year'])) for line in csv.DictReader(handle)}
+    removed = sorted(before - {(row['indicator_id'], row['year']) for row in rows})
+    if removed:
+        raise ValueError(f'Official rows removed (a table ends earlier than before?): {len(removed)}, first {removed[0]}')
+
+
 def build(check=False):
     rows = extract()
     validate(rows)
+    assert_no_row_removed(rows)
     sources = manifest()
     check_page_links(SOURCES)
     copies = georgian_copies()
@@ -489,15 +533,18 @@ def build(check=False):
     groups, sexes = sum_differences(by_key)
     unserved = []  # a placeholder or blank cell in a served-looking row, listed so that nothing is silently dropped
     for indicator, spec in SPECS.items():
-        if not spec.years:
+        if spec.start is None:
             row = sheet_rows(spec.source_id, spec.sheet)[locate(indicator)]
             unserved.append({'indicator_id': indicator, 'source_id': spec.source_id, 'source_sheet': spec.sheet, 'row': locate(indicator),
                              'printed': {column: clean(cell['value']) for column, cell in row.items() if column != 'A'},
                              'blank_columns': [c for c in header_columns(indicator) if c not in row]})
+    jobs_all = [indicator for indicator in SPECS if indicator.startswith('labour.jobs.all.')]
+    jobs_span, sex_span = _span(jobs_all), _span(['labour.jobs.women.total', 'labour.jobs.men.total'])
+    other_span = _span([indicator for indicator in SPECS if indicator not in jobs_all])
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_AT,
-        'scope': 'Annual research only: Geostat Labour Force Survey detail tables (jobs by industry 2017-2025 and by sex 2020-2025, usual '
-                 'weekly hours by industry, sex and urban or rural area, informal employment, labour underutilization and NEET, 2020-2025); '
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'] for source in sources),
+        'scope': f'Annual research only: Geostat Labour Force Survey detail tables (jobs by industry {jobs_span} and by sex {sex_span}, usual '
+                 f'weekly hours by industry, sex and urban or rural area, informal employment, labour underutilization and NEET, {other_span}); '
                  'no derived values and no serving',
         'primary_observation_count': len(rows), 'observations_by_family': dict(sorted(families.items())),
         'observations_by_source': dict(sorted(counts.items())), 'indicators': len(SPECS),
@@ -509,15 +556,15 @@ def build(check=False):
                                    'hours_table_09_vs_10': format(max(hours_block_difference(item) for item in HOURS_ITEMS), '.3e'),
                                    'hours_tolerance': format(HOURS_TOLERANCE, 'f')},
         'georgian_copies': copies,
-        'checks': ['no duplicate, missing or extra observation; every served year is 2017-2025 (jobs for all persons) or 2020-2025; no '
-                   'quarterly, part-year or 2026 value',
+        'checks': [f'no duplicate, missing or extra observation; every served year is {jobs_span} (jobs for all persons) or {other_span}; no '
+                   'quarterly or part-year value',
                    'a "…", "..." or "-" cell, or a blank one, is never served as a value; any other text in a year column, and any cell '
                    'outside the year columns, fails',
                    'value is the cell\'s stored text exactly; published value is that text rounded to 15 significant digits and then to one '
                    'decimal, half up',
                    'every row equals a fresh read of its source cell, row label inside its block, and year heading',
                    'the 19 industry rows of each jobs group (all, women, men) add up to the group total within 0.000001, every year',
-                   'jobs of women plus men equal jobs of all persons within 0.000001, 2020-2025',
+                   f'jobs of women plus men equal jobs of all persons within 0.000001, {sex_span}',
                    'table 10\'s all-persons block equals table 09\'s, cell for cell, to within 0.000000001 (floating-point noise) and with equal published values; it is not served',
                    'the six Georgian workbooks hold the same numbers at the same addresses as their English originals',
                    'every workbook\'s retrieved URL is linked from the captured source page of its language',
