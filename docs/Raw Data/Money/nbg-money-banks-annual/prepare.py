@@ -189,6 +189,23 @@ BREAKS = [
      'source_note': 'L3.10.1 Total!B286: "The data have been updated to include microbanks from January 2025." '
                     'LPR HH!A29 and LREG NC!A21 and FC!A21 carry the same sentence.'}]
 
+NOTE_FILES = {'L3.10.1': 'nbg_loans_structure_l3_10_1', 'LPR': 'nbg_loans_purpose_lop', 'LREG': 'nbg_loans_regions_lreg'}
+
+
+def cited_breaks():
+    """BREAKS with each quoted note cell at the row where the note sits in the archived file.
+
+    NBG adds a month row to L3.10.1 Total every month, so the notes under the table move down; a quote is found by its
+    text in its column, and a quote that is missing or appears twice stops the build."""
+    def cite(match):
+        code, name, column, quote = match.group(1), match.group(2), match.group(3), match.group(5)
+        rows = [n for n, cells in sheet(NOTE_FILES[code], name).items() if text(cells.get(column)) == quote]
+        if len(rows) != 1:
+            raise ValueError(f'{code} {name}: the note "{quote[:40]}…" is in {len(rows)} rows of column {column}')
+        return f'{code} {name}!{column}{rows[0]}: "{quote}"'
+    pattern = re.compile(r'(L3\.10\.1|LPR|LREG) (\w+)!([A-Z]+)(\d+): "([^"]*)"')
+    return [{**entry, 'source_note': pattern.sub(cite, entry['source_note'])} for entry in BREAKS]
+
 
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
 
@@ -724,7 +741,7 @@ def build(check=False):
         'source-manifest.csv': csv_bytes(sources, list(sources[0])),
         'source-manifest.json': (json.dumps(sources, indent=2, ensure_ascii=False) + '\n').encode('utf-8'),
         'money-banks-annual.csv': csv_bytes(rows, FIELDS),
-        'money-banks-series-breaks.csv': csv_bytes(BREAKS, BREAK_FIELDS),
+        'money-banks-series-breaks.csv': csv_bytes(cited_breaks(), BREAK_FIELDS),
         'coverage.csv': csv_bytes(coverage_rows, list(coverage_rows[0])),
         'validation-report.json': (json.dumps(report, indent=2) + '\n').encode('utf-8'),
     }

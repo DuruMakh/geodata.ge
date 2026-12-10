@@ -2,10 +2,12 @@
 import csv
 from decimal import Decimal
 import io
+import re
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import prepare
@@ -55,8 +57,12 @@ class SourceIntegrity(unittest.TestCase):
             prepare.prepare()
 
     def test_nbg_vintage_is_the_workbook_save_date(self):
-        self.assertEqual({r['vintage'] for r in rows_of('bop-annual.csv')}, {'2026-09-30'})
-        self.assertEqual({r['vintage'] for r in rows_of('money-transfers-annual.csv')}, {'2026-09-15'})
+        # Read independently of prepare: the date part of docProps/core.xml dcterms:modified (UTC).
+        def saved(name):
+            with zipfile.ZipFile(Path(__file__).parent / 'official' / 'nbg' / name) as book:
+                return re.search(r'<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})T', book.read('docProps/core.xml').decode()).group(1)
+        self.assertEqual({r['vintage'] for r in rows_of('bop-annual.csv')}, {saved('BOP-6_bopbpm6eng.xlsx')})
+        self.assertEqual({r['vintage'] for r in rows_of('money-transfers-annual.csv')}, {saved('REMC_money-transfers-by-countries-eng.xlsx')})
 
 class Coverage(unittest.TestCase):
     def test_omitted_year_is_rejected(self):

@@ -8,6 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -296,12 +297,26 @@ class MoneyBanksPackageTests(unittest.TestCase):
     def test_break_quotes_are_the_workbook_cells(self):
         source_of = {'L3.10.1': 'nbg_loans_structure_l3_10_1', 'LPR': 'nbg_loans_purpose_lop', 'LREG': 'nbg_loans_regions_lreg'}
         quoted = 0
-        for entry in prepare.BREAKS[2:]:
+        for entry in prepare.cited_breaks()[2:]:
             for code, name, cell, quote in re.findall(r'(L3\.10\.1|LPR|LREG) (\w+)!([A-Z]+\d+): "([^"]*)"', entry['source_note']):
                 column, row = re.fullmatch(r'([A-Z]+)(\d+)', cell).groups()
                 self.assertEqual(prepare.text(prepare.sheet(source_of[code], name)[int(row)][column]), quote, (entry['break_id'], cell))
                 quoted += 1
         self.assertEqual(quoted, 5)
+
+    def test_a_note_that_moves_down_is_cited_at_its_new_row(self):
+        # NBG adds a row to L3.10.1 Total every month, so the notes under the table move down.
+        real = prepare.sheet
+        original = real('nbg_loans_structure_l3_10_1', 'Total')
+        row = next(n for n, cells in original.items() if prepare.text(cells.get('B')).startswith('Including overdue loan amounts'))
+        moved = {(n + 3 if n >= row else n): cells for n, cells in original.items()}
+        def fake(replacement):
+            return lambda source_id, name: replacement if source_id == 'nbg_loans_structure_l3_10_1' else real(source_id, name)
+        with mock.patch.object(prepare, 'sheet', fake(moved)):
+            note = next(b for b in prepare.cited_breaks() if b['break_id'] == 'loans_overdue_2015')['source_note']
+        self.assertIn(f'L3.10.1 Total!B{row + 3}: "Including overdue', note)
+        with mock.patch.object(prepare, 'sheet', fake({})), self.assertRaises(ValueError):
+            prepare.cited_breaks()
 
     def test_december_columns_accepts_only_december_headings(self):
         def header(*days, fmt='mm\\-yyyy'):
