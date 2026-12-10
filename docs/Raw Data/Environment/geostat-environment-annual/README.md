@@ -4,7 +4,7 @@ This is the research package for the Fiscal.ge Environment and climate hub. The 
 
 ## Sources
 
-All files were retrieved on 2026-10-20 from Geostat, the National Statistics Office of Georgia, with `curl -L` from the cloud workspace. The Georgian forest and air-quality workbooks were fetched a second time; each matched the first copy byte for byte. Every `geostat.ge` link redirects to `www.geostat.ge` with the same path; the manifest's `resolved_file_url` records the target.
+The files were first retrieved on 2026-10-20 from Geostat, the National Statistics Office of Georgia, with `curl -L` from the cloud workspace; a file Geostat re-uploads is replaced by the update tool (`docs/data-methodology/source-updates.md`). Each file's address and retrieval date come from its row in `data/methodology/source-archives/environment.csv`. The Georgian forest and air-quality workbooks were fetched a second time; each matched the first copy byte for byte. Every `geostat.ge` link redirects to `www.geostat.ge` with the same path; the manifest's `resolved_file_url` records the target.
 
 Three Geostat category pages list the files. Each page is captured in English and Georgian (`official/page-<id>-<en|ka>.html`):
 
@@ -20,28 +20,28 @@ Three Geostat category pages list the files. Each page is captured in English an
 
 Thirteen English workbooks are served. Each Georgian version (source ID `<id>_ka`) is archived for its labels.
 
-| Source ID | English file (media ID) | Served |
+| Source ID | English file | Served |
 | --- | --- | --- |
-| `geostat_env_ghg` | `B-3.-Greenhouse-gas-emissions-ENG.XLSX` (72854) | 16 greenhouse gas series, 2000-2022 |
-| `geostat_env_air_emissions` | `A-1.-Emissions-of-pollutants-into-the-atmospheric-air_ENG.XLSX` (81576) | 8 pollutants × total, stationary, mobile, 2013-2024 |
-| `geostat_env_air_quality` | `A-2_Ambient_air_quality_in_urban_areas_ENG.XLSX` (81814) | 16 monitoring stations in 9 cities, 2005-2025 |
-| `geostat_env_temperature` | `B-1_Air-Temperature_ENG.XLSX` (74967) | 8 temperature series, 1990, 1995, 2000-2024 |
-| `geostat_env_precipitation` | `B-2_Atmospheric_precipitation_ENG.XLSX` (74969) | 4 precipitation series, same years |
-| `geostat_env_water_supply` | `C-5.-Water-supply-industry-…_ENG.xlsx` (80743) | gross, lost and net volume; people and share with piped water |
-| `geostat_env_water_household` | `C-4.-Household-water-use-per-capita_ENG.xlsx` (80741) | water supplied to households; use per person |
-| `geostat_env_water_losses` | `C-7.-Water-losses_ENG.xlsx` (80745) | share of water lost |
-| `geostat_env_wastewater` | `C-14.-Population-connected-to-wastewater-treatment_ENG.XLSX` (83030) | people and share with sewers and with treatment; three treatment levels |
-| `geostat_env_waste` | `Municipal_Waste_ENG.xlsx` (79501) | waste taken to landfills, Georgia and 11 regions; kg per person, 2015-2024 |
-| `geostat_env_timber` | `Volume-of-felled-timber.xls` (77539) | timber cut, Georgia, regions and protected areas, 2010-2024 |
-| `geostat_env_illegal_logging` | `Illegal-logging.xls` (77535) | illegal logging found, same areas |
-| `geostat_env_fires` | `Forest-and-field-fires.xls` (77533) | forest and field fires and area burnt, 2013-2024 |
+| `geostat_env_ghg` | `B-3.-Greenhouse-gas-emissions-ENG.XLSX` | 16 greenhouse gas series, 2000-2022 |
+| `geostat_env_air_emissions` | `A-1.-Emissions-of-pollutants-into-the-atmospheric-air_ENG.XLSX` | 8 pollutants × total, stationary, mobile, 2013-2024 |
+| `geostat_env_air_quality` | `A-2_Ambient_air_quality_in_urban_areas_ENG.XLSX` | 16 monitoring stations in 9 cities, 2005-2025 |
+| `geostat_env_temperature` | `B-1_Air-Temperature_ENG.XLSX` | 8 temperature series, 1990, 1995, 2000-2024 |
+| `geostat_env_precipitation` | `B-2_Atmospheric_precipitation_ENG.XLSX` | 4 precipitation series, same years |
+| `geostat_env_water_supply` | `C-5.-Water-supply-industry-…_ENG.xlsx` | gross, lost and net volume; people and share with piped water |
+| `geostat_env_water_household` | `C-4.-Household-water-use-per-capita_ENG.xlsx` | water supplied to households; use per person |
+| `geostat_env_water_losses` | `C-7.-Water-losses_ENG.xlsx` | share of water lost |
+| `geostat_env_wastewater` | `C-14.-Population-connected-to-wastewater-treatment_ENG.XLSX` | people and share with sewers and with treatment; three treatment levels |
+| `geostat_env_waste` | `Municipal_Waste_ENG.xlsx` | waste taken to landfills, Georgia and 11 regions; kg per person, 2015-2025 |
+| `geostat_env_timber` | `Volume-of-felled-timber.xls` | timber cut, Georgia, regions and protected areas, 2010-2025 |
+| `geostat_env_illegal_logging` | `Illegal-logging.xls` | illegal logging found, same areas |
+| `geostat_env_fires` | `Forest-and-field-fires.xls` | forest and field fires and area burnt, 2013-2025 |
 
 Some Georgian files have Georgian names on Geostat's page. They are stored under ASCII names, and the manifest keeps the published name in the URL:
 
 - `A-2-air-quality-GEO.xlsx` (81813)
-- `felled-timber-GEO.xls` (77538)
-- `illegal-logging-GEO.xls` (77534)
-- `forest-fires-GEO.xls` (77532)
+- `felled-timber-GEO.xls`
+- `illegal-logging-GEO.xls`
+- `forest-fires-GEO.xls`
 
 ### Archived only
 
@@ -49,7 +49,7 @@ No cell of these files is served:
 
 - **Energy tables G-1, G-2 and G-4.** The Energy and food hub covers energy.
 - **Other tables:** ozone-depleting substances (A-3), protected areas (D-1 and `Protected-Areas.xls`), visitors to protected areas, fertiliser (F-2) and pesticides (F-4), water quality, violations of environmental law, forest area, and timber by cutting purpose.
-- **`Air-Pollution.xls`**: factory emissions, 2010-2024, and a one-year regional split.
+- **`Air-Pollution.xls`**: factory emissions, 2010-2025, and a one-year regional split.
 
 Transport tables H-1 to H-4 belong to the Transport hub and are not downloaded here.
 
@@ -61,7 +61,7 @@ Transport tables H-1 to H-4 belong to the Transport hub and are not downloaded h
 
 ### `environment-annual.csv`
 
-The 2,125 served observations (195 indicators). Columns: `year, indicator_id, value, published_value, unit, decimals, basis, value_status, source_id, source_sheet, source_cell`.
+The 2,165 served observations (195 indicators). Columns: `year, indicator_id, value, published_value, unit, decimals, basis, value_status, source_id, source_sheet, source_cell`.
 
 - **`value`** is the number stored in the cell, rounded to 12 significant digits. This only ever drops the floating noise that Geostat's formulas leave behind:
   - `3.8000000000000003` is `3.8`.
@@ -69,7 +69,7 @@ The 2,125 served observations (195 indicators). Columns: `year, indicator_id, va
   - `prepare.py` fails if the rounding would move a value by more than one part in a billion.
   - Trailing zeros are dropped (`876749.0` is `876749`).
 - **`published_value`** is the figure the table prints: `value` rounded half up to the decimals of the cell's number format (`0.0` is one decimal, `#,##0` none). A cell formatted General prints `value` itself.
-  - Geostat often stores more decimals than it prints. In 89 rows the two differ, for example greenhouse gases 2018 (`17.66`, printed `17.7`), Rustavi D2 PM10 2025 (`44.5`, printed `45`) and timber cut in Kakheti 2023 (`52954.015`, printed `52954`).
+  - Geostat often stores more decimals than it prints. In 114 rows the two differ, for example greenhouse gases 2018 (`17.66`, printed `17.7`), Rustavi D2 PM10 2025 (`44.5`, printed `45`) and timber cut in Kakheti 2023 (`52954.015`, printed `52954`).
   - The sum checks use `value`; the pages show `published_value`.
 - **`decimals`** is the number of decimals in `published_value`. The pages use it to print the value as published.
 - **`basis`** is `actual` and **`value_status`** is `official` in every row.
@@ -114,9 +114,9 @@ Served rows by family:
 | aq | 475 |
 | climate | 324 |
 | water | 165 |
-| waste | 130 |
-| forest | 386 |
-| **All** | **2,125** |
+| waste | 143 |
+| forest | 413 |
+| **All** | **2,165** |
 
 ### Other outputs
 
@@ -159,7 +159,7 @@ Zestaponi's manual station prints no yearly limits, only one-time and daily ones
 
 `prepare.py` checks the following. `test_validation.py` tests the anchors and negative cases.
 
-- **Observations.** No duplicate observation, no year outside the published tables, and no extra or missing observation compared with a fresh extraction.
+- **Observations.** No duplicate observation, no year outside its table's year heading, and no extra or missing observation compared with a fresh extraction. A row served before that the files no longer give (a table that now ends earlier, or a lost row) stops the build.
 - **Units and sources.** Every row's unit, source and sheet are the expected ones.
 - **Re-reading.** Every row equals a fresh read of its source cell.
 - **Greenhouse gases.**
@@ -172,7 +172,7 @@ Zestaponi's manual station prints no yearly limits, only one-time and daily ones
 - **Water.**
   - Losses and net volume add up to the gross volume.
   - The published loss share matches the volumes.
-  - C-7 prints the same three volumes as C-5.
+  - C-7 prints the same three volumes as C-5, in every year both tables print.
 - **Waste.** The eleven regions add up to Georgia. They match exactly every year.
 - **Forests.** Regions and protected areas add up to Georgia for timber cut and illegal logging, within 2 m³. Geostat's note says its own rounding causes the differences.
 - **Recorded differences.** Every non-zero difference is recorded exactly in `published_rounding_differences`. The largest is 2 m³, in timber cut 2019.
@@ -181,7 +181,7 @@ Zestaponi's manual station prints no yearly limits, only one-time and daily ones
 
 `verify_independent.mjs` uses SheetJS and shares no code or label table with `prepare.py`.
 
-- **Finding the cells again.** It finds every cell its own way and compares all 2,125 rows field by field. For plain tables it searches for the labels; for A-2 it walks each station block line by line.
+- **Finding the cells again.** It finds every cell its own way and compares every row field by field. For plain tables it searches for the labels; for A-2 it walks each station block line by line.
 - **Repeating the checks.** It repeats the sum checks and the city-limit check, and checks the manifest's hashes.
 - **Georgian versions.** It compares every served cell with the same cell of the Georgian workbook.
   - A served value may be stored to more decimals in one language, for example Rustavi D2 PM2.5, 2025, 21.7 in English and 22 in Georgian, or timber cut in Georgia, 2017, 630462 in English and 630461.9 in Georgian. Where the longer number rounds half up to the shorter, the pair is listed under `rounding_differences` and the English value is served; any other difference fails.

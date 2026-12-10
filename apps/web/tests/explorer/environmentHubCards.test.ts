@@ -26,7 +26,7 @@ test("the hub has seven cards in page order, each following its page's headline 
   // line's measure and the years the page covers.
   expect(cards.map(c => c.footer)).toEqual([
     "2022 · 20.1\u00a0million t CO₂ eq. · 2000–2022", "2024 · 86.4\u00a0thousand tonnes · 2013–2024", "2025 · 51\u00a0µg/m³ · 2005–2025", "2024 · 10.3°C · 1990–2024",
-    "2025 · 64.4% · 2015–2025", "2024 · 1.18 million tonnes · 2015–2024", "2024 · 376,215\u00a0m³ · 2010–2024",
+    "2025 · 64.4% · 2015–2025", "2025 · 1.29 million tonnes · 2015–2025", "2025 · 425,960\u00a0m³ · 2010–2025",
   ]);
   expect(cards.map(c => c.latest?.caption ?? null)).toEqual([null, "Carbon monoxide", "Rustavi, fine dust (PM10)", "Georgia", "Water lost in pipes", "Waste collected", "Timber cut"]);
   // City air quality follows the station with the highest PM10 average; Water the share lost in pipes, as their pages' lines do.
@@ -81,6 +81,6 @@ test("a city and an area workbook name their station and area", async () => {
   expect(city.readable.rows.map(r => r.label)).toEqual(["Batumi Street — Fine dust PM10, yearly average", "Yearly limit — Fine dust PM10, yearly average"]);
   expect(city.filename).toMatch(/^fiscal-environment-air-quality-rustavi-/);
   const area = await workbook({ topic: "forests", area: "region_kakheti", state: { mode: "table", range: { kind: "all" }, selectedIds: ["environment.forest.timber_cut.region_kakheti"] } });
-  expect(area.filename).toMatch(/^fiscal-environment-forests-kakheti-2010-2024/);
+  expect(area.filename).toMatch(/^fiscal-environment-forests-kakheti-2010-2025/);
   expect(area.sources.map(s => s.title)).toEqual(["geostat_env_timber"]);
 });
