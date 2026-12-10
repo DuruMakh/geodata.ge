@@ -244,6 +244,15 @@ describe("regional economies recipe on files that change", () => {
     await expect(prepareRegionalEconomies(dir)).rejects.toThrow(/no official row is removed/);
   });
 
+  test("stops and names a year Geostat marks preliminary, which the regional series cannot serve", async () => {
+    const before = await prepareRegionalEconomies(repositoryRoot);
+    const dir = await copyRoot();
+    const next = before.report.coverage.lastYear + 1;
+    await editWorkbook(dir, "regional_totals", appendYear({ preliminary: true }));
+    await editWorkbook(dir, "regional_activities", appendYear({ preliminary: true }));
+    await expect(prepareRegionalEconomies(dir)).rejects.toThrow(new RegExp(`coverage mismatch: .*year ${next}\\* is marked preliminary`));
+  });
+
   test("rejects sheets that carry different release dates", async () => {
     const dir = await copyRoot();
     // B28 holds "Last update: DD.MM.YYYY" on the Tbilisi sheet.

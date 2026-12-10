@@ -81,10 +81,14 @@ type ActivitySheet = {
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 const normalize = (value: unknown) => String(value ?? "").trim().replace(/\s+/g, " ");
 
-/** The year columns of a header row, which must run from the first year without a gap or a repeat. */
+/**
+ * The year columns of a header row, which must run from the first year without a gap or a repeat. Every regional
+ * observation is published (final): a year Geostat marks preliminary (`2025*`) stops the run instead of being skipped.
+ */
 function annualColumns(header: readonly unknown[], error: string): Map<number, number> {
   const annual = new Map<number, number>();
   header.forEach((cell, column) => {
+    if (/^\d{4}\s*\*$/.test(String(cell).trim())) throw new Error(`${error}: year ${String(cell).trim()} is marked preliminary; the regional series serves published years only`);
     if (/^\d{4}$/.test(String(cell))) annual.set(Number(cell), column);
   });
   const years = [...annual.keys()];
