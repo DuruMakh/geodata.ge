@@ -944,7 +944,9 @@
   },
   "git": {
     "deploymentEnabled": {
-      "main": false
+      "main": false,
+      "claude/*": false,
+      "dependabot/**": false
     }
   }
 }

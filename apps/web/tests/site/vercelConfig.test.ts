@@ -29,7 +29,7 @@ describe("vercel.json", () => {
     expect(config.outputDirectory).toBe("out");
     expect(config.cleanUrls).toBe(true);
     expect(config.trailingSlash).toBe(false);
-    expect(config.git).toEqual({ deploymentEnabled: { main: false } });
+    expect(config.git).toEqual({ deploymentEnabled: { main: false, "claude/*": false, "dependabot/**": false } });
   });
 
   it("routes /mcp to its function, with the snapshot it answers from", () => {
