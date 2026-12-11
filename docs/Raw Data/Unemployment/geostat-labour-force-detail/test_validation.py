@@ -1,6 +1,6 @@
 """Regression tests for the Geostat Labour Force Survey detail research package (stdlib unittest only).
 
-Run from this folder: python3 -I -m unittest test_validation
+Run from this folder: python3 -I test_validation.py
 """
 
 from collections import Counter
@@ -30,6 +30,50 @@ EXPECTED_IDS = (
 SECTOR_ITEMS = JOBS_ITEMS[1:]  # the 19 rows under a group's total
 
 
+def clear_caches():
+    for cached in (prepare._workbook_at, prepare.locate, prepare.header_columns, prepare.cells_of):
+        if hasattr(cached, 'cache_clear'):  # not while a test stands in for the workbook reader
+            cached.cache_clear()
+
+
+def with_extra_year(rows, drop_last=False, empty=False):
+    """A copy of a parsed sheet as Geostat would print it a year later: a column right of each heading's last year, copying that
+    year's cells (only the heading with `empty`, as if the figures were not in yet), or with `drop_last` that column removed, as if
+    the file were truncated. Later columns shift."""
+    headers = [number for number, cells in rows.items() if prepare._is_header(cells)]
+    out = {}
+    for number, cells in rows.items():
+        above = [header for header in headers if header <= number]
+        if not above:
+            out[number] = dict(cells)
+            continue
+        last = max(prepare._column_number(column) for column in rows[max(above)] if column != 'A')
+        shifted = {}
+        for column, cell in cells.items():
+            index = prepare._column_number(column)
+            if drop_last and index == last:
+                continue
+            new_index = index + (1 if index > last and not drop_last else 0) - (1 if drop_last and index > last else 0)
+            letters = letters_of(new_index)
+            shifted[letters] = dict(cell, cell=f'{letters}{number}')
+            if index == last and not drop_last and (number == max(above) or not empty):
+                letters = letters_of(index + 1)
+                extra = dict(cell, cell=f'{letters}{number}')
+                if number == max(above):
+                    extra.update(value=cell['value'] + 1, raw=str(int(cell['value']) + 1))
+                shifted[letters] = extra
+        out[number] = dict(sorted(shifted.items(), key=lambda item: prepare._column_number(item[0])))
+    return out
+
+
+def letters_of(number):
+    out = ''
+    while number:
+        number, rest = divmod(number - 1, 26)
+        out = chr(65 + rest) + out
+    return out
+
+
 def find(rows, indicator_id, year):
     return next(row for row in rows if row['indicator_id'] == indicator_id and row['year'] == year)
 
@@ -47,18 +91,23 @@ class LabourDetailPackageTests(unittest.TestCase):
     def values(self, indicator_id):
         return {row['year']: Decimal(row['value']) for row in self.rows if row['indicator_id'] == indicator_id}
 
+    def years(self, indicator_id):
+        return sorted(self.values(indicator_id))
+
     def test_counts(self):
-        self.assertEqual(len(self.rows), 1014)
+        # Each count from the table's shape and the years read (2017-2025 and 2020-2025 in the edition of 20 October 2026: 1,014 rows)
+        everyone, others = len(self.years('labour.jobs.all.total')), len(self.years('labour.informal.total'))
+        self.assertGreaterEqual(len(self.rows), 1014)
         self.assertEqual(len({(row['indicator_id'], row['year']) for row in self.rows}), len(self.rows))
         by_source = Counter(row['source_id'] for row in self.rows)
         self.assertEqual(dict(by_source), {
-            'geostat_lfs_jobs_industry': 420, 'geostat_lfs_hours_sex': 300, 'geostat_lfs_hours_settlement': 204,
-            'geostat_lfs_informal': 30, 'geostat_lfs_underuse': 24, 'geostat_lfs_neet': 36})
-        # hours by sex: all 102 + women 102 + men 96
+            'geostat_lfs_jobs_industry': 20 * everyone + 40 * others, 'geostat_lfs_hours_sex': 50 * others, 'geostat_lfs_hours_settlement': 34 * others,
+            'geostat_lfs_informal': 5 * others, 'geostat_lfs_underuse': 4 * others, 'geostat_lfs_neet': 6 * others})
+        # hours by sex: all 17 + women 17 + men 16 rows
         hours_sex = Counter(row['indicator_id'].split('.')[2] for row in self.rows if row['source_id'] == 'geostat_lfs_hours_sex')
-        self.assertEqual(dict(hours_sex), {'all': 102, 'women': 102, 'men': 96})
+        self.assertEqual(dict(hours_sex), {'all': 17 * others, 'women': 17 * others, 'men': 16 * others})
         jobs = Counter(row['indicator_id'].split('.')[2] for row in self.rows if row['source_id'] == 'geostat_lfs_jobs_industry')
-        self.assertEqual(dict(jobs), {'all': 180, 'women': 120, 'men': 120})
+        self.assertEqual(dict(jobs), {'all': 20 * everyone, 'women': 20 * others, 'men': 20 * others})
         prepare.validate(self.rows)
 
     def test_indicator_order(self):
@@ -102,11 +151,11 @@ class LabourDetailPackageTests(unittest.TestCase):
         for group in ('all', 'women', 'men'):
             total = self.values(f'labour.jobs.{group}.total')
             parts = {item: self.values(f'labour.jobs.{group}.{item}') for item in SECTOR_ITEMS}
-            self.assertEqual(sorted(total), list(range(2017, 2026)) if group == 'all' else list(range(2020, 2026)))
+            self.assertEqual(sorted(total), list(range(2017 if group == 'all' else 2020, max(total) + 1)))
             for year, whole in total.items():
                 self.assertLess(abs(sum(part[year] for part in parts.values()) - whole), Decimal('0.000001'), f'{group} {year}')
         # women and men add up to all, for the years the sex sheet covers
-        for year in range(2020, 2026):
+        for year in self.years('labour.jobs.women.total'):
             both = self.values('labour.jobs.women.total')[year] + self.values('labour.jobs.men.total')[year]
             self.assertLess(abs(both - self.values('labour.jobs.all.total')[year]), Decimal('0.000001'), year)
 
@@ -129,7 +178,7 @@ class LabourDetailPackageTests(unittest.TestCase):
         for item in prepare.HOURS_ITEMS:
             sex = prepare.cells_of(f'labour.hours.all.{item}')
             settlement = prepare.cells_of(f'check.hours_settlement_all.{item}')
-            self.assertEqual(sorted(sex), list(range(2020, 2026)))
+            self.assertEqual(sorted(sex), list(range(2020, max(sex) + 1)))
             self.assertEqual(sorted(settlement), sorted(sex))
             for year in sex:  # the two tables differ by floating-point noise of about 1e-13 in the stored text
                 self.assertLess(abs(sex[year]['value'] - settlement[year]['value']), Decimal('0.000000001'), f'{item} {year}')
@@ -137,12 +186,11 @@ class LabourDetailPackageTests(unittest.TestCase):
                 self.assertEqual((sex[year]['cell']), (settlement[year]['cell']))
         self.assertEqual({row['source_id'] for row in self.rows if '.hours.all.' in row['indicator_id']}, {'geostat_lfs_hours_sex'})
 
-    def test_no_quarterly_or_2026(self):
+    def test_years(self):
         years = {row['year'] for row in self.rows}
-        self.assertTrue(years <= set(range(2017, 2026)))
-        self.assertEqual(min(years), 2017)
-        self.assertEqual(max(years), 2025)
-        self.assertEqual({row['year'] for row in self.rows if not row['indicator_id'].startswith('labour.jobs.all.')}, set(range(2020, 2026)))
+        self.assertEqual(years, set(range(2017, max(years) + 1)))
+        self.assertGreaterEqual(max(years), 2025)  # the edition of 20 October 2026
+        self.assertEqual({row['year'] for row in self.rows if not row['indicator_id'].startswith('labour.jobs.all.')}, set(range(2020, max(years) + 1)))
 
     def test_cells_are_where_the_labels_are(self):
         self.assertEqual(find(self.rows, 'labour.jobs.all.total', 2017)['source_cell'], 'B4')
@@ -179,7 +227,7 @@ class LabourDetailPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             prepare.validate(self.rows + [dict(self.rows[0])])
         with self.assertRaisesRegex(ValueError, 'Coverage'):
-            prepare.validate(self.rows + [dict(find(self.rows, 'labour.informal.total', 2025), year=2026)])
+            prepare.validate(self.rows + [dict(find(self.rows, 'labour.informal.total', 2025), year=self.years('labour.informal.total')[-1] + 1)])
         for field, wrong in (('unit', 'hours'), ('basis', 'planned'), ('value_status', 'official'), ('source_id', 'geostat_lfs_neet')):
             with self.assertRaisesRegex(ValueError, 'Unexpected'):
                 prepare.validate(mutated('labour.informal.total', 2025, **{field: wrong}))
@@ -214,8 +262,14 @@ class LabourDetailPackageTests(unittest.TestCase):
             data = (prepare.ROOT / record['local_file']).read_bytes()
             self.assertEqual((record['sha256'], record['bytes']), (hashlib.sha256(data).hexdigest().upper(), len(data)))
             self.assertEqual(record['local_file'], record['local_file'].lower())
-        self.assertEqual(records[0]['resolved_file_url'], 'https://www.geostat.ge/media/78741/07-Employment-by-branch-NACE_Eng.xlsx')
-        self.assertEqual(records[11]['resolved_file_url'], 'https://www.geostat.ge/media/78730/14-NEET.xlsx')
+        # Addresses and retrieval dates are the topic's source-archives rows, which the update tool rewrites
+        archive = prepare._archive()
+        for record in records:
+            self.assertEqual(record['retrieved_at'], archive[record['local_file']][1])
+            if record['local_file'].endswith('.xlsx'):
+                self.assertEqual(record['resolved_file_url'], archive[record['local_file']][0])
+                self.assertRegex(record['resolved_file_url'], r'^https://www\.geostat\.ge/media/\d+/')
+                self.assertEqual(record['retrieved_file_url'], record['resolved_file_url'].replace('://www.', '://'))
 
     def test_generated_files_are_current(self):
         prepare.build(check=True)  # raises if a committed generated file differs from a rebuild
@@ -223,14 +277,55 @@ class LabourDetailPackageTests(unittest.TestCase):
             data = handle.read()
         self.assertTrue(data.startswith(b'\xef\xbb\xbf'))
         lines = list(csv.DictReader(data.decode('utf-8-sig').splitlines()))
-        self.assertEqual(len(lines), 1014)
+        self.assertEqual(len(lines), len(self.rows))
         self.assertEqual(list(lines[0]), ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id',
                                           'source_sheet', 'source_cell'])
         report = json.loads((prepare.ROOT / 'validation-report.json').read_text(encoding='utf-8'))
         self.assertEqual(report['status'], 'passed')
-        self.assertEqual(report['primary_observation_count'], 1014)
+        self.assertEqual(report['primary_observation_count'], len(self.rows))
         self.assertEqual((report['reconciliation_failed_count'], report['imputed_values'], report['placeholder_cells_in_served_values']), (0, 0, 0))
-        self.assertEqual(report['observations_by_source']['geostat_lfs_hours_settlement'], 204)
+        self.assertEqual(report['observations_by_source']['geostat_lfs_hours_settlement'], 34 * len(self.years('labour.informal.total')))
+
+    def extended(self, change):
+        """Rows extracted and checked with the served English workbooks changed by `change`."""
+        original = prepare._workbook_at
+        served = {prepare.LOCAL_FILE[source_id] for source_id, *_ in prepare.FILES}
+        try:
+            clear_caches()
+            books = {local: {name: change(rows) for name, rows in original(local).items()} for local in served}
+            prepare._workbook_at = lambda local: books.get(local) or original(local)
+            clear_caches()
+            rows = prepare.extract()
+            prepare.validate(rows)
+            prepare.assert_no_row_removed(rows)
+            return rows
+        finally:
+            prepare._workbook_at = original
+            clear_caches()
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every table one year longer. Every series gains the year, re-read from its new cell, with no code
+        edit; every check passes and no earlier row moves."""
+        rows = self.extended(with_extra_year)
+        before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+        after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
+        self.assertEqual({key: after[key] for key in before}, before)
+        added = set(after) - set(before)
+        self.assertEqual(len(added), len(prepare.SPECS) - 1)  # every series but the one that never carries a value
+        for indicator, year in added:
+            self.assertEqual(year, self.years(indicator)[-1] + 1)
+            self.assertEqual(after[(indicator, year)], before[(indicator, year - 1)])
+        self.assertEqual(len(rows), len(self.rows) + len(added))
+
+    def test_an_empty_new_year_column_is_not_served(self):
+        """A year heading Geostat adds before the figures (an empty column) is not a new year and is no error."""
+        rows = self.extended(lambda sheet: with_extra_year(sheet, empty=True))
+        self.assertEqual([(row['indicator_id'], row['year'], row['value']) for row in rows],
+                         [(row['indicator_id'], row['year'], row['value']) for row in self.rows])
+
+    def test_a_shorter_file_stops(self):
+        with self.assertRaisesRegex(ValueError, 'removed.*earlier than'):
+            self.extended(lambda sheet: with_extra_year(sheet, drop_last=True))
 
 
 if __name__ == '__main__':

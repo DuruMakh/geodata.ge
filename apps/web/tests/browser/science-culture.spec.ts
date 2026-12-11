@@ -45,7 +45,7 @@ test("its group page shows four cards, each opening its page, and the sidebar li
   await expect(page.locator("#t-science-culture").getByRole("heading", { level: 2 })).toHaveText("Science and culture");
   const cards = topicCards(page, "science-culture");
   for (const [index, figure] of [
-    ["14,046", "2024", "2019–2024", "Researchers"], ["79", "2025", "2016–2025", "Invention applications from Georgia"],
+    ["14,390", "2025", "2019–2025", "Researchers"], ["79", "2025", "2016–2025", "Invention applications from Georgia"],
     ["2.0 million", "2025", "2005–2025", "Museum visitors"], ["620.3 thousand", "2025", "2006–2025", "Theatre-goers"],
   ].entries()) await expect(cards.nth(index)).toHaveAccessibleDescription(cardFigure(figure[0], figure[1], figure[2], figure[3]));
 });
@@ -53,14 +53,14 @@ test("its group page shows four cards, each opening its page, and the sidebar li
 test("research selects all researchers, and ticking spending replaces them (one unit at a time)", async ({ page }) => {
   await page.goto("/explorer/science-culture/research");
   await ready(page);
-  await expect(page.getByTestId("science-culture-latest")).toHaveText("2024: 14,046 მკვლევარი");
+  await expect(page.getByTestId("science-culture-latest")).toHaveText("2025: 14,390 მკვლევარი");
   await expect(ticked(page)).toHaveCount(1);
   await expect(page.locator(pressed(sc("researchers", "total")))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("series-heading")).toHaveCount(7);
   await expect(page.getByTestId("series-status")).toContainText("1 / 26");
   // No tab row or measure switch, and one source line.
   await expect(page.locator('[data-testid^="science-culture-measure-"]')).toHaveCount(0);
-  await expect(page.getByTestId("year-range-strip")).toContainText("2019–2024");
+  await expect(page.getByTestId("year-range-strip")).toContainText("2019–2025");
   await expect(page.getByTestId("source-label")).toContainText("საქსტატი");
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "persons");
   // Women are persons too: they join the chart.
@@ -71,7 +71,7 @@ test("research selects all researchers, and ticking spending replaces them (one 
   await expect(page.locator(pressed(sc("rd_spending", "total")))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "gel");
   await expect(page.getByTestId("science-culture-unit-label")).toHaveText("მლნ ლარი");
-  await expect(page.getByTestId("science-culture-latest")).toContainText("14,046");
+  await expect(page.getByTestId("science-culture-latest")).toContainText("14,390");
 });
 
 test("patents: rows of all four headings chart together", async ({ page }) => {
@@ -246,7 +246,7 @@ test("the language switch keeps the selection, years and table mode on research 
   await expect(page).toHaveURL(/\/en\/explorer\/science-culture\/research#/);
   expect(new URL(page.url()).hash).toBe(hash);
   await ready(page);
-  await expect(page.getByTestId("science-culture-latest")).toHaveText("2024: 14,046 researchers");
+  await expect(page.getByTestId("science-culture-latest")).toHaveText("2025: 14,390 researchers");
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-mode", "table");
   await expect(ticked(page)).toHaveCount(2);
   await expect(page.getByTestId("year-range-strip")).toContainText("2020–2024");
@@ -259,7 +259,7 @@ test("the topic Excel download is a workbook", async ({ page }) => {
   const promise = page.waitForEvent("download");
   await page.getByTestId("science-culture-excel-download").click();
   const download = await promise;
-  expect(download.suggestedFilename()).toMatch(/^fiscal-science-culture-research-2019-2024\.xlsx$/);
+  expect(download.suggestedFilename()).toMatch(/^fiscal-science-culture-research-2019-2025\.xlsx$/);
   const workbook = new ExcelJS.Workbook(); await workbook.xlsx.readFile((await download.path())!);
   expect(workbook.worksheets).toHaveLength(3);
   // The Sources sheet links to the fiscal.ge archive copies of the Geostat workbooks.

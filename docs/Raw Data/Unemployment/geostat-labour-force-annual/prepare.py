@@ -13,11 +13,13 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))  # supplemental.py, also under `python3 -I`, which leaves the script's folder off the path
 NS = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 COUNT_TOLERANCE = Decimal('0.000001')  # Thousand persons: 0.001 person.
 RATE_TOLERANCE = Decimal('0.000001')   # Percentage points.
@@ -62,6 +64,8 @@ LAYOUTS = {
     'geostat_lfs_annual_age': ('age', None),
     'geostat_lfs_annual_region': ('region', None),
 }
+# Each table's fixed first year; its last year is the last one its heading prints a value for.
+FIRST_YEAR = {'national': 1998, 'sex': 1998, 'settlement': 1998, 'age': 2002, 'region': 2003}
 REQUIRED_SOURCES = set(LAYOUTS) | {'geostat_lfs_metadata_2026', 'geostat_lfs_source_page',
                                   'geostat_lfs_annual_education', 'geostat_lfs_annual_long_term'}
 FIELDS = ('year', 'frequency', 'dimension', 'group_id', 'group_label_en', 'indicator_id',
@@ -136,17 +140,59 @@ def add_observation(observations, record, dimension, group_id, label, year, metr
     ))))
 
 
+def _prints_value(rows, first, end, column=None):
+    """Whether a row from `first` up to `end` holds a number right of column A (or in `column`)."""
+    return any(isinstance(cell['value'], Decimal) for r in range(first, end) for c, cell in rows.get(r, {}).items()
+               if c != 'A' and column in (None, c))
+
+
+def _expect_years(found, first, source_id):
+    """Every year from the table's first year to its last, in order; anything else is a layout change."""
+    if not found or found != list(range(first, found[-1] + 1)):
+        raise ValueError(f'Unexpected annual coverage: {source_id}')
+
+
+def sections(rows, record):
+    """Where a core workbook prints each year: for years across (national, sex, settlement) a list of (block header row, block
+    end, group ID, label, [(column, year)]); for years down (age, region) a list of (year row, section end, year). The last year
+    is the last one the heading prints a value for: a year column or section Geostat adds before its figures (empty, or only
+    placeholders) is not counted. Every year from the table's first year to its last must be there."""
+    dimension, blocks = LAYOUTS[record['source_id']]
+    if blocks is not None:
+        out = []
+        for index, (header, group_id, label) in enumerate(blocks):
+            end = blocks[index + 1][0] - 1 if index + 1 < len(blocks) else max(rows) + 1
+            years = [(c, int(v['value'])) for c, v in rows[header].items()
+                     if isinstance(v['value'], Decimal) and 1990 <= v['value'] <= 2100]
+            while years and not _prints_value(rows, header + 1, end, years[-1][0]):
+                years.pop()
+            _expect_years([year for _, year in years], FIRST_YEAR[dimension], record['source_id'])
+            if out and years != out[0][4]:
+                raise ValueError(f'Unexpected annual coverage: {record["source_id"]} blocks print different years')
+            out.append((header, end, group_id, label, years))
+        return out
+    years = [(r, int(c['value'])) for r, values in sorted(rows.items())
+             for column, c in values.items()
+             if column == 'A' and isinstance(c['value'], Decimal) and 1990 <= c['value'] <= 2100]
+    out = [(r, years[index + 1][0] if index + 1 < len(years) else max(rows) + 1, year) for index, (r, year) in enumerate(years)]
+    while out and not _prints_value(rows, out[-1][0] + 1, out[-1][1]):
+        out.pop()
+    _expect_years([year for _, _, year in out], FIRST_YEAR[dimension], record['source_id'])
+    return out
+
+
+def covered_years(record):
+    """The years a core workbook covers, read from its headings."""
+    found = sections(read_sheet(ROOT / record['local_file']), record)
+    return [year for _, year in found[0][4]] if LAYOUTS[record['source_id']][1] is not None else [year for _, _, year in found]
+
+
 def extract(record):
     rows = read_sheet(ROOT / record['local_file'])
     dimension, blocks = LAYOUTS[record['source_id']]
     result = []
     if blocks is not None:
-        for index, (header, group_id, label) in enumerate(blocks):
-            end = blocks[index + 1][0] - 1 if index + 1 < len(blocks) else max(rows) + 1
-            years = [(c, int(v['value'])) for c, v in rows[header].items()
-                     if isinstance(v['value'], Decimal) and 1990 <= v['value'] <= 2030]
-            if [year for _, year in years] != list(range(1998, 2026)):
-                raise ValueError(f'Unexpected annual coverage: {record["source_id"]}')
+        for header, end, group_id, label, years in sections(rows, record):
             for r in range(header + 1, end):
                 metric_label = clean(rows[r].get('A', {}).get('value'))
                 if metric_label not in INDICATORS:
@@ -157,14 +203,7 @@ def extract(record):
                     add_observation(result, record, dimension, group_id, label, year, metric_label, rows[r].get(c),
                                     f'{c}{r}', label)
     else:
-        years = [(r, int(c['value'])) for r, values in sorted(rows.items())
-                 for column, c in values.items()
-                 if column == 'A' and isinstance(c['value'], Decimal) and 1990 <= c['value'] <= 2030]
-        expected_start = 2002 if dimension == 'age' else 2003
-        if [year for _, year in years] != list(range(expected_start, 2026)):
-            raise ValueError(f'Unexpected annual coverage: {record["source_id"]}')
-        for index, (r, year) in enumerate(years):
-            end = years[index + 1][0] if index + 1 < len(years) else max(rows) + 1
+        for r, end, year in sections(rows, record):
             for c, header in rows[r + 1].items():
                 raw_label = clean(header['value'])
                 if dimension == 'region':
@@ -209,12 +248,12 @@ class Tables(HTMLParser):
             self.row = None
 
 
-def expected_core_keys():
-    """Inventory of published source cells, independent of the extracted rows."""
+def expected_core_keys(manifest):
+    """Inventory of published source cells, independent of the extracted rows: each table's years are read from its headings."""
     expected = set()
+    records = {record['source_id']: record for record in manifest}
     for source_id, (dimension, blocks) in LAYOUTS.items():
-        start = 2002 if dimension == 'age' else 2003 if dimension == 'region' else 1998
-        for year in range(start, 2026):
+        for year in covered_years(records[source_id]):
             if blocks is not None:
                 group_ids = {group_id for _, group_id, _ in blocks}
             elif dimension == 'age':
@@ -251,7 +290,7 @@ def validate(observations, manifest):
         if not row['value']:
             gaps.append({'key': key, 'reason': 'blank source cell'})
 
-    expected = expected_core_keys()
+    expected = expected_core_keys(manifest)
     for key in sorted(expected - seen):
         failures.append({'check': 'source_observation_inventory', 'key': key, 'reason': 'missing published observation'})
     for key in sorted(seen - expected):
@@ -288,7 +327,8 @@ def validate(observations, manifest):
         if all(values.get(m) is not None for m in EMPLOYMENT_PARTS):
             compare('employment_components', key, e, sum(values[m] for m in EMPLOYMENT_PARTS), COUNT_TOLERANCE)
 
-    for year in range(1998, 2026):
+    # A breakdown is checked against the national table for every year both print (one may be published a few days earlier).
+    for year in sorted(y for d, y, _ in list(groups) if d == 'national'):
         national = groups[('national', year, 'georgia')]
         for dimension in ('sex', 'settlement', 'age', 'region'):
             components = [v for (d, y, g), v in groups.items() if d == dimension and y == year and g != 'georgia']
@@ -310,7 +350,9 @@ def validate(observations, manifest):
     page_record = next(r for r in manifest if r['source_id'] == 'geostat_lfs_source_page')
     parser.feed((ROOT / page_record['local_file']).read_text(encoding='utf-8-sig'))
     page_rows = [r for r in parser.rows if len(r) > 1]
-    header = next(r for r in page_rows if r[1:5] == ['2022', '2023', '2024', '2025'])
+    # The headline table's heading: at least three whole years in a row, then quarters such as "2026_I".
+    header = next(r for r in page_rows if len(years := [int(c) for c in r[1:] if c.isdigit()]) >= 3 and
+                  years == list(range(years[0], years[0] + len(years))))
     page_metrics = {'Labour force, thousand persons': 'labour_force', 'Employed, thousand persons': 'employed',
                     'Unemployed, thousand persons': 'unemployed', 'Unemployment rate, percentage': 'unemployment_rate'}
     for label, metric in page_metrics.items():
@@ -319,6 +361,8 @@ def validate(observations, manifest):
             if not period.isdigit():  # The page also displays quarters: do not mix these with years.
                 continue
             year = int(period)
+            if ('national', year, 'georgia') not in groups:
+                continue  # a page captured after a release can show a year whose table is not archived yet
             value = groups[('national', year, 'georgia')][metric]
             published = None if value is None else value.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
             compare('official_page_annual_headline', (year, metric), Decimal(page_row[index]),
@@ -332,6 +376,22 @@ def csv_bytes(rows, fields):
     writer.writeheader()
     writer.writerows(rows)
     return output.getvalue().encode('utf-8-sig')
+
+
+def assert_no_row_removed(products):
+    """Every observation the package published before is still published: Geostat may revise a value, but a published year
+    or row never disappears without someone looking at why (a table that now ends earlier than before stops here)."""
+    for name in ('source-observations.csv', 'education-source-observations.csv', 'long-term-unemployment-annual.csv'):
+        previous = ROOT / name
+        if not previous.exists():
+            continue
+
+        def keys(text):
+            return {(row['source_id'], row['year'], row['dimension'], row['group_id'], row.get('sex', ''), row['indicator_id'])
+                    for row in csv.DictReader(io.StringIO(text))}
+        removed = sorted(keys(previous.read_text(encoding='utf-8-sig')) - keys(products[name].decode('utf-8-sig')))
+        if removed:
+            raise ValueError(f'Official rows removed from {name} (a table ends earlier than before?): {len(removed)}, first {removed[0]}')
 
 
 def build():
@@ -376,9 +436,9 @@ def build():
                              'years': '|'.join(map(str, years))})
     report = {
         'status': 'passed' if not failures and not gaps and supplemental_report['status'] == 'passed' else 'failed',
-        'retrieved_at': '2026-10-03',
+        'retrieved_at': max(record['retrieved_at'] for record in manifest),
         'scope': 'Annual research only; core series plus education and long-term unemployment; no serving or UI integration',
-        'current_year_min': 2010, 'current_year_max': 2025, 'source_observation_count': len(observations),
+        'current_year_min': 2010, 'current_year_max': max(r['year'] for r in current), 'source_observation_count': len(observations),
         'current_core_observation_count': len(current), 'summary_group_year_count': len(summary),
         'legacy_observation_count': sum(r['year'] < 2010 for r in observations),
         'duplicate_keys': 0, 'gaps': gaps, 'imputed_values': 0,
@@ -412,6 +472,7 @@ def build():
         'validation-report.json': (json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8'),
     }
     products.update(supplemental_products)
+    assert_no_row_removed(products)
     return products, report
 
 

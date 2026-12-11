@@ -272,7 +272,7 @@ describe("science and culture methodology", () => {
     expect(markup).toContain(visitorDifferences);
     expect(markup).toContain("1,012");
     expect(markup).toContain("/downloads/methodology/science-culture/files/researchers.xlsx");
-    expect(markup).toContain("/downloads/methodology/science-culture/files/r-d-personal.xlsx");
+    expect(markup).toContain("/downloads/methodology/science-culture/files/rd-personal.xlsx");
     expect(markup).toContain("/downloads/methodology/science-culture/files/events.xls");
     expect(markup).toContain("/downloads/methodology/science-culture/files/mkvlevarebi.xlsx");
     expect(markup).toContain("/downloads/methodology/science-culture/files/geostat-category-615-2026-10-20.html.txt");
@@ -293,7 +293,7 @@ describe("transport methodology", () => {
     for (const statement of statements) expect(markup).toContain(statement);
     // Geostat's railway, air and sea metadata are linked, not archived.
     for (const pdf of ["79116/0527_200526_EN.PDF", "79115/0526_200526_EN.PDF", "79117/0532_200526_EN.PDF"]) expect(markup).toContain(`https://www.geostat.ge/media/${pdf}`);
-    for (const file of ["h-1-passenger-transport-demand_eng.xlsx", "number-of-registered-vehicles.xlsx", "length-of-road-eng-2024.xls", "geostat-category-565-2026-10-20.html.txt"]) {
+    for (const file of ["h-1-passenger-transport-demand_eng.xlsx", "number-of-registered-vehicles.xlsx", "0504en030301_length-of-road-eng-2025.xlsx", "geostat-category-565-2026-10-20.html.txt"]) {
       expect(markup).toContain(`/downloads/methodology/transport/files/${file}`);
     }
   });
@@ -322,17 +322,16 @@ describe("housing methodology", () => {
 
 describe("education methodology", () => {
   it.each([
-    ["ka", "განათლება", "9,836", "14,490"],
-    ["en", "Education", "9,836", "14,490"],
-  ] as const)("renders the %s article with its 45 archived originals, Geostat's own sums and Dataset markup", async (locale, title, samegrelo, guria) => {
+    ["ka", "განათლება", "ამჟამად შემოწმებული ყველა ჯამი ემთხვევა."],
+    ["en", "Education", "At present every sum the checks compare adds up."],
+  ] as const)("renders the %s article with its 45 archived originals, Geostat's own sums and Dataset markup", async (locale, title, sums) => {
     const { renderMethodologyArticle } = await import("../../lib/pages/methodology-article");
     const markup = renderToStaticMarkup(await renderMethodologyArticle(locale, { params: Promise.resolve({ dataset: "education" }) }));
     expect(markup).toContain(title);
-    expect(markup).toContain("2000–2025");
+    expect(markup).toContain("2000–2026");
     expect(markup).toContain('"@type":"Dataset"');
-    // The two published sums that do not add up are named with Geostat's printed figures.
-    expect(markup).toContain(samegrelo);
-    expect(markup).toContain(guria);
+    // Whether Geostat's printed sums add up is stated.
+    expect(markup).toContain(sums);
     expect(markup).toContain("/downloads/methodology/education/files/01number-of-students-admission-graduates-by-programmes-and-sex.xlsx");
     expect(markup).toContain("/downloads/methodology/education/files/indicators-on-public-preschool-education-and-care-pec-institutions.xlsx");
     expect(markup).toContain("/downloads/methodology/education/files/number-of-educational-institutions-that-conducted-admission-of-students-in-vocational-education-programs.xlsx");

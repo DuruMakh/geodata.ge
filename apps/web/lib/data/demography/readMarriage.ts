@@ -1,4 +1,5 @@
 import { MUNICIPAL_COUNTRY_ID } from "../municipal/types";
+import { reviewDateToday } from "../reviewDates";
 import type { ReviewedAnomalies } from "./anomalies";
 import type { DemographyGeography } from "./geography";
 import { findYearRows, readStoredSheet } from "./readStoredSheet";
@@ -6,8 +7,6 @@ import { readUnitTable, type UnitTableOptions } from "./readUnitTable";
 import { COVERAGE, populationEstimateBasis, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources, EstimateBasis, Sex } from "./types";
-
-const REVIEWED_AT = "2026-10-20";
 
 /** The two count tables and the mid-year denominator, by Georgia, region and municipality. */
 const UNIT_TABLES = [
@@ -48,7 +47,7 @@ export function readMarriage(sources: DemographySources, geography: DemographyGe
     status: "published",
     sourceId,
     sourceLocator: `${locator} [${year}]`,
-    lastReviewedAt: REVIEWED_AT,
+    lastReviewedAt: reviewDateToday(),
   });
 
   for (const { sourceId, seriesId, scale, unit } of UNIT_TABLES) {

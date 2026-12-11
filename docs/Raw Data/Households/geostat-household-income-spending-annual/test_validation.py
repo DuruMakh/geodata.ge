@@ -12,6 +12,82 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare  # noqa: E402
 
 
+def _column_number(letters):
+    number = 0
+    for letter in letters:
+        number = number * 26 + ord(letter) - 64
+    return number
+
+
+def _column_letters(number):
+    letters = ''
+    while number:
+        number, rest = divmod(number - 1, 26)
+        letters = chr(65 + rest) + letters
+    return letters
+
+
+def with_extra_year(sheet, kind, drop_last=False, placeholder=None):
+    """A copy of a parsed sheet as Geostat would print it a year later, every value of the new year a copy of the last
+    year's (so every sum and range check still holds); with `drop_last`, the last year removed instead, as if the file were
+    truncated; with `placeholder`, the new year headed but every value printed as that text. National and settlement
+    workbooks run years across (a column right of the last year; later columns shift right), regional workbooks run them
+    down (a block of rows below the last year's block; the footnotes move down)."""
+    def moved(cell, column, row, **change):
+        return dict(cell, cell=f'{column}{row}', **change)
+
+    out = {}
+    if kind != 'region':
+        heading = next(cells for cells in sheet.values() if 'A' not in cells and all(c['kind'] == 'n' for c in cells.values()))
+        last = _column_number(max(heading, key=lambda column: heading[column]['value']))
+        for number, cells in sheet.items():
+            row = {}
+            for column, cell in cells.items():
+                index = _column_number(column)
+                if drop_last and index == last:
+                    continue
+                shift = (1 if index > last else 0) - (1 if drop_last and index > last else 0)
+                row[_column_letters(index + shift)] = moved(cell, _column_letters(index + shift), number)
+                if index == last and not drop_last:
+                    new = _column_letters(index + 1)
+                    if cells is heading:
+                        row[new] = moved(cell, new, number, value=cell['value'] + 1)
+                    elif placeholder is not None:
+                        row[new] = moved(cell, new, number, kind='s', value=placeholder, format='General')
+                    else:
+                        row[new] = moved(cell, new, number)
+            out[number] = dict(sorted(row.items(), key=lambda item: _column_number(item[0])))
+        return out
+    first = max((number for number, cells in sheet.items() if list(cells) == ['A'] and cells['A']['kind'] == 'n'),
+                key=lambda number: sheet[number]['A']['value'])
+    end = first + 1
+    while end + 1 in sheet and len(sheet[end + 1]) > 1:
+        end += 1
+    size = end - first + 2  # the block and the blank row that follows it
+    for number, cells in sheet.items():
+        if drop_last and first <= number <= end:
+            continue
+        target = number - size if drop_last and number > end else number + (size if number > end and not drop_last else 0)
+        out[target] = {column: moved(cell, column, target) for column, cell in cells.items()}
+    if not drop_last:
+        for number in range(first, end + 1):
+            target = number + size
+            out[target] = {column: moved(cell, column, target, **({'value': cell['value'] + 1} if number == first else {}))
+                           for column, cell in sheet[number].items()}
+    return dict(sorted(out.items()))
+
+
+def extended(kinds=('national', 'settlement', 'region'), **change):
+    """prepare.read_sheet, with every served workbook of the given kinds changed by `with_extra_year`."""
+    original = prepare.read_sheet
+    kind_of = {prepare.ROOT / record['file']: record['area'] for record in prepare.SERVED}
+
+    def read(path, *args):
+        sheet = original(path, *args)
+        return with_extra_year(sheet, kind_of[path], **change) if kind_of.get(path) in kinds else sheet
+    return read
+
+
 def find(rows, indicator_id, area_id, measure, year):
     return next(row for row in rows if row['indicator_id'] == indicator_id and row['area_id'] == area_id
                 and row['measure'] == measure and row['year'] == year)
@@ -31,12 +107,16 @@ class HouseholdPackageTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows, cls.checks = prepare.extract()
 
-    def test_primary_count_is_10638(self):
+    def test_primary_count(self):
         income = [row for row in self.rows if row['indicator_id'].startswith('income.')]
         spending = [row for row in self.rows if row['indicator_id'].startswith('spending.')]
-        self.assertEqual(len(self.rows), 10638)
-        self.assertEqual(len(income), 4728)
-        self.assertEqual(len(spending), 5910)
+        last = max(row['year'] for row in self.rows)
+        self.assertEqual(set(self.checks['last_years'].values()), {last})
+        # Each line and measure: Georgia from 2002, towns and villages from 2006, seven regions from 2011 and four from 2019
+        area_years = (last - 2001) + 2 * (last - 2005) + 7 * (last - 2010) + 4 * (last - 2018)
+        self.assertEqual(len(income), 12 * 2 * area_years)
+        self.assertEqual(len(spending), 15 * 2 * area_years)
+        self.assertGreaterEqual(len(self.rows), 10638)  # the 2025 edition's count; a new year only adds rows
         self.assertEqual({row['source_id'] for row in self.rows},
                          {f'geostat_household_{domain}_{who}_{area}' for domain in ('income', 'spending')
                           for who in ('household', 'capita') for area in ('national', 'settlement', 'region')})
@@ -140,9 +220,59 @@ class HouseholdPackageTests(unittest.TestCase):
     def test_committed_outputs_reproduce(self):
         report = prepare.build(check=True)
         self.assertEqual(report['status'], 'passed')
-        self.assertEqual(report['primary_observation_count'], 10638)
+        self.assertEqual(report['primary_observation_count'], len(self.rows))
         self.assertEqual(report['imputed_values'], 0)
         self.assertEqual(report['reconciliation_failed_count'], 0)
+
+    def served(self, read_sheet):
+        """The package's rows read through `read_sheet`, after every check of a build."""
+        original = prepare.read_sheet
+        try:
+            prepare.read_sheet = read_sheet
+            rows, checks = prepare.extract()
+            prepare.validate(rows, checks)
+            prepare.assert_no_row_removed(rows)
+            return {(row['indicator_id'], row['area_id'], row['measure'], row['year']): row['value'] for row in rows}
+        finally:
+            prepare.read_sheet = original
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every workbook one year longer. Every series gains that year, re-read from its new cell,
+        with no code edit; every check still passes and no earlier value moves."""
+        before = {(row['indicator_id'], row['area_id'], row['measure'], row['year']): row['value'] for row in self.rows}
+        after = self.served(extended())
+        self.assertEqual({key: after[key] for key in before}, before)
+        added = set(after) - set(before)
+        last = {}
+        for *series, year in before:
+            last[tuple(series)] = max(year, last.get(tuple(series), year))
+        self.assertEqual(len(added), len({key[:3] for key in before}))  # one per series
+        for key in added:
+            self.assertEqual(key[3], last[key[:3]] + 1)
+            self.assertEqual(after[key], before[(*key[:3], key[3] - 1)])
+
+    def test_a_year_in_one_workbook_before_the_others_is_served_there_alone(self):
+        """Geostat updates workbooks on different days: the national ones already have the new year, the others not yet. Each
+        series runs to its own workbook's last year, and the cross-workbook checks use the years both print."""
+        before = {(row['indicator_id'], row['area_id'], row['measure'], row['year']) for row in self.rows}
+        added = set(self.served(extended(kinds=('national',)))) - before
+        self.assertEqual({area for _, area, _, _ in added}, {'georgia'})
+        self.assertEqual(len(added), 27 * 2)
+
+    def test_a_year_headed_but_not_yet_filled_is_not_served(self):
+        for placeholder in ('…', 'x'):
+            after = self.served(extended(kinds=('national',), placeholder=placeholder))
+            self.assertEqual(set(after), {(row['indicator_id'], row['area_id'], row['measure'], row['year']) for row in self.rows})
+
+    def test_a_shorter_file_stops(self):
+        """A workbook that now ends a year earlier than the published package stops the recipe, naming the workbook."""
+        original = prepare.read_sheet
+        try:
+            prepare.read_sheet = extended(kinds=('settlement',), drop_last=True)
+            with self.assertRaisesRegex(ValueError, 'removed.*settlement now ends in .*, earlier than the committed'):
+                prepare.build(check=True)
+        finally:
+            prepare.read_sheet = original
 
 
 if __name__ == '__main__':

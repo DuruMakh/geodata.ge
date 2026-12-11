@@ -40,7 +40,7 @@ Source collection and successful extraction checks do not approve these data for
 
 ## Served file
 
-`ssa-served-annual.csv` (UTF-8 with BOM) holds the 2013–2025 yearly values the Pensions, Subsistence allowance, Social package and Social payments pages are built from: 24,451 rows, one for each programme, measure, place and year. Every value keeps the workbook, sheet and cells it is read from. `prepare.py` writes it, `--check` covers it, and `verify_independent.mjs` reads every row's cells again with SheetJS.
+`ssa-served-annual.csv` (UTF-8 with BOM) holds the yearly values the Pensions, Subsistence allowance, Social package and Social payments pages are built from, from 2013 to the last complete year (2013–2025: 24,451 rows), one for each programme, measure, place and year. A year is complete once every served table that has a workbook for it prints its December sheet (`served_years` in `prepare.py`); until then SSA's current-year workbooks are kept but not served. Every value keeps the workbook, sheet and cells it is read from. `prepare.py` writes it, `--check` covers it, and `verify_independent.mjs` reads every row's cells again with SheetJS.
 
 | Column | Meaning |
 | --- | --- |

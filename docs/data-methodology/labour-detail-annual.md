@@ -83,7 +83,7 @@ The pages state no causes.
 
 In the package, `python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs` rebuilds every output in memory and rejects:
 
-- a duplicate, missing or extra observation, a served year outside a table's coverage, and any 2026 or part-year value;
+- a duplicate, missing or extra observation, a served year outside a table's coverage, and any quarterly or part-year value;
 - a text placeholder (`...`, `…` or `-` stored as text) served as a value, and a zero written where Geostat stored no number;
 - a value that is not a non-negative number, a published value that differs from the rounding of the stored value, and a unit, basis, status, source or sheet that differs from the cell map;
 - a row that differs from a fresh read of its source cell, stored value, row label and year heading;
@@ -92,12 +92,12 @@ In the package, `python3 -I -B prepare.py --check && python3 -I -B test_validati
 It also requires, for every year:
 
 1. the 19 industry rows of each jobs group to add up to that group's total (tolerance 0.000001; the largest difference found is 3e-13);
-2. the jobs of women plus men to equal the jobs of all persons, for every industry row, 2020–2025 (largest difference 1e-12);
+2. the jobs of women plus men to equal the jobs of all persons, for every industry row, in every year the sex sheet prints (2020–2025 today; largest difference 1e-12);
 3. the all-persons block of table 10 to equal the one in table 09 (tolerance 1e-9 and equal published values), so that block is served once, from table 09.
 
 `node verify_independent.mjs` re-reads the six English workbooks with SheetJS from separately written label tables, matches all 1,014 values (cell, sheet, stored and published value, unit, source, basis and status), re-hashes the 14 archived files against the manifest and runs 15 negative controls. Anchor values (published): jobs of all persons 2025 1,389.7 thousand; agriculture 2017 289.5 and 2025 218.3; construction 2017 84.3 and 2025 122.6; usual weekly hours of all persons 2025 41.0; informal employment 2025 28.3%; composite unused labour 2020 39.5% and 2025 27.8%; NEET 15–24 2025 17.6% and 15–29 2025 23.4%.
 
-Reconciliation with the pages the site already serves (`npm run data:prepare-labour` fails if any differs): the total jobs of everyone, women and men for 2020–2025 equal `employed` in `unemployment-annual.csv` (1,389.7, 619.5 and 770.2 thousand in 2025), and the unemployment rate in table 12 equals the served national unemployment rate (13.9% in 2025).
+Reconciliation with the pages the site already serves (`npm run data:prepare-labour` fails if any differs): the total jobs of everyone, women and men for every year both serve from 2020 (2020–2025 today) equal `employed` in `unemployment-annual.csv` (1,389.7, 619.5 and 770.2 thousand in 2025), and the unemployment rate in table 12 equals the served national unemployment rate (13.9% in 2025).
 
 `validateLabourFacts` (`apps/web/lib/data/labour/validation.ts`) repeats the rules that do not need the workbooks whenever the CSV or the mirror is loaded: the coverage of `coverage.csv`, the source and unit contract of each indicator, the value format, the published value against the stored one, no value in a gap year, the same sums and the anchor values.
 
@@ -123,3 +123,12 @@ npx vitest run tests/data/labour tests/methodology/unemployment.test.ts
 From `docs/Raw Data/Unemployment/geostat-labour-force-detail/`: `python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs`. Run the scripts with `python3 -I` because the downloaded workbooks are untrusted data, and keep them outside `official/`.
 
 Original sources: [Employment and unemployment (Geostat)](https://www.geostat.ge/en/modules/categories/683).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `unemployment` row of `data/methodology/update-schedule.csv` (`data:prepare-unemployment`, then `data:prepare-labour`); the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs` in the package, then `npm run data:prepare-unemployment` and `npm run data:prepare-labour` rebuild everything with no code edit:
+
+- Each series runs from its fixed first year (2017 for the jobs of all persons, 2020 for everything else) to the last year its row prints a value for, read from the year heading of its block; a year column Geostat adds before its figures is not counted. Expected counts and coverage are derived from the years found; the workbook addresses and retrieval dates come from the topic's rows in `data/methodology/source-archives/unemployment.csv`, which the loading tool rewrites.
+- Tables 09 and 10, the jobs sheets by sex and for all persons, and these tables and the served unemployment figures are compared in the years both print, so one table published a few days earlier does not stop the run; for the served unemployment figures, a year in between that only one serves, or no shared year, does.
+- The run stops when a table loses a year it served before or an official row disappears, when a year in the middle is missing, when a printed label or block title changes, when a heading cell is not a whole year (a part-year column would stop it; these tables print none), when a breakdown no longer adds up, when a Georgian workbook holds other numbers than its English original, when one of the eleven anchor values above is revised, or when a workbook's address is not linked from the captured source page of its language. Geostat gives a re-uploaded file a new address, and the checker does not reload the page captures, so loading a re-upload also needs fresh captures of the English and Georgian category pages.
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs.

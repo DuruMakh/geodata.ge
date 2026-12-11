@@ -1,6 +1,6 @@
 // Independent Excel-cell comparison for the Geostat ICT household survey research package.
 // Reads the preserved workbooks with SheetJS (the web app's own dependency), not the Python XML reader, and recomputes
-// every one of the 1,055 values from its cell: the stored value, the rounding to one decimal, the survey year (the
+// every value from its cell: the stored value, the rounding to one decimal, the survey year (the
 // nearest "June, 2016" / "July, 2018" label at or above the row), the printed column heading and the printed row label.
 // The label tables below are written separately from prepare.py. Writes independent-validation.json.
 import { createRequire } from 'node:module';
@@ -26,7 +26,6 @@ const FILES = {
 };
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, 'official', file)), { type: 'buffer', cellNF: true }).Sheets['1']]));
-const EXPECTED_TOTAL = 1055;
 
 // Written from the approved spec and the task brief, not from prepare.py.
 const HOME_HEADERS = {
@@ -77,8 +76,20 @@ function parseCsv(text) {
 
 const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
 const range = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
-const yearsOf = (measure, group) => measure === 'own_smartphone' ? range(2019, 2026)
-  : measure.startsWith('homes_') && LATE.includes(group) ? range(2020, 2026) : range(2016, 2026);
+/** A table's last survey: the latest "June, 2026" / "July, 2018" label in column A whose row prints a number. */
+function lastSurvey(sheet) {
+  const rows = XLSX.utils.decode_range(sheet['!ref']);
+  let last;
+  for (let r = rows.s.r; r <= rows.e.r; r++) {
+    const match = /^(June|July), (\d{4})\*?$/.exec(clean(sheet[XLSX.utils.encode_cell({ r, c: 0 })]?.v));
+    if (match && range(1, rows.e.c).some(c => sheet[XLSX.utils.encode_cell({ r, c })]?.t === 'n')) last = Math.max(last ?? 0, Number(match[2]));
+  }
+  return last;
+}
+const yearsOf = (measure, group) => {
+  const last = lastSurvey(books[MEASURES[measure][0]]);
+  return measure === 'own_smartphone' ? range(2019, last) : measure.startsWith('homes_') && LATE.includes(group) ? range(2020, last) : range(2016, last);
+};
 
 /** A decimal token rounded half away from zero to 15 significant digits, then to one decimal. */
 function published(token) {
@@ -139,7 +150,7 @@ function verify(rows) {
     else failures.push(`${where}: heading, year or row label does not match`);
   }
   for (const key of expected) if (!seen.has(key)) failures.push(`${key}: missing`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
+  if (rows.length !== expected.size) failures.push(`expected ${expected.size} observations, found ${rows.length}`);
   return { failures, valuesMatched, roundingMatched, contextMatched };
 }
 

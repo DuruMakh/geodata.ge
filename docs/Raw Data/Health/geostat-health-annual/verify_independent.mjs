@@ -146,7 +146,7 @@ const mainThousands = {};
   const labels = labelRows(sheet);
   for (const [key, label] of [['doctors', 'numberofphysiciansofallspecialtiestotal,thsd.*'], ['nurses', 'numberofnursestotal,thsd.*']]) {
     const row = only(rowsLabelled(labels, label), label);
-    mainThousands[key] = Object.fromEntries([...yearColumns(sheet)].map(([col, year]) => [year, sheet[`${col}${row}`].v]));
+    mainThousands[key] = Object.fromEntries([...yearColumns(sheet)].map(([col, year]) => [year, sheet[`${col}${row}`]?.v]));
   }
 }
 
@@ -162,7 +162,7 @@ const mainThousands = {};
     }
   });
 }
-{ // Death rate: the 2014-2025 columns only; 1994-2013 are retro-projections.
+{ // Death rate: the columns from 2014 only; 1994-2013 are retro-projections.
   const { sheet } = sheetOf('rate');
   const labels = labelRows(sheet);
   for (const [name, area] of AREAS_24_1) record('health.death_rate.total', area, 'rate', 'per_1000_population', only(rowsLabelled(labels, name), name), [2014, 9999]);
@@ -188,14 +188,18 @@ function crossChecks(rows) {
   const failures = [];
   const get = new Map(rows.map(row => [`${row.indicator_id}|${row.area_id}|${row.year}`, Number(row.value)]));
   const v = (indicator, area, year) => get.get(`${indicator}|${area}|${year}`) ?? 0;
-  for (let year = 2002; year <= 2025; year += 1) {
-    for (const [key, indicator] of [['doctors', 'health.staff.doctors'], ['nurses', 'health.staff.nurses']]) {
+  const years = (indicator) => [...new Set(rows.filter(row => row.indicator_id === indicator).map(row => Number(row.year)))].sort((a, b) => a - b);
+  for (const [key, indicator] of [['doctors', 'health.staff.doctors'], ['nurses', 'health.staff.nurses']]) {
+    for (const year of years(indicator)) {
+      if (typeof mainThousands[key][year] !== 'number') continue; // two workbooks: the main table may not print that year yet
       if (Math.round(mainThousands[key][year] * 1000) !== v(indicator, 'georgia', year)) failures.push(`${indicator} ${year}: differs from the main characteristics table`);
     }
+  }
+  for (const year of years('health.staff.doctors')) {
     const parts = SPECIALITIES.reduce((sum, [id]) => sum + v(`health.staff.doctors_${id}`, 'georgia', year), 0);
     if (parts !== v('health.staff.doctors', 'georgia', year)) failures.push(`doctor specialities ${year}: ${parts} != doctors`);
   }
-  for (let year = 2014; year <= 2025; year += 1) {
+  for (const year of years('health.deaths.total')) {
     for (const area of ALL_AREAS) {
       const parts = CHAPTERS.reduce((sum, [, cause]) => sum + v(`health.deaths.${cause}`, area, year), 0);
       if (parts !== v('health.deaths.total', area, year)) failures.push(`causes ${area} ${year}: ${parts} != ${v('health.deaths.total', area, year)}`);
@@ -251,6 +255,9 @@ const negative = {
   staff_total_break_detected: crossChecks(edit('health.staff.nurses', 'georgia', 2025, { value: '21263' })).length > 0,
 };
 
+/** '2002-2025': an indicator's first and last served year. */
+const servedYears = (indicator) => observations.filter(row => row.indicator_id === indicator).map(row => Number(row.year));
+const span = (indicator) => `${Math.min(...servedYears(indicator))}-${Math.max(...servedYears(indicator))}`;
 const report = {
   status: result.failures.length === 0 && Object.values(negative).every(Boolean) ? 'passed' : 'failed',
   reader: `SheetJS ${XLSX.version}`,
@@ -262,8 +269,8 @@ const report = {
   published_values_matched: result.displays,
   number_formats_matched: result.formats,
   basis_and_status_matched: result.statuses,
-  cross_checks: ['doctors and nurses = main characteristics thousands x 1,000, 2002-2025', 'doctor specialities = doctors, 2002-2025',
-    'causes (I-XIX and XXII) = all deaths, 12 areas x 2014-2025', '11 regions = Georgia for all deaths and every cause, 2014-2025'],
+  cross_checks: [`doctors and nurses = main characteristics thousands x 1,000, ${span('health.staff.doctors')}`, `doctor specialities = doctors, ${span('health.staff.doctors')}`,
+    `causes (I-XIX and XXII) = all deaths, 12 areas x ${span('health.deaths.total')}`, `11 regions = Georgia for all deaths and every cause, ${span('health.deaths.total')}`],
   negative_controls: negative,
   failures: result.failures.slice(0, 50),
 };

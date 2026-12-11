@@ -34,7 +34,7 @@
     "wrong_sheet_detected": true,
     "wrong_unit_detected": true,
     "wrong_status_detected": true,
-    "extra_2026_row_detected": true,
+    "extra_next_year_row_detected": true,
     "placeholder_served_detected": true,
     "jobs_sum_break_detected": true,
     "jobs_total_break_detected": true,

@@ -8,7 +8,6 @@ import {
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
 export const SOCIAL_FIRST_YEAR = 2013;
-export const SOCIAL_LAST_YEAR = 2025;
 const PLACES = [SOCIAL_GEORGIA, ...SOCIAL_REGIONS, ...Object.values(SOCIAL_MUNICIPALITIES).flat(), ...Object.keys(SOCIAL_UNITS)];
 
 /**
@@ -28,13 +27,13 @@ const PACKAGE_FIRST_YEARS: Record<string, readonly [recipients: number, amount: 
   total: [2013, 2013], disability: [2013, 2013], disability_children: [2017, 2018], disability_severe: [2017, 2018], disability_significant: [2017, 2018],
   disability_moderate: [2017, 2018], survivors: [2013, 2013], war_participants: [2019, 2020], political_repression: [2013, 2013], other: [2013, 2013],
 };
-/** The years each programme's money is published, partial years included. */
-const PAYMENT_YEARS: Record<SocialPaymentProgramme, readonly [number, number]> = {
-  pension: [2013, 2025], pension_highmountain: [2016, 2025], social_package: [2013, 2025], social_package_highmountain: [2016, 2025],
-  subsistence_allowance: [2013, 2025], idp_refugee_allowance: [2013, 2025], compensation_stipend: [2013, 2025], maternity: [2013, 2025],
-  child_benefit_3rd_plus: [2014, 2025], child_benefit_highmountain: [2016, 2025], utility_subsidy: [2013, 2025], electricity_tariff_subsidy: [2015, 2025],
-  highmountain_electricity: [2017, 2025], electricity_large_families: [2019, 2025], water_subsidy: [2021, 2025], highmountain_doctors_nurses: [2016, 2025],
-  workplace_injury: [2013, 2025], covid_vulnerable_compensation: [2020, 2021],
+/** The years each programme's money is published, partial years included: to the last served year unless the programme ended. */
+const PAYMENT_YEARS: Record<SocialPaymentProgramme, readonly [first: number, last?: number]> = {
+  pension: [2013], pension_highmountain: [2016], social_package: [2013], social_package_highmountain: [2016],
+  subsistence_allowance: [2013], idp_refugee_allowance: [2013], compensation_stipend: [2013], maternity: [2013],
+  child_benefit_3rd_plus: [2014], child_benefit_highmountain: [2016], utility_subsidy: [2013], electricity_tariff_subsidy: [2015],
+  highmountain_electricity: [2017], electricity_large_families: [2019], water_subsidy: [2021], highmountain_doctors_nurses: [2016],
+  workplace_injury: [2013], covid_vulnerable_compensation: [2020, 2021],
 };
 /** Each average and the served money it divides: it exists exactly where that money is served and is not zero (0 ÷ 0 is a gap). */
 export const SOCIAL_AVERAGES: Readonly<Record<string, SocialIndicator>> = {
@@ -134,10 +133,13 @@ function expectedSource(indicatorId: SocialIndicator, year: number): string {
   return isMoney(indicatorId) || isAverage(indicatorId) ? "ssa_tsa_allowance_02" : "ssa_tsa_allowance_01";
 }
 
-/** Every key the serving file must contain except the averages, whose keys follow the served money (`SOCIAL_AVERAGES`). */
-export function expectedSocialKeys(): Set<string> {
+/**
+ * Every key the serving file must contain up to `lastYear` (the last year the SSA package serves) except the averages, whose
+ * keys follow the served money (`SOCIAL_AVERAGES`).
+ */
+export function expectedSocialKeys(lastYear: number): Set<string> {
   const keys = new Set<string>();
-  const add = (indicatorId: string, geographies: readonly string[], first: number, last = SOCIAL_LAST_YEAR) => {
+  const add = (indicatorId: string, geographies: readonly string[], first: number, last = lastYear) => {
     for (const geographyId of geographies) for (const year of range(first, last)) keys.add(`${indicatorId}:${geographyId}:${year}`);
   };
   for (const [indicatorId, first] of Object.entries(FIRST_YEARS)) add(indicatorId, PLACES, first);
@@ -159,19 +161,21 @@ type Mismatch = { check: string; year: number; difference: string };
 
 /**
  * `averageInputs` holds the package's month-count sums, which are not served. With them every average is recalculated;
- * without them (a caller that only holds facts) that one check is skipped and everything else is checked.
+ * without them (a caller that only holds facts) that one check is skipped and everything else is checked. The last year
+ * is the newest year served: every series that has not ended must reach it.
  */
 export function validateSocialFacts(allFacts: readonly SocialFact[], averageInputs?: SocialAverageInputs): void {
   // The funded pension rows have their own rules; every check below sees the SSA rows only.
   const funded = allFacts.filter(f => isFundedPension(f.indicatorId));
   validateFundedPensionFacts(funded);
   const facts = allFacts.filter(f => !isFundedPension(f.indicatorId));
-  const expected = expectedSocialKeys();
+  const lastYear = Math.max(...facts.map(f => f.year));
+  const expected = expectedSocialKeys(lastYear);
   const byKey = new Map<string, SocialFact>();
   for (const fact of facts) {
     const key = socialFactKey(fact);
     if (!(SOCIAL_INDICATORS as readonly string[]).includes(fact.indicatorId)) throw new Error(`Invalid social identity: ${key}`);
-    if (!Number.isInteger(fact.year) || fact.year < SOCIAL_FIRST_YEAR || fact.year > SOCIAL_LAST_YEAR) throw new Error(`Social observation outside 2013–2025: ${key}`);
+    if (!Number.isInteger(fact.year) || fact.year < SOCIAL_FIRST_YEAR) throw new Error(`Social observation before ${SOCIAL_FIRST_YEAR}: ${key}`);
     if (byKey.has(key)) throw new Error(`Duplicate social observation: ${key}`);
     byKey.set(key, fact);
   }
@@ -267,7 +271,7 @@ export function validateSocialFacts(allFacts: readonly SocialFact[], averageInpu
   }
   if (averageInputs) {
     // The groups' monthly people counts summed over the year partition the total's, as their December counts do.
-    const counts = (name: string): ReadonlyMap<number, Decimal> => new Map(range(SOCIAL_FIRST_YEAR, SOCIAL_LAST_YEAR).flatMap(year => {
+    const counts = (name: string): ReadonlyMap<number, Decimal> => new Map(range(SOCIAL_FIRST_YEAR, lastYear).flatMap(year => {
       const input = averageInputs.get(socialFactKey({ indicatorId: `social.social_package.${name}.avg_monthly` as SocialIndicator, geographyId: SOCIAL_GEORGIA, year }));
       return input ? [[year, new D(input.count)] as const] : [];
     }));

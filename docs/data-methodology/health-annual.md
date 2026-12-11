@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This methodology governs the research package at `docs/Raw Data/Health/geostat-health-annual/`, collected on 2026-10-15 from Geostat's Healthcare page (`https://www.geostat.ge/en/modules/categories/54`) and Deaths page (`https://www.geostat.ge/en/modules/categories/320`). The research captures are immutable. The 4,204 primary values are served on the Health pages (Doctors and hospitals, Illnesses, Causes of death and its 12 area pages) under the approved design `docs/superpowers/specs/2026-10-15-health-design.md`; see [Serving on the Health pages](#serving-on-the-health-pages). The data of these pages is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
+This methodology governs the research package at `docs/Raw Data/Health/geostat-health-annual/`, first collected on 2026-10-15 from Geostat's Healthcare page (`https://www.geostat.ge/en/modules/categories/54`) and Deaths page (`https://www.geostat.ge/en/modules/categories/320`). The research captures are immutable. The primary values are served on the Health pages (Doctors and hospitals, Illnesses, Causes of death and its 12 area pages) under the approved design `docs/superpowers/specs/2026-10-15-health-design.md`; see [Serving on the Health pages](#serving-on-the-health-pages). The data of these pages is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
 
 Annual data only. Staff, facilities, visits and illnesses run 2002–2025 (diabetes and anaemia 2016–2025); deaths by cause and the death rate run 2014–2025 for Georgia and the 11 regions. Abkhazia, the 1994–2013 death rates, monthly data and Geostat's other health tables are excluded.
 
@@ -81,9 +81,9 @@ All rows use `basis=actual` and `value_status=published`. Each keeps its source 
 
 ## Validation and evidence
 
-In the package, `python3 -B prepare.py --check && python3 -B -m unittest test_validation -v && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside a table's coverage, a `…`, `...` or `-` served as a value, a published value that is not the stored value at Geostat's precision, and a row that differs from a fresh read of its cell. It also requires, for every year:
+In the package, `python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside a table's coverage, a `…`, `...` or `-` served as a value, a published value that is not the stored value at Geostat's precision, and a row that differs from a fresh read of its cell, and an official row served before that is no longer found. It also requires, for every year:
 
-1. doctors and nurses to equal the main characteristics table's thousands × 1,000, rounded to whole persons;
+1. doctors and nurses to equal the main characteristics table's thousands × 1,000, rounded to whole persons, in every year both tables print;
 2. the 14 specialities to add up to doctors exactly;
 3. the causes of death to add up to all deaths for Georgia and each region exactly;
 4. the 11 regions to add up to Georgia for all deaths and for each cause exactly;
@@ -92,7 +92,7 @@ In the package, `python3 -B prepare.py --check && python3 -B -m unittest test_va
 
 The serving code repeats the rules that do not need the workbooks. `validateHealthFacts` (`apps/web/lib/data/health/validation.ts`) runs whenever the CSV or the mirror is loaded and rejects a row outside `coverage.csv`, a duplicate, a missing observation, a unit, basis, value status or source that does not match the indicator, a non-numeric or negative value, and a published value that is not what the package's display rule gives for the stored value, unit and number format. It also requires the doctor specialities to add up to doctors in every year, the causes to add up to all deaths for Georgia and each region (COVID-19 counts as 0 before 2020 inside this check only), the 11 regions to add up to Georgia for all deaths and for each cause, and 13 anchor values to keep their published text.
 
-`node verify_independent.mjs` re-reads the 11 served workbooks with SheetJS and separately written label tables and matches all 4,204 values. Spot values: doctors 2025 22,491; nurses 2025 21,262; hospitals 2025 232; deaths 2025 44,319; Racha-Lechkhumi and Kvemo Svaneti death rate 2025 19.7.
+`node verify_independent.mjs` re-reads the 11 served workbooks with SheetJS and separately written label tables and matches every served value. Spot values: doctors 2025 22,491; nurses 2025 21,262; hospitals 2025 232; deaths 2025 44,319; Racha-Lechkhumi and Kvemo Svaneti death rate 2025 19.7.
 
 ## Serving on the Health pages
 
@@ -105,3 +105,12 @@ The pages show values as precisely as Geostat publishes them. Display units chan
 Excel downloads hold Summary, Data and Sources sheets in the reader's language, with the selected series and years, blank cells for missing values and validated links to the archived copies of the Geostat workbooks on fiscal.ge. The values are the published ones in the unit Geostat stores them in (beds and visits in thousands, single diseases in persons), with no display conversion, and each sheet names its unit. Every Data sheet cell has the number format of its own fact (`#,##0` or `#,##0.0` to `#,##0.000`, by the decimals that year is published with); a Summary row uses the format of its most precise year. The status column reads "Published", or "Not available" for a year with no value. Only the sources of the years and series in the file are listed. Internal cell references are not exported.
 
 Original sources: [Healthcare (Geostat)](https://www.geostat.ge/en/modules/categories/54) and [Deaths (Geostat)](https://www.geostat.ge/en/modules/categories/320).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `health` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs` in the package and then `npm run data:prepare-health` rebuild everything with no code edit:
+
+- Each table's years come from its own year heading, and the source rows of `data/methodology/source-archives/health.csv` supply the URLs and retrieval dates. A new whole year is added on its own and the expected counts are derived from the years found. The death rate is served from 2014 onward whatever the table's first column. Series Geostat has closed stay closed: the four older nurse groups end in 2011 and the combined nervous system and sense organs group covers 2002–2005.
+- The run stops when a series loses a year it served before or a year in the middle is missing, when a breakdown no longer adds up to its total, when a printed label changes, or when an official row that was served before disappears. Checks that compare two workbooks (and the deaths test against Population) run on the years both print: one may start later or be a year ahead, but a year in between that only one prints, or no shared year, stops.
+- The package test compares all deaths with the Population pages' registered deaths for every year, so a new deaths year is loaded after the Population vital tables carry it.
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs.

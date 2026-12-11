@@ -20,6 +20,9 @@ from zipfile import ZipFile
 
 sys.dont_write_bytecode = True  # Loading the shared reader must not write caches into the other package.
 ROOT = Path(__file__).resolve().parent
+# When each archived file was retrieved: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'wages.csv'
 _spec = importlib.util.spec_from_file_location(
     'unemployment_prepare', ROOT.parents[1] / 'Unemployment' / 'geostat-labour-force-annual' / 'prepare.py')
 _shared = importlib.util.module_from_spec(_spec)
@@ -110,31 +113,48 @@ def _years(first, last):
     return tuple(range(first, last + 1))
 
 
+class Since(tuple):
+    """The years of a sheet Geostat still extends: any early irregular years, then every year from `start` to the last
+    year the sheet's heading prints. A closed sheet lists its years as a plain tuple instead."""
+
+    def __new__(cls, start, early=()):
+        return super().__new__(cls, (start, tuple(early)))
+
+
+def covered_years(span, printed):
+    """The years a sheet must print, given the years it does print: a closed sheet's own list; an open one's early years,
+    then its first year through the last printed year."""
+    if isinstance(span, Since):
+        start, early = span
+        return early + _years(start, max(printed, default=start))
+    return span
+
+
 def _without(sectors, *codes):
     return [s for s in sectors if s.rsplit('.', 1)[-1] not in codes or s == 'total']
 
 
 # Independent inventory of every published cell: (source_id, sheet) -> (kind, classification, years, {group: sectors}).
 LAYOUTS = {
-    ('geostat_earnings_annual_headline', '1'): ('headline', 'none', (1970, 1975, 1980) + _years(1985, 2025), {
+    ('geostat_earnings_annual_headline', '1'): ('headline', 'none', Since(1985, early=(1970, 1975, 1980)), {
         g: ['total'] for g in ('georgia', 'women', 'men', 'public', 'non_public', 'business', 'non_business')}),
     ('geostat_earnings_annual_activity', 'NACE1'): ('activity', 'nace_rev1_1', _years(1998, 2019), {'georgia': _N1}),
-    ('geostat_earnings_annual_activity', 'NACE2'): ('activity', 'nace_rev2', _years(2014, 2025), {'georgia': _N2}),
+    ('geostat_earnings_annual_activity', 'NACE2'): ('activity', 'nace_rev2', Since(2014), {'georgia': _N2}),
     ('geostat_earnings_annual_sex', 'NACE1'): ('activity', 'nace_rev1_1', _years(1999, 2019), {'women': _N1, 'men': _N1}),
-    ('geostat_earnings_annual_sex', 'NACE2'): ('activity', 'nace_rev2', _years(2014, 2025), {'women': _N2, 'men': _N2}),
+    ('geostat_earnings_annual_sex', 'NACE2'): ('activity', 'nace_rev2', Since(2014), {'women': _N2, 'men': _N2}),
     ('geostat_earnings_annual_business_sector', 'NACE1'): ('activity', 'nace_rev1_1', _years(2006, 2019), {
         'business': _without(_N1, 'j', 'l'),
         'non_business': ['total'] + [f'nace1.{c}' for c in 'ajklmno']}),
-    ('geostat_earnings_annual_business_sector', 'NACE2'): ('activity', 'nace_rev2', _years(2014, 2025), {
+    ('geostat_earnings_annual_business_sector', 'NACE2'): ('activity', 'nace_rev2', Since(2014), {
         'business': _without(_N2, 'k', 'o'),
         'non_business': ['total'] + [f'sector.{c}' for c in 'akmopqrs']}),
     ('geostat_earnings_annual_ownership', 'NACE1'): ('activity', 'nace_rev1_1', _years(2000, 2019), {
         'public': _without(_N1, 'j'), 'non_public': _without(_N1, 'l')}),
-    ('geostat_earnings_annual_ownership', 'NACE2'): ('activity', 'nace_rev2', _years(2014, 2025), {
+    ('geostat_earnings_annual_ownership', 'NACE2'): ('activity', 'nace_rev2', Since(2014), {
         'public': _without(_N2, 'k'), 'non_public': _without(_N2, 'o')}),
-    ('geostat_earnings_annual_region', '1'): ('region', 'none', _years(2010, 2025), {
+    ('geostat_earnings_annual_region', '1'): ('region', 'none', Since(2010), {
         g: ['total'] for g in ['georgia'] + [region_id for region_id, _ in REGIONS.values()]}),
-    ('geostat_earnings_annual_median', '1'): ('median', 'nace_rev2', _years(2018, 2025), {'georgia': _N2}),
+    ('geostat_earnings_annual_median', '1'): ('median', 'nace_rev2', Since(2018), {'georgia': _N2}),
 }
 REQUIRED_SOURCES = {source_id for source_id, _ in LAYOUTS} | {
     'geostat_wages_source_page', 'geostat_earnings_release_2025', 'geostat_median_release_2025',
@@ -181,7 +201,7 @@ def extract(record, sheet, layout):
     source_id = record['source_id']
     rows = read_sheet(ROOT / record['local_file'], sheet)
     header = next(r for r in sorted(rows) if sum(
-        isinstance(c['value'], Decimal) and 1950 <= c['value'] <= 2030 for col, c in rows[r].items() if col != 'A') >= 3)
+        isinstance(c['value'], Decimal) and 1950 <= c['value'] <= 2100 for col, c in rows[r].items() if col != 'A') >= 3)
     year_columns, notes = {}, []
     for col, c in rows[header].items():
         if col == 'A':
@@ -193,7 +213,13 @@ def extract(record, sheet, layout):
         if match.group(2):  # A starred year refers to a footnote below the table.
             notes.append({'source_id': source_id, 'source_sheet': sheet, 'source_cell': c['cell'],
                           'text': f'Year heading marked {c["value"]}'})
-    if sorted(year_columns.values()) != list(years):
+    # A newest year column that Geostat has headed but not filled (blank or "…" in every row) is not published yet.
+    while isinstance(years, Since) and len(year_columns) > 1:
+        newest = max(year_columns, key=year_columns.get)
+        if any(isinstance(cells.get(newest, {}).get('value'), Decimal) for r, cells in rows.items() if r > header):
+            break
+        del year_columns[newest]
+    if sorted(year_columns.values()) != list(covered_years(years, year_columns.values())):
         raise ValueError(f'Unexpected annual coverage: {source_id} {sheet}')
     indicator = MEDIAN if kind == 'median' else AVERAGE
     sector_map = NACE1 if classification == 'nace_rev1_1' else NACE2
@@ -308,12 +334,14 @@ def validate(observations, unavailable, manifest, transcriptions):
                                                                   row['source_cell'])})
 
     # 1. Each published cell exactly once, against the independent inventory.
-    seen = defaultdict(int)
+    seen, printed = defaultdict(int), defaultdict(set)
     for row in observations + unavailable:
         seen[(row['source_id'], row['source_sheet'], row['group_id'], row['sector_id'], row['year'])] += 1
+        printed[(row['source_id'], row['source_sheet'])].add(row['year'])
     expected = {(source_id, sheet, group_id, sector_id, year)
                 for (source_id, sheet), (_, _, years, groups) in LAYOUTS.items()
-                for group_id, sectors in groups.items() for sector_id in sectors for year in years}
+                for group_id, sectors in groups.items() for sector_id in sectors
+                for year in covered_years(years, printed[(source_id, sheet)])}
     for key in sorted(expected - set(seen)):
         failures.append({'check': 'source_cell_inventory', 'key': key, 'reason': 'missing published cell'})
     for key in sorted(set(seen) - expected):
@@ -331,8 +359,12 @@ def validate(observations, unavailable, manifest, transcriptions):
             if stat_key(row) in primary:
                 failures.append({'check': 'duplicate_primary', 'key': stat_key(row)})
             primary[stat_key(row)] = row
+    # Every primary total comes from the headline workbook. A year another workbook prints before the headline
+    # workbook does is compared with the headline total once the headline workbook prints it.
+    headline_last = max((row['year'] for row in observations if row['source_id'] == 'geostat_earnings_annual_headline'),
+                        default=0)
     for row in observations:
-        if row['role'] == 'control':
+        if row['role'] == 'control' and row['year'] <= headline_last:
             match = primary.get(stat_key(row))
             compare('repeated_total', stat_key(row) + (row['source_id'], row['source_sheet']), published(row),
                     None if match is None else published(match))
@@ -348,7 +380,7 @@ def validate(observations, unavailable, manifest, transcriptions):
     for sector_id, groups in identities:
         for dimension, group_id in groups:
             compared = 0
-            for year in range(1998, 2026):
+            for year in range(1998, max(row['year'] for row in observations) + 1):
                 national = index.get((AVERAGE, 'national', 'georgia', sector_id, year))
                 other = index.get((AVERAGE, dimension, group_id, sector_id, year))
                 if national is not None and other is not None:
@@ -371,6 +403,8 @@ def validate(observations, unavailable, manifest, transcriptions):
             parts[(row['indicator_id'], 'national', 'georgia', row['year'], row['dimension'])].append(row)
     for (indicator, dimension, group_id, year, partition), members in sorted(parts.items()):
         whole = totals.get((indicator, dimension, group_id, 'total', year))
+        if whole is None and indicator == AVERAGE and year > headline_last:
+            continue  # Not printed in the headline workbook yet (see the repeated totals above).
         if whole is None:
             failures.append({'check': 'within_parts_range', 'key': (indicator, dimension, group_id, year, partition),
                              'reason': 'missing total'})
@@ -385,7 +419,7 @@ def validate(observations, unavailable, manifest, transcriptions):
     page = next(r for r in manifest if r['source_id'] == 'geostat_wages_source_page')
     parser.feed((ROOT / page['local_file']).read_text(encoding='utf-8-sig'))
     page_rows = [r for r in parser.rows if len(r) > 1]
-    header = next(r for r in page_rows if r[1:5] == ['2022', '2023', '2024', '2025'])
+    header = next(r for r in page_rows if all(re.fullmatch(r'\d{4}', period) for period in r[1:5]))
     values = next(r for r in page_rows if r[0] == 'Average monthly nominal earnings, Gel')
     page_years = 0
     for period, text in zip(header[1:], values[1:]):
@@ -481,8 +515,31 @@ def collect():
     return manifest, hashes, observations, unavailable, notes
 
 
+def retrieved_at():
+    """The newest retrieval date among this package's archived files, from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        prefix = f'{ROOT.relative_to(ROOT.parents[3]).as_posix()}/'
+        return max(row['retrieved_at'] for row in csv.DictReader(handle) if row['repository_source_path'].startswith(prefix))
+
+
+def assert_no_row_removed(observations, unavailable):
+    """Every cell the committed package read is still read: Geostat may revise a value or fill a "…", but a published
+    year or row never disappears (a workbook that ends earlier than before) without someone looking at why."""
+    key = lambda r: (r['source_id'], r['source_sheet'], r['group_id'], r['sector_id'], int(r['year']))
+    before = set()
+    for name in ('source-observations.csv', 'unavailable-cells.csv'):
+        if (ROOT / name).exists():
+            with open(ROOT / name, encoding='utf-8-sig', newline='') as handle:
+                before |= {key(row) for row in csv.DictReader(handle)}
+    removed = sorted(before - {key(row) for row in observations + unavailable})
+    if removed:
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}; a workbook ends earlier than the '
+                         'committed package or lost a row')
+
+
 def build():
     manifest, hashes, observations, unavailable, notes = collect()
+    assert_no_row_removed(observations, unavailable)
     transcriptions = load_transcriptions()
     checks, failures = validate(observations, unavailable, manifest, transcriptions)
 
@@ -523,7 +580,7 @@ def build():
         roles[r['role']] += 1
     report = {
         'status': 'passed' if not failures else 'failed',
-        'retrieved_at': '2026-10-09',
+        'retrieved_at': retrieved_at(),
         'scope': 'Annual research only: national, economic activity (NACE Rev.2), sex, ownership, business sector, '
                  'region and median earnings; no quarterly data, real wages, serving or UI integration',
         'source_observation_count': len(observations), 'role_counts': dict(sorted(roles.items())),

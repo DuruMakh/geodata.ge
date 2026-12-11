@@ -6,6 +6,7 @@ import Decimal from "decimal.js";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
 import type { CsvRecord } from "../csv";
 import { fundedPensionMonths, fundedPensionUnit } from "./fundedPension";
 import {
@@ -16,15 +17,11 @@ import { SOCIAL_AVERAGES, SOCIAL_AVERAGE_GAPS, SOCIAL_KNOWN_DIFFERENCES, socialA
 
 const RESEARCH = "docs/Raw Data/Social/ssa-statistics";
 const FUNDED_RESEARCH = "docs/Raw Data/Social/pension-fund";
-export const REVIEWED_AT = "2026-10-20";
-/** The Pension Fund package was retrieved and read on this date. */
-export const FUNDED_REVIEWED_AT = "2026-10-21";
+const CANONICAL = "data/imports/social-protection-annual.csv";
 export const SOCIAL_CSV_HEADERS = ["year", "indicator_id", "geography_id", "value", "unit", "months", "basis", "value_status", "source_id", "source_workbook", "source_sheet", "source_cell", "last_reviewed_at"];
 const PACKAGE_HEADERS = ["programme", "measure", "geography_id", "year", "value", "months", "value_status", "source_table", "source_workbook", "source_sheet", "source_cell"];
 const FUNDED_HEADERS = ["measure", "year", "value", "unit", "months", "source_id", "document", "page", "line"];
 const BREAK_HEADERS = ["break_id", "applies_to", "reference_date", "reason", "source_note"];
-const SERVED_ROWS = 24451;
-const FUNDED_ROWS = 99;
 type Source = { source_id: string; kind: string; table_id: string; local_file: string; sha256: string; bytes: number };
 type FundedSource = { source_id: string; document: string; local_file: string; sha256: string; bytes: number; used_for: string };
 
@@ -58,12 +55,14 @@ const INPUT_ONLY = (row: CsvRecord) => row.measure.endsWith("count_months_sum") 
 const readCsv = async (file: string) => parse(await fs.readFile(file), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[];
 const packageKey = (programme: string, measure: string, geographyId: string, year: string | number) => `${programme}|${measure}|${geographyId}|${year}`;
 
+/** The package's served file, holding as many rows as the package's own report counts (the years come from SSA's workbooks). */
 async function readServedPackage(repositoryRoot: string): Promise<CsvRecord[]> {
   const file = path.join(repositoryRoot, RESEARCH, "ssa-served-annual.csv");
   const header = (parse(await fs.readFile(file), { bom: true, to_line: 1 }) as string[][])[0];
   if (header.join(",") !== PACKAGE_HEADERS.join(",")) throw new Error("Social served file header changed");
   const rows = await readCsv(file);
-  if (rows.length !== SERVED_ROWS) throw new Error(`Social served file has ${rows.length} rows, expected ${SERVED_ROWS}`);
+  const report = JSON.parse(await fs.readFile(path.join(repositoryRoot, RESEARCH, "validation-report.json"), "utf8")) as { counts: { served_rows: number } };
+  if (rows.length !== report.counts.served_rows) throw new Error(`Social served file has ${rows.length} rows, expected ${report.counts.served_rows}`);
   return rows;
 }
 
@@ -107,22 +106,23 @@ async function checkPackage(directory: string, rows: readonly CsvRecord[]): Prom
   await readVerifiedPackageFile(directory, page[0].local_file, page[0], "Social source capture mismatch: SSA statistics page");
   const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { passed: boolean; failures: unknown[]; counts: { served_rows: number } };
   const independent = JSON.parse(await fs.readFile(path.join(directory, "independent-validation.json"), "utf8")) as { passed: boolean; problems: number; served_rows_checked: number };
-  if (report.passed !== true || report.failures.length !== 0 || report.counts.served_rows !== SERVED_ROWS
-    || independent.passed !== true || independent.problems !== 0 || independent.served_rows_checked !== SERVED_ROWS) throw new Error("Social research package validation has not passed");
+  if (report.passed !== true || report.failures.length !== 0 || report.counts.served_rows !== rows.length
+    || independent.passed !== true || independent.problems !== 0 || independent.served_rows_checked !== rows.length) throw new Error("Social research package validation has not passed");
   return "passed";
 }
 
 /**
- * The Pension Fund package's 99 printed figures as facts. Each cited statement is read against `source-manifest.json` (size and
- * SHA-256) and the package's own validation must have passed; `page` and `line` become the sheet and cell of the fact.
+ * The Pension Fund package's printed figures (99 for 2019–2025) as facts. Each cited statement is read against `source-manifest.json`
+ * (size and SHA-256) and the package's own validation must have passed; `page` and `line` become the sheet and cell of the fact.
  */
-async function readFundedPension(repositoryRoot: string): Promise<SocialFact[]> {
+async function readFundedPension(repositoryRoot: string, today: string): Promise<SocialFact[]> {
   const directory = path.join(repositoryRoot, FUNDED_RESEARCH);
   const file = path.join(directory, "pension-fund-annual.csv");
   const header = (parse(await fs.readFile(file), { bom: true, to_line: 1 }) as string[][])[0];
   if (header.join(",") !== FUNDED_HEADERS.join(",")) throw new Error("Pension fund file header changed");
   const rows = await readCsv(file);
-  if (rows.length !== FUNDED_ROWS) throw new Error(`Pension fund file has ${rows.length} rows, expected ${FUNDED_ROWS}`);
+  const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { passed: boolean; failures: unknown[]; rows: number; csv_sha256: string };
+  if (rows.length !== report.rows) throw new Error(`Pension fund file has ${rows.length} rows, expected ${report.rows}`);
   const manifest: FundedSource[] = JSON.parse(await fs.readFile(path.join(directory, "source-manifest.json"), "utf8"));
   const served = manifest.filter(source => source.used_for === "served");
   if (served.length !== FUNDED_PENSION_SOURCES.length || served.some(source => !FUNDED_PENSION_SOURCES.includes(source.source_id))) throw new Error("Pension fund source inventory mismatch");
@@ -130,8 +130,7 @@ async function readFundedPension(repositoryRoot: string): Promise<SocialFact[]> 
     if (!served.some(source => source.source_id === row.source_id && source.document === row.document)) throw new Error(`Pension fund document not in the source manifest: ${row.document}`);
   }
   for (const source of served) await readVerifiedPackageFile(directory, source.local_file, source, `Social source capture mismatch: ${source.document}`);
-  const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { passed: boolean; failures: unknown[]; rows: number; csv_sha256: string };
-  if (report.passed !== true || report.failures.length !== 0 || report.rows !== FUNDED_ROWS) throw new Error("Pension fund research package validation has not passed");
+  if (report.passed !== true || report.failures.length !== 0) throw new Error("Pension fund research package validation has not passed");
   // The report names the CSV `extract.py` wrote beside it, so a value edited by hand in the CSV is caught here.
   if (createHash("sha256").update(await fs.readFile(file)).digest("hex") !== report.csv_sha256) throw new Error("Social source capture mismatch: pension-fund-annual.csv");
   return rows.map(row => {
@@ -143,7 +142,7 @@ async function readFundedPension(repositoryRoot: string): Promise<SocialFact[]> 
     if (row.unit !== unit || Number(row.months) !== months) throw new Error(`Pension fund row disagrees with its indicator: ${row.measure} ${row.year}`);
     return {
       year: Number(row.year), indicatorId: indicatorId as SocialIndicator, geographyId: SOCIAL_GEORGIA, value: row.value, unit, months,
-      basis: "actual", valueStatus: "official", sourceId: row.source_id, sourceWorkbook: row.document, sourceSheet: row.page, sourceCell: row.line, lastReviewedAt: FUNDED_REVIEWED_AT,
+      basis: "actual", valueStatus: "official", sourceId: row.source_id, sourceWorkbook: row.document, sourceSheet: row.page, sourceCell: row.line, lastReviewedAt: today,
     };
   });
 }
@@ -202,20 +201,22 @@ const SOCIAL_BREAKS: readonly SocialSeriesBreak[] = [
   },
 ];
 
-const fact = (indicatorId: SocialIndicator, row: CsvRecord): SocialFact => ({
+const fact = (indicatorId: SocialIndicator, row: CsvRecord, today: string): SocialFact => ({
   year: Number(row.year), indicatorId, geographyId: row.geography_id, value: row.value, unit: socialUnit(indicatorId), months: Number(row.months),
   basis: "actual", valueStatus: row.value_status as SocialFact["valueStatus"], sourceId: socialSourceId(row.source_table),
-  sourceWorkbook: row.source_workbook, sourceSheet: row.source_sheet, sourceCell: row.source_cell, lastReviewedAt: REVIEWED_AT,
+  sourceWorkbook: row.source_workbook, sourceSheet: row.source_sheet, sourceCell: row.source_cell, lastReviewedAt: today,
 });
 
 /**
  * Promotes the research package's served file into the canonical serving CSV: its place, social package and programme
  * values as published, money series starting in their first 12-month year, the averages (money ÷ month-count sum) and
- * the Social payments rows with their total; and the Pension Fund package's funded pension values after them.
+ * the Social payments rows with their total; and the Pension Fund package's funded pension values after them. The years are
+ * the packages': a row keeps its review date until its data changes, and a row served before never disappears.
  */
 export async function prepareSocialData(repositoryRoot: string, mode: "write" | "check"): Promise<void> {
   const directory = path.join(repositoryRoot, RESEARCH);
-  const funded = await readFundedPension(repositoryRoot);
+  const today = reviewDateToday();
+  const funded = await readFundedPension(repositoryRoot, today);
   const rows = await readServedPackage(repositoryRoot);
   const researchStatus = await checkPackage(directory, rows);
   await checkPlaces(repositoryRoot, rows);
@@ -230,11 +231,11 @@ export async function prepareSocialData(repositoryRoot: string, mode: "write" | 
   const payments: SocialFact[] = [];
   for (const row of rows) {
     const national = row.geography_id === SOCIAL_GEORGIA && row.measure === "amount";
-    if (national && (SOCIAL_PAYMENT_PROGRAMMES as readonly string[]).includes(row.programme)) payments.push(fact(`social.payments.${row.programme}.amount` as SocialIndicator, row));
+    if (national && (SOCIAL_PAYMENT_PROGRAMMES as readonly string[]).includes(row.programme)) payments.push(fact(`social.payments.${row.programme}.amount` as SocialIndicator, row, today));
     if (INPUT_ONLY(row)) continue;
     const group = row.programme === "social_package_group" ? /^group\.([a-z_]+)\.(recipients|amount)$/.exec(row.measure) : null;
     const indicatorId = group ? `social.social_package.${group[1]}.${group[2]}` : OWN[`${row.programme}|${row.measure}`];
-    if (indicatorId && (SOCIAL_INDICATORS as readonly string[]).includes(indicatorId)) own.push(fact(indicatorId as SocialIndicator, row));
+    if (indicatorId && (SOCIAL_INDICATORS as readonly string[]).includes(indicatorId)) own.push(fact(indicatorId as SocialIndicator, row, today));
     else if (!national || !(SOCIAL_PAYMENT_PROGRAMMES as readonly string[]).includes(row.programme)) throw new Error(`Social served row has no indicator: ${row.programme} ${row.measure}`);
   }
   if (new Set(own.filter(f => f.indicatorId.startsWith("social.social_package.")).map(f => f.indicatorId.split(".")[2])).size !== SOCIAL_PACKAGE_GROUPS.length) throw new Error("Social package groups changed");
@@ -268,21 +269,29 @@ export async function prepareSocialData(repositoryRoot: string, mode: "write" | 
     return {
       year, indicatorId: "social.payments.total.amount", geographyId: SOCIAL_GEORGIA, value: parts.reduce((sum, f) => sum.plus(f.value), new Decimal(0)).toFixed(),
       unit: "gel", months: 12, basis: "actual", valueStatus: "calculated", sourceId: "ssa_statistics", sourceWorkbook: "*", sourceSheet: "*",
-      sourceCell: parts.map(f => f.indicatorId).join("+"), lastReviewedAt: REVIEWED_AT,
+      sourceCell: parts.map(f => f.indicatorId).join("+"), lastReviewedAt: today,
     };
   });
 
   const facts = [...served, ...averages, ...payments, ...totals, ...funded];
   validateSocialFacts(facts, inputs);
   facts.sort((a, b) => order.get(a.indicatorId)! - order.get(b.indicatorId)! || (a.geographyId < b.geographyId ? -1 : a.geographyId > b.geographyId ? 1 : 0) || a.year - b.year);
-  const csv = serializeBomCsvRows([SOCIAL_CSV_HEADERS, ...facts.map(f => [f.year, f.indicatorId, f.geographyId, f.value, f.unit, f.months, f.basis, f.valueStatus, f.sourceId, f.sourceWorkbook, f.sourceSheet, f.sourceCell, f.lastReviewedAt])]);
+  const previous = await fs.readFile(path.join(repositoryRoot, CANONICAL), "utf8").catch(() => null);
+  if (previous !== null) {
+    const kept = new Set(facts.map(socialFactKey));
+    const removed = (parse(previous, { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[])
+      .map(row => socialFactKey({ indicatorId: row.indicator_id as SocialIndicator, geographyId: row.geography_id, year: Number(row.year) })).filter(key => !kept.has(key));
+    if (removed.length) throw new Error(`Social rows removed: ${removed.length}, first ${removed[0]}`);
+  }
+  const table = keepReviewDates(previous, SOCIAL_CSV_HEADERS, facts.map(f => [f.year, f.indicatorId, f.geographyId, f.value, f.unit, f.months, f.basis, f.valueStatus, f.sourceId, f.sourceWorkbook, f.sourceSheet, f.sourceCell, f.lastReviewedAt]), { keyColumns: ["indicator_id", "geography_id", "year"] });
+  const csv = serializeBomCsvRows([SOCIAL_CSV_HEADERS, ...table]);
   const breaks = serializeBomCsvRows([BREAK_HEADERS, ...SOCIAL_BREAKS.map(row => [row.breakId, row.appliesTo.join(";"), row.referenceDate, row.reason, row.sourceNote])]);
   const years = facts.map(f => f.year);
   const acceptance: SocialAcceptance = {
     status: "passed", years: { min: Math.min(...years), max: Math.max(...years) }, observations: facts.length,
-    researchStatus, canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: REVIEWED_AT,
+    researchStatus, canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: table.map(row => String(row.at(-1))).sort().at(-1)!,
   };
-  for (const [relative, content] of [["data/imports/social-protection-annual.csv", csv], ["data/imports/social-protection-series-breaks.csv", breaks], ["data/reports/social-protection-validation.json", `${JSON.stringify(acceptance, null, 2)}\n`]]) {
+  for (const [relative, content] of [[CANONICAL, csv], ["data/imports/social-protection-series-breaks.csv", breaks], ["data/reports/social-protection-validation.json", `${JSON.stringify(acceptance, null, 2)}\n`]]) {
     const target = path.join(repositoryRoot, relative);
     if (mode === "write") { await fs.mkdir(path.dirname(target), { recursive: true }); await fs.writeFile(target, content, "utf8"); }
     else await assertGeneratedArtifactMatches("social protection", target, content);

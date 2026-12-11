@@ -5,6 +5,7 @@ export const POVERTY_INDICATORS = [
 export type PovertyIndicator = (typeof POVERTY_INDICATORS)[number];
 export const POVERTY_GROUPS = ["georgia", "settlement.urban", "settlement.rural", "age.0_17", "age.18_64", "age.65_plus", "sex.female", "sex.male"] as const;
 export type PovertyGroup = (typeof POVERTY_GROUPS)[number];
+export const POVERTY_RESEARCH_DIRECTORY = "docs/Raw Data/Poverty/geostat-poverty-annual";
 export const POVERTY_SOURCES = ["geostat_poverty_absolute", "geostat_poverty_relative", "geostat_poverty_international", "geostat_gini"];
 export const POVERTY_PUBLIC_SOURCES = [...POVERTY_SOURCES, "geostat_poverty_source_page", "geostat_poverty_metadata_2026", "geostat_hies_metadata_2026"];
 export type PovertyFact = {

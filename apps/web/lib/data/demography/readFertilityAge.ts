@@ -1,6 +1,7 @@
 import { MUNICIPAL_COUNTRY_ID } from "../municipal/types";
 import { findYearRows, readStoredSheet } from "./readStoredSheet";
-import { COVERAGE, EXTENSION_REVIEWED_AT, MOTHER_AGE_GROUPS, SERIES, SOURCE_ID } from "./series";
+import { reviewDateToday } from "../reviewDates";
+import { COVERAGE, MOTHER_AGE_GROUPS, SERIES, SOURCE_ID } from "./series";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation, DemographySources } from "./types";
 
@@ -42,7 +43,7 @@ export function readFertilityByAge(sources: DemographySources): DemographyObserv
         status: "published",
         sourceId: source.sourceId,
         sourceLocator: `${sheet.name}!${ref} [${year}]`,
-        lastReviewedAt: EXTENSION_REVIEWED_AT,
+        lastReviewedAt: reviewDateToday(),
         ageGroup: group.id,
       });
     }

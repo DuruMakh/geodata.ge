@@ -8,6 +8,7 @@ export const WAGES_REGIONS = ["region.tbilisi", "region.adjara", "region.guria",
 export const WAGES_GROUPS: Record<WagesDimension, readonly string[]> = {
   national: ["georgia"], sex: ["women", "men"], ownership: ["public", "non_public"], business_sector: ["business", "non_business"], region: WAGES_REGIONS,
 };
+export const WAGES_RESEARCH_DIRECTORY = "docs/Raw Data/Wages/geostat-earnings-annual";
 export const WAGES_SOURCES = ["headline", "activity", "sex", "business_sector", "ownership", "region", "median"].map(id => `geostat_earnings_annual_${id}`);
 export const WAGES_PUBLIC_SOURCES = [...WAGES_SOURCES, "geostat_wages_source_page", "geostat_earnings_release_2025", "geostat_median_release_2025", "geostat_earnings_metadata_2026", "geostat_median_metadata_2026"];
 export type WagesFact = {

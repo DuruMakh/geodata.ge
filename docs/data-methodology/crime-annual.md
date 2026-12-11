@@ -4,7 +4,7 @@
 
 This methodology governs the research package at `docs/Raw Data/Crime/geostat-crime-annual/`, collected on 2026-10-16 from Geostat's Criminal Justice Statistics page (`https://www.geostat.ge/en/modules/categories/132`, Georgian `https://www.geostat.ge/ka/modules/categories/132`). The research captures are immutable. The 1,262 primary counts are served on the Crime and justice pages (Recorded crimes, Convictions, Prisons, Victims and Road accidents) under the approved design `docs/superpowers/specs/2026-10-16-crime-design.md`; see [Serving on the Crime and justice pages](#serving-on-the-crime-and-justice-pages). The data of these pages is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
 
-Annual data only. Recorded crimes run 2015–2025; convictions, prisons and road accidents 2001–2025; victims 2007–2011 and 2015–2025. Geostat's "I-II Q., 2026" and "I-II quarters, 2026" columns, monthly data, regional views and Geostat's other crime tables are excluded. The pages also show each count per 100,000 people, which Fiscal.ge calculates on the page and never stores (see [Per 100,000 people](#per-100000-people)).
+Annual data only. Recorded crimes run 2015–2025; convictions, prisons and road accidents 2001–2025; victims 2007–2011 and 2015–2025. Geostat's part-year columns for the current year (for example "I-III Q., 2026"), monthly data, regional views and Geostat's other crime tables are excluded. The pages also show each count per 100,000 people, which Fiscal.ge calculates on the page and never stores (see [Per 100,000 people](#per-100000-people)).
 
 ## Sources and coverage
 
@@ -18,7 +18,7 @@ Geostat publishes the figures; each table names the agency that collects them. T
 | Victims | `Data-on-Victim-Statistics.xlsx` (`geostat_crime_victims`) | "Source: 2007-2011 Ministry of Internal Affairs of Georgia. From 2015 Prosecutor's Office of Georgia." |
 | Road accidents | `Accidents.xlsx` (`geostat_crime_road`) | "Source: Ministry of Internal Affairs of Georgia." |
 
-Twenty-two originals are preserved under `official/`: the ten English workbooks, their ten Georgian versions (the same numbers at the same cells, kept for the Georgian labels) and captures of the English and Georgian category pages. Exact URLs, retrieval dates, byte sizes and SHA-256 fingerprints live in `source-manifest.csv` and `source-manifest.json`; the same originals are published through `data/methodology/source-archives/crime.csv`, where each workbook is dated by the years it prints (Geostat's half-year 2026 column is not counted) and a Georgian version by the years of its English original. Seven English workbooks supply values. The 2001–2011 recorded-crimes table (old groups that cannot be matched to the current types, and 2012–2014 missing), juvenile offenders by type of offence and human trafficking (about ten cases a year) are archived for provenance only; no value is read from them. The package README holds the cell map, every footnote Geostat prints under the served tables quoted verbatim, and Geostat's printed spellings.
+Twenty-two originals are preserved under `official/`: the ten English workbooks, their ten Georgian versions (the same numbers at the same cells, kept for the Georgian labels) and captures of the English and Georgian category pages. Exact URLs, retrieval dates, byte sizes and SHA-256 fingerprints live in `source-manifest.csv` and `source-manifest.json`; the same originals are published through `data/methodology/source-archives/crime.csv`, where each workbook is dated by the years it prints (Geostat's part-year column for the current year is not counted) and a Georgian version by the years of its English original. Seven English workbooks supply values. The 2001–2011 recorded-crimes table (old groups that cannot be matched to the current types, and 2012–2014 missing), juvenile offenders by type of offence and human trafficking (about ten cases a year) are archived for provenance only; no value is read from them. The package README holds the cell map, every footnote Geostat prints under the served tables quoted verbatim, and Geostat's printed spellings.
 
 The December 2025 *Unified Report on Criminal Justice Statistics* (`https://geostat.ge/media/76844/Unified-Report-on-Criminal-Justice-Statistics-%28Dec%2C-2025%29.pdf`) is linked from the methodology page and not archived; no value is read from it.
 
@@ -72,7 +72,7 @@ Geostat publishes none of these tables by region. The monthly Unified Report spl
 
 ## Gaps, dashes and zeros
 
-A missing value is a gap in the chart, a dash in the table and a blank Excel cell, never zero. Geostat's `…` and `...` cells produce no row. A published `0` is a count of zero and is served. Nothing is estimated, interpolated or filled in. Half-year 2026 values are never served.
+A missing value is a gap in the chart, a dash in the table and a blank Excel cell, never zero. Geostat's `…` and `...` cells produce no row. A published `0` is a count of zero and is served. Nothing is estimated, interpolated or filled in. Part-year values are never served.
 
 ## Indicators
 
@@ -92,7 +92,7 @@ All 1,262 rows (63 indicators) use `basis=actual` and `value_status=official`, a
 
 ## Validation and evidence
 
-In the package, `python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside a table's coverage, any 2026 or part-year value, a `…`, `...` or `-` served as a value, a value that is not a whole non-negative count, and a row that differs from a fresh read of its cell, label and year heading. It also requires, for every year:
+In the package, `python3 -I -B prepare.py --check && python3 -I -B test_validation.py -v && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside a table's coverage, any part-year value, a `…`, `...` or `-` served as a value, a value that is not a whole non-negative count, and a row that differs from a fresh read of its cell, label and year heading. It also requires, for every year:
 
 1. the 11 recorded-crime types to add up to all recorded crimes;
 2. the convictions by type, age, sex and sentence each to add up to the total, and the three convictions workbooks to print the same total;
@@ -113,3 +113,11 @@ No page makes a request-time database or file read. The data of Crime and justic
 The pages describe the figures and state no causes. Excel downloads hold Summary, Data and Sources sheets in the reader's language, with the active measure's selected series and years, explicit units, blank cells for missing values and validated links to the archived copies of the Geostat workbooks on fiscal.ge; a per-100,000 workbook also lists the archived population table and says in its Summary that the rates are calculated by fiscal.ge from Geostat's counts and Georgia's population on 1 January. Internal identifiers and cell references are not exported.
 
 Original sources: [Criminal justice statistics (Geostat)](https://www.geostat.ge/en/modules/categories/132).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `crime` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs` in the package and then `npm run data:prepare-crime` rebuild everything with no code edit:
+
+- Each table's years come from its own heading: the last year served is the last whole year printed, and a part-year column ("I-III Q., 2026", "I-II quarters, 2026") is ignored. A new whole year is added on its own; the expected counts are derived from the years found.
+- The run stops when a table loses a year it served before, when a year in the middle is missing (other than the known gaps: victims 2012–2014, drunk-driving accidents 2002), when a breakdown no longer adds up to its total, when a printed label changes, or when an official row that was served before disappears.
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs.

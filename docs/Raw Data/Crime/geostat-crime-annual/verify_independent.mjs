@@ -99,7 +99,7 @@ add('prison', 'persons', [['crime.prison.total', 'Total number of inmates'], ['c
 add('prison', 'persons', [['crime.prison.women', 'women'], ['crime.prison.men', 'men']], { after: ['Total number of inmates', 'among them:'], first: true });
 add('victims', 'persons', [['crime.victims.total', 'Total number of victims']]);
 add('victims', 'persons', ALL('crime.victims.sex_', [['men', 'Men'], ['women', 'Women'], ['unknown', 'Non specified']]), { after: ['of which:'] });
-add('victims', 'persons', ALL('crime.victims.age_', [['under_17', 'less then 17'], ['17_24', '17-24'], ['25_44', '25-44'], ['45_plus', 'more then 44'],
+add('victims', 'persons', ALL('crime.victims.age_', [['under_17', 'less than 17'], ['17_24', '17-24'], ['25_44', '25-44'], ['45_plus', 'more than 44'],
   ['unknown', 'Nonspecified']]), { after: ['Number of victims by age'], first: true });
 add('victims', 'persons', ALL('crime.victims.citizenship_', [['georgia', 'Citizens of Georgia'], ['foreign', 'Foreigners'], ['dual', 'Dual citizenship'],
   ['stateless', 'Stateless'], ['unknown', 'Nonspecified']]), { after: ['Number of victims by citizenship'] });
@@ -264,6 +264,9 @@ const negative = {
 };
 
 const failures = [...result.failures, ...georgian.differences, ...manifestFailures];
+/** '2001-2025': an indicator's first and last served year. */
+const servedYears = (indicator) => observations.filter(row => row.indicator_id === indicator).map(row => Number(row.year));
+const span = (indicator) => `${Math.min(...servedYears(indicator))}-${Math.max(...servedYears(indicator))}`;
 const report = {
   status: failures.length === 0 && Object.values(negative).every(Boolean) ? 'passed' : 'failed',
   reader: `SheetJS ${XLSX.version}`,
@@ -275,9 +278,9 @@ const report = {
   published_values_matched: result.displays,
   units_matched: result.units,
   basis_and_status_matched: result.statuses,
-  cross_checks: ['11 recorded crime groups = all recorded crimes, 2015-2025', 'convicts by type, age, sex and sentence = total, 2001-2025',
-    'the three convictions workbooks print the same total, 2001-2025 (the age-sex workbook twice)',
-    'prison: women + men and adults + juveniles = all inmates, 2001-2025; convicted + defendants = all inmates, 2010-2025',
+  cross_checks: [`11 recorded crime groups = all recorded crimes, ${span('crime.recorded.total')}`, `convicts by type, age, sex and sentence = total, ${span('crime.convicted.total')}`,
+    `the three convictions workbooks print the same total, ${span('crime.convicted.total')} (the age-sex workbook twice)`,
+    `prison: women + men and adults + juveniles = all inmates, ${span('crime.prison.total')}; convicted + defendants = all inmates, ${span('crime.prison.sentenced')}`,
     'victims by sex, age and citizenship = total, every printed year'],
   georgian_copies: { pairs: georgian.pairs, numeric_cells_compared: georgian.numeric_cells_compared, differences: georgian.differences.length },
   manifest_files_matched: MANIFEST.length - manifestFailures.length,

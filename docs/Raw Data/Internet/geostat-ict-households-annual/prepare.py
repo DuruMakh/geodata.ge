@@ -10,6 +10,7 @@ heading and every row by its printed year and label, never by position.
 
 import argparse
 from collections import defaultdict
+import csv
 from decimal import Context, Decimal, ROUND_HALF_UP
 import functools
 import hashlib
@@ -28,15 +29,17 @@ _shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared)
 clean, csv_bytes, read_sheet = _shared.clean, _shared.csv_bytes, _shared.read_sheet
 
-RETRIEVED_DATE = '2026-10-20'
+# Where each archived file came from and when: the topic's source-archives rows, which the update tool rewrites when Geostat
+# re-uploads a file (docs/data-methodology/source-updates.md, "Loading a change").
+ARCHIVE = ROOT.parents[3] / 'data' / 'methodology' / 'source-archives' / 'internet.csv'
 PUBLISHER = 'National Statistics Office of Georgia (Geostat)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 HTML = 'text/html; charset=UTF-8'
 PAGE = 'https://www.geostat.ge/en/modules/categories/106/ict-usage-in-households'
 PAGE_KA = 'https://www.geostat.ge/ka/modules/categories/106'
 
-# (table, English source id, English title, English file, Georgian file). The English file of table N is media 82415 + N and
-# the Georgian one media 82398 + N. Table 16's English file name ends in "inter....xlsx" on Geostat and is saved shorter here.
+# (table, English source id, English title, English file, Georgian file). Their addresses are in ARCHIVE. Table 16's English
+# file name ends in "inter....xlsx" on Geostat and is saved shorter here.
 TABLES = [
     ('01', 'geostat_ict_homes_internet', 'Share of households with internet access',
      '01_Share_of_households_with_internet_access.xlsx', '01_internetit_uzrunvelyopili_shinameurneobebi.xlsx'),
@@ -71,7 +74,7 @@ TABLES = [
      '16_Interaction_with_public_authorities_over_the_internet.xlsx', '16_saxelmwifo_martvis_organoebtan_urtiertoba.xlsx'),
     ('17', 'geostat_ict_skills', 'ICT skills', '17_ICT_skills.xlsx', '17_cifruli_unarebi.xlsx'),
 ]
-ONLINE_NAME_16 = '16_Interaction_with_public_authorities_or_public_services_over_the_inter....xlsx'
+# When each table's English and Georgian files were first downloaded (UTC); ARCHIVE dates a file once a newer upload is loaded.
 RETRIEVED = {
     '01': ('2026-10-20T05:40:34Z', '2026-10-20T05:41:05Z'), '02': ('2026-10-20T05:40:36Z', '2026-10-20T05:41:06Z'),
     '03': ('2026-10-20T05:40:38Z', '2026-10-20T05:41:08Z'), '04': ('2026-10-20T05:40:40Z', '2026-10-20T05:41:09Z'),
@@ -85,22 +88,44 @@ RETRIEVED = {
 }
 
 
+@functools.lru_cache(maxsize=None)
+def _archive():
+    """{source_id: (official URL, retrieval date, basis of that date)} from the topic's source-archives rows."""
+    with ARCHIVE.open(encoding='utf-8-sig', newline='') as handle:
+        return {row['source_id']: (row['official_url_or_archive_url'], row['retrieved_at'], row['retrieved_at_basis'])
+                for row in csv.DictReader(handle)}
+
+
+def _retrieved_at(source_id, downloaded):
+    """The first download's time (UTC) while the archive row still dates the file from this package's manifest; once the update
+    tool has loaded a newer upload, the archive row's date."""
+    _, date, basis = _archive()[source_id]
+    if basis != 'source_manifest':
+        return date
+    if date != downloaded[:10]:
+        raise ValueError(f'{source_id}: the archive row dates the file {date}, the manifest {downloaded}')
+    return downloaded
+
+
+def _workbook(source_id, title, page, local_file, downloaded):
+    """A workbook's record. Its resolved URL is its archived address; the retrieved URL is the same link without "www.", the
+    form Geostat's pages print."""
+    url = _archive()[source_id][0]
+    return (source_id, title, page, url.replace('://www.', '://', 1), url, local_file, XLSX, _retrieved_at(source_id, downloaded))
+
+
 def _sources():
     rows = []
     for table, source_id, title, english, georgian in TABLES:
         en_at, ka_at = RETRIEVED[table]
-        en_url = f'https://geostat.ge/media/{82415 + int(table)}/{ONLINE_NAME_16 if table == "16" else english}'
-        ka_url = f'https://geostat.ge/media/{82398 + int(table)}/{georgian}'
-        rows.append((source_id, f'{title} (table {table})', PAGE, en_url, en_url.replace('//geostat', '//www.geostat'),
-                     f'official/{english}', XLSX, en_at))
-        rows.append((f'{source_id}_ka', f'{title} (table {table}), Georgian edition', PAGE_KA, ka_url,
-                     ka_url.replace('//geostat', '//www.geostat'), f'official/ka/{georgian}', XLSX, ka_at))
+        rows.append(_workbook(source_id, f'{title} (table {table})', PAGE, f'official/{english}', en_at))
+        rows.append(_workbook(f'{source_id}_ka', f'{title} (table {table}), Georgian edition', PAGE_KA, f'official/ka/{georgian}', ka_at))
     rows.append(('geostat_ict_page', 'Geostat page: ICT usage in households (category 106)', PAGE,
                  'https://www.geostat.ge/en/modules/categories/106', PAGE, 'official/geostat-category-106-2026-10-20.html', HTML,
-                 '2026-10-20T05:41:31Z'))
+                 _retrieved_at('geostat_ict_page', '2026-10-20T05:41:31Z')))
     rows.append(('geostat_ict_page_ka', 'Geostat page: ICT usage in households, Georgian (category 106)', PAGE_KA,
                  'https://www.geostat.ge/ka/modules/categories/106', PAGE_KA, 'official/ka/geostat-category-106-ka-2026-10-20.html',
-                 HTML, '2026-10-20T05:41:33Z'))
+                 HTML, _retrieved_at('geostat_ict_page_ka', '2026-10-20T05:41:33Z')))
     return rows
 
 
@@ -109,9 +134,8 @@ SOURCES = _sources()
 FILE = {source[0]: source[5] for source in SOURCES}
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
 
-FIRST_YEAR, LAST_YEAR = 2016, 2026
-SMARTPHONE_FIRST_YEAR, REGION_SAMPLE_YEAR = 2019, 2020
-YEARS = range(FIRST_YEAR, LAST_YEAR + 1)
+# Each table runs from its first survey to the last survey it prints figures for, read from its year labels.
+FIRST_YEAR, SMARTPHONE_FIRST_YEAR, REGION_SAMPLE_YEAR = 2016, 2019, 2020
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
 UNAVAILABLE = ('…', '...', 'x')
 TOLERANCE = Decimal('0.01')  # Shares that must close to 100, and brackets, are checked within this many points.
@@ -191,6 +215,11 @@ def text(cell):
     return '' if cell is None else clean(str(cell['value']))
 
 
+def unavailable(cell):
+    """An empty cell, or one Geostat marks as not published."""
+    return cell is None or (cell['kind'] != 'n' and text(cell) in ('', *UNAVAILABLE))
+
+
 def token(cell):
     """The shortest number text that reads back as the stored double, without a trailing .0: the same text SheetJS gives."""
     if cell is None or cell['kind'] != 'n':
@@ -214,7 +243,9 @@ def year_of(label):
 @functools.lru_cache(maxsize=None)
 def table(source_id):
     """(sheet name, {column: group or None}, [(year, key, row number)]) of a served table. Columns are matched by their
-    printed heading, with Geostat's footnote stars removed; every row up to the first note belongs to a year and a label."""
+    printed heading, with Geostat's footnote stars removed; every row up to the first note belongs to a year and a label. The
+    table runs from its first survey to the last one it prints: a last survey whose cells are all empty or "…" is not yet
+    published and is left out, and every survey in between must print every row."""
     layout, rows = LAYOUT[source_id], sheet(source_id)
     headers = [n for n, cells in rows.items() if any(text(cell).rstrip('*') in ('Total', 'Georgia') for cell in cells.values())]
     if len(headers) != 1:
@@ -248,14 +279,25 @@ def table(source_id):
                 raise ValueError(f'Unexpected row label {label!r} in {source_id} row {number}')
             key = layout['rows'][label]
         entries.append((year, key, number))
+    if entries:
+        last = max(year for year, _, _ in entries)
+        if all(unavailable(rows[number].get(column)) for year, _, number in entries if year == last
+               for column, group in columns.items() if group):
+            entries = [entry for entry in entries if entry[0] != last]
     seen = [(year, key) for year, key, _ in entries]
-    if len(seen) != len(set(seen)):
-        raise ValueError(f'A year and row are printed twice in {source_id}')
+    if not seen or len(seen) != len(set(seen)):
+        raise ValueError(f'A year and row are printed twice, or no survey at all, in {source_id}')
     first_year = SMARTPHONE_FIRST_YEAR if source_id == 'geostat_ict_own_smartphone' else FIRST_YEAR
     keys = list(layout['rows'].values()) if layout['rows'] else [None]
-    if sorted(seen, key=str) != sorted([(y, k) for y in range(first_year, LAST_YEAR + 1) for k in keys], key=str):
+    last_year = max(year for year, _ in seen)
+    if sorted(seen, key=str) != sorted([(y, k) for y in range(first_year, last_year + 1) for k in keys], key=str):
         raise ValueError(f'Unexpected years or rows in {source_id}')
     return '1', columns, entries
+
+
+def survey_years(source_id):
+    """The surveys a served table prints figures for, first to last."""
+    return sorted({year for year, _, _ in table(source_id)[2]})
 
 
 def cells(source_id):
@@ -266,11 +308,13 @@ def cells(source_id):
 
 
 def expected_years(measure, group):
+    """The years a series is served: from its first survey to the last survey of its table."""
+    last = survey_years(MEASURE_SOURCE[measure])[-1]
     if measure == 'own_smartphone':
-        return range(SMARTPHONE_FIRST_YEAR, LAST_YEAR + 1)
+        return range(SMARTPHONE_FIRST_YEAR, last + 1)
     if measure.startswith('homes_') and group in LATE_REGIONS:
-        return range(REGION_SAMPLE_YEAR, LAST_YEAR + 1)
-    return YEARS
+        return range(REGION_SAMPLE_YEAR, last + 1)
+    return range(FIRST_YEAR, last + 1)
 
 
 def extract():
@@ -283,7 +327,7 @@ def extract():
             measure = layout['served'].get(key)
             if measure is None or group not in layout['groups']:
                 continue
-            missing = cell is None or (cell['kind'] != 'n' and text(cell) in UNAVAILABLE)
+            missing = unavailable(cell)
             if missing != (year not in expected_years(measure, group)):
                 raise ValueError(f'Unexpected {"gap" if missing else "value"} for {measure} {group} {year} in {source_id}')
             if missing:
@@ -316,7 +360,7 @@ def shares_close():
                              ('geostat_ict_internet_frequency', FREQUENCY.values()), ('geostat_ict_public_services', ('egov_any', 'egov_none'))):
         found = cells(source_id)
         for group in {g for _, g, _ in found}:
-            for year in YEARS:
+            for year in survey_years(source_id):
                 total = sum(number(found[(key, group, year)]) for key in parts)
                 if abs(total - 100) > TOLERANCE:
                     raise ValueError(f'The shares of {source_id} for {group} in {year} add up to {total}, not 100')
@@ -399,6 +443,24 @@ def manifest():
     return records
 
 
+def assert_no_row_removed(rows):
+    """Every observation the package served before is still served: Geostat may revise a value, but a survey that a table
+    printed never disappears without someone looking at why."""
+    previous = ROOT / 'internet-annual.csv'
+    if not previous.exists():
+        return
+    with previous.open(encoding='utf-8-sig', newline='') as handle:
+        before = [(line['source_id'], line['indicator_id'], int(line['year'])) for line in csv.DictReader(handle)]
+    for source_id in sorted({source_id for source_id, _, _ in before}):
+        served = max(year for source, _, year in before if source == source_id)
+        found = max((row['year'] for row in rows if row['source_id'] == source_id), default=None)
+        if found is None or found < served:
+            raise ValueError(f'{source_id}: the last survey read, {found}, is earlier than the {served} already served')
+    removed = sorted({(indicator_id, year) for _, indicator_id, year in before} - {(row['indicator_id'], row['year']) for row in rows})
+    if removed:
+        raise ValueError(f'Official rows removed: {len(removed)}, first {removed[0]}')
+
+
 def order(row):
     _, measure, group = row['indicator_id'].split('.')
     return MEASURES.index(measure), HOME_GROUPS.index(group) if measure.startswith('homes_') else PEOPLE_GROUPS.index(group), row['year']
@@ -406,6 +468,7 @@ def order(row):
 
 def build(check=False):
     rows = sorted(extract(), key=order)
+    assert_no_row_removed(rows)
     checks = validate(rows)
     sources = manifest()
     by_indicator, by_source, by_measure = defaultdict(list), defaultdict(int), defaultdict(int)
@@ -416,10 +479,11 @@ def build(check=False):
     coverage_rows = [{'indicator_id': i, 'first_year': min(y), 'last_year': max(y), 'observations': len(y),
                       'unavailable_years': ';'.join(str(year) for year in range(min(y), max(y) + 1) if year not in y)}
                      for i, y in by_indicator.items()]
+    years = [row['year'] for row in rows]
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_DATE,
-        'scope': 'Annual research only: Geostat ICT usage in households survey, 2016-2026 (one survey each June or July): homes '
-                 'with internet and with a computer for Georgia, towns, villages and 11 regions; internet use in the last 3 months, '
+        'status': 'passed', 'retrieved_at': max(source['retrieved_at'][:10] for source in sources),
+        'scope': f'Annual research only: Geostat ICT usage in households survey, {min(years)}-{max(years)} (one survey each June or '
+                 'July): homes with internet and with a computer for Georgia, towns, villages and 11 regions; internet use in the last 3 months, '
                  'never, and every day; online shopping; nine online activities and four public-service rows for everyone; '
                  'mobile phone and smartphone ownership; computer use in the last 3 months, by town and village, sex and age',
         'primary_observation_count': len(rows), 'observations_by_measure': dict(by_measure),

@@ -2,9 +2,9 @@
 
 ## Purpose and status
 
-This methodology governs the research package at `docs/Raw Data/Environment/geostat-environment-annual/`, collected on 2026-10-20 from three Geostat category pages: Environmental indicators (`https://www.geostat.ge/en/modules/categories/565`), Environment statistics (`https://www.geostat.ge/en/modules/categories/73`) and Forest resources (`https://www.geostat.ge/en/modules/categories/822`), each also captured in Georgian. The research captures are immutable. The 2,125 published values (195 series) are served on the seven Environment and climate pages (Greenhouse gases, Air pollution, City air quality with one page per city, Temperature and rain, Water, Waste and Forests, the last two with a map and one page per area) under the approved design `docs/superpowers/specs/2026-10-20-environment-design.md`; see [Serving on the Environment and climate pages](#serving-on-the-environment-and-climate-pages). The data of these pages is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
+This methodology governs the research package at `docs/Raw Data/Environment/geostat-environment-annual/`, first collected on 2026-10-20 from three Geostat category pages: Environmental indicators (`https://www.geostat.ge/en/modules/categories/565`), Environment statistics (`https://www.geostat.ge/en/modules/categories/73`) and Forest resources (`https://www.geostat.ge/en/modules/categories/822`), each also captured in Georgian. The research captures are immutable; a file Geostat re-uploads replaces its archived copy as described in [How this updates](#how-this-updates). The 2,165 published values (195 series) are served on the seven Environment and climate pages (Greenhouse gases, Air pollution, City air quality with one page per city, Temperature and rain, Water, Waste and Forests, the last two with a map and one page per area) under the approved design `docs/superpowers/specs/2026-10-20-environment-design.md`; see [Serving on the Environment and climate pages](#serving-on-the-environment-and-climate-pages). The data of these pages is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
 
-Annual data only. Greenhouse gases run 2000–2022; air pollution 2013–2024; city air quality 2005–2025 (16 stations in 9 cities); temperature and rain 1990, 1995 and 2000–2024; water 2015–2025; waste 2015–2024; timber cut and illegal logging 2010–2024; forest and field fires 2013–2024. Fiscal.ge calculates none of the served values.
+Annual data only. Greenhouse gases run 2000–2022; air pollution 2013–2024; city air quality 2005–2025 (16 stations in 9 cities); temperature and rain 1990, 1995 and 2000–2024; water 2015–2025; waste 2015–2025; timber cut and illegal logging 2010–2025; forest and field fires 2013–2025. Fiscal.ge calculates none of the served values.
 
 ## Sources and coverage
 
@@ -54,17 +54,17 @@ Tables B-1 and B-2 come from the World Bank's Climate Change Knowledge Portal an
 
 ## Water and wastewater treatment
 
-C-5 serves the gross volume, losses during transport and net volume (million m³) and the people and share with piped water; C-7 serves the share lost (64.4% in 2025, 559.9 of 869.1 million m³) and prints the same three volumes as C-5; C-4 serves water supplied to households and total household water use per capita including self supply; C-14 serves the people and share with sewers and with treatment. C-7's leakages, evaporation, burst mains and meter errors are `…` in every year.
+C-5 serves the gross volume, losses during transport and net volume (million m³) and the people and share with piped water; C-7 serves the share lost (64.4% in 2025, 559.9 of 869 million m³) and prints the same three volumes as C-5; C-4 serves water supplied to households and total household water use per capita including self supply; C-14 serves the people and share with sewers and with treatment. C-7's leakages, evaporation, burst mains and meter errors are `…` in every year.
 
 C-14 also splits the people connected to treatment into primary/mechanical, secondary/biological and tertiary/advanced treatment. In 2019 primary fell from 1.15 million (2018) to 0.02 million and tertiary rose from 0.01 million to 1.15 million while the total went from 1.34 to 1.36 million, with no note in the table. The three levels (`environment.water.treatment_*`) stay in the CSV and the mirror but are not listed on the page; the total connected to treatment is listed.
 
 ## Waste
 
-"Amount of municipal waste disposed in landfills from the regions" (thousand tonnes) for Georgia and the 11 regions, which add up exactly to Georgia in every year 2015–2024, and "Municipal waste generation per capita" (kg, Georgia only, using the population on 31 December): 319.6 kg in 2024, 207.8 kg in 2015.
+"Amount of municipal waste disposed in landfills from the regions" (thousand tonnes) for Georgia and the 11 regions, which add up exactly to Georgia in every year, and "Municipal waste generation per capita" (kg, Georgia only, using the population on 31 December): 326.6 kg in 2025, 207.4 kg in 2015. Geostat's December 2026 re-upload divides every year by its revised population, which lowered the earlier per-person figures (2024: 319.6 kg before, 301.2 kg now); the shares of people connected to water, sewers and treatment in C-5 and C-14 were revised the same way.
 
 ## Forests and Tbilisi's timber
 
-"Volume of felled timber" and "Illegal logging" (m³) for Georgia, the 11 regions and protected areas, which add up to Georgia within 2 m³; "Number of fire cases" and "Area covered by fire" (hectares) for Georgia, 2013–2024. Tbilisi has no timber figure (`...` in every year): the Forests map draws its shape with no value or rank, and Tbilisi's page lists and selects illegal logging only. Illegal logging is unavailable for Tbilisi in 2012–2018, and protected areas have no figure in either table for 2010–2012.
+"Volume of felled timber" and "Illegal logging" (m³) for Georgia, the 11 regions and protected areas, which add up to Georgia within 2 m³; "Number of fire cases" and "Area covered by fire" (hectares) for Georgia, from 2013. Tbilisi has no timber figure (`...` in every year): the Forests map draws its shape with no value or rank, and Tbilisi's page lists and selects illegal logging only. Illegal logging is unavailable for Tbilisi in 2012–2018, and protected areas have no figure in either table for 2010–2012.
 
 ## The 11 regions
 
@@ -93,24 +93,24 @@ Indicator IDs are stable lowercase ASCII `environment.{topic}.{item}`, with the 
 | `environment.water.{lost_share, share_piped, share_sewers, share_treatment}` | `percent` | 2015–2025 |
 | `environment.water.{people_piped, people_sewers, people_treatment, treatment_primary, treatment_secondary, treatment_tertiary}` | `million_persons` | 2015–2025 |
 | `environment.water.per_person` | `m3_per_person` | 2015–2025 |
-| `environment.waste.collected.{georgia, region_*}`, `environment.waste.per_person` | `thousand_tonnes`, `kg_per_person` | 2015–2024 |
-| `environment.forest.{timber_cut, illegal_logging}.{georgia, region_*, protected_areas}` | `m3` | 2010–2024 |
-| `environment.forest.fires`, `environment.forest.burnt_area` | `fires`, `hectares` | 2013–2024 |
+| `environment.waste.collected.{georgia, region_*}`, `environment.waste.per_person` | `thousand_tonnes`, `kg_per_person` | 2015–2025 |
+| `environment.forest.{timber_cut, illegal_logging}.{georgia, region_*, protected_areas}` | `m3` | 2010–2025 |
+| `environment.forest.fires`, `environment.forest.burnt_area` | `fires`, `hectares` | 2013–2025 |
 
-All 2,125 rows use `basis=actual` and `value_status=official`, and keep their source ID, sheet and cell. By family: greenhouse gases 357, air pollution 288, city air quality 475, climate 324, water 165, waste 130, forests 386.
+All 2,165 rows use `basis=actual` and `value_status=official`, and keep their source ID, sheet and cell. By family: greenhouse gases 357, air pollution 288, city air quality 475, climate 324, water 165, waste 143, forests 413.
 
 ## Validation and evidence
 
-In the package, `python3 -I prepare.py --check && python3 -I test_validation.py && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside a table's coverage, a `…`, `...` or unavailable `-` served as a value, a wrong unit, source or sheet, and a row that differs from a fresh read of its cell, label, block heading and year heading. It also requires, for every year and within the tolerances of [Values as Geostat prints them](#values-as-geostat-prints-them):
+In the package, `python3 -I prepare.py --check && python3 -I test_validation.py && node verify_independent.mjs` rebuilds every output in memory and rejects a duplicate, missing or extra observation, a served year outside its table's year heading, an observation served before that the files no longer give, a `…`, `...` or unavailable `-` served as a value, a wrong unit, source or sheet, and a row that differs from a fresh read of its cell, label, block heading and year heading. It also requires, for every year and within the tolerances of [Values as Geostat prints them](#values-as-geostat-prints-them):
 
 1. the four sectors to add up to the greenhouse gas total, the three energy rows to energy, the gases (HFCs and SF₆ divided by 1,000) to the total, and the total plus land use to the net total;
 2. stationary and mobile sources to add up to each pollutant's total;
-3. losses and net volume to add up to the gross volume, the published loss share to match the volumes, and C-7 to print C-5's volumes;
+3. losses and net volume to add up to the gross volume, the published loss share to match the volumes, and C-7 to print C-5's volumes in every year both print;
 4. the 11 regions to add up to Georgia's waste;
 5. the regions and protected areas to add up to Georgia's timber cut and illegal logging;
 6. every station block of a city to print the same yearly limits, and a limit to be served only in years with a station value.
 
-`node verify_independent.mjs` shares no code or label table with `prepare.py`: it re-reads the 13 served workbooks with SheetJS, matches all 2,125 rows field by field, repeats the sum and city-limit checks, re-hashes every archived file, compares every served cell with the Georgian workbook (one served value differs: Rustavi D2 PM2.5 2025 is 21.7 in English and 22 in Georgian, and the English value is served) and runs negative controls. Anchor values: greenhouse gases 11.4 Mt in 2000 and 20.1 Mt in 2022, land use −5.8 Mt and 5.4 t per person in 2022; CO 86.4 thousand tonnes in 2024; PM10 2025 Tbilisi A1 (Varketili) 31 and Rustavi D1 51 µg/m³; Kutaisi B1 PM10 days 2025 67; Georgia's temperature 2024 10.3 °C; water lost 2025 559.9 million m³ and 64.4%; waste 2024 1,184 thousand tonnes; timber cut 2024 376,215 m³; illegal logging 2014 45,915 m³.
+`node verify_independent.mjs` shares no code or label table with `prepare.py`: it re-reads the 13 served workbooks with SheetJS, matches every row field by field, repeats the sum and city-limit checks, re-hashes every archived file, compares every served cell with the Georgian workbook (a figure stored to more decimals in one language, such as Rustavi D2 PM2.5 2025, 21.7 in English and 22 in Georgian, or 17 timber cells of 2017–2020 stored to one decimal in Georgian, is listed when the longer number rounds to the shorter; any other difference fails; the English value is served) and runs negative controls. Anchor values: greenhouse gases 11.4 Mt in 2000 and 20.1 Mt in 2022, land use −5.8 Mt and 5.4 t per person in 2022; CO 86.4 thousand tonnes in 2024; PM10 2025 Tbilisi A1 (Varketili) 31 and Rustavi D1 51 µg/m³; Kutaisi B1 PM10 days 2025 67; Georgia's temperature 2024 10.3 °C; water lost 2025 559.9 million m³ and 64.4%; waste 2024 1,184 thousand tonnes; timber cut 2024 376,215 m³; illegal logging 2014 45,915 m³.
 
 `validateEnvironmentFacts` (`apps/web/lib/data/environment/validation.ts`) repeats the rules that do not need the workbooks whenever the CSV or the mirror is loaded: the coverage of `coverage.csv`, the source and unit contract of each indicator, the published value equal to the stored value as printed, the same sums, the city limits and the anchor values.
 
@@ -123,3 +123,11 @@ No page makes a request-time database or file read. The data of Environment and 
 The pages describe the figures and state no causes. Excel downloads hold Summary, Data and Sources sheets in the reader's language, with the selected series and years, explicit units, blank cells for missing values and validated links to the archived copies of the Geostat workbooks on fiscal.ge. Internal identifiers and cell references are not exported.
 
 Original sources: [Environmental indicators](https://www.geostat.ge/en/modules/categories/565), [Environment statistics](https://www.geostat.ge/en/modules/categories/73) and [Forest resources](https://www.geostat.ge/en/modules/categories/822) (Geostat).
+
+## How this updates
+
+When and where Geostat publishes these tables is recorded in the `environment` row of `data/methodology/update-schedule.csv`; the checker and the loading steps are in `docs/data-methodology/source-updates.md`. After a re-upload is loaded, `python3 -I -B prepare.py && node verify_independent.mjs` in the package and then `npm run data:prepare-environment` rebuild everything with no code edit:
+
+- Each series runs to the last year its row prints a value for, under its own table's year heading. A new year column is served on its own; a year Geostat prints as `…`, `...`, `-` (outside the logging table) or leaves empty is not served. Tables that Geostat updates on different days each run to their own last year; C-7's check against C-5 covers the years both print. Addresses and retrieval dates come from the topic's source-archives rows, and the report's year spans and counts from the rows read.
+- The run stops when an observation served before is no longer given (a table that ends earlier, or a lost row), when a printed label, block title or unit changes, when a year heading carries text other than `Unit` (for example a part-year column), when a breakdown no longer adds up to its total within the tolerances above, when a Georgian copy differs from the English table other than by rounding, or when Geostat revises one of the anchor values (as the December 2026 re-upload did for waste per person in 2024).
+- `last_reviewed_at` moves only on rows whose value changed; re-running on the same files gives byte-identical CSVs.

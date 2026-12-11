@@ -9,6 +9,7 @@ import { assertHealthParity, loadHealthBreaks, loadHealthFacts, loadServedHealth
 import { healthMirrorCreateRows, loadHealthFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
 import { HEALTH_AREAS, HEALTH_INDICATORS, HEALTH_PUBLIC_SOURCES, HEALTH_RESEARCH_DIRECTORY, HEALTH_SOURCES, HEALTH_UNITS, type HealthFact, type HealthSeriesBreak } from "../../../lib/data/health/types";
+import { sharedYears } from "../../../lib/data/coverage";
 import { HEALTH_CSV_HEADERS, prepareHealthData } from "../../../lib/data/health/prepareHealth";
 import { expectedHealthKeys, healthDisplayDecimals, healthPublishedValue, validateHealthFacts } from "../../../lib/data/health/validation";
 
@@ -25,10 +26,10 @@ const find = (facts: readonly HealthFact[], indicatorId: string, year: number, a
 /** Changes a value and keeps its published text consistent, so only a cross-check can notice. */
 const setValue = (fact: HealthFact, value: string) => Object.assign(fact, { value, publishedValue: healthPublishedValue(fact.unit, value, fact.sourceNumberFormat) });
 
-test("the canonical file carries the package's 4,204 observations", async () => {
+test("the canonical file carries the package's observations", async () => {
   const report = JSON.parse(fs.readFileSync(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number };
   const facts = loadFacts();
-  expect(report.primary_observation_count).toBe(4204);
+  expect(report.primary_observation_count).toBeGreaterThanOrEqual(4204); // the 2025 edition; a new year only adds rows
   expect(facts).toHaveLength(report.primary_observation_count);
   expect(expectedHealthKeys().size).toBe(facts.length);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(HEALTH_INDICATORS));
@@ -46,7 +47,7 @@ test("every row is the package row, plus the review date", () => {
   const original = records(path.join(research, "health-annual.csv"));
   expect(Object.keys(canonical[0])).toEqual(HEALTH_CSV_HEADERS);
   expect(canonical.map(({ last_reviewed_at, ...row }) => row)).toEqual(original);
-  expect(new Set(canonical.map(row => row.last_reviewed_at))).toEqual(new Set(["2026-10-15"]));
+  expect(canonical.every(row => /^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed_at) && row.last_reviewed_at >= "2026-10-15")).toBe(true);
   expect(fs.readFileSync(path.join(root, "data/imports/health-annual.csv")).subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
 });
 
@@ -58,16 +59,33 @@ test("the series breaks are the package's four counting changes, copied as is", 
   expect(breaks.every(b => b.appliesTo.every(id => (HEALTH_INDICATORS as readonly string[]).includes(id)))).toBe(true);
 });
 
-test("all-deaths values equal the Population page's deaths where both exist", () => {
-  const population = new Map(records(path.join(root, "data/imports/demography-vital-annual.csv")).filter(row => row.series_id === "demography.deaths").map(row => [`${row.geography_id}:${row.year}`, row.value]));
+test("all-deaths values equal the Population page's deaths in the years both carry", () => {
+  const population = records(path.join(root, "data/imports/demography-vital-annual.csv")).filter(row => row.series_id === "demography.deaths");
+  const deaths = loadFacts().filter(f => f.indicatorId === "health.deaths.total");
   let checked = 0;
-  for (const fact of loadFacts().filter(f => f.indicatorId === "health.deaths.total")) {
-    const other = population.get(`${fact.areaId === "georgia" ? "country.georgia" : fact.areaId}:${fact.year}`);
-    if (other === undefined) continue; // the Population pages serve no regional 2014
-    expect(new Decimal(other).eq(fact.value), `${fact.areaId} ${fact.year}`).toBe(true);
-    checked += 1;
+  for (const areaId of new Set(deaths.map(f => f.areaId))) {
+    const other = new Map(population.filter(row => row.geography_id === (areaId === "georgia" ? "country.georgia" : areaId)).map(row => [Number(row.year), row.value]));
+    const served = new Map(deaths.filter(f => f.areaId === areaId).map(f => [f.year, f.value]));
+    // Population may start later (no regional 2014) or be a year behind (its updates may be held), but not skip a year in between.
+    for (const year of sharedYears(`${areaId} deaths`, served.keys(), other.keys())) {
+      expect(new Decimal(other.get(year)!).eq(served.get(year)!), `${areaId} ${year}`).toBe(true);
+      checked += 1;
+    }
   }
-  expect(checked).toBe(12 + 11 * 11);
+  expect(checked).toBeGreaterThanOrEqual(12 * 11);
+});
+
+describe("two tables are compared in the years both carry", () => {
+  test("one table may start later or be a year ahead", () => {
+    expect(sharedYears("t", [2014, 2015, 2016, 2017], [2015, 2016])).toEqual([2015, 2016]);
+  });
+  test.each([
+    ["a middle year only one carries", [2015, 2016, 2017], [2015, 2017]],
+    ["no shared year", [2015, 2016], [2017, 2018]],
+    ["a table that lost every value", [2015, 2016], []],
+  ])("%s stops", (_, first, second) => {
+    expect(() => sharedYears("t", first, second)).toThrow(/^t: the two tables/);
+  });
 });
 
 describe("the published value rule", () => {
@@ -103,7 +121,10 @@ test.each([
   ["a missing observation", (facts: HealthFact[]) => { facts.pop(); }, /Incomplete/],
   ["a 2013 all-deaths row", (facts: HealthFact[]) => { facts.push({ ...find(facts, "health.deaths.total", 2014), year: 2013 }); }, /outside the approved coverage/],
   ["a 2019 covid19 deaths row", (facts: HealthFact[]) => { facts.push({ ...find(facts, "health.deaths.covid19", 2020), year: 2019 }); }, /outside the approved coverage/],
-  ["a 2026 illness row", (facts: HealthFact[]) => { facts.push({ ...find(facts, "health.illness.diabetes", 2025), year: 2026 }); }, /outside the approved coverage/],
+  ["an illness row after the last year", (facts: HealthFact[]) => {
+    const last = Math.max(...facts.filter(f => f.indicatorId === "health.illness.diabetes").map(f => f.year));
+    facts.push({ ...find(facts, "health.illness.diabetes", last), year: last + 1 });
+  }, /outside the approved coverage/],
   ["a diabetes row before 2016", (facts: HealthFact[]) => { facts.push({ ...find(facts, "health.illness.diabetes", 2016), year: 2015 }); }, /outside the approved coverage/],
   ["an unknown indicator", (facts: HealthFact[]) => { facts.push({ ...facts[0], indicatorId: "health.illness.covid19" as HealthFact["indicatorId"] }); }, /Invalid health identity/],
   ["a regional staff row", (facts: HealthFact[]) => { facts.push({ ...find(facts, "health.staff.doctors", 2025), areaId: "region.guria" }); }, /outside the approved coverage/],
@@ -136,14 +157,15 @@ test("a real zero is a value", () => {
 
 describe("loading and parity", () => {
   test("loadHealthFacts serves the canonical rows and rejects a file that no longer matches its acceptance fingerprint", async () => {
-    await expect(loadHealthFacts()).resolves.toHaveLength(4204);
+    const count = loadFacts().length;
+    await expect(loadHealthFacts()).resolves.toHaveLength(count);
     const copy = fs.mkdtempSync(path.join(os.tmpdir(), "health-"));
     try {
       for (const relative of ["data/imports/health-annual.csv", "data/reports/health-validation.json", path.join(HEALTH_RESEARCH_DIRECTORY, "coverage.csv")]) {
         fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
         fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
       }
-      await expect(loadHealthFacts(copy)).resolves.toHaveLength(4204);
+      await expect(loadHealthFacts(copy)).resolves.toHaveLength(count);
       fs.appendFileSync(path.join(copy, "data/imports/health-annual.csv"), "\n");
       await expect(loadHealthFacts(copy)).rejects.toThrow(/fingerprint/);
     } finally {
@@ -217,6 +239,60 @@ test("every public source has one source-document row with a Georgian title, an 
     expect(document!.source_name, row.source_id).toMatch(/^[^A-Za-z]*[ა-ჿ]/);
     expect(english[`source.${row.source_id}`]?.name.text, row.source_id).toMatch(/^[^ა-ჿ]+$/);
     expect(document!.source_url_or_file).toBe(`docs/Raw Data/Health/geostat-health-annual/${row.local_file}`);
-    expect(document!.last_reviewed_at).toBe("2026-10-15");
+    expect(document!.last_reviewed_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  function copyRoot(): string {
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), "health-edition-"));
+    fs.cpSync(research, path.join(copy, HEALTH_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/health-annual.csv", "data/imports/health-series-breaks.csv", "data/reports/health-validation.json"]) {
+      fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
+      fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", () => {
+    const copy = copyRoot();
+    try {
+      const facts = loadFacts();
+      const last = Math.max(...facts.map(f => f.year));
+      const next = facts.filter(f => f.year === last).map(f => ({ ...f, year: last + 1 }));
+      expect(() => validateHealthFacts([...facts, ...next], copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, HEALTH_RESEARCH_DIRECTORY, "coverage.csv");
+      fs.writeFileSync(coverage, fs.readFileSync(coverage, "utf8").replace(new RegExp(`,${last},(\\d+),`, "g"), (_, n: string) => `,${last + 1},${Number(n) + 1},`));
+      expect(() => validateHealthFacts([...facts, ...next], copy)).not.toThrow();
+      expect(() => validateHealthFacts(facts, copy)).toThrow(/Incomplete health coverage/);
+    } finally {
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareHealthData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/health-annual.csv");
+      const rows = records(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "health.facilities.hospitals" && row.area_id === "georgia" && row.year === "2024");
+      const lines = fs.readFileSync(canonical, "utf8").split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2024,health\.facilities\.hospitals,georgia,\d+,\d+,/, "2024,health.facilities.hospitals,georgia,1,1,");
+      fs.writeFileSync(canonical, lines.join("\n"));
+      await prepareHealthData(copy, "write");
+      const after = records(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.area_id}:${row.year}`)).toEqual(["health.facilities.hospitals:georgia:2024"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(fs.readFileSync(path.join(copy, "data/reports/health-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
 });

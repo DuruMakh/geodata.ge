@@ -46,7 +46,7 @@ test("its group page shows four cards, Schools in school years, and the sidebar 
     await expect(cards).toHaveCount(4);
     expect(await cards.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(SECTIONS.map(section => `${prefix}/explorer/education/${section}`));
     for (let index = 0; index < 4; index += 1) await expect(cards.nth(index).getByTestId("explorer-card-graphic").locator("svg")).toHaveCount(1);
-    await expect(cards.first()).toHaveAccessibleDescription(cardFigure(prefix ? "644.2 thousand" : "644.2 ათასი", "2025/26", "2000/01–2025/26", prefix ? "School pupils" : "სკოლის მოსწავლეები"));
+    await expect(cards.first()).toHaveAccessibleDescription(cardFigure(prefix ? "640.3 thousand" : "640.3 ათასი", "2026/27", "2000/01–2026/27", prefix ? "School pupils" : "სკოლის მოსწავლეები"));
     await expect(cards.last()).toHaveAccessibleDescription(cardFigure("19,690", "2025", "2013–2025", prefix ? "Admitted to vocational colleges" : "ჩარიცხული პროფესიულ კოლეჯებში"));
     await expect(page.getByTestId("group-link-society")).toHaveAttribute("aria-current", "page");
     const rows = page.getByTestId("group-panel-society").locator('[data-testid$="-link"]');
@@ -59,7 +59,7 @@ test("its group page shows four cards, Schools in school years, and the sidebar 
 test("the Schools index draws the municipality map, lists Georgia first and opens Tbilisi's region page", async ({ page }) => {
   await page.goto("/explorer/education/schools");
   await ready(page);
-  await expect(page.getByTestId("education-latest")).toHaveText("2025/26: 644.2 ათასი მოსწავლე 2,292 სკოლაში");
+  await expect(page.getByTestId("education-latest")).toHaveText("2026/27: 640.3 ათასი მოსწავლე 2,293 სკოლაში");
   await expect(page.getByTestId("municipality-map")).toBeVisible();
   await expect(page.getByTestId("index-kpi")).toHaveCount(0);
   await expect(page.getByTestId("explorer-dataset-json-ld")).toHaveCount(1);
@@ -68,7 +68,7 @@ test("the Schools index draws the municipality map, lists Georgia first and open
   const rows = page.getByTestId("municipal-list-row");
   await expect(rows).toHaveCount(12);
   await expect(rows.first()).toContainText("საქართველო");
-  await expect(rows.first()).toContainText("644.2");
+  await expect(rows.first()).toContainText("640.3");
   await expect(rows.first()).toHaveAttribute("href", "/explorer/education/schools/georgia");
   // Tbilisi is one place: its city dot opens the region page.
   await page.getByTestId("municipality-marker-04").click();
@@ -86,7 +86,7 @@ test("the Schools municipalities tab lists Georgia first and opens Georgia's pag
   await expect(rows).toHaveCount(65);
   await expect(page.getByTestId("row-count")).toHaveText("64");
   await expect(rows.first().getByTestId("municipal-row-name")).toHaveText("Georgia");
-  await expect(rows.first()).toContainText("644.2");
+  await expect(rows.first()).toContainText("640.3");
   // Georgia's pupils outnumber any municipality's: its bar stops at the end of its track.
   expect(await rows.first().getByTestId("municipal-row-bar").evaluate((bar) => Number.parseFloat((bar as HTMLElement).style.width))).toBe(100);
   await page.getByTestId("municipal-search").fill("Georgia");
@@ -98,7 +98,7 @@ test("the Schools municipalities tab lists Georgia first and opens Georgia's pag
 test("Guria's Schools page: latest line, three headings, one heading at a time, its municipalities and the next region", async ({ page }) => {
   await page.goto("/explorer/education/schools/region/guria");
   await ready(page);
-  await expect(page.getByTestId("education-latest")).toHaveText("2025/26: 13,743 მოსწავლე · გურია");
+  await expect(page.getByTestId("education-latest")).toHaveText("2026/27: 13,454 მოსწავლე · გურია");
   await expect(page.getByTestId("series-heading")).toHaveText(["მოსწავლეები", "მასწავლებლები", "სკოლები"]);
   await expect(page.getByTestId("series-row")).toHaveCount(5);
   await expect(pressedRows(page)).toHaveCount(1);
@@ -160,7 +160,7 @@ test("the picker, previous/next and the language switch keep the mode, years and
 test("Georgia's Schools page: the table from 2000/01 with private pupils, in thousands", async ({ page }) => {
   await page.goto("/explorer/education/schools/georgia");
   await ready(page);
-  await expect(page.getByTestId("education-latest")).toHaveText("2025/26: 644.2 ათასი მოსწავლე · საქართველო");
+  await expect(page.getByTestId("education-latest")).toHaveText("2026/27: 640.3 ათასი მოსწავლე · საქართველო");
   await expect(page.getByTestId("municipal-entity-navigation")).toHaveCount(0);
   await expect(page.getByTestId("series-row")).toHaveCount(11);
   await page.locator(toggle("education.pupils_national.private")).click();
@@ -197,7 +197,7 @@ test("2009 reads 2009/10 on the range strip, the chart, its tooltip, the table a
 test("Kindergartens in Tbilisi start at 2017/18", async ({ page }) => {
   await page.goto("/explorer/education/kindergartens/region/tbilisi");
   await ready(page);
-  await expect(page.getByTestId("education-latest")).toContainText("2025/26");
+  await expect(page.getByTestId("education-latest")).toContainText("2026/27");
   await expect(page.getByTestId("series-heading")).toHaveText(["ბავშვები", "პერსონალი", "ბაღები"]);
   await expect(page.locator(toggle("education.kg_children.total"))).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("year-range-strip")).toContainText("2017/18");
@@ -274,9 +274,9 @@ test("a place page's Excel download is a workbook in school years", async ({ pag
   await page.goto("/explorer/education/schools/region/guria");
   await ready(page);
   const { name, workbook } = await download(page);
-  expect(name).toBe("fiscal-education-schools-region-guria-2005-06-2025-26.xlsx");
+  expect(name).toBe("fiscal-education-schools-region-guria-2005-06-2026-27.xlsx");
   expect(workbook.worksheets).toHaveLength(3);
-  expect(sheetText(workbook.worksheets[0])).toContain("2025/26");
+  expect(sheetText(workbook.worksheets[0])).toContain("2026/27");
   // The Sources sheet links to the fiscal.ge archive copies of the Geostat workbooks.
   const links: string[] = [];
   workbook.worksheets[2].eachRow(row => row.eachCell(cell => { const value = cell.value as { hyperlink?: string } | null; if (value && typeof value === "object" && value.hyperlink) links.push(value.hyperlink); }));

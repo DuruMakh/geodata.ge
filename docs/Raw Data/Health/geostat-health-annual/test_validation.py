@@ -4,16 +4,21 @@ from collections import Counter
 import csv
 from decimal import Decimal
 import hashlib
+import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '_tools'))
 import prepare  # noqa: E402
+from extra_year import add_year_column  # noqa: E402
 
 REPOSITORY = prepare.ROOT.parents[3]
 GEORGIA = 'georgia'
@@ -39,6 +44,24 @@ def altered(rows, indicator_id, year, value, area_id=GEORGIA):
     return copied
 
 
+def clear_caches():
+    for cached in (prepare.sheet, prepare.sheet_name, prepare.death_blocks, prepare.locate, prepare._window_columns, prepare.cells_of,
+                   prepare.main_staff_thousands):
+        cached.cache_clear()
+
+
+def truncated(xlsx, column):
+    """A copy of a one-sheet workbook with every cell of one column removed, as if Geostat had dropped that year."""
+    out = io.BytesIO()
+    with ZipFile(io.BytesIO(xlsx)) as source, ZipFile(out, 'w') as target:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename.startswith('xl/worksheets/'):
+                data = re.sub(rf'<c r="{column}\d+"[^>]*?(?:/>|>.*?</c>)', '', data.decode('utf-8'), flags=re.S).encode('utf-8')
+            target.writestr(item, data)
+    return out.getvalue()
+
+
 def workbook(path, rows_xml, strings=()):
     """A minimal one-sheet xlsx."""
     main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
@@ -60,19 +83,25 @@ class HealthPackageTests(unittest.TestCase):
     def values(self, indicator_id, area_id=GEORGIA):
         return {row['year']: Decimal(row['value']) for row in self.rows if row['indicator_id'] == indicator_id and row['area_id'] == area_id}
 
+    def years(self, indicator_id, area_id=GEORGIA):
+        return sorted(row['year'] for row in self.rows if row['indicator_id'] == indicator_id and row['area_id'] == area_id)
+
     def test_counts(self):
         counted = Counter((row['indicator_id'], row['area_id']) for row in self.rows)
         self.assertEqual({(line['indicator_id'], line['area_id']): int(line['observations']) for line in self.coverage}, dict(counted))
         self.assertEqual(sum(int(line['observations']) for line in self.coverage), len(self.rows))
         # Each family counted from its own shape, not from the generated file
         families = Counter(row['indicator_id'].split('.')[1] for row in self.rows)
-        self.assertEqual(families['staff'], 15 * 24 + 3 * 24 + 4 * 10)
-        self.assertEqual(families['facilities'] + families['visits'], 4 * 24)
-        self.assertEqual(families['illness'], 15 * 24 + 4 + 3 * 20 + 24 + 24 + 10 + 10 + 24 + 24)
-        self.assertEqual(families['deaths'], 12 * (20 * 12 + 6))
-        self.assertEqual(families['death_rate'], 12 * 12)
+        staff, main, groups = (len(self.years(indicator)) for indicator in ('health.staff.doctors', 'health.facilities.hospitals', 'health.illness.cancer'))
+        cases, recent = len(self.years('health.illness.tuberculosis')), len(self.years('health.illness.diabetes'))
+        deaths, covid = len(self.years('health.deaths.total')), len(self.years('health.deaths.covid19'))
+        self.assertEqual(families['staff'], 15 * staff + 3 * staff + 4 * 10)  # four nurse groups end in 2011
+        self.assertEqual(families['facilities'] + families['visits'], 4 * main)
+        self.assertEqual(families['illness'], 15 * groups + 4 + 3 * (groups - 4) + cases * 4 + recent * 2)  # nervous system split in 2006
+        self.assertEqual(families['deaths'], 12 * (20 * deaths + covid))  # all deaths and 19 chapters, then covid-19
+        self.assertEqual(families['death_rate'], 12 * len(self.years('health.death_rate.total')))
         print(f'\nServed rows: {len(self.rows)}')
-        self.assertEqual(len(self.rows), 4204)
+        self.assertGreaterEqual(len(self.rows), 4204)  # the 2025 edition's count; a new year only adds rows
         prepare.validate(self.rows)
 
     def test_altered_cell_fails(self):
@@ -117,11 +146,11 @@ class HealthPackageTests(unittest.TestCase):
         thousands = prepare.main_staff_thousands()
         for indicator_id, key in (('health.staff.doctors', 'doctors'), ('health.staff.nurses', 'nurses')):
             served = self.values(indicator_id)
-            self.assertEqual(sorted(served), list(range(2002, 2026)))
+            self.assertEqual(sorted(served), list(range(2002, max(served) + 1)))
             for year, persons in served.items():
                 self.assertEqual((thousands[key][year] * 1000).quantize(Decimal(1)), persons, f'{indicator_id} {year}')
         doctors = self.values('health.staff.doctors')
-        for year in range(2002, 2026):
+        for year in doctors:
             self.assertEqual(sum(self.values(f'health.staff.doctors_{name}')[year] for name in SPECIALITIES), doctors[year], year)
         with self.assertRaisesRegex(ValueError, 'Doctors'):
             prepare.validate(altered(self.rows, 'health.staff.doctors', 2010, str(doctors[2010] + 1)))
@@ -131,10 +160,23 @@ class HealthPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Nurses'):
             prepare.validate(altered(self.rows, 'health.staff.nurses', 2025, str(nurses[2025] + 1)))
 
+    def test_staff_table_gaps_stop(self):
+        # The main characteristics table may be a year behind the staff table, but not miss a middle year or every year.
+        thousands = prepare.main_staff_thousands()
+        last = max(thousands['doctors'])
+        for printed, stops in ((set(thousands['doctors']) - {last}, False), (set(thousands['doctors']) - {2010}, True), (set(), True)):
+            edited = {'doctors': {year: thousands['doctors'][year] for year in printed}, 'nurses': thousands['nurses']}
+            with mock.patch.object(prepare, 'main_staff_thousands', lambda: edited):
+                if stops:
+                    with self.assertRaisesRegex(ValueError, 'Doctors: the staff table and the main characteristics table'):
+                        prepare.validate(self.rows)
+                else:
+                    prepare.validate(self.rows)
+
     def test_causes_add_up(self):
         for area in [GEORGIA] + REGIONS:
             total = self.values('health.deaths.total', area)
-            self.assertEqual(sorted(total), list(range(2014, 2026)))
+            self.assertEqual(sorted(total), list(range(2014, max(total) + 1)))
             for year in total:
                 parts = sum(self.values(f'health.deaths.{cause}', area).get(year, Decimal(0)) for cause in CAUSES)
                 self.assertEqual(parts, total[year], f'{area} {year}')
@@ -156,24 +198,25 @@ class HealthPackageTests(unittest.TestCase):
         with (REPOSITORY / 'data/imports/demography-vital-annual.csv').open(encoding='utf-8-sig', newline='') as handle:
             population = {(line['geography_id'], int(line['year'])): Decimal(line['value'])
                           for line in csv.DictReader(handle) if line['series_id'] == 'demography.deaths'}
-        # Population serves Georgia for 2014-2025 but the regions only for 2015-2025: compare every pair that exists
-        checked, missing = 0, []
-        for row in self.rows:
-            if row['indicator_id'] == 'health.deaths.total':
-                geography = 'country.georgia' if row['area_id'] == GEORGIA else row['area_id']
-                if (geography, row['year']) not in population:
-                    missing.append((row['area_id'], row['year']))
-                    continue
-                self.assertEqual(population[(geography, row['year'])], Decimal(row['value']), f"{row['area_id']} {row['year']}")
+        # Compared in the years both carry: Population may start later (the regions only from 2015) or be a year behind (its
+        # updates may be held), but a year inside that span that only one carries, or no shared year, fails
+        checked = 0
+        for area in [GEORGIA, *REGIONS]:
+            served = self.values('health.deaths.total', area)
+            other = {year: value for (geography, year), value in population.items() if geography == ('country.georgia' if area == GEORGIA else area)}
+            first, last = max(min(served), min(other, default=0)), min(max(served), max(other, default=0))
+            years = sorted(year for year in {*served, *other} if first <= year <= last)
+            self.assertTrue(years and all(year in served and year in other for year in years), f'{area}: {sorted(served)} / {sorted(other)}')
+            for year in years:
+                self.assertEqual(other[year], served[year], f'{area} {year}')
                 checked += 1
-        self.assertEqual(checked, 12 + 11 * 11)
-        self.assertEqual(missing, [(area, 2014) for area in sorted(REGIONS)])
+        self.assertGreaterEqual(checked, 12 * 11)
 
     def test_icd10_split(self):
         years = lambda indicator: sorted(row['year'] for row in self.rows if row['indicator_id'] == indicator)  # noqa: E731
         self.assertEqual(years('health.illness.nervous_sense_organs'), list(range(2002, 2006)))
         for indicator in ('nervous', 'eye', 'ear'):
-            self.assertEqual(years(f'health.illness.{indicator}'), list(range(2006, 2026)))
+            self.assertEqual(years(f'health.illness.{indicator}'), list(range(2006, self.years('health.illness.cancer')[-1] + 1)))
 
     def test_no_placeholder_rows(self):
         marked = []
@@ -234,14 +277,16 @@ class HealthPackageTests(unittest.TestCase):
         self.assertEqual(flat['health.death_rate.total'], 'per_1000_population')
         self.assertEqual(set(flat.values()), {'persons', 'persons_thousand', 'units', 'units_thousand', 'visits_thousand', 'per_1000_population'})
         years = lambda indicator, area=GEORGIA: sorted(row['year'] for row in self.rows if row['indicator_id'] == indicator and row['area_id'] == area)  # noqa: E731
+        last = self.years('health.staff.nurses')[-1]
         for name in ('midwives', 'medical'):
-            self.assertEqual(years(f'health.staff.nurses_{name}'), list(range(2002, 2026)))
+            self.assertEqual(years(f'health.staff.nurses_{name}'), list(range(2002, last + 1)))
         for name in ('doctor_assistants', 'lab_assistants', 'xray_assistants', 'other'):
             self.assertEqual(years(f'health.staff.nurses_{name}'), list(range(2002, 2012)))
-        self.assertEqual(years('health.deaths.covid19', 'region.kakheti'), list(range(2020, 2026)))
-        self.assertEqual(years('health.illness.diabetes'), list(range(2016, 2026)))
-        self.assertEqual(years('health.illness.anaemia'), list(range(2016, 2026)))
-        self.assertEqual(years('health.death_rate.total', 'region.tbilisi'), list(range(2014, 2026)))
+        deaths, cases = self.years('health.deaths.total')[-1], self.years('health.illness.tuberculosis')[-1]
+        self.assertEqual(years('health.deaths.covid19', 'region.kakheti'), list(range(2020, deaths + 1)))
+        self.assertEqual(years('health.illness.diabetes'), list(range(2016, cases + 1)))
+        self.assertEqual(years('health.illness.anaemia'), list(range(2016, cases + 1)))
+        self.assertEqual(years('health.death_rate.total', 'region.tbilisi'), list(range(2014, deaths + 1)))
         self.assertEqual(find(self.rows, 'health.death_rate.total', 2025, 'region.tbilisi')['source_cell'], 'AG6')  # "C. Tbilisi"
         self.assertEqual(find(self.rows, 'health.deaths.covid19', 2020)['source_cell'], 'I25')  # the extra empty cells before it are skipped
 
@@ -324,6 +369,57 @@ class HealthPackageTests(unittest.TestCase):
 
     def test_committed_outputs_reproduce(self):
         prepare.build(check=True)
+
+    def served_workbooks(self, change):
+        """Runs the recipe on copies of the served workbooks, each changed by `change(bytes) -> bytes`, and returns its rows."""
+        original = dict(prepare.LOCAL_FILE)
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                for source_id in {spec.source_id for spec in prepare.SPECS.values()}:
+                    path = Path(directory) / Path(original[source_id]).name
+                    path.write_bytes(change(source_id, (prepare.ROOT / original[source_id]).read_bytes()))
+                    prepare.LOCAL_FILE[source_id] = str(path)  # absolute, so ROOT / path is the copy
+                clear_caches()
+                rows = prepare.extract()
+                prepare.validate(rows)
+                prepare.assert_no_row_removed(rows)
+                return rows
+            finally:
+                prepare.LOCAL_FILE.update(original)
+                clear_caches()
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every served workbook one year longer. The recipe serves the new year for every series that
+        reached the old last year, re-read from its new cell, with no code edit; every check still passes and no earlier row
+        moves. Closed series (the four older nurse groups, the 2002-2005 nervous system group) stay closed."""
+        rows = self.served_workbooks(lambda _, data: add_year_column(data))
+        key = lambda row: (row['indicator_id'], row['area_id'], row['year'])  # noqa: E731
+        before, after = {key(row): row['value'] for row in self.rows}, {key(row): row['value'] for row in rows}
+        self.assertEqual({k: after[k] for k in before}, before)
+        last = {(indicator, area): max(year for i, a, year in before if (i, a) == (indicator, area)) for indicator, area, _ in before}
+        reached = {series for series, year in last.items() if year == max(last.values())}
+        added = set(after) - set(before)
+        self.assertEqual({(indicator, area) for indicator, area, _ in added}, reached)
+        self.assertEqual(len(added), len(reached))
+        for indicator, area, year in added:
+            self.assertEqual(year, last[(indicator, area)] + 1)
+            self.assertEqual(after[(indicator, area, year)], before[(indicator, area, year - 1)])
+        self.assertNotIn(('health.staff.nurses_other', GEORGIA), reached)
+        self.assertNotIn(('health.illness.nervous_sense_organs', GEORGIA), reached)
+
+    def test_a_shorter_file_stops(self):
+        """A death-rate table that ends a year earlier (a truncated re-upload) stops the recipe: a published year disappeared."""
+        def shorter(source_id, data):
+            if source_id != 'geostat_death_rate_region':
+                return data
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'book.xlsx'
+                path.write_bytes(data)
+                rows = prepare.read_sheet(path)
+            last = max(prepare.year_columns(rows), key=lambda column: prepare.year_columns(rows)[column])
+            return truncated(data, last)
+        with self.assertRaisesRegex(ValueError, 'earlier than the committed'):
+            self.served_workbooks(shorter)
 
 
 if __name__ == '__main__':

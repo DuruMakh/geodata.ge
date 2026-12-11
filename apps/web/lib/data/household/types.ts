@@ -15,6 +15,8 @@ export const HOUSEHOLD_AREAS = ["georgia", "settlement.urban", "settlement.rural
 export type HouseholdArea = (typeof HOUSEHOLD_AREAS)[number];
 export const HOUSEHOLD_MEASURES = ["per_household", "per_capita"] as const;
 export type HouseholdMeasure = (typeof HOUSEHOLD_MEASURES)[number];
+/** The research package the serving CSV is promoted from. */
+export const HOUSEHOLD_RESEARCH_DIRECTORY = "docs/Raw Data/Households/geostat-household-income-spending-annual";
 const SOURCE_KINDS = ["income", "spending"] as const;
 const SOURCE_MEASURES = ["household", "capita"] as const;
 const SOURCE_AREAS = ["national", "settlement", "region"] as const;

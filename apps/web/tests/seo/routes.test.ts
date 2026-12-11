@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, test, vi } from "vitest";
 import sitemap from "../../lib/seo/sitemap";
 import { MUNICIPALITY_ROUTES } from "../../lib/explorer/municipalityRoutes";
-import { loadServedElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
 import { loadServedExpenditureTypesData } from "../../lib/data/expenditureTypes/importExpenditureTypes";
 import { loadServedExplorerData, loadServedGeneralGovernmentBalanceData, loadServedGovernmentDebtData, loadServedLandingData, loadServedMunicipalData } from "../../lib/data/servedData";
 import { loadServedTaxBreaksRefundsData } from "../../lib/data/taxBreaksRefunds/importTaxBreaksRefunds";
@@ -619,11 +618,11 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
   it("dates each group page by the newest dataset its cards read", async () => {
     const latest = (...datasets: { facts: readonly { lastReviewedAt: string }[] }[]) =>
       datasets.flatMap(({ facts }) => facts.map((fact) => fact.lastReviewedAt)).sort().at(-1);
-    const [dates, gdp, sectors, expenditure, regional, business, housing, trade, partners, products, domestic, services, composition, transfers, investment, account, position, inflation, inflationProducts, money, { sourceDocuments }, debt, balance, electricityBuyers] = await Promise.all([
+    const [dates, gdp, sectors, expenditure, regional, business, housing, trade, partners, products, domestic, services, composition, transfers, investment, account, position, inflation, inflationProducts, money, { sourceDocuments }, debt, balance] = await Promise.all([
       sitemapDates(), loadServedGdpOverviewData(), loadServedEconomicSectorsData(), loadServedGdpExpenditureData(), loadServedRegionalEconomyData(), loadServedBusinessData(), loadServedHousingData(),
       loadServedTradeOverviewData(), loadServedTradePartnersData(), loadServedTradeProductsData(), loadServedTradeDomesticData(), loadServedTradeServicesData(), loadServedTradeCompositionData(),
       loadServedMoneyTransfersData(), loadServedForeignInvestmentData(), loadServedCurrentAccountFacts(), loadServedExternalPositionData(),
-      loadServedInflationData(), loadServedProductData(), loadServedMoneyBanksData(), loadServedLandingData(), loadServedGovernmentDebtData(), loadServedGeneralGovernmentBalanceData(), loadServedElectricityBuyersData(),
+      loadServedInflationData(), loadServedProductData(), loadServedMoneyBanksData(), loadServedLandingData(), loadServedGovernmentDebtData(), loadServedGeneralGovernmentBalanceData(),
     ]);
     expect(dates.get(`${SITE}/explorer/economy`)).toBe(latest(gdp, sectors, expenditure, regional, business, housing));
     expect(dates.get(`${SITE}/explorer/external`)).toBe(latest(trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position));
@@ -635,9 +634,8 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     ]);
     const budgetReviewed = citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts, ...functionFacts, ...totalFacts, ...countryFunctionFacts, ...countryTotalFacts], [debt.facts, balance.facts, expenditureTypes, taxBreaksRefunds]);
     expect(dates.get(`${SITE}/explorer/budget`)).toBe(budgetReviewed);
-    // All data is dated by its newest page, whichever group it is in.
-    expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers, { facts: expenditureTypes }, { facts: taxBreaksRefunds },
-      gdp, sectors, expenditure, regional, business, housing, trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position, inflation, inflationProducts, money));
+    // All data lists every page, so it carries the newest group page's date.
+    expect(dates.get(`${SITE}/explorer`)).toBe(NAV_GROUPS.flatMap((group) => dates.get(`${SITE}${group.href}`) ?? []).sort().at(-1));
   });
 
   it("includes both Products routes with their own review date", async () => {

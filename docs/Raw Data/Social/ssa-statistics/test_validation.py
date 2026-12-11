@@ -7,6 +7,7 @@ import csv
 from decimal import Decimal
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.dont_write_bytecode = True
@@ -140,6 +141,13 @@ class ValidationFailures(unittest.TestCase):
         self.built[0]['amount_gel'] = '11'
         self.assertTrue(prepare.validate(self.index, self.manifest, [], [], self.built, self.browser))
 
+    def test_more_months_are_a_later_edition_only_in_the_last_read_year(self):
+        self.built = [{'programme': 'pension', 'year': year, 'amount_gel': '20', 'amount_months': '12'} for year in (2024, 2025)]
+        self.browser = [{'program': 'pension', 'year': str(year), 'amount_gel': '10', 'amount_months': '6'} for year in (2024, 2025)]
+        failures = prepare.validate(self.index, self.manifest, [], [], self.built, self.browser)
+        self.assertEqual(sorted(failure.split(':')[0] for failure in failures),
+                         ["('pension', '2024') amount_gel", "('pension', '2024') amount_months"])
+
     def test_a_year_missing_from_the_rebuild_fails(self):
         self.assertTrue(prepare.validate(self.index, self.manifest, [], [], [], self.browser))
 
@@ -182,7 +190,7 @@ class ServedValidationFailures(unittest.TestCase):
                        served_row('pension', 'amount', 'region.tbilisi', 2025, 60, months=12)]
 
     def failures(self):
-        return prepare.validate_served(self.served, self.national, self.areas)
+        return prepare.validate_served(self.served, self.national, self.areas, range(2013, 2026))
 
     def test_clean_rows_pass(self):
         self.assertEqual(self.failures(), [])
@@ -255,6 +263,11 @@ def served_values():
     return {(row['programme'], row['measure'], row['geography_id'], int(row['year'])): row for row in served_rows()}
 
 
+def served_span():
+    """2013 to the last served year (2025 in the first edition; a complete new year only adds one)."""
+    return range(2013, max(int(row['year']) for row in served_rows()) + 1)
+
+
 SITE_MUNICIPALITIES = {row['municipality_code'] for row in csv.DictReader(
     open(prepare.MUNICIPALITIES, encoding='utf-8-sig', newline=''))} - {'04'}
 GROUP_MEMBERS = ('disability', 'survivors', 'war_participants', 'political_repression', 'other')
@@ -274,7 +287,7 @@ class ServedFile(unittest.TestCase):
                     for row in read('source-findings.csv') if row['table_id'] == 'tsa_db-01' and row['difference']}
         columns = {'recipients': 'B', 'persons': 'C'}
         checked = 0
-        for year in range(2013, 2026):
+        for year in served_span():
             for measure, column in columns.items():
                 total = Decimal(values[('tsa_registered', measure, 'country.georgia', year)]['value'])
                 parts = sum(Decimal(row['value']) for key, row in values.items()
@@ -283,7 +296,7 @@ class ServedFile(unittest.TestCase):
                 difference = recorded.get(('tsa_db-01', year, '12', column), Decimal(0))
                 self.assertEqual(total - parts, difference, (measure, year))
                 checked += 1
-        self.assertEqual(checked, 26)
+        self.assertEqual(checked, 2 * len(served_span()))
 
     def test_served_anchors(self):
         values = served_values()
@@ -310,7 +323,8 @@ class ServedFile(unittest.TestCase):
         self.assertEqual(values[('pension', 'amount', 'country.georgia', 2025)]['months'], '12')
         self.assertEqual(values[('pension', 'recipients', 'country.georgia', 2025)]['source_sheet'].lower()[:3], 'dec')
         years = {key[3] for key in values}
-        self.assertEqual((min(years), max(years)), (2013, 2025))
+        self.assertEqual(sorted(years), list(served_span()))
+        self.assertGreaterEqual(max(years), 2025)  # the first edition's last year
 
     def test_tbilisi(self):
         values = served_values()
@@ -319,7 +333,7 @@ class ServedFile(unittest.TestCase):
                   'amount': 'amount_gel', 'employment_amount': 'amount_emp_gel'}
         checked = 0
         for row in read('ssa-programmes-areas-annual.csv'):
-            if row['area_id'] != '04' or not 2013 <= int(row['year']) <= 2025:
+            if row['area_id'] != '04' or int(row['year']) not in served_span():
                 continue
             for measure, field in fields.items():
                 key = (row['programme'], measure, 'region.tbilisi', int(row['year']))
@@ -329,13 +343,14 @@ class ServedFile(unittest.TestCase):
         programmes = {key[0] for key in values if key[2] == 'region.tbilisi'}
         self.assertEqual(programmes, {'pension', 'pension_idp', 'pension_highmountain', 'subsistence_allowance',
                                       'tsa_registered'})
-        self.assertEqual(checked, 145)  # every Tbilisi figure of these measures in the reviewed yearly file, 2013–2025
+        # every Tbilisi figure of these measures in the reviewed yearly file: 145 for 2013–2025, more with a later year
+        self.assertGreaterEqual(checked, 145)
 
     def test_social_package_groups(self):
         values = served_values()
         # SSA's May 2022 printed money total (socpackage-02 L85) is 56 GEL less than its own group columns.
         recorded = {(2022, 'amount'): Decimal(56)}
-        for year in range(2013, 2026):
+        for year in served_span():
             for measure, tolerance in (('recipients', Decimal(0)), ('amount', Decimal(3))):
                 def group(name):
                     row = values.get(('social_package_group', f'group.{name}.{measure}', 'country.georgia', year))
@@ -370,8 +385,8 @@ class ServedFile(unittest.TestCase):
                 self.assertEqual((count['value_status'], count['source_table']), ('calculated', 'socpackage-01'))
                 self.assertLessEqual(int(count['months']), int(amount['months']))
                 checked += 1
-        self.assertEqual(checked, 108)
-        for year in range(2013, 2026):
+        self.assertGreaterEqual(checked, 108)  # 2013–2025
+        for year in served_span():
             def count(name):
                 row = values.get(('social_package_group', f'group.{name}.count_months_sum', 'country.georgia', year))
                 return Decimal(row['value']) if row else Decimal(0)
@@ -475,7 +490,9 @@ class CommittedOutputs(unittest.TestCase):
         report = json.loads((ROOT / 'independent-validation.json').read_text(encoding='utf-8'))
         self.assertTrue(report['passed'], report['first_problems'][:5])
         self.assertEqual(report['served_rows_checked'], len(served_rows()))
-        self.assertEqual(report['social_package_group_count_rows_checked'], 108)
+        self.assertEqual(report['social_package_group_count_rows_checked'],
+                         sum(1 for row in served_rows() if row['programme'] == 'social_package_group'
+                             and row['measure'].endswith('.count_months_sum')))
 
     def test_regions_and_municipalities_add_up_to_the_national_total(self):
         rows = [row for row in read('ssa-programmes-areas-annual.csv') if row['recipients_month'] == '12']
@@ -514,6 +531,89 @@ class CommittedOutputs(unittest.TestCase):
                  'excluded_area', 'not_area'}
         self.assertTrue(all(row['kind'] in kinds for row in mapping))
         self.assertTrue(all(row['municipality_code'] for row in mapping if row['kind'] in ('municipality', 'city_merged')))
+
+
+class NextEdition(unittest.TestCase):
+    """SSA's next edition read with no code change: the served tables' latest two years of workbooks (the current year,
+    which SSA is still filling month by month, and the year before it). A year is served once every served table has its
+    December sheet, and a served row never disappears."""
+
+    @classmethod
+    def setUpClass(cls):
+        index = prepare.load_index(ROOT / 'official')
+        latest = max(record['year'] for record in index['files'] if record['table_id'] == 'pension-01' and record['year'])
+        cls.years = (latest - 1, latest)
+        # 2019's money table too: its reviewed heading override must still find its sheet.
+        cls.index = {**index, 'files': [record for record in index['files'] if record['table_id'] in prepare.SERVED_TABLES
+                                         and record['year'] in cls.years or (record['table_id'], record['year'])
+                                         == ('socpackage-02', 2019)]}
+        cls.parsed, problems = prepare.extract_files(ROOT / 'official', cls.index)
+        assert not problems, problems
+        cls.mapping = prepare.load_area_mapping()
+
+    def served(self, parsed):
+        failures = []
+        rows = [row for row in prepare.served_annual(parsed, self.index, self.mapping, failures) if row['year'] in self.years]
+        self.assertEqual(failures, [])
+        self.assertEqual(prepare.validate_served(rows, [], [], range(self.years[0], prepare.served_years(parsed).stop)), [])
+        return {(row['programme'], row['measure'], row['geography_id'], row['year']): row for row in rows}
+
+    def edition(self, change):
+        """The parsed tables with `change(table_id, {year: months})` applied to each served table."""
+        parsed = dict(self.parsed)
+        for table_id in prepare.SERVED_TABLES & set(parsed):
+            parsed[table_id] = dict(parsed[table_id])
+            change(table_id, parsed[table_id])
+        return parsed
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        last, current = self.years
+        self.assertEqual(prepare.served_years(self.parsed).stop - 1, last)  # the current year is still being filled
+        before = self.served(self.parsed)
+        self.assertEqual({key[3] for key in before}, {last})
+
+        def complete(table_id, years):  # as if each current-year workbook printed the last year's twelve months
+            if last in years:
+                years[current] = years[last]
+
+        parsed = self.edition(complete)
+        self.assertEqual(prepare.served_years(parsed).stop - 1, current)
+        after = self.served(parsed)
+        self.assertEqual({key: after[key] for key in before}, before)  # no earlier row moves
+        added = {key: row for key, row in after.items() if key[3] == current}
+        self.assertEqual(len(added), len(before))  # every series that reached the last year has the new one
+        for (programme, measure, geography, year), row in added.items():
+            earlier = before[(programme, measure, geography, last)]
+            self.assertEqual({field: row[field] for field in ('value', 'months', 'value_status', 'source_sheet', 'source_cell')},
+                             {field: earlier[field] for field in ('value', 'months', 'value_status', 'source_sheet', 'source_cell')})
+            self.assertEqual(row['source_workbook'], earlier['source_workbook'].replace(str(last), str(current)))
+
+    def test_a_year_some_tables_have_not_finished_waits(self):
+        last, current = self.years
+
+        def all_but_one(table_id, years):  # every current-year workbook complete except the water subsidy's
+            if last in years and table_id != prepare.PROGRAMMES['water_subsidy'][2]:
+                years[current] = years[last]
+
+        self.assertEqual(prepare.served_years(self.edition(all_but_one)).stop - 1, last)
+
+    def test_a_shorter_file_stops(self):
+        last, _ = self.years
+        before = list(self.served(self.parsed).values())
+
+        def without_december(table_id, years):  # the last year's pension workbook loses its December sheet
+            if table_id == 'pension-01':
+                years[last] = [entry for entry in years[last] if entry[0] != 12]
+
+        parsed = self.edition(without_december)
+        self.assertLess(prepare.served_years(parsed).stop - 1, last)
+        after = [row for row in prepare.served_annual(parsed, self.index, self.mapping, []) if row['year'] in self.years]
+        with TemporaryDirectory() as folder:
+            previous = Path(folder) / 'ssa-served-annual.csv'
+            previous.write_bytes(prepare.write_csv(before, prepare.SERVED_COLUMNS))
+            self.assertEqual(prepare.removed_rows(before, previous), [])
+            [failure] = prepare.removed_rows(after, previous)
+        self.assertRegex(failure, rf'^served rows removed: {len(before)}, .*earlier than the committed {last}$')
 
 
 if __name__ == '__main__':

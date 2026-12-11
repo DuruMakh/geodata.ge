@@ -8,6 +8,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation } from "../../../lib/data/demography/types";
 import { cleanUpTempRoots, copyPreparationInputs, repositoryRoot } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 const FILE = "data/mappings/demography/citizenship-groups.csv";
 const IMMIGRANTS = "demography.immigrants_by_citizenship_group";
@@ -110,7 +111,7 @@ describe("citizenship groups: the derived rows", () => {
   test("labels each row like the published rows it comes from, with the cells it adds", () => {
     const rest = at(IMMIGRANTS, REST, "total", 2012);
 
-    expect(rest).toMatchObject({ geographyId: "country.georgia", unit: "persons", estimateBasis: "border_police", status: "published", sourceId: "source.geostat_demography_migration_citizenship", lastReviewedAt: "2026-10-03" });
+    expect(rest).toMatchObject({ geographyId: "country.georgia", unit: "persons", estimateBasis: "border_police", status: "published", sourceId: "source.geostat_demography_migration_citizenship", lastReviewedAt: reviewDateToday() });
     expect(rest.sourceLocator).toMatch(/^1!B\d+(\+B\d+)+ \[2012\]$/);
     expect(at(IMMIGRANTS, "citizenship.georgia", "total", 2012).sourceLocator).toMatch(/^1!B\d+ \[2012\]$/);
   });

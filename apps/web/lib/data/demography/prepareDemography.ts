@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
+import { keepReviewDates } from "../reviewDates";
 import { loadReviewedAnomalies } from "./anomalies";
 import { buildBreakRegister } from "./breaks";
 import { parseCanonicalDemographyRows } from "./canonicalRows";
@@ -17,7 +18,7 @@ import { readMigration } from "./readMigration";
 import { readAgeStructure, readPopulation } from "./readPopulation";
 import { readVitalEvents } from "./readVital";
 import { FAMILIES } from "./series";
-import { loadDemographySources } from "./sourceFiles";
+import { DEMOGRAPHY_RAW_ROOT, loadDemographySources, withServedYears } from "./sourceFiles";
 import { DemographyStopError } from "./stops";
 import type { DemographyObservation } from "./types";
 import { validateDemography } from "./validation";
@@ -44,22 +45,17 @@ const DIMENSION: Record<(typeof FILES)[number]["dimensions"][number], (row: Demo
   settlement: (row) => row.settlement ?? "",
 };
 
-/** The rows of the committed canonical files, which a refresh may add to but never change. Undefined on a first build. */
-async function loadPreviousObservations(repositoryRoot: string): Promise<DemographyObservation[] | undefined> {
-  const rows: DemographyObservation[] = [];
-  let found = false;
+/** The committed canonical files by path, whose rows a refresh may add to but never change. Empty on a first build. */
+async function loadPreviousFiles(repositoryRoot: string): Promise<Map<string, string>> {
+  const files = new Map<string, string>();
   for (const { file } of FILES) {
-    let text: string;
     try {
-      text = await fs.readFile(path.join(repositoryRoot, file), "utf8");
+      files.set(file, await fs.readFile(path.join(repositoryRoot, file), "utf8"));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
-      throw error;
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
-    found = true;
-    rows.push(...parseCanonicalDemographyRows(text, file));
   }
-  return found ? rows : undefined;
+  return files;
 }
 
 /** Every source the canonical files cite must be a registered source, or no reader could trace a number to its document. */
@@ -74,13 +70,14 @@ async function checkSourcesRegistered(repositoryRoot: string, observations: read
 
 /** Reads every family from the archive and validates the whole. Throws a named stop before anything is written. */
 export async function prepareDemography(repositoryRoot: string) {
-  const [sources, geography, anomalies, citizenships, previous] = await Promise.all([
+  const [sources, geography, anomalies, citizenships, previousFiles] = await Promise.all([
     loadDemographySources(repositoryRoot),
     loadDemographyGeography(repositoryRoot),
     loadReviewedAnomalies(repositoryRoot),
     loadCitizenships(repositoryRoot),
-    loadPreviousObservations(repositoryRoot),
+    loadPreviousFiles(repositoryRoot),
   ]);
+  const previous = previousFiles.size > 0 ? [...previousFiles].flatMap(([file, text]) => parseCanonicalDemographyRows(text, file)) : undefined;
   const [density, groups] = await Promise.all([
     loadDensityRows(repositoryRoot, geography.regions.map((region) => region.id)),
     loadCitizenshipGroups(repositoryRoot, citizenships),
@@ -98,8 +95,20 @@ export async function prepareDemography(repositoryRoot: string) {
     ...readMarriage(sources, geography, anomalies),
   ];
   await checkSourcesRegistered(repositoryRoot, observations);
-  const report = validateDemography({ observations, sources, geography, density, anomalies, previous });
-  return { observations, report, breaks: buildBreakRegister() };
+  // The manifest states each canonical input's served years; they are the years read, so a new year needs no hand edit.
+  const served = new Map<string, { min: number; max: number }>();
+  for (const row of observations) {
+    const years = served.get(row.sourceId);
+    served.set(row.sourceId, { min: Math.min(row.year, years?.min ?? row.year), max: Math.max(row.year, years?.max ?? row.year) });
+  }
+  const manifestFile = path.posix.join(DEMOGRAPHY_RAW_ROOT, sources.vintage, "source-manifest.csv");
+  const manifest = withServedYears(await fs.readFile(path.join(repositoryRoot, manifestFile), "utf8"), served);
+  const stated = sources.rows.map((row) => {
+    const years = row.role === "canonical_input" ? served.get(row.sourceId) : undefined;
+    return years ? { ...row, servedYearMin: years.min, servedYearMax: years.max } : row;
+  });
+  const report = validateDemography({ observations, sources: { ...sources, rows: stated }, geography, density, anomalies, previous });
+  return { observations, report, breaks: buildBreakRegister(), previousFiles, manifest: { file: manifestFile, text: manifest } };
 }
 
 export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepareDemography>>) {
@@ -109,7 +118,7 @@ export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepa
     const headers = ["series_id", "geography_id", "year", ...dimensions, "value", "unit", "estimate_basis", "status", "source_id", "source_locator", "last_reviewed_at"];
     const rows = result.observations
       .filter((row) => seriesIds.includes(row.seriesId))
-      .map((row) => [
+      .map((row): Array<string | number> => [
         row.seriesId,
         row.geographyId,
         row.year,
@@ -122,7 +131,9 @@ export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepa
         row.sourceLocator,
         row.lastReviewedAt,
       ]);
-    artifacts.set(file, Buffer.from(serializeBomCsvRows([headers, ...rows]), "utf8"));
+    // A row keeps its review date until its data changes; a new row (a year Geostat added) carries the run date.
+    const kept = keepReviewDates(result.previousFiles.get(file) ?? null, headers, rows, { keyColumns: ["series_id", "geography_id", "year", ...dimensions] });
+    artifacts.set(file, Buffer.from(serializeBomCsvRows([headers, ...kept]), "utf8"));
   }
   const breaks = serializeBomCsvRows([
     ["break_id", "applies_to", "reference_date", "reason", "source_note"],
@@ -130,6 +141,7 @@ export function buildDemographyArtifacts(result: Awaited<ReturnType<typeof prepa
   ]);
   artifacts.set(BREAKS_FILE, Buffer.from(breaks, "utf8"));
   artifacts.set(REPORT_FILE, Buffer.from(`${JSON.stringify(result.report, null, 2)}\n`, "utf8"));
+  artifacts.set(result.manifest.file, Buffer.from(result.manifest.text, "utf8"));
   return artifacts;
 }
 

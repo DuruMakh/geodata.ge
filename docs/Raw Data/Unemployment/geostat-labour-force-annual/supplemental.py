@@ -1,4 +1,4 @@
-"""Published annual education and long-term unemployment tables, 2020-2025."""
+"""Published annual education and long-term unemployment tables, from 2020 to the last year their headings print."""
 
 from decimal import Decimal, ROUND_HALF_UP
 import json
@@ -36,7 +36,7 @@ SECTIONS = (
 )
 EXTRA_FIELDS = FIELDS + ('sex',)
 FORMATS = ('0.0', '#,##0.0', '#\\ ##0.0')
-YEARS = tuple(range(2020, 2026))
+FIRST_YEAR = 2020  # both tables start here; the last year is read from their headings
 LONG_TERM_METRICS = ('long_term_unemployed', 'long_term_unemployment_rate', 'long_term_unemployed_share')
 
 
@@ -61,9 +61,25 @@ def make_row(record, sheet, cell, year, dimension, group_id, group_label, sex, m
 def annual_columns(rows, header):
     columns = [(c, int(v['value'])) for c, v in rows[header].items()
                if c != 'A' and isinstance(v['value'], Decimal)]
-    if tuple(year for _, year in columns) != YEARS:
+    years = [year for _, year in columns]
+    if not years or years != list(range(FIRST_YEAR, years[-1] + 1)):
         raise ValueError(f'Unexpected annual header at row {header}')
     return columns
+
+
+def without_unpublished_last_years(result):
+    """The rows less those of a last year that prints no value at all (a column Geostat adds before its figures). A blank cell
+    in a year that prints values stays, and fails validation as a gap."""
+    while result:
+        last = max(r['year'] for r in result)
+        if any(r['value'] for r in result if r['year'] == last):
+            break
+        result = [r for r in result if r['year'] != last]
+    return result
+
+
+def years_of(rows):
+    return sorted({int(r['year']) for r in rows})
 
 
 def extract_education(root, record):
@@ -82,7 +98,7 @@ def extract_education(root, record):
                 for column, year in annual_columns(rows, start + 1):
                     cell = rows[offset].get(column, {'cell': f'{column}{offset}', 'value': None, 'format': '0.0'})
                     result.append(make_row(record, sheet, cell, year, 'education', EDUCATION[label], label, sex, metric, heading))
-    return result
+    return without_unpublished_last_years(result)
 
 
 def extract_long_term(root, record):
@@ -105,7 +121,7 @@ def extract_long_term(root, record):
                 cell = rows[offset].get(column, {'cell': f'{column}{offset}', 'value': None, 'format': '0.0'})
                 result.append(make_row(record, '1', cell, year, 'long_term',
                                        'georgia' if sex == 'total' else sex, SEX_SHEETS[sex], sex, metric, label))
-    return result
+    return without_unpublished_last_years(result)
 
 
 def compare(checks, failures, name, key, actual, expected, tolerance):
@@ -132,20 +148,27 @@ def validate(education, long_term, base_groups):
         return index.get((dimension, year, sex, group, metric))
 
     counts_by_class = {}
-    for year in YEARS:
+    education_years, long_term_years = years_of(education), years_of(long_term)
+    for year in sorted(set(education_years) | set(long_term_years)):
         for sex in SEX_SHEETS:
+            # Both tables are checked against the core table of the same release; a year it does not print yet stops here.
+            if (('national', year, 'georgia') if sex == 'total' else ('sex', year, sex)) not in base_groups:
+                failures.append({'check': 'core_year', 'key': (year, sex), 'reason': 'no core labour force figures for this year'})
+                continue
             reference = base_groups[('national', year, 'georgia') if sex == 'total' else ('sex', year, sex)]
-            for metric in RATE_METRICS:
+            # Each table is checked for the years it prints; one may gain a year a few days before the other.
+            education_groups = EDUCATION.values() if year in education_years else ()
+            for metric in RATE_METRICS if education_groups else ():
                 compare(checks, failures, 'education_total_rate', (year, sex, metric),
                         get('education', year, sex, 'education.total', metric), reference.get(metric), RATE_TOLERANCE)
-            for share_metric, count_metric in SHARE_COUNTS.items():
+            for share_metric, count_metric in SHARE_COUNTS.items() if education_groups else ():
                 shares = [get('education', year, sex, group, share_metric)
                           for group in EDUCATION.values() if group != 'education.total']
                 compare(checks, failures, 'education_distribution_sum', (year, sex, share_metric),
                         None if None in shares else sum(shares), Decimal(100), RATE_TOLERANCE)
                 compare(checks, failures, 'education_distribution_total', (year, sex, share_metric),
                         get('education', year, sex, 'education.total', share_metric), Decimal(100), RATE_TOLERANCE)
-            for group in EDUCATION.values():
+            for group in education_groups:
                 if group == 'education.total':
                     continue
                 shares = {count: get('education', year, sex, group, metric) for metric, count in SHARE_COUNTS.items()}
@@ -177,6 +200,8 @@ def validate(education, long_term, base_groups):
                 compare(checks, failures, 'education_rate_identity', (year, sex, group),
                         get('education', year, sex, group, 'unemployment_rate'), expected, RATE_TOLERANCE)
 
+            if year not in long_term_years:
+                continue
             group_id = 'georgia' if sex == 'total' else sex
             count = get('long_term', year, sex, group_id, 'long_term_unemployed')
             for metric, denominator_metric in (('long_term_unemployment_rate', 'labour_force'),
@@ -188,12 +213,13 @@ def validate(education, long_term, base_groups):
             excess = None if count is None or reference.get('unemployed') is None else max(Decimal(0), count - reference['unemployed'])
             compare(checks, failures, 'long_term_subset_of_unemployed', (year, sex), excess, Decimal(0), COUNT_TOLERANCE)
 
-        women = get('long_term', year, 'women', 'women', 'long_term_unemployed')
-        men = get('long_term', year, 'men', 'men', 'long_term_unemployed')
-        compare(checks, failures, 'long_term_sex_sum', year,
-                None if women is None or men is None else women + men,
-                get('long_term', year, 'total', 'georgia', 'long_term_unemployed'), COUNT_TOLERANCE)
-        for group in EDUCATION.values():
+        if year in long_term_years:
+            women = get('long_term', year, 'women', 'women', 'long_term_unemployed')
+            men = get('long_term', year, 'men', 'men', 'long_term_unemployed')
+            compare(checks, failures, 'long_term_sex_sum', year,
+                    None if women is None or men is None else women + men,
+                    get('long_term', year, 'total', 'georgia', 'long_term_unemployed'), COUNT_TOLERANCE)
+        for group in EDUCATION.values() if year in education_years else ():
             if group == 'education.total':
                 continue
             for metric in SHARE_COUNTS.values():
@@ -212,13 +238,15 @@ def collect(root, manifest, base_groups):
     long_term.sort(key=lambda r: (r['year'], r['sex'], r['indicator_id']))
     checks, failures = validate(education, long_term, base_groups)
     rates = [r for r in education if r['role'] == 'primary' and r['indicator_id'] in RATE_METRICS]
+    education_years, long_term_years = years_of(education), years_of(long_term)
+    years = sorted(set(education_years) | set(long_term_years))
     unpublished = [{'year': year, 'sex': sex, 'group_id': 'education.no_education', 'indicator_id': metric,
                     'reason': 'Rate row not published in the official source'}
-                   for year in YEARS for sex in SEX_SHEETS for metric in RATE_METRICS]
+                   for year in education_years for sex in SEX_SHEETS for metric in RATE_METRICS]
     gaps = [{'source_id': r['source_id'], 'source_sheet': r['source_sheet'], 'source_cell': r['source_cell']}
             for r in education + long_term if not r['value']]
     report = {
-        'status': 'passed' if not failures and not gaps else 'failed', 'year_min': YEARS[0], 'year_max': YEARS[-1],
+        'status': 'passed' if not failures and not gaps else 'failed', 'year_min': years[0], 'year_max': years[-1],
         'education_source_observation_count': len(education), 'education_primary_rate_observation_count': len(rates),
         'education_group_year_sex_records': len({(r['year'], r['sex'], r['group_id']) for r in rates}),
         'long_term_observation_count': len(long_term), 'long_term_group_year_records': len({(r['year'], r['sex']) for r in long_term}),
@@ -227,7 +255,7 @@ def collect(root, manifest, base_groups):
         'gaps': gaps, 'duplicate_keys': 0, 'imputed_values': 0, 'check_count': len(checks),
         'failed_check_count': len(failures), 'failures': failures,
         'limitations': [
-            'Both additional workbooks publish only 2020-2025; no earlier observations are invented.',
+            f'Both additional workbooks publish only {years[0]}-{years[-1]}; no earlier observations are invented.',
             'Education has percentage rates and distributions, with no published absolute counts per education level.',
             'No education has distribution shares only; its three rates are unpublished.',
             'Count controls reconstructed from shares are used for validation only and are not exported as official counts.',
@@ -236,7 +264,7 @@ def collect(root, manifest, base_groups):
         ],
     }
     education_summary = []
-    for year in YEARS:
+    for year in education_years:
         for sex in SEX_SHEETS:
             for label in RATE_GROUPS:
                 group = EDUCATION[label]
@@ -247,7 +275,7 @@ def collect(root, manifest, base_groups):
                     'source_sheet': rows['unemployment_rate']['source_sheet'],
                     'unemployment_rate_source_cell': rows['unemployment_rate']['source_cell']})
     long_term_summary = []
-    for year in YEARS:
+    for year in long_term_years:
         for sex in SEX_SHEETS:
             rows = {r['indicator_id']: r for r in long_term if r['year'] == year and r['sex'] == sex}
             long_term_summary.append({'year': year, 'sex': sex,

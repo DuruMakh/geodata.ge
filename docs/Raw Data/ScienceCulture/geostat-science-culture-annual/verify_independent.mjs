@@ -1,6 +1,6 @@
 // Independent Excel-cell comparison for the Geostat science and culture research package.
 // Reads the preserved workbooks with SheetJS (the web app's own dependency), not xlrd or the Python XML reader, and
-// recomputes every one of the 1,733 values from its cell: the stored value (a "-" is none, zero, where the rows add up only so),
+// recomputes every value from its cell: the stored value (a "-" is none, zero, where the rows add up only so),
 // the rounding to the published decimals, the year (the heading above the column, or the year in column A of a patent row),
 // the column heading (Total, Women, Men; the patent procedure, kind and local/foreign), the block heading (museum visitors,
 // tours and exhibitions; the staff Total, Women and Men blocks), the printed row label and the sheet. The label tables below
@@ -14,22 +14,14 @@ const root = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(join(root, '../../../../apps/web/package.json'));
 const XLSX = require('xlsx');
 
-const FILES = {
-  geostat_science_researchers: 'official/Researchers.xlsx',
-  geostat_science_rd_staff: 'official/R&D-Personal.xlsx',
-  geostat_science_institutions: 'official/Institutions.xlsx',
-  geostat_science_patents: 'official/Invention-Utility-Model.xlsx',
-  geostat_culture_museums: 'official/Main-charasteristics-of-Museums.xls',
-  geostat_culture_museums_regions: 'official/Main-charasteristics-of-Museums-by-Regions.xls',
-  geostat_culture_museums_count_regions: 'official/Number-of-Museums-by-Regions.xls',
-  geostat_culture_museum_staff: 'official/Employed-Staff-in-Museums.xls',
-  geostat_culture_theatres: 'official/Main-Indicators-Of-Professional-Theatres.xls',
-  geostat_culture_theatre_events: 'official/Events.xls',
-  geostat_culture_theatre_staff: 'official/Employed-Staff-in-Theatres.xls',
-};
+const SERVED = ['geostat_science_researchers', 'geostat_science_rd_staff', 'geostat_science_institutions', 'geostat_science_patents',
+  'geostat_culture_museums', 'geostat_culture_museums_regions', 'geostat_culture_museums_count_regions', 'geostat_culture_museum_staff',
+  'geostat_culture_theatres', 'geostat_culture_theatre_events', 'geostat_culture_theatre_staff'];
+// The archived file of each served source, as the package manifest names it (Geostat may republish a file under a new name).
+const FILES = Object.fromEntries(JSON.parse(readFileSync(join(root, 'source-manifest.json'), 'utf8'))
+  .filter(source => SERVED.includes(source.source_id)).map(source => [source.source_id, source.local_file]));
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
-const EXPECTED_TOTAL = 1733;
 
 // Written from the approved spec and the task brief, not from prepare.py.
 const REGION_LABELS = {
@@ -99,26 +91,52 @@ const TITLES = {
   geostat_science_rd_staff: 'Number of Persons working on R&D by Status',
 };
 
-/** Every served (indicator, year), from the spec's year ranges. */
+/**
+ * The last year a sheet prints figures for: the last year in its first year heading with a number below it (or, in the patent
+ * sheets, the last year in column A with a number in its row). A heading printed before its figures does not count.
+ */
+const lastYears = new Map();
+function lastYear(source, sheetName) {
+  const key = `${source}:${sheetName}`;
+  if (!lastYears.has(key)) lastYears.set(key, readLastYear(books[source].Sheets[sheetName], source));
+  return lastYears.get(key);
+}
+
+function readLastYear(sheet, source) {
+  const addresses = Object.keys(sheet).filter(a => /^[A-Z]+\d+$/.test(a)).map(split);
+  if (source === 'geostat_science_patents') {
+    return Math.max(...addresses.filter(a => a.index === 0 && a.row > 4 && isYear(at(sheet, 0, a.row))
+      && addresses.some(b => b.row === a.row && b.index > 0 && at(sheet, b.index, b.row)?.t === 'n')).map(a => at(sheet, 0, a.row).v));
+  }
+  const heading = headingRow(sheet);
+  return Math.max(...cellsOfRow(sheet, heading).filter(i => isYear(at(sheet, i, heading))
+    && addresses.some(b => b.index === i && b.row > heading && at(sheet, i, b.row)?.t === 'n')).map(i => at(sheet, i, heading).v));
+}
+
+/** Every served (indicator, year): each table's first year (from the spec) to the last year it prints figures for. */
 function expectedKeys() {
   const keys = new Set();
   const range = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const add = (measure, groups, first, last) => { for (const g of groups) for (const y of range(first, last)) keys.add(`science_culture.${measure}.${g}:${y}`); };
   const people = ['total', 'women', 'men'];
-  add('researchers', [...people, ...Object.keys(RESEARCHER_ROWS['1']).filter(k => k.startsWith('degree_')), ...Object.keys(RESEARCHER_ROWS['2']).filter(k => k !== 'prefix'),
-    ...Object.keys(RESEARCHER_ROWS['3']).filter(k => k !== 'prefix')], 2019, 2024);
-  add('rd_staff', [...people, 'technicians', 'support', 'not_specified'], 2019, 2024);
-  add('institutions', ['total'], 2019, 2024);
-  add('rd_spending', ['total'], 2019, 2024);
-  for (const prefix of ['invention', 'utility']) for (const kind of ['applications', 'patents']) add(`${prefix}_${kind}`, Object.keys(PATENT_GROUPS), 2016, 2025);
-  add('museums', ['total', ...Object.keys(PLAIN_ROWS.geostat_culture_museums.museums).filter(k => k.startsWith('type_')), ...REGION_IDS], 2005, 2025);
-  for (const measure of Object.keys(MUSEUM_BLOCK_HEADINGS)) add(measure, ['total', ...REGION_IDS], 2005, 2025);
-  for (const measure of ['museum_staff', 'theatre_staff']) add(measure, [...people, ...Object.keys(STAFF_ROWS).filter(k => k !== 'total')], 2020, 2025);
-  add('theatres', Object.keys(PLAIN_ROWS.geostat_culture_theatres.theatres), 2006, 2025);
-  add('theatre_seats', ['total'], 2006, 2025);
-  add('theatre_audience', ['total'], 2006, 2025);
-  add('theatre_shows', ['total', 'away', 'abroad'], 2006, 2025);
-  add('theatre_events', ['total', 'away', 'abroad'], 2021, 2025);
+  const R = 'geostat_science_researchers', P = 'geostat_science_patents';
+  add('researchers', [...people, ...Object.keys(RESEARCHER_ROWS['1']).filter(k => k.startsWith('degree_'))], 2019, lastYear(R, '1'));
+  add('researchers', Object.keys(RESEARCHER_ROWS['2']).filter(k => k !== 'prefix'), 2019, lastYear(R, '2'));
+  add('researchers', Object.keys(RESEARCHER_ROWS['3']).filter(k => k !== 'prefix'), 2019, lastYear(R, '3'));
+  add('rd_staff', [...people, 'technicians', 'support', 'not_specified'], 2019, lastYear('geostat_science_rd_staff', '1'));
+  add('institutions', ['total'], 2019, lastYear('geostat_science_institutions', '1'));
+  add('rd_spending', ['total'], 2019, lastYear('geostat_science_institutions', '1'));
+  for (const [prefix, [sheetName]] of Object.entries(PATENT_SHEETS)) for (const kind of ['applications', 'patents']) add(`${prefix}_${kind}`, Object.keys(PATENT_GROUPS), 2016, lastYear(P, sheetName));
+  add('museums', ['total', ...Object.keys(PLAIN_ROWS.geostat_culture_museums.museums).filter(k => k.startsWith('type_'))], 2005, lastYear('geostat_culture_museums', '1'));
+  add('museums', REGION_IDS, 2005, lastYear('geostat_culture_museums_count_regions', '1'));
+  for (const measure of Object.keys(MUSEUM_BLOCK_HEADINGS)) add(measure, ['total', ...REGION_IDS], 2005, lastYear('geostat_culture_museums_regions', '1'));
+  for (const measure of ['museum_staff', 'theatre_staff']) add(measure, [...people, ...Object.keys(STAFF_ROWS).filter(k => k !== 'total')], 2020, lastYear(`geostat_culture_${measure}`, '1'));
+  add('theatres', Object.keys(PLAIN_ROWS.geostat_culture_theatres.theatres), 2006, lastYear('geostat_culture_theatres', '1'));
+  add('theatre_seats', ['total'], 2006, lastYear('geostat_culture_theatres', '1'));
+  const events = lastYear('geostat_culture_theatre_events', '1');
+  add('theatre_audience', ['total'], 2006, events);
+  add('theatre_shows', ['total', 'away', 'abroad'], 2006, events);
+  add('theatre_events', ['total', 'away', 'abroad'], 2021, events);
   return keys;
 }
 
@@ -190,6 +208,8 @@ function formatPlaces(cell) {
 
 /** Published decimals: none for counts and persons; otherwise the larger of the format's decimals and the stored number's. */
 function publishedPlaces(cell, unit) {
+  // Newer uploads store a none as 0 in a cell whose format prints "-": a whole zero, and only a zero.
+  if (cell.z === '\\-') return cell.v === 0 && WHOLE.has(unit) ? 0 : null;
   const shown = formatPlaces(cell);
   const stored = (String(cell.v).split('.')[1] ?? '').length;
   if (shown === null) return null;
@@ -277,7 +297,7 @@ function verify(rows) {
     const cell = sheet?.[row.source_cell];
     const dash = cell?.t === 's' && clean(cell.v) === '-';
     if (!cell || !(cell.t === 'n' || dash)) { failures.push(`${where}: ${row.source_sheet}!${row.source_cell} is neither a number nor a dash`); continue; }
-    if (yearValue > 2025) failures.push(`${where}: year after 2025`);
+    if (yearValue > lastYear(row.source_id, row.source_sheet)) failures.push(`${where}: year after the last year the sheet prints figures for`);
     if (measure === 'theatre_events' && yearValue < 2021) failures.push(`${where}: events before 2021 were not collected`);
     for (const text of context(row, sheet, measure, group, yearValue, row.source_cell)) failures.push(`${where}: ${text}`);
     if (row.unit !== unit) failures.push(`${where}: unit ${row.unit}`);
@@ -301,7 +321,7 @@ function verify(rows) {
   const extra = [...seen].filter(key => !expected.has(key));
   for (const key of missing.slice(0, 20)) failures.push(`${key}: missing`);
   for (const key of extra.slice(0, 20)) failures.push(`${key}: not in the spec's years`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
+  if (rows.length !== expected.size) failures.push(`expected ${expected.size} observations, found ${rows.length}`);
   return { failures, valuesMatched, roundingMatched, contextMatched, dashZeros };
 }
 
@@ -340,7 +360,7 @@ const negative = {
   staff_total_read_from_women_block_detected: detects(edit(staffTotal, { source_cell: shiftRow(observations[staffTotal], 11) })),
   audience_read_from_average_row_detected: detects(edit(audience, { source_cell: shiftRow(observations[audience], 1) })),
   events_before_2021_served_detected: detects([...observations, { ...observations[events], year: '2020', source_cell: shiftColumn(observations[events], -3) }]),
-  year_after_2025_detected: detects([...observations, { ...observations[audience], year: '2026' }]),
+  year_after_last_printed_year_detected: detects([...observations, { ...observations[audience], year: String(lastYear('geostat_culture_theatre_events', '1') + 1) }]),
 };
 
 const report = {

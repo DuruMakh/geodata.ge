@@ -337,9 +337,10 @@ describe("workbook sources", () => {
     const { crimeSources } = await import("../../lib/pages/crime-shared");
     const used = [{ sourceId: "geostat_crime_prison", year: 2002 }, { sourceId: "geostat_crime_recorded", year: 2015 }, { sourceId: "geostat_crime_prison", year: 2001 }];
     const en = await crimeSources("en", used);
+    const ARCHIVE_DATE = expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/); // the archive row's retrieval date, which moves with each new upload
     expect(en.slice(0, 2)).toEqual([
-      { sourceId: "geostat_crime_prison", years: [2001, 2002], title: "Prison population", organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/crime/files/prison-population.xls", retrievedAt: "2026-10-16" },
-      { sourceId: "geostat_crime_recorded", years: [2015], title: "Number of recorded crimes", organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/crime/files/number-of-recorded-crimes.xlsx", retrievedAt: "2026-10-16" },
+      { sourceId: "geostat_crime_prison", years: [2001, 2002], title: "Prison population", organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/crime/files/prison-population.xls", retrievedAt: ARCHIVE_DATE },
+      { sourceId: "geostat_crime_recorded", years: [2015], title: "Number of recorded crimes", organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/crime/files/number-of-recorded-crimes.xlsx", retrievedAt: ARCHIVE_DATE },
     ]);
     // The per-100,000 view divides by the demography archive's 1 January population table.
     expect(en.slice(2).map(source => [source.sourceId, source.downloadHref])).toEqual([[SOURCE_ID.populationUnits, "/downloads/methodology/demography/files/01-population-by-self-governed-unit.xlsx"]]);

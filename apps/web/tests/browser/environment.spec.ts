@@ -120,19 +120,19 @@ test("water selects the water taken in, and the loss share is its own heading", 
 test("waste is the map and list with Georgia first, and a region opens its own page", async ({ page }) => {
   await page.goto("/explorer/environment/waste");
   await ready(page);
-  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2024: 1.18 მლნ ტონა");
+  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2025: 1.29 მლნ ტონა");
   await expect(page.getByTestId("environment-region-map").getByTestId("regional-map-path")).toHaveCount(11);
   const rows = page.getByTestId("regional-list-row");
   await expect(rows).toHaveCount(12);
   await expect(rows.first()).toHaveAttribute("data-region-id", "georgia");
   await expect(rows.first()).toHaveAttribute("href", "/explorer/environment/waste/georgia");
-  await expect(rows.first()).toContainText("1,184.0");
+  await expect(rows.first()).toContainText("1,287.2");
   await expect(rows.nth(1)).toHaveAttribute("data-region-id", "region.tbilisi");
   for (const id of ["chart-panel", "series-status", "environment-excel-download"]) await expect(page.getByTestId(id)).toHaveCount(0);
   await rows.filter({ hasText: "გურია" }).click();
   await expect(page).toHaveURL(/\/explorer\/environment\/waste\/guria$/);
   await ready(page);
-  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2024: 33 ათასი ტონა");
+  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2025: 31.7 ათასი ტონა");
   expect(await tickedIds(page)).toEqual(["environment.waste.collected.region_guria"]);
   await page.getByTestId("region-picker-trigger").click();
   await expect(page.getByTestId("region-picker-option")).toHaveCount(12);
@@ -144,7 +144,7 @@ test("waste is the map and list with Georgia first, and a region opens its own p
 test("the Georgia waste page lists waste and waste per person", async ({ page }) => {
   await page.goto("/explorer/environment/waste/georgia");
   await ready(page);
-  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2024: 1,184 ათასი ტონა");
+  await expect(page.getByTestId("environment-latest")).toHaveText("ნარჩენები · 2025: 1,287.2 ათასი ტონა");
   await expect(page.getByTestId("series-heading")).toHaveText(["განთავსებული ნარჩენები · ათასი ტონა", "ერთ სულ მოსახლეზე · კგ"]);
   expect(await tickedIds(page)).toEqual(["environment.waste.collected.georgia"]);
 });
@@ -152,7 +152,7 @@ test("the Georgia waste page lists waste and waste per person", async ({ page })
 test("forests list Tbilisi last without a value, and Tbilisi's page lists illegal logging only", async ({ page }) => {
   await page.goto("/explorer/environment/forests");
   await ready(page);
-  await expect(page.getByTestId("environment-latest")).toHaveText("დამზადებული მერქანი · 2024: 376,215 მ³");
+  await expect(page.getByTestId("environment-latest")).toHaveText("დამზადებული მერქანი · 2025: 425,960 მ³");
   const rows = page.getByTestId("regional-list-row");
   await expect(rows).toHaveCount(12);
   await expect(rows.first()).toHaveAttribute("data-region-id", "georgia");
@@ -161,7 +161,7 @@ test("forests list Tbilisi last without a value, and Tbilisi's page lists illega
   await rows.last().click();
   await expect(page).toHaveURL(/\/explorer\/environment\/forests\/tbilisi$/);
   await ready(page);
-  await expect(page.getByTestId("environment-latest")).toHaveText("ტყის უკანონო ჭრა · 2024: 4 მ³");
+  await expect(page.getByTestId("environment-latest")).toHaveText("ტყის უკანონო ჭრა · 2025: 7 მ³");
   expect(await tickedIds(page)).toEqual(["environment.forest.illegal_logging.region_tbilisi"]);
   await expect(page.locator('[data-testid="series-row"]')).toHaveCount(1);
 });
@@ -171,7 +171,7 @@ test("the Georgia forests page lists timber, protected areas and fires under fou
   await ready(page);
   await expect(page.getByTestId("series-heading")).toHaveText(["ხე-ტყე · მ³", "დაცულ ტერიტორიებზე · მ³", "ტყისა და ველის ხანძრები · რაოდენობა", "ხანძრით მოცული ტყის ფართობი · ჰა"]);
   expect(await tickedIds(page)).toEqual(["environment.forest.timber_cut.georgia"]);
-  await expect(page.getByTestId("year-range-strip")).toContainText("2010–2024");
+  await expect(page.getByTestId("year-range-strip")).toContainText("2010–2025");
 });
 
 test("the language switch keeps the selection, years and table mode", async ({ page }) => {

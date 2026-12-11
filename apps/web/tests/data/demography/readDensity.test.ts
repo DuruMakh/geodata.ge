@@ -7,6 +7,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell, unitCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 const SERIES = "demography.population_density";
 const SOURCE = "source.geostat_demography_density";
@@ -47,7 +48,7 @@ describe("population density from Geostat's table 03", () => {
       status: "published",
       sourceId: SOURCE,
       sourceLocator: "1!AG5 [2025-01-01]",
-      lastReviewedAt: "2026-10-03",
+      lastReviewedAt: reviewDateToday(),
     });
     expect(at("region.tbilisi", 2025)).toMatchObject({ value: "2648.9", sourceLocator: "1!AG6 [2025-01-01]" });
     expect(at("region.racha_lechkhumi_kvemo_svaneti", 2024).value).toBe("5.7");

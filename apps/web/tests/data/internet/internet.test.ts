@@ -3,12 +3,12 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
 import os from "node:os";
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { HOUSING_REGIONS } from "../../../lib/data/housing/types";
 import { assertInternetParity, loadInternetFacts, toClientInternetFact } from "../../../lib/data/internet/importInternet";
 import { internetMirrorCreateRows, loadInternetFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { INTERNET_CSV_HEADERS, REVIEWED_AT, prepareInternetData } from "../../../lib/data/internet/prepareInternet";
+import { INTERNET_CSV_HEADERS, prepareInternetData } from "../../../lib/data/internet/prepareInternet";
 import {
   INTERNET_INDICATORS, INTERNET_PUBLIC_SOURCES, INTERNET_REGIONS, INTERNET_SOURCES, internetSourceDocumentId, type InternetFact, type InternetIndicator,
 } from "../../../lib/data/internet/types";
@@ -35,18 +35,18 @@ test("serves every reviewed value of the research package over its coverage", as
   const facts = await loadFacts();
   const report = JSON.parse(await fs.readFile(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number; indicator_count: number };
   expect(facts).toHaveLength(report.primary_observation_count);
-  expect(facts).toHaveLength(1055);
+  expect(facts.length).toBeGreaterThanOrEqual(1055); // the 2026 survey; a new survey only adds rows
   expect(INTERNET_INDICATORS).toHaveLength(report.indicator_count);
   expect(INTERNET_REGIONS).toEqual(HOUSING_REGIONS);
   expect(INTERNET_SOURCES).toHaveLength(10);
   expect(INTERNET_PUBLIC_SOURCES).toHaveLength(36);
   expect([...new Set(facts.map(f => f.indicatorId))]).toEqual(INTERNET_INDICATORS);
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(INTERNET_SOURCES));
-  expect(facts.every(f => f.unit === "percent" && f.basis === "actual" && f.valueStatus === "survey_estimate" && f.lastReviewedAt === REVIEWED_AT)).toBe(true);
+  expect(facts.every(f => f.unit === "percent" && f.basis === "actual" && f.valueStatus === "survey_estimate" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt) && f.lastReviewedAt >= "2026-10-20")).toBe(true);
   expect(find(facts, "internet.homes_internet.total", 2026).publishedValue).toBe("93.5");
   expect(find(facts, "internet.own_mobile.total", 2026)).toMatchObject({ value: "93.34998070175611", publishedValue: "93.3" });
   expect(Math.min(...facts.map(f => f.year))).toBe(2016);
-  expect(Math.max(...facts.map(f => f.year))).toBe(2026);
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2026);
 });
 
 test("the research package's archived sources are all inventoried", async () => {
@@ -60,11 +60,12 @@ test("the expected keys are the package's coverage", async () => {
   for (const row of await readCsv(path.join(research, "coverage.csv"))) {
     for (let year = Number(row.first_year); year <= Number(row.last_year); year++) keys.add(`${row.indicator_id}:${year}`);
   }
-  expect(expectedInternetKeys()).toEqual(keys);
-  expect(expectedInternetKeys().size).toBe(1055);
-  expect(expectedInternetKeys().has("internet.homes_internet.region_guria:2019")).toBe(false);
-  expect(expectedInternetKeys().has("internet.homes_internet.region_imereti:2016")).toBe(true);
-  expect(expectedInternetKeys().has("internet.own_smartphone.total:2018")).toBe(false);
+  const facts = await loadFacts();
+  expect(expectedInternetKeys(facts)).toEqual(keys);
+  expect(expectedInternetKeys(facts).size).toBe(facts.length);
+  expect(expectedInternetKeys(facts).has("internet.homes_internet.region_guria:2019")).toBe(false);
+  expect(expectedInternetKeys(facts).has("internet.homes_internet.region_imereti:2016")).toBe(true);
+  expect(expectedInternetKeys(facts).has("internet.own_smartphone.total:2018")).toBe(false);
 });
 
 test("the canonical file is UTF-8 with a BOM and the agreed header", async () => {
@@ -77,7 +78,7 @@ test.each([
   ["an altered published value", (facts: InternetFact[]) => { facts[0].publishedValue = "0.9"; }, /published value/],
   ["a duplicate observation", (facts: InternetFact[]) => { facts.push({ ...facts[0] }); }, /Duplicate/],
   ["a missing observation", (facts: InternetFact[]) => { facts.pop(); }, /Incomplete/],
-  ["a 2027 row", (facts: InternetFact[]) => { facts.push({ ...find(facts, "internet.used_3m.total", 2026), year: 2027 }); }, /after 2026/],
+  ["a year more for one series of a table", (facts: InternetFact[]) => { facts.push({ ...find(facts, "internet.used_3m.total", 2026), year: 2027 }); }, /Incomplete/],
   ["a 2015 row", (facts: InternetFact[]) => { facts.push({ ...find(facts, "internet.used_3m.total", 2016), year: 2015 }); }, /outside the approved coverage/],
   ["a 2018 smartphone row", (facts: InternetFact[]) => { facts.push({ ...find(facts, "internet.own_smartphone.total", 2019), year: 2018 }); }, /outside the approved coverage/],
   ["a 2019 Guria row", (facts: InternetFact[]) => { facts.push({ ...find(facts, "internet.homes_internet.region_guria", 2020), year: 2019 }); }, /outside the approved coverage/],
@@ -94,10 +95,8 @@ test.each([
   expect(() => validateInternetFacts(facts)).toThrow(error);
 });
 
-test("loading serves the same 1,055 values as the canonical file", async () => {
-  const facts = await loadInternetFacts();
-  expect(facts).toHaveLength(1055);
-  expect(facts).toEqual(await loadFacts());
+test("loading serves the same values as the canonical file", async () => {
+  expect(await loadInternetFacts()).toEqual(await loadFacts());
 });
 
 test("loading refuses a canonical file whose fingerprint differs from the report", async () => {
@@ -158,4 +157,58 @@ test("every archived source has a source-document row", async () => {
   const csv = await fs.readFile(path.join(root, "data/sources/source-documents.csv"));
   const ids = new Set((parse(csv, { columns: true, bom: true }) as Record<string, string>[]).map(r => r.source_id));
   expect(INTERNET_PUBLIC_SOURCES.filter(id => !ids.has(internetSourceDocumentId(id)))).toEqual([]);
+});
+
+describe("a new edition needs no code change", () => {
+  /** The facts, with a copy of each one's last-survey row a year later for the tables named. */
+  const nextSurvey = (facts: readonly InternetFact[], sources: readonly string[]) => {
+    const last = Math.max(...facts.map(f => f.year));
+    return [...facts, ...facts.filter(f => f.year === last && sources.includes(f.sourceId)).map(f => ({ ...f, year: last + 1 }))];
+  };
+
+  test("a survey more in every table is served for every series, and only complete", async () => {
+    const facts = await loadFacts();
+    const next = nextSurvey(facts, INTERNET_SOURCES);
+    expect(next.length - facts.length).toBe(INTERNET_INDICATORS.length);
+    expect(() => validateInternetFacts(next)).not.toThrow();
+    expect(expectedInternetKeys(next).size).toBe(next.length);
+    expect(() => validateInternetFacts(next.slice(0, -1))).toThrow(/Incomplete/);
+  });
+
+  test("a survey more in some tables only is served for those tables' series", async () => {
+    const facts = await loadFacts();
+    const next = nextSurvey(facts, ["geostat_ict_ecommerce"]);
+    expect(next.length - facts.length).toBe(INTERNET_INDICATORS.filter(id => id.startsWith("internet.bought_online.")).length);
+    expect(() => validateInternetFacts(next)).not.toThrow();
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = await fs.mkdtemp(path.join(os.tmpdir(), "internet-edition-"));
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      await fs.cp(research, path.join(copy, path.relative(root, research)), { recursive: true });
+      for (const relative of ["data/imports/internet-annual.csv", "data/reports/internet-validation.json"]) {
+        await fs.mkdir(path.dirname(path.join(copy, relative)), { recursive: true });
+        await fs.copyFile(path.join(root, relative), path.join(copy, relative));
+      }
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareInternetData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/internet-annual.csv");
+      const rows = await readCsv(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "internet.own_mobile.total" && row.year === "2026");
+      const lines = (await fs.readFile(canonical, "utf8")).split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2026,internet\.own_mobile\.total,[^,]+,[^,]+,/, "2026,internet.own_mobile.total,1,1.0,");
+      await fs.writeFile(canonical, lines.join("\n"));
+      await prepareInternetData(copy, "write");
+      const after = await readCsv(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.year}`)).toEqual(["internet.own_mobile.total:2026"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(await fs.readFile(path.join(copy, "data/reports/internet-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      await fs.rm(copy, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

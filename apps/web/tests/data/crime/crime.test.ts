@@ -9,7 +9,7 @@ import { assertCrimeParity, loadCrimeBreaks, loadCrimeFacts, loadServedCrimeData
 import { crimeMirrorCreateRows, loadCrimeFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
 import { CRIME_INDICATORS, CRIME_PUBLIC_SOURCES, CRIME_RESEARCH_DIRECTORY, CRIME_SOURCES, CRIME_UNITS, crimeFactKey, crimeSourceDocumentId, type CrimeFact, type CrimeSeriesBreak } from "../../../lib/data/crime/types";
-import { CRIME_CSV_HEADERS, REVIEWED_AT, prepareCrimeData } from "../../../lib/data/crime/prepareCrime";
+import { CRIME_CSV_HEADERS, prepareCrimeData } from "../../../lib/data/crime/prepareCrime";
 import { expectedCrimeKeys, validateCrimeFacts } from "../../../lib/data/crime/validation";
 
 const root = path.resolve(process.cwd(), "../..");
@@ -26,10 +26,10 @@ const find = (facts: readonly CrimeFact[], indicatorId: string, year: number) =>
 const setValue = (fact: CrimeFact, value: string) => Object.assign(fact, { value, publishedValue: value });
 const plusOne = (fact: CrimeFact) => setValue(fact, String(Number(fact.value) + 1));
 
-test("the canonical file carries the package's 1,262 observations and prepare check passes", async () => {
+test("the canonical file carries the package's observations and prepare check passes", async () => {
   const report = JSON.parse(fs.readFileSync(path.join(research, "validation-report.json"), "utf8")) as { primary_observation_count: number };
   const facts = loadFacts();
-  expect(report.primary_observation_count).toBe(1262);
+  expect(report.primary_observation_count).toBeGreaterThanOrEqual(1262); // the 2025 edition; a new year only adds rows
   expect(facts).toHaveLength(report.primary_observation_count);
   expect(expectedCrimeKeys(root).size).toBe(facts.length);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(CRIME_INDICATORS));
@@ -38,7 +38,7 @@ test("the canonical file carries the package's 1,262 observations and prepare ch
   expect(CRIME_SOURCES.every(id => CRIME_PUBLIC_SOURCES.includes(id))).toBe(true);
   expect(CRIME_PUBLIC_SOURCES).toHaveLength(22);
   expect(new Set(facts.map(crimeFactKey)).size).toBe(facts.length);
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  expect(Math.max(...facts.map(f => f.year))).toBeGreaterThanOrEqual(2025);
   expect(() => validateCrimeFacts(facts, root)).not.toThrow();
   await expect(prepareCrimeData(root, "check")).resolves.toBeUndefined();
 });
@@ -48,7 +48,7 @@ test("every row is the package row, plus the review date", () => {
   const original = records(path.join(research, "crime-annual.csv"));
   expect(Object.keys(canonical[0])).toEqual(CRIME_CSV_HEADERS);
   expect(canonical.map(({ last_reviewed_at, ...row }) => row)).toEqual(original);
-  expect(new Set(canonical.map(row => row.last_reviewed_at))).toEqual(new Set([REVIEWED_AT]));
+  expect(canonical.every(row => /^\d{4}-\d{2}-\d{2}$/.test(row.last_reviewed_at) && row.last_reviewed_at >= "2026-10-16")).toBe(true);
   expect(fs.readFileSync(path.join(root, "data/imports/crime-annual.csv")).subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
 });
 
@@ -105,14 +105,15 @@ test("a real zero is a value, and a gap is no row", () => {
 
 describe("loading and parity", () => {
   test("loadCrimeFacts serves the canonical rows and rejects a file that no longer matches its acceptance fingerprint", async () => {
-    await expect(loadCrimeFacts()).resolves.toHaveLength(1262);
+    const count = loadFacts().length;
+    await expect(loadCrimeFacts()).resolves.toHaveLength(count);
     const copy = fs.mkdtempSync(path.join(os.tmpdir(), "crime-"));
     try {
       for (const relative of ["data/imports/crime-annual.csv", "data/reports/crime-validation.json", path.join(CRIME_RESEARCH_DIRECTORY, "coverage.csv")]) {
         fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
         fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
       }
-      await expect(loadCrimeFacts(copy)).resolves.toHaveLength(1262);
+      await expect(loadCrimeFacts(copy)).resolves.toHaveLength(count);
       fs.appendFileSync(path.join(copy, "data/imports/crime-annual.csv"), "\n");
       await expect(loadCrimeFacts(copy)).rejects.toThrow(/fingerprint/);
     } finally {
@@ -175,8 +176,62 @@ test("every public source has one source-document row with a Georgian title and 
     expect(document, row.source_id).toBeDefined();
     expect(document!.source_name, row.source_id).toMatch(/^[^A-Za-z]*[ა-ჿ]/);
     expect(document!.source_url_or_file).toBe(`${CRIME_RESEARCH_DIRECTORY}/${row.local_file}`);
-    expect(document!.last_reviewed_at).toBe(REVIEWED_AT);
+    expect(document!.last_reviewed_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   }
   // The Unified Report PDF is linked from the methodology page, not archived or registered here.
   expect([...documents.keys()].filter(id => id.startsWith("source.geostat_crime_"))).toHaveLength(CRIME_PUBLIC_SOURCES.length);
+});
+
+describe("a new edition needs no code change", () => {
+  /** A copy of the files the promoter reads, in a temporary repository root. */
+  function copyRoot(): string {
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), "crime-edition-"));
+    fs.cpSync(research, path.join(copy, CRIME_RESEARCH_DIRECTORY), { recursive: true });
+    for (const relative of ["data/imports/crime-annual.csv", "data/imports/crime-series-breaks.csv", "data/reports/crime-validation.json"]) {
+      fs.mkdirSync(path.dirname(path.join(copy, relative)), { recursive: true });
+      fs.copyFileSync(path.join(root, relative), path.join(copy, relative));
+    }
+    return copy;
+  }
+
+  test("a year more in the package's coverage is accepted, and only then", () => {
+    const copy = copyRoot();
+    try {
+      const facts = loadFacts();
+      const last = Math.max(...facts.map(f => f.year));
+      const next = facts.filter(f => f.year === last).map(f => ({ ...f, year: last + 1 }));
+      expect(() => validateCrimeFacts([...facts, ...next], copy)).toThrow(/outside the approved coverage/);
+      const coverage = path.join(copy, CRIME_RESEARCH_DIRECTORY, "coverage.csv");
+      fs.writeFileSync(coverage, fs.readFileSync(coverage, "utf8").replace(new RegExp(`,${last},(\\d+),`, "g"), (_, n: string) => `,${last + 1},${Number(n) + 1},`));
+      expect(() => validateCrimeFacts([...facts, ...next], copy)).not.toThrow();
+      expect(() => validateCrimeFacts(facts, copy)).toThrow(/Incomplete crime coverage/);
+    } finally {
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  test("a rerun keeps every review date, and a changed row alone takes the run date", async () => {
+    const copy = copyRoot();
+    const before = process.env.DATA_REVIEWED_AT;
+    try {
+      process.env.DATA_REVIEWED_AT = "2027-01-20";
+      await prepareCrimeData(copy, "check"); // unchanged data: the committed dates stand, byte for byte
+      const canonical = path.join(copy, "data/imports/crime-annual.csv");
+      const rows = records(canonical);
+      // As if the previous edition had printed another value for one row
+      const changed = rows.findIndex(row => row.indicator_id === "crime.road.killed" && row.year === "2025");
+      const lines = fs.readFileSync(canonical, "utf8").split("\n");
+      lines[changed + 1] = lines[changed + 1].replace(/^2025,crime\.road\.killed,\d+,\d+,/, "2025,crime.road.killed,1,1,");
+      fs.writeFileSync(canonical, lines.join("\n"));
+      await prepareCrimeData(copy, "write");
+      const after = records(canonical);
+      expect(after.filter(row => row.last_reviewed_at === "2027-01-20").map(row => `${row.indicator_id}:${row.year}`)).toEqual(["crime.road.killed:2025"]);
+      expect(after.filter((_, i) => i !== changed)).toEqual(rows.filter((_, i) => i !== changed));
+      const report = JSON.parse(fs.readFileSync(path.join(copy, "data/reports/crime-validation.json"), "utf8")) as { reviewedAt: string };
+      expect(report.reviewedAt).toBe("2027-01-20");
+    } finally {
+      if (before === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = before;
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  });
 });

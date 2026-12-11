@@ -37,7 +37,7 @@ for record in manifest:
         continue
     workbook = openpyxl.load_workbook(root / record['local_file'], data_only=True)
     for sheet in workbook:
-        for row in sheet.iter_rows(max_col=33):
+        for row in sheet.iter_rows():
             label = ' '.join(str(row[0].value).split())
             extra_labels = {'Primary or Lower Secondary', 'Upper Secondary', 'Vocational', 'Higher', 'No education', 'Total',
                             'Number of long-term unemployed', 'Long-term unemployment rate',
@@ -64,12 +64,13 @@ for row in all_observations:
     assert row['source_number_format'] == number_format
     assert Decimal(row['published_value']) == Decimal(str(original)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
 assert set(reader_cells) == set(observation_cells), 'Uncaptured or unexpected source data cells'
-assert len(reader_cells) == 7073
+assert len(reader_cells) >= 7073  # the edition of 3 October 2026; a new year only adds cells
 
 coverage = defaultdict(set)
+last_year = max(int(row['year']) for row in current)  # read from the workbooks by prepare.py; each year is checked below
 for row in current:
     year = int(row['year'])
-    assert 2010 <= year <= 2025
+    assert 2010 <= year <= last_year
     assert row['frequency'] == 'annual' and row['methodology_epoch'] == 'ilo19_20'
     assert row['role'] == 'primary' and row['group_id'] != 'georgia' or row['dimension'] == 'national'
     coverage[(row['dimension'], year)].add(row['group_id'])
@@ -80,7 +81,7 @@ early_regions = {'region.kakheti', 'region.tbilisi', 'region.shida_kartli', 'reg
                  'region.samtskhe_javakheti_guria_mtskheta_mtianeti'}
 middle_regions = (early_regions - {'region.samtskhe_javakheti_guria_mtskheta_mtianeti'}) | {
     'region.samtskhe_javakheti', 'region.guria', 'region.mtskheta_mtianeti'}
-for year in range(2010, 2026):
+for year in range(2010, last_year + 1):
     assert coverage[('national', year)] == {'georgia'}
     assert coverage[('sex', year)] == {'women', 'men'}
     assert coverage[('settlement', year)] == {'urban', 'rural'}
@@ -173,7 +174,7 @@ report = {
     'long_term_source_cells_compared': len(long_term_observations),
     'max_decimal_difference_from_float_reader': str(max_difference),
     'float_reader_tolerance': '0.000000001',
-    'published_precision_matches': len(reader_cells), 'year_classifications_checked': 16,
+    'published_precision_matches': len(reader_cells), 'year_classifications_checked': last_year - 2009,
     'csv_utf8_bom_checks': len(list(root.glob('*.csv'))),
     'negative_and_zero_tests': test_results,
     'artifact_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest().upper()

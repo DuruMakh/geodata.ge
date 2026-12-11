@@ -33,6 +33,141 @@ def series(rows, indicator_id):
     return {row['year']: Decimal(row['value']) for row in rows if row['indicator_id'] == indicator_id}
 
 
+def shifted(cells, at, by):
+    """A copy of a parsed sheet with every cell from column number `at` on moved `by` columns right."""
+    out = {}
+    for number, row in cells.items():
+        out[number] = {}
+        for column, cell in row.items():
+            letters = prepare.column_letters(prepare.column_number(column) + by) if prepare.column_number(column) >= at else column
+            out[number][letters] = dict(cell, cell=f'{letters}{number}')
+    return out
+
+
+def with_next_year(cells, year_row, columns, below, blank=False):
+    """A sheet as Geostat would print it a year later: the last year's columns (column numbers) copied right of themselves under
+    the next year's heading, cell for cell (with `blank`, the new columns print "…" below row `below`, as a heading added before
+    its figures). Later columns, such as the part-year quarters, move right and their year headings move on a year."""
+    last, end = int(cells[year_row][prepare.column_letters(columns[0])]['value']), max(columns) + 1
+    out = shifted(cells, end, len(columns))
+    for number, row in cells.items():
+        for offset, index in enumerate(columns):
+            cell = row.get(prepare.column_letters(index))
+            if cell is None:
+                continue
+            letters = prepare.column_letters(end + offset)
+            if blank and number > below:
+                cell = {'value': '…', 'kind': 's', 'format': ''}
+            out[number][letters] = dict(cell, cell=f'{letters}{number}', value=cell['value'] + 1 if (number, offset) == (year_row, 0) else cell['value'])
+    for column, cell in out[year_row].items():
+        if prepare.column_number(column) >= end + len(columns) and cell['kind'] == 'n' and cell['value'] > last:
+            cell['value'] += 1
+    return out
+
+
+def with_yearly_row(cells, first):
+    """A quarterly table as Geostat would print it a year later: the next year's block completed to quarters I-IV and its yearly
+    row (copies of the last whole year's rows, the year in column A on its first row); rows below move down."""
+    found = prepare.yearly_rows(cells, first)
+    last = max(found)
+    at, printed = found[last] + 1, []
+    if cells.get(at, {}).get('A', {}).get('kind') == 'n':  # the next year's part-year block
+        printed.append(prepare.text(cells[at].get('B')))
+        at += 1
+        while at in cells and 'A' not in cells[at] and prepare.text(cells[at].get('B')) in prepare.QUARTERS:
+            printed.append(prepare.text(cells[at].get('B')))
+            at += 1
+    new = []
+    for number in range(found[last] - len(prepare.QUARTERS), found[last] + 1):  # the last whole year's quarter and yearly rows
+        if prepare.text(cells[number].get('B')) not in printed:
+            new.append({column: dict(cell) for column, cell in cells[number].items() if column != 'A'})
+    if not printed:
+        new[0]['A'] = {'value': Decimal(last + 1), 'cell': '', 'kind': 'n', 'format': 'General'}
+    return with_rows(cells, at, new)
+
+
+def with_rows(cells, at, new):
+    """The sheet with the given rows inserted at row `at`; rows below move down."""
+    move = lambda number: number + len(new) if number >= at else number
+    out = {move(number): {column: dict(cell, cell=f'{column}{move(number)}') for column, cell in row.items()}
+           for number, row in cells.items()}
+    for offset, row in enumerate(new):
+        out[at + offset] = {column: dict(cell, cell=f'{column}{at + offset}') for column, cell in row.items()}
+    return out
+
+
+def with_part_year_total(cells, first):
+    """A quarterly table whose current year's block, after only its printed quarters (I-III), ends in a "…" total row (a copy
+    of the last yearly row)."""
+    found = prepare.yearly_rows(cells, first)
+    at = found[max(found)] + 1
+    assert cells[at]['A']['kind'] == 'n'  # the part-year block
+    at += 1
+    while at in cells and 'A' not in cells[at] and prepare.text(cells[at].get('B')) in prepare.QUARTERS:
+        at += 1
+    return with_rows(cells, at, [{column: dict(cell) for column, cell in cells[found[max(found)]].items()}])
+
+
+def without_last_year(cells, year_row):
+    """A sheet as if Geostat had cut its last year: that year's heading and column removed."""
+    column = max((c for c, cell in cells[year_row].items() if cell['kind'] == 'n'), key=lambda c: cells[year_row][c]['value'])
+    return {number: {c: cell for c, cell in row.items() if c != column} for number, row in cells.items()}
+
+
+def next_edition(original, only=None, blank=False):
+    """{(source_id, sheet): cells} of every served table (or those of the sources in `only`) a year longer, and the metro yearly
+    sheet's new name."""
+    out = {}
+    for source_id in prepare.SERVED if only is None else only:
+        for name in prepare.sheet_names(source_id):
+            cells = original(source_id, name)
+            if source_id in (prepare.PASSENGER_DEMAND, prepare.FREIGHT_DEMAND, prepare.FLEET_FUEL, prepare.FLEET_AGE):
+                heading = prepare.year_heading_row(cells)
+                years = prepare.year_columns(cells, heading, None, {''})
+                out[(source_id, name)] = with_next_year(cells, heading, [prepare.column_number(years[max(years)])], heading, blank)
+            elif (source_id, name) in ((prepare.RAIL_GOODS, 'Transportation'), (prepare.RAIL_PASSENGERS, 'Number of passengers'),
+                                       (prepare.AIRPORTS, 'Passengers carried'), (prepare.AIRPORTS, 'Freight carried')):
+                years = prepare.year_columns(cells, 2, 3, {'', 'Year', 'Years'})
+                out[(source_id, name)] = with_next_year(cells, 2, [prepare.column_number(years[max(years)])], 3, blank)
+            elif source_id == prepare.REGISTERED:
+                _, label_row, _, width = next(spec for spec in prepare.REGISTERED_SHEETS.values() if spec[0] == name)
+                blocks = prepare.year_blocks(cells, 3, label_row, width)
+                columns = [prepare.column_number(column) for column, _ in blocks[max(blocks)]]
+                out[(source_id, name)] = with_next_year(cells, 3, columns, label_row, blank)
+            elif source_id == prepare.ROADS:
+                (year_row,) = [n for n, row in cells.items() if 'A' not in row and any(c['kind'] == 'n' and c['value'] == 2011 for c in row.values())]
+                start = max((cell['value'], prepare.column_number(c)) for c, cell in cells[year_row].items() if cell['kind'] == 'n')[1]
+                out[(source_id, name)] = with_next_year(cells, year_row, list(range(start, start + 4)), year_row + 2, blank)
+            elif source_id in (prepare.AIRLINES, prepare.SEA_PASSENGERS, prepare.SEA_FREIGHT):
+                out[(source_id, name)] = with_yearly_row(cells, {prepare.AIRLINES: 3, prepare.SEA_PASSENGERS: 6, prepare.SEA_FREIGHT: 5}[source_id])
+            elif source_id == prepare.METRO and prepare.METRO_YEARLY.fullmatch(name):
+                first, last = name.split(' ')[0].split('-')
+                rows = {n: row for n, row in cells.items()}
+                end = max(n for n, row in rows.items() if row.get('A', {}).get('kind') == 'n')
+                grown = {(n + 1 if n > end else n): {c: dict(cell, cell=f'{c}{n + 1 if n > end else n}') for c, cell in row.items()} for n, row in rows.items()}
+                grown[end + 1] = {c: dict(cell, cell=f'{c}{end + 1}', value=cell['value'] + 1 if c == 'A' else cell['value']) for c, cell in rows[end].items()}
+                out[(source_id, f'{first}-{int(last) + 1} Y')] = grown
+    return out
+
+
+class Edition:
+    """Serves the given sheets in place of the archived ones while in use (the metro yearly sheet under its new name)."""
+
+    def __init__(self, tables):
+        self.tables = tables
+
+    def __enter__(self):
+        self.sheet, self.sheet_names = prepare.sheet, prepare.sheet_names
+        renamed = {source_id: name for source_id, name in self.tables if prepare.METRO_YEARLY.fullmatch(name)}
+        prepare.sheet = lambda source_id, name: self.tables.get((source_id, name)) or self.sheet(source_id, name)
+        prepare.sheet_names = lambda source_id: tuple(renamed[source_id] if source_id in renamed and prepare.METRO_YEARLY.fullmatch(name) else name
+                                                      for name in self.sheet_names(source_id))
+        return self
+
+    def __exit__(self, *_):
+        prepare.sheet, prepare.sheet_names = self.sheet, self.sheet_names
+
+
 def patched(rows, indicator_id, year, delta):
     """A copy with one value moved by delta and its published value kept consistent, so only the check under test fails."""
     copy = [dict(row) for row in rows]
@@ -82,7 +217,7 @@ class TransportPackageTests(unittest.TestCase):
             gaps = [year for year in range(min(years), max(years) + 1) if year not in years]
             self.assertEqual(row['unavailable_years'], ';'.join(map(str, gaps)), row['indicator_id'])
         self.assertFalse([row for row in self.rows if row['value_status'] != 'official' or row['basis'] != 'actual'])
-        self.assertFalse([row for row in self.rows if row['year'] > 2025])
+        self.assertGreaterEqual(max(row['year'] for row in self.rows), 2025)  # the 2025 edition; a new year only adds rows
         prepare.validate(self.rows)
 
     def test_altered_cell_fails(self):
@@ -115,20 +250,25 @@ class TransportPackageTests(unittest.TestCase):
         self.assertEqual({f'transport.{i}:{y}': s for (i, y), (_, s) in anchors.items()},
                          {f'{i}:{y}': s for (i, y), s in prepare.ANCHORS.items()})
 
+    def last(self, indicator):
+        return max(series(self.rows, f'transport.{indicator}'))
+
     def test_regional_columns(self):
         # Review Focus 1: the owner and age sheets print wrong year labels; fuel columns come and go; the age sheet's last
         # "Unknown" headings are Georgian text.
+        to_last = range(2017, self.last('registered.total') + 1)
         self.assertEqual(find(self.rows, 'transport.registered.total_owner_companies', 2025)['published_value'], '191.1')
         self.assertEqual(find(self.rows, 'transport.registered.total_owner_companies', 2022)['published_value'], '163.2')
         self.assertEqual(find(self.rows, 'transport.registered.total_age_unknown', 2025)['published_value'], '7.3')
-        self.assertEqual(set(series(self.rows, 'transport.registered.total_fuel_hybrid_gas')), set(range(2022, 2026)))
-        self.assertEqual(set(series(self.rows, 'transport.registered.total_fuel_diesel_gas')), {2020, *range(2022, 2026)})
-        self.assertEqual(set(series(self.rows, 'transport.registered.total_type_unknown')), set(range(2022, 2026)))
+        self.assertEqual(set(series(self.rows, 'transport.registered.total_fuel_hybrid_gas')), set(to_last) - set(range(2017, 2022)))
+        self.assertEqual(set(series(self.rows, 'transport.registered.total_fuel_diesel_gas')), set(to_last) - set(range(2017, 2020)) - {2021})
+        self.assertEqual(set(series(self.rows, 'transport.registered.total_type_unknown')), set(to_last) - set(range(2017, 2022)))
         for area in AREAS:
             for category in ('owner', 'age'):
                 for part in CATEGORIES[category]:
-                    self.assertEqual(set(series(self.rows, f'transport.registered.{area}_{part}')), set(range(2017, 2026)), part)
-        self.assertEqual(set(series(self.rows, 'transport.road_km.total')), set(range(2011, 2025)))
+                    self.assertEqual(set(series(self.rows, f'transport.registered.{area}_{part}')), set(to_last), part)
+        self.assertEqual(set(series(self.rows, 'transport.road_km.total')), set(range(2011, self.last('road_km.total') + 1)))
+        self.assertGreaterEqual(self.last('road_km.total'), 2024)  # the 2024 edition of the road table
         self.assertFalse([row for row in self.rows if '.road_km.region_unknown' in row['indicator_id']])
 
     def test_nil_cells(self):
@@ -136,20 +276,21 @@ class TransportPackageTests(unittest.TestCase):
         row = find(self.rows, 'transport.passenger_km.sea', 2020)
         self.assertEqual((row['value'], row['published_value']), ('0', '0.0'))
         self.assertEqual(prepare.text(prepare.source_cell(row)), '-')
-        self.assertEqual(set(series(self.rows, 'transport.passenger_km.sea')), set(range(2000, 2026)))
+        self.assertEqual(set(series(self.rows, 'transport.passenger_km.sea')), set(range(2000, self.last('passenger_km.total') + 1)))
         self.assertEqual(set(series(self.rows, 'transport.tonne_km.sea')), {*range(2000, 2009), 2011, 2012})
         indicators = {row['indicator_id'] for row in self.rows}
         for missing in ('fleet.buses_fuel_hybrid', 'fleet.trucks_fuel_hybrid', 'fleet.special_fuel_gas', 'fleet.cars_fuel_diesel_gas',
                         'fleet.cars_fuel_hybrid_diesel', 'passenger_km.inland', 'tonne_km.inland'):
             self.assertNotIn(f'transport.{missing}', indicators)
-        self.assertEqual(set(series(self.rows, 'transport.fleet.cars')), set(range(2000, 2026)) - {2004, 2005})
-        self.assertEqual(set(series(self.rows, 'transport.fleet.special')), set(range(2000, 2026)) - {2004, 2005, 2006})
-        self.assertEqual(set(series(self.rows, 'transport.fleet.cars_fuel_hybrid_gas')), set(range(2022, 2026)))
+        fleet = range(2000, self.last('fleet.cars') + 1)
+        self.assertEqual(set(series(self.rows, 'transport.fleet.cars')), set(fleet) - {2004, 2005})
+        self.assertEqual(set(series(self.rows, 'transport.fleet.special')), set(fleet) - {2004, 2005, 2006})
+        self.assertEqual(set(series(self.rows, 'transport.fleet.cars_fuel_hybrid_gas')), set(fleet) - set(range(2000, 2022)))
 
     def test_parts_add_up(self):
         # Review Focus 2: every printed total equals its parts within Geostat's rounding; the H-4 age rows are cumulative.
         checked = 0
-        for year in range(2000, 2026):
+        for year in range(2000, max(row['year'] for row in self.rows) + 1):
             for kind in TYPES:
                 fuels = [f'fleet.{kind}_fuel_{fuel}' for fuel in prepare.FLEET_FUELS[kind]]
                 checked += self.assertAddsUp(f'fleet.{kind}', fuels, year, TENTH, 'fuel')
@@ -190,6 +331,85 @@ class TransportPackageTests(unittest.TestCase):
 
     def test_committed_outputs_reproduce(self):
         prepare.build(check=True)
+
+    def extract(self, tables, known=None):
+        """The rows read from the given sheets, validated as the build validates them."""
+        differences = dict(prepare.KNOWN_DIFFERENCES)
+        try:
+            prepare.KNOWN_DIFFERENCES.update(known or {})
+            with Edition(tables):
+                rows = sorted(prepare.extract(), key=lambda r: (r['indicator_id'], r['year']))
+                prepare.assert_no_row_removed(rows)
+                prepare.validate(rows)
+                return rows
+        finally:
+            prepare.KNOWN_DIFFERENCES.clear()
+            prepare.KNOWN_DIFFERENCES.update(differences)
+
+    def added_year(self, tables):
+        """{(indicator, year): value} the recipe should add when the given tables are a year longer: each indicator that reaches
+        its table's last year gets the next year, with that year's value; a closed series (sea tonne-km) gets nothing."""
+        last = prepare.table_last_years(self.rows)
+        sources = {source_id for source_id, _ in tables}
+        out = {}
+        for row in self.rows:
+            table = (row['source_id'], row['source_sheet'])
+            if row['source_id'] in sources and row['year'] == last[table] == max(series(self.rows, row['indicator_id'])):
+                out[(row['indicator_id'], row['year'] + 1)] = row['value']
+        return out
+
+    def assertServedOneYearMore(self, tables, rows):
+        before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+        after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
+        self.assertEqual({key: after.get(key) for key in before}, before)  # no earlier value moves or disappears
+        self.assertEqual({key: value for key, value in after.items() if key not in before}, self.added_year(tables))
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every served table one year longer (the quarterly tables gain the yearly row, the metro yearly
+        sheet its new name). Every series that reached its table's last year is served a year further, re-read from its new
+        cell, with no code edit; every check still passes. The copied special-fleet fuels repeat 2025's recorded rounding."""
+        tables = next_edition(prepare.sheet)
+        last = max(row['year'] for row in self.rows if row['source_id'] == prepare.FLEET_FUEL)
+        rows = self.extract(tables, {('fleet.special by fuel', last + 1): prepare.KNOWN_DIFFERENCES[('fleet.special by fuel', last)]})
+        self.assertServedOneYearMore(tables, rows)
+        self.assertEqual(len(rows) - len(self.rows), len({indicator for indicator, _ in self.added_year(tables)}))
+        self.assertEqual(len({row['indicator_id'] for row in rows}) - len(self.added_year(tables)), 1)  # all but sea tonne-km
+        (renamed,) = [name for source_id, name in tables if source_id == prepare.METRO]  # such as "2012-2026 Y"
+        self.assertEqual({row['source_sheet'] for row in rows if row['indicator_id'] == 'transport.passengers.metro'}, {renamed})
+
+    def test_a_year_in_some_tables_only(self):
+        # Review Focus 1: H-3 and the airport tables are a year longer, H-4 and the rest are not yet. Each series is served to
+        # its own table's last year; H-3 and H-4 totals are compared on the years both print.
+        tables = next_edition(prepare.sheet, only=[prepare.FLEET_FUEL, prepare.AIRPORTS])
+        last = max(row['year'] for row in self.rows if row['source_id'] == prepare.FLEET_FUEL)
+        rows = self.extract(tables, {('fleet.special by fuel', last + 1): prepare.KNOWN_DIFFERENCES[('fleet.special by fuel', last)]})
+        self.assertServedOneYearMore(tables, rows)
+        self.assertTrue({indicator for indicator, _ in self.added_year(tables)} >= {'transport.fleet.cars', 'transport.passengers.airports'})
+
+    def test_a_year_heading_without_figures_is_not_a_year(self):
+        # Review Focus 2: a re-upload whose new year column (or block) prints only "…": nothing is served for it, and no error.
+        tables = next_edition(prepare.sheet, only=[prepare.PASSENGER_DEMAND, prepare.FLEET_AGE, prepare.RAIL_GOODS, prepare.REGISTERED,
+                                                   prepare.ROADS], blank=True)
+        self.assertEqual(self.extract(tables), sorted(self.rows, key=lambda r: (r['indicator_id'], r['year'])))
+
+    def test_a_part_year_total_is_not_served(self):
+        # A quarterly table that prints the current year's total row ("…" or "...") after quarters I-III only: that year is
+        # part-year, so nothing is served for it, and no error.
+        tables = {}
+        for source_id, first in ((prepare.AIRLINES, 3), (prepare.SEA_PASSENGERS, 6), (prepare.SEA_FREIGHT, 5)):
+            for name in prepare.sheet_names(source_id):
+                tables[(source_id, name)] = with_part_year_total(prepare.sheet(source_id, name), first)
+        self.assertEqual({prepare.text(cells[n].get('B')) for cells in tables.values() for n in cells
+                          if prepare.text(cells[n].get('B')) in prepare.NO_DATA}, set(prepare.NO_DATA))  # both spellings
+        self.assertEqual(len(tables), 4)
+        self.assertEqual(self.extract(tables), sorted(self.rows, key=lambda r: (r['indicator_id'], r['year'])))
+
+    def test_a_shorter_file_stops(self):
+        # Review Focus 5: a table whose last year is gone (a truncated or replaced file) stops the recipe.
+        name = prepare.only_sheet(prepare.PASSENGER_DEMAND)
+        cells = prepare.sheet(prepare.PASSENGER_DEMAND, name)
+        with self.assertRaisesRegex(ValueError, 'earlier than the committed'):
+            self.extract({(prepare.PASSENGER_DEMAND, name): without_last_year(cells, prepare.year_heading_row(cells))})
 
 
 if __name__ == '__main__':

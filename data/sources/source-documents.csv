@@ -430,7 +430,7 @@ source.geostat_crime_page_ka,"სისხლის სამართლის 
 source.geostat_education_schools_national,ზოგადსაგანმანათლებლო სკოლებისა და მოსწავლეთა რაოდენობა (ცხრილი 01),docs/Raw Data/Education/geostat-education-annual/official/01_Number-of-General-Education-Schools-and-Pupils-in-them.xlsx,2026-10-16
 source.geostat_education_teachers_national,ზოგადსაგანმანათლებლო სკოლების მასწავლებელთა რაოდენობა (ცხრილი 06),docs/Raw Data/Education/geostat-education-annual/official/06_Number-of-General-Education-School-Teachers.xlsx,2026-10-16
 source.geostat_education_municipal,"სკოლების, მოსწავლეებისა და მასწავლებლების რაოდენობა მუნიციპალიტეტების მიხედვით (ცხრილი 11)",docs/Raw Data/Education/geostat-education-annual/official/11_Number-of-schools_Pupils_Teachers-by-Municipalities.xlsx,2026-10-16
-source.geostat_education_kindergartens,საჯარო სკოლამდელი აღზრდისა და განათლების დაწესებულებების მაჩვენებლები,docs/Raw Data/Education/geostat-education-annual/official/Indicators-on-Public-Preschool-Education-and-Care-(PEC)-Institutions.xlsx,2026-10-16
+source.geostat_education_kindergartens,საჯარო სკოლამდელი აღზრდისა და განათლების დაწესებულებების მაჩვენებლები,docs/Raw Data/Education/geostat-education-annual/official/Indicators-on-Public-Preschool-Education-and-Care-PEC-Institutions.xlsx,2026-10-16
 source.geostat_education_higher,"უმაღლესი განათლება: მიღება, სტუდენტები და კურსდამთავრებულები პროგრამებისა და სქესის მიხედვით",docs/Raw Data/Education/geostat-education-annual/official/01Number-of-Students-Admission-Graduates-by-Programmes-and-Sex.xlsx,2026-10-16
 source.geostat_education_vocational,"პროფესიული განათლება: სტუდენტები საგანმანათლებლო პროგრამებში, საჯარო და კერძო დაწესებულებები",docs/Raw Data/Education/geostat-education-annual/official/Number-of-students-in-Public-and-Private-Vocational-Education-Institutions'-Education-Programs.xlsx,2026-10-16
 source.geostat_education_schools_by_stage_region,სკოლების რაოდენობა საფეხურებისა და რეგიონების მიხედვით (ცხრილი 02),docs/Raw Data/Education/geostat-education-annual/official/02_Number-of-schools-by-stages-and-regions.xlsx,2026-10-16
@@ -551,7 +551,7 @@ source.geostat_env_page_73_ka,"გარემოს სტატისტიკ
 source.geostat_env_page_822,ტყის რესურსები (წყაროს გვერდი),docs/Raw Data/Environment/geostat-environment-annual/official/page-822-en.html,2026-10-20
 source.geostat_env_page_822_ka,"ტყის რესურსები (წყაროს გვერდი, ქართული ვერსია)",docs/Raw Data/Environment/geostat-environment-annual/official/page-822-ka.html,2026-10-20
 source.geostat_science_researchers,"მკვლევართა რაოდენობა (ხარისხი, ასაკი, სამეცნიერო დარგი)",docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Researchers.xlsx,2026-10-20
-source.geostat_science_rd_staff,კვლევებსა და განვითარებაში დასაქმებული პერსონალი სტატუსის მიხედვით,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/R&D-Personal.xlsx,2026-10-20
+source.geostat_science_rd_staff,კვლევებსა და განვითარებაში დასაქმებული პერსონალი სტატუსის მიხედვით,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/RD-Personal.xlsx,2026-10-20
 source.geostat_science_institutions,კვლევებსა და განვითარებაში ჩართული დაწესებულებები და მათი ხარჯები,docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Institutions.xlsx,2026-10-20
 source.geostat_science_patents,გამოგონებები და სასარგებლო მოდელები (საქპატენტი),docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Invention-Utility-Model.xlsx,2026-10-20
 source.geostat_science_publications,პუბლიკაციების რაოდენობა (ტექინფორმი),docs/Raw Data/ScienceCulture/geostat-science-culture-annual/official/Number-of-publication.xlsx,2026-10-20
@@ -596,7 +596,7 @@ source.geostat_transport_rail_regions,რკინიგზით გადა�
 source.geostat_transport_airlines,საქართველოში რეგისტრირებული ავიაკომპანიები,docs/Raw Data/Transport/geostat-transport-annual/official/0504EN030201_Airlines-Registered-in-Georgia.xlsx,2026-10-20
 source.geostat_transport_airports,საქართველოს აეროპორტები,docs/Raw Data/Transport/geostat-transport-annual/official/0504EN030202_Airports-in-Georgia.xlsx,2026-10-20
 source.geostat_transport_air_infrastructure,"საჰაერო ტრანსპორტის ინფრასტრუქტურა, 2025",docs/Raw Data/Transport/geostat-transport-annual/official/0504EN030203_Infrastructure_2025.xlsx,2026-10-20
-source.geostat_transport_roads,საერთო სარგებლობის საავტომობილო გზების სიგრძე რეგიონების მიხედვით,docs/Raw Data/Transport/geostat-transport-annual/official/Length-of-road-Eng-2024.xls,2026-10-20
+source.geostat_transport_roads,საერთო სარგებლობის საავტომობილო გზების სიგრძე რეგიონების მიხედვით,docs/Raw Data/Transport/geostat-transport-annual/official/0504EN030301_Length-of-road-Eng-2025.xlsx,2026-10-20
 source.geostat_transport_taxi_licences,ტაქსის ლიცენზიები თბილისში,docs/Raw Data/Transport/geostat-transport-annual/official/Taxi_Licenses_Tbilisi-EN.XLSX,2026-10-20
 source.geostat_transport_registered,რეგისტრირებული ავტოსატრანსპორტო საშუალებები რეგიონების მიხედვით,docs/Raw Data/Transport/geostat-transport-annual/official/Number-of-Registered-Vehicles.xlsx,2026-10-20
 source.geostat_transport_technical_inspections,"ტექნიკური დათვალიერება, 2021-2025",docs/Raw Data/Transport/geostat-transport-annual/official/Technical-Inspections_2021-2025.xlsx,2026-10-20

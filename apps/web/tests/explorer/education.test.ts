@@ -61,11 +61,11 @@ test("each page starts on its default selection, with coverage from the facts", 
   expect(span(educationCoverage("universities", facts, educationDefaultSelection("universities")))).toEqual([2011, 2025]);
   expect(span(educationCoverage("vocational", facts, educationDefaultSelection("vocational")))).toEqual([2013, 2025]);
   expect(educationPlaceDefaultSelection("schools", "country.georgia")).toEqual(["education.pupils_national.total"]);
-  expect(span(educationPlaceCoverage("schools", "country.georgia", facts, educationPlaceDefaultSelection("schools", "country.georgia")))).toEqual([2000, 2025]);
+  expect(span(educationPlaceCoverage("schools", "country.georgia", facts, educationPlaceDefaultSelection("schools", "country.georgia")))).toEqual([2000, 2026]);
   expect(educationPlaceDefaultSelection("schools", "region.guria")).toEqual(["education.pupils.total"]);
-  expect(span(educationPlaceCoverage("schools", "region.guria", facts, ["education.pupils.total"]))).toEqual([2005, 2025]);
+  expect(span(educationPlaceCoverage("schools", "region.guria", facts, ["education.pupils.total"]))).toEqual([2005, 2026]);
   expect(educationPlaceDefaultSelection("kindergartens", "region.tbilisi")).toEqual(["education.kg_children.total"]);
-  expect(span(educationPlaceCoverage("kindergartens", "region.tbilisi", facts, ["education.kg_children.total"]))).toEqual([2017, 2025]);
+  expect(span(educationPlaceCoverage("kindergartens", "region.tbilisi", facts, ["education.kg_children.total"]))).toEqual([2017, 2026]);
 });
 
 test("Universities lists 16 rows under each of three headings, Vocational 12 under each of two, and only the first total is the reference", () => {
@@ -112,18 +112,18 @@ test("a saved link that mixes headings keeps the first row's heading, and tickin
   const ticked = changeEducationPlaceSelection(parsed, "schools", "region.guria", ["education.pupils.total", "education.teachers.women"], facts);
   expect(ticked).toEqual({ ...line, selectedIds: ["education.teachers.women"] });
   const model = buildEducationPlaceModel("schools", "region.guria", facts, ticked);
-  expect([model.range.start, model.range.end]).toEqual([2016, 2025]);
+  expect([model.range.start, model.range.end]).toEqual([2016, 2026]);
   expect(model.heading).toBe("teachers");
   // A manual range is clamped to the new heading's years, never collapsed.
   const manual = changeEducationPlaceSelection({ ...parsed, range: { kind: "manual", start: 2010, end: 2025 } }, "schools", "region.guria", ["education.pupils.total", "education.teachers.women"], facts);
   expect(manual.range).toEqual({ kind: "manual", start: 2016, end: 2025 });
   // A saved link refits its years to the selection's heading.
-  expect(parseEducationPlaceHash("#sel=education.teachers.total&start=2005&end=2025", "schools", "region.guria", facts).range).toEqual({ kind: "all" });
+  expect(parseEducationPlaceHash("#sel=education.teachers.total&start=2005&end=2026", "schools", "region.guria", facts).range).toEqual({ kind: "all" });
 });
 
 test("a place model reads only that place's facts; Georgia's pupils keep one decimal", () => {
   const guria = buildEducationPlaceModel("schools", "region.guria", facts, { ...line, selectedIds: ["education.pupils.total"] });
-  expect([guria.range.start, guria.range.end]).toEqual([2005, 2025]);
+  expect([guria.range.start, guria.range.end]).toEqual([2005, 2026]);
   expect(guria.selected.map(s => [s.id, s.valuesByYear[2025], s.color])).toEqual([["education.pupils.total", 13743, INK]]);
   const georgia = buildEducationPlaceModel("schools", "country.georgia", facts, { ...line, selectedIds: ["education.pupils_national.total"] });
   expect(georgia.selected[0]).toMatchObject({ decimals: 1, unit: "persons" });
@@ -173,18 +173,18 @@ test("a place list reads each row at or before its chosen end year, never anothe
 
 test("the Schools and Kindergartens indexes rank the latest year's places, Georgia first and unranked", () => {
   const schools = buildEducationIndexModel("schools", facts, regions, municipalities);
-  expect(schools.year).toBe(2025);
-  expect(schools.country).toMatchObject({ id: "country.georgia", valueGel: 644200, rank: null });
-  expect(schools.regions[0]).toMatchObject({ id: "region.tbilisi", rank: 1, valueGel: 232134 });
+  expect(schools.year).toBe(2026);
+  expect(schools.country).toMatchObject({ id: "country.georgia", valueGel: 640300, rank: null });
+  expect(schools.regions[0]).toMatchObject({ id: "region.tbilisi", rank: 1, valueGel: 231171 });
   expect(schools.regions).toHaveLength(11);
   expect(schools.municipalities).toHaveLength(64);
-  expect(schools.municipalities[0]).toMatchObject({ id: "04", rank: 1, valueGel: 232134 });
-  expect(schools.regions.find(row => row.id === "region.guria")!.valueGel).toBe(13743);
+  expect(schools.municipalities[0]).toMatchObject({ id: "04", rank: 1, valueGel: 231171 });
+  expect(schools.regions.find(row => row.id === "region.guria")!.valueGel).toBe(13454);
   // Every registry code is on the map, Tbilisi (04) as a city marker with the region's value.
   expect([schools.map.shapes.length, schools.map.markers.length]).toEqual([60, 5]);
   const kindergartens = buildEducationIndexModel("kindergartens", facts, regions, municipalities);
-  expect(kindergartens.year).toBe(2025);
-  expect(kindergartens.country).toMatchObject({ id: "country.georgia", valueGel: 130337 });
+  expect(kindergartens.year).toBe(2026);
+  expect(kindergartens.country).toMatchObject({ id: "country.georgia", valueGel: 120422 });
   expect(kindergartens.municipalities).toHaveLength(64);
 });
 
@@ -343,15 +343,15 @@ test("the pages' workbooks cite the archived Geostat originals in the reader's l
 
 test("a Georgia pupils workbook is in thousands to one decimal, with every cell Geostat's published value and no drift", async () => {
   const id = "education.pupils_national.total";
-  const model = await placeWorkbook("schools", "country.georgia", "georgia", [id], 2000, 2025);
-  expect(model.filename).toBe("fiscal-education-schools-georgia-2000-01-2025-26-en.xlsx");
+  const model = await placeWorkbook("schools", "country.georgia", "georgia", [id], 2000, 2026);
+  expect(model.filename).toBe("fiscal-education-schools-georgia-2000-01-2026-27-en.xlsx");
   expect(model.readable.unitLabel).toBe("thousand pupils");
   expect(model.readable.numberFormat).toBe("#,##0.0");
   expect(model.analysis.numericFormats).toEqual({ 3: "#,##0.0" });
   expect(model.readable.rows[0].valuesByYear[2025]).toBe(644.2);
   // Every cell, in both sheets, is the published one-decimal value Geostat prints.
   const published = served.filter(f => f.indicatorId === id && f.geographyId === "country.georgia");
-  expect(published).toHaveLength(26);
+  expect(published).toHaveLength(27);
   for (const fact of published) {
     expect(model.readable.rows[0].valuesByYear[fact.year]).toBe(Number(fact.publishedValue));
     expect(model.analysis.rows.find(r => r[0] === `${fact.year}/${String((fact.year + 1) % 100).padStart(2, "0")}`)![2]).toBe(Number(fact.publishedValue));
@@ -392,10 +392,10 @@ test("the hub has four cards: Georgia's headline series with their latest school
   expect(cards.map(card => card.href)).toEqual(EDUCATION_SECTIONS.map(section => section.href));
   expect(cards.map(card => card.title)).toEqual(["Schools", "Kindergartens", "Universities", "Vocational colleges"]);
   expect(cards.map(card => card.footer)).toEqual([
-    "2025/26 · 644.2 thousand · 2000/01–2025/26", "2025/26 · 130,337 · 2017/18–2025/26", "2025/26 · 195,426 · 2010/11–2025/26", "2025 · 19,690 · 2013–2025",
+    "2026/27 · 640.3 thousand · 2000/01–2026/27", "2026/27 · 120,422 · 2017/18–2026/27", "2025/26 · 195,426 · 2010/11–2025/26", "2025 · 19,690 · 2013–2025",
   ]);
-  expect(cards.map(card => card.series?.length)).toEqual([26, 9, 16, 13]);
-  expect(cards[0].series!.at(-1)).toBe(644200);
+  expect(cards.map(card => card.series?.length)).toEqual([27, 10, 16, 13]);
+  expect(cards[0].series!.at(-1)).toBe(640300);
   expect(cards.map(card => card.index)).toEqual(["01", "02", "03", "04"]);
   expect(cards.every(card => card.seriesColor === INK && !card.comingSoon)).toBe(true);
 });

@@ -7,6 +7,7 @@ import { loadDemographySources } from "../../../lib/data/demography/sourceFiles"
 import { DemographyStopError } from "../../../lib/data/demography/stops";
 import type { DemographyObservation, DemographySources } from "../../../lib/data/demography/types";
 import { editSource, repositoryRoot, setCell } from "./helpers";
+import { reviewDateToday } from "../../../lib/data/reviewDates";
 
 const BY_AGE = "demography.census_population_by_age";
 const BY_SETTLEMENT = "demography.census_population_by_settlement";
@@ -66,7 +67,7 @@ describe("the 2024 census by age, sex and settlement", () => {
       status: "published",
       sourceId: SOURCE,
       sourceLocator: "1!B7 [2024-11-14]",
-      lastReviewedAt: "2026-10-03",
+      lastReviewedAt: reviewDateToday(),
       sex: "total",
       settlement: "total",
     });

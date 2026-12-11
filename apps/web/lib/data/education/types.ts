@@ -82,6 +82,8 @@ export const EDUCATION_UNITS: Readonly<Record<string, string | null>> = {
   "unit.tighva": "region.shida_kartli",
   "unit.kurta": "region.shida_kartli",
 };
+/** The research package the serving files are promoted from. */
+export const EDUCATION_RESEARCH_DIRECTORY = "docs/Raw Data/Education/geostat-education-annual";
 /** The six Geostat workbooks the observations are read from. */
 export const EDUCATION_SOURCES = [
   "geostat_education_schools_national", "geostat_education_teachers_national", "geostat_education_municipal",

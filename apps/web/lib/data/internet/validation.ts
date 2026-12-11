@@ -4,7 +4,6 @@ import { INTERNET_INDICATORS, INTERNET_SOURCES, internetFactKey, type InternetFa
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
 const FIRST_YEAR = 2016;
-const LAST_YEAR = 2026;
 /** Geostat first asked about smartphones in 2019. */
 const SMARTPHONE_FIRST_YEAR = 2019;
 /** Regions Geostat could not print before it enlarged the sample in 2020 (2016–2019 they sit in "Other regions", or in Imereti for Racha). */
@@ -27,29 +26,43 @@ const ANCHORS: readonly (readonly [string, number, string])[] = [
 const parts = (indicatorId: string) => indicatorId.split(".") as [string, InternetMeasure, string];
 const sourceOf = (measure: InternetMeasure) => SOURCES[measure] ?? SOURCES[measure.split("_")[0]];
 
-/** The years an indicator is served, as the research package's coverage.csv lists them. */
-function servedYears(measure: InternetMeasure, group: string): number[] {
+/**
+ * The years an indicator is served, as the research package's coverage.csv lists them: from its first survey to `last`, the
+ * last survey of the table it is read from (at least the first year, so that a table without facts shows as missing).
+ */
+function servedYears(measure: InternetMeasure, group: string, last: number): number[] {
   const first = measure === "own_smartphone" ? SMARTPHONE_FIRST_YEAR : LATE_REGIONS.includes(group) ? 2020 : FIRST_YEAR;
-  return range(first, LAST_YEAR);
+  return range(first, Math.max(first, last));
 }
 
-/** Every key the serving package must contain, exactly once. */
-export function expectedInternetKeys(): Set<string> {
+/** The last survey of each table, as the facts reach it: Geostat updates its tables on different days. */
+function lastYears(facts: readonly Pick<InternetFact, "indicatorId" | "year">[]): (measure: InternetMeasure) => number {
+  const last = new Map<string, number>();
+  for (const { indicatorId, year } of facts) {
+    if (!INTERNET_INDICATORS.includes(indicatorId)) continue;
+    const source = sourceOf(parts(indicatorId)[1]);
+    last.set(source, Math.max(last.get(source) ?? year, year));
+  }
+  return measure => last.get(sourceOf(measure)) ?? 0;
+}
+
+/** Every key the serving package must contain, exactly once, given the facts it serves (which set each table's last survey). */
+export function expectedInternetKeys(facts: readonly Pick<InternetFact, "indicatorId" | "year">[]): Set<string> {
   const keys = new Set<string>();
+  const lastYear = lastYears(facts);
   for (const indicatorId of INTERNET_INDICATORS) {
     const [, measure, group] = parts(indicatorId);
-    for (const year of servedYears(measure, group)) keys.add(`${indicatorId}:${year}`);
+    for (const year of servedYears(measure, group, lastYear(measure))) keys.add(`${indicatorId}:${year}`);
   }
   return keys;
 }
 
 export function validateInternetFacts(facts: readonly InternetFact[]): void {
-  const expected = expectedInternetKeys();
+  const expected = expectedInternetKeys(facts);
   const seen = new Set<string>();
   for (const fact of facts) {
     const key = internetFactKey(fact);
     if (!INTERNET_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid internet identity: ${key}`);
-    if (fact.year > LAST_YEAR) throw new Error(`Internet observation after 2026: ${key}`);
     if (!expected.has(key)) throw new Error(`Internet observation outside the approved coverage: ${key}`);
     if (seen.has(key)) throw new Error(`Duplicate internet observation: ${key}`);
     if (fact.unit !== "percent" || fact.basis !== "actual" || fact.valueStatus !== "survey_estimate" || fact.sourceId !== sourceOf(parts(fact.indicatorId)[1])

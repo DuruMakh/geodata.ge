@@ -55,7 +55,7 @@ export async function prepareUnemploymentData(repositoryRoot: string, mode: "wri
     const parts = employmentRows.filter(row => row.dimension === fact.dimension && row.group_id === fact.groupId && Number(row.year) === fact.year);
     if (parts.length !== 3 || parts.reduce((sum, row) => sum.plus(row.value), new Decimal(0)).minus(fact.value).abs().gt("0.000001")) throw new Error("Unemployment employment status does not reconcile with the official employed total");
   }
-  validateUnemploymentFacts(facts); assertCompleteUnemploymentCoverage(facts);
+  validateUnemploymentFacts(facts); assertCompleteUnemploymentCoverage(facts, repositoryRoot);
   for (const output of outputs) {
     const target = path.join(repositoryRoot, "data/imports", output.canonical);
     if (mode === "write") { await fs.mkdir(path.dirname(target), { recursive: true }); await fs.writeFile(target, output.content, "utf8"); }

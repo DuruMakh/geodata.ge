@@ -57,7 +57,7 @@
     "differences": 0
   },
   "checks": [
-    "no duplicate, missing or extra observation; every served year is 2017-2025 (jobs for all persons) or 2020-2025; no quarterly, part-year or 2026 value",
+    "no duplicate, missing or extra observation; every served year is 2017-2025 (jobs for all persons) or 2020-2025; no quarterly or part-year value",
     "a \"…\", \"...\" or \"-\" cell, or a blank one, is never served as a value; any other text in a year column, and any cell outside the year columns, fails",
     "value is the cell's stored text exactly; published value is that text rounded to 15 significant digits and then to one decimal, half up",
     "every row equals a fresh read of its source cell, row label inside its block, and year heading",

@@ -10,6 +10,8 @@ import { buildEnvironmentRegionMapModel } from "../../lib/explorer/environmentRe
 
 let facts: ClientEnvironmentFact[];
 beforeAll(async () => { facts = (await loadEnvironmentFacts()).map(toClientEnvironmentFact); });
+/** The latest year a series is served for. */
+const lastYear = (id: string) => Math.max(...facts.filter(f => f.indicatorId === id).map(f => f.year));
 
 test("area pages sit under each map page, on the shared slugs", () => {
   const forests = environmentAreaRoutes("forests");
@@ -21,20 +23,20 @@ test("area pages sit under each map page, on the shared slugs", () => {
 
 test("the Forests map ranks ten regions and draws Tbilisi without a value", () => {
   const map = buildEnvironmentRegionMapModel("forests", facts);
-  expect(map.year).toBe(2024);
+  expect(map.year).toBe(lastYear("environment.forest.timber_cut.georgia"));
   expect(map.regions).toHaveLength(10);
   expect(map.regions.map(r => r.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   expect(map.withoutValue?.map(r => r.regionId)).toEqual(["region.tbilisi"]);
   expect(map.withoutValue![0].pathD).toMatch(/^M/);
   // The ten regions and the protected areas add up to Georgia, within Geostat's 2 m³ rounding.
-  const value = (id: string) => facts.find(f => f.indicatorId === id && f.year === 2024)!.value;
+  const value = (id: string) => facts.find(f => f.indicatorId === id && f.year === map.year)!.value;
   const sum = map.regions.reduce((total, region) => total + region.value, value("environment.forest.timber_cut.protected_areas"));
   expect(Math.abs(sum - value("environment.forest.timber_cut.georgia"))).toBeLessThanOrEqual(2);
 });
 
-test("the Waste map's year is 2024, Tbilisi collects most, and every region has a value", () => {
+test("the Waste map's year is the latest, Tbilisi collects most, and every region has a value", () => {
   const map = buildEnvironmentRegionMapModel("waste", facts);
-  expect(map.year).toBe(2024);
+  expect(map.year).toBe(lastYear("environment.waste.collected.georgia"));
   expect(map.regions).toHaveLength(11);
   expect(map.regions[0].regionId).toBe("region.tbilisi");
   expect(map.withoutValue).toBeUndefined();

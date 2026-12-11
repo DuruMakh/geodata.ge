@@ -20,7 +20,44 @@ SENTENCES = ['prison', 'corrective_labour', 'suspended', 'fine', 'deferred', 'co
 VICTIM_SEX = ['men', 'women', 'unknown']
 VICTIM_AGE = ['under_17', '17_24', '25_44', '45_plus', 'unknown']
 VICTIM_CITIZENSHIP = ['georgia', 'foreign', 'dual', 'stateless', 'unknown']
-VICTIM_YEARS = list(range(2007, 2012)) + list(range(2015, 2026))
+
+
+def victim_years(last):
+    return list(range(2007, 2012)) + list(range(2015, last + 1))
+
+
+def clear_caches():
+    for cached in (prepare._workbook, prepare.locate, prepare.header_columns, prepare.cells_of):
+        if hasattr(cached, 'cache_clear'):
+            cached.cache_clear()
+
+
+def with_extra_year(rows, drop_last=False):
+    """A copy of a parsed sheet as Geostat would print it a year later: a column right of each heading's last year, copying
+    that year's cells (or, with `drop_last`, that column removed, as if the file were truncated). Later columns shift right."""
+    headers = prepare.header_rows(rows)
+    out = {}
+    for number, cells in rows.items():
+        above = [header for header in headers if header <= number]
+        if not above:
+            out[number] = dict(cells)
+            continue
+        columns = {column: year for column, year in prepare.year_columns(rows, max(above)).items()}
+        last = prepare._column_number(max(columns, key=lambda column: columns[column]))
+        shifted = {}
+        for column, cell in cells.items():
+            index = prepare._column_number(column)
+            if drop_last and index == last:
+                continue
+            new_index = index + (1 if index > last else 0) - (1 if drop_last and index > last else 0)
+            letters = prepare._column_letters(new_index - 1)
+            shifted[letters] = dict(cell, cell=f'{letters}{number}')
+            if index == last and not drop_last:
+                letters = prepare._column_letters(index)
+                value = cell['value'] + 1 if number == max(above) else cell['value']
+                shifted[letters] = dict(cell, value=value, cell=f'{letters}{number}')
+        out[number] = dict(sorted(shifted.items(), key=lambda item: prepare._column_number(item[0])))
+    return out
 
 
 def find(rows, indicator_id, year):
@@ -33,6 +70,9 @@ def altered(rows, indicator_id, year, value):
     row = find(copied, indicator_id, year)
     row['value'] = row['published_value'] = value
     return copied
+
+
+RECORDED_SOURCE = 'geostat_crime_recorded'
 
 
 class CrimePackageTests(unittest.TestCase):
@@ -54,14 +94,15 @@ class CrimePackageTests(unittest.TestCase):
         self.assertEqual(sum(int(line['observations']) for line in self.coverage), len(self.rows))
         # Each family counted from its own shape, not from the generated file
         families = Counter(row['indicator_id'].split('.')[1] for row in self.rows)
-        self.assertEqual(families['recorded'], 12 * 11)
-        self.assertEqual(families['convicted'], (1 + 11 + 5 + 2 + 7) * 25)
-        self.assertEqual(families['prison'], 5 * 25 + 2 * 16)
-        self.assertEqual(families['victims'], (1 + 3 + 5 + 5) * 16)
-        self.assertEqual(families['road'], 25 + 24 + 25 + 25)
+        recorded, convicted = len(self.years('crime.recorded.total')), len(self.years('crime.convicted.total'))
+        self.assertEqual(families['recorded'], 12 * recorded)
+        self.assertEqual(families['convicted'], (1 + 11 + 5 + 2 + 7) * convicted)
+        self.assertEqual(families['prison'], 5 * convicted + 2 * len(self.years('crime.prison.sentenced')))
+        self.assertEqual(families['victims'], (1 + 3 + 5 + 5) * len(self.years('crime.victims.total')))
+        self.assertEqual(families['road'], 3 * convicted + convicted - 1)  # no drunk-driving value for 2002
         self.assertEqual(len(counted), 12 + 26 + 7 + 14 + 4)
         print(f'\nServed rows: {len(self.rows)}')
-        self.assertEqual(len(self.rows), 1262)
+        self.assertGreaterEqual(len(self.rows), 1262)  # the 2025 edition's count; a new year only adds rows
         self.assertEqual(len({(row['indicator_id'], row['year']) for row in self.rows}), len(self.rows))
         prepare.validate(self.rows)
 
@@ -83,7 +124,7 @@ class CrimePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate'):
             prepare.validate(self.rows + [dict(self.rows[0])])
         with self.assertRaisesRegex(ValueError, 'Coverage'):
-            prepare.validate(self.rows + [dict(find(self.rows, 'crime.road.killed', 2025), year=2026)])
+            prepare.validate(self.rows + [dict(find(self.rows, 'crime.road.killed', 2025), year=self.years('crime.road.killed')[-1] + 1)])
         for field, wrong in (('unit', 'persons'), ('basis', 'planned'), ('value_status', 'derived'), ('source_id', 'geostat_crime_prison')):
             changed = [dict(row) for row in self.rows]
             find(changed, 'crime.road.accidents', 2025)[field] = wrong
@@ -131,7 +172,7 @@ class CrimePackageTests(unittest.TestCase):
         for whole, parts in identities:
             for year, value in self.values(whole).items():
                 self.assertEqual(total(parts, year), value, f'{whole} {year}')
-        for year in range(2010, 2026):
+        for year in self.years('crime.prison.sentenced'):
             self.assertEqual(self.values('crime.prison.sentenced')[year] + self.values('crime.prison.pretrial')[year],
                              self.values('crime.prison.total')[year], year)
         # Any change of +1 to a total or to a part is noticed, in the first and the last served year
@@ -143,21 +184,23 @@ class CrimePackageTests(unittest.TestCase):
 
     def test_convict_totals_agree(self):
         served = self.values('crime.convicted.total')
-        self.assertEqual(sorted(served), list(range(2001, 2026)))
+        self.assertEqual(sorted(served), list(range(2001, max(served) + 1)))
         for key in ('age_sex_ages_total', 'age_sex_sexes_total', 'penalties_total'):
             self.assertEqual({year: int(value) for year, value in prepare.check_values(key).items()}, served, key)
         # The three workbooks really are separate files with their own total rows
         self.assertEqual(len({prepare.CHECKS[key].source_id for key in prepare.CHECKS} | {prepare.SPECS['crime.convicted.total'].source_id}), 3)
 
     def test_victims_gap(self):
+        last = self.years('crime.victims.total')[-1]
         for indicator_id in {row['indicator_id'] for row in self.rows if row['indicator_id'].startswith('crime.victims.')}:
-            self.assertEqual(self.years(indicator_id), VICTIM_YEARS, indicator_id)
+            self.assertEqual(self.years(indicator_id), victim_years(last), indicator_id)
         self.assertFalse([row for row in self.rows if row['indicator_id'].startswith('crime.victims.') and 2012 <= row['year'] <= 2014])
         line = next(line for line in self.coverage if line['indicator_id'] == 'crime.victims.total')
-        self.assertEqual((line['first_year'], line['last_year'], line['observations'], line['unavailable_years']), ('2007', '2025', '16', '2012-2014'))
+        self.assertEqual((line['first_year'], line['last_year'], line['observations'], line['unavailable_years']),
+                         ('2007', str(last), str(len(victim_years(last))), '2012-2014'))
         # Geostat prints no 2012-2014 columns at all
         sheet = prepare.sheet('geostat_crime_victims')
-        self.assertEqual(sorted(prepare.year_columns(sheet, 2).values()), VICTIM_YEARS)
+        self.assertEqual(sorted(prepare.year_columns(sheet, 2).values()), victim_years(last))
 
     def test_no_placeholder_rows(self):
         text_rows = []
@@ -166,9 +209,8 @@ class CrimePackageTests(unittest.TestCase):
             self.assertNotIn(prepare.clean(cell['value']) if isinstance(cell['value'], str) else '', prepare.PLACEHOLDERS)
             if cell['kind'] == 's':
                 text_rows.append((row['indicator_id'], row['year'], prepare.clean(cell['value']), row['value']))
-        self.assertEqual(len(text_rows), 12)  # ten 2024 recorded-crime cells and two 2023 road cells, all with a space
-        self.assertEqual(Counter((indicator.split('.')[1], year) for indicator, year, _, _ in text_rows), {('recorded', 2024): 10, ('road', 2023): 2})
-        self.assertFalse([row for row in self.rows if row['year'] >= 2026])
+        # Whole numbers printed as text with a space (ten 2024 recorded-crime cells and two 2023 road cells in the 2025 edition)
+        self.assertEqual({(printed.replace(' ', ''), value) for _, _, printed, value in text_rows}, {(value, value) for _, _, _, value in text_rows})
         self.assertEqual(Counter(row['value_status'] for row in self.rows), {'official': len(self.rows)})
         self.assertEqual(Counter(row['basis'] for row in self.rows), {'actual': len(self.rows)})
         self.assertEqual({row['published_value'] == row['value'] for row in self.rows}, {True})
@@ -181,12 +223,12 @@ class CrimePackageTests(unittest.TestCase):
             self.assertFalse([cell for cell in unserved[source_id] if (source_id, cell) in served])
         self.assertEqual(unserved['geostat_crime_road'], ['C4'])  # drunk-driving 2002
         self.assertTrue(unserved['geostat_crime_prison'])  # "..." before 2010 (convicted and defendants) and before 2012 (their sexes)
-        # No quarterly column is served: the only text heading cells are the 2026 quarters
+        # No part-year column is served: the only text heading cells are part-year columns such as "I-II Q., 2026"
         for source_id in ('geostat_crime_recorded', 'geostat_crime_victims', 'geostat_crime_road'):
             quarter = [cell for cell in prepare.sheet(source_id)[2].values() if cell['kind'] == 's']
-            self.assertEqual([prepare.clean(cell['value']) for cell in quarter], ['I-II Q., 2026'])
-            column = quarter[0]['cell'].rstrip('0123456789')
-            self.assertFalse([row for row in self.rows if row['source_id'] == source_id and row['source_cell'].rstrip('0123456789') == column])
+            self.assertTrue(all(prepare.QUARTER.fullmatch(prepare.clean(cell['value'])) for cell in quarter))
+            columns = {cell['cell'].rstrip('0123456789') for cell in quarter}
+            self.assertFalse([row for row in self.rows if row['source_id'] == source_id and row['source_cell'].rstrip('0123456789') in columns])
 
     def test_placeholders_in_served_cells_fail(self):
         for text in ('…', '...', '-', '- '):
@@ -217,17 +259,22 @@ class CrimePackageTests(unittest.TestCase):
         self.assertEqual(flat['crime.convicted.type_theft'], 'persons')
         self.assertEqual(set(flat.values()), {'crimes', 'persons', 'accidents'})
         self.assertEqual(sum(1 for unit in flat.values() if unit == 'crimes'), 12)
-        self.assertEqual(self.years('crime.recorded.total'), list(range(2015, 2026)))
-        self.assertEqual(self.years('crime.convicted.total'), list(range(2001, 2026)))
-        self.assertEqual(self.years('crime.prison.women'), list(range(2001, 2026)))
+        def to_last(indicator, first):
+            return list(range(first, self.years(indicator)[-1] + 1))
+
+        self.assertEqual(self.years('crime.recorded.total'), to_last('crime.recorded.total', 2015))
+        self.assertEqual(self.years('crime.convicted.total'), to_last('crime.convicted.total', 2001))
+        self.assertEqual(self.years('crime.prison.women'), to_last('crime.prison.women', 2001))
         for indicator in ('crime.prison.sentenced', 'crime.prison.pretrial'):
-            self.assertEqual(self.years(indicator), list(range(2010, 2026)))
-        self.assertEqual(self.years('crime.road.accidents'), list(range(2001, 2026)))
-        self.assertEqual(self.years('crime.road.accidents_drunk'), [2001] + list(range(2003, 2026)))
+            self.assertEqual(self.years(indicator), to_last(indicator, 2010))
+        self.assertEqual(self.years('crime.road.accidents'), to_last('crime.road.accidents', 2001))
+        self.assertEqual(self.years('crime.road.accidents_drunk'), [2001] + to_last('crime.road.accidents_drunk', 2003))
+        for indicator in {row['indicator_id'] for row in self.rows}:
+            self.assertGreaterEqual(self.years(indicator)[-1], 2025, indicator)  # the 2025 edition's last year
         line = next(line for line in self.coverage if line['indicator_id'] == 'crime.road.accidents_drunk')
-        self.assertEqual((line['first_year'], line['last_year'], line['observations'], line['unavailable_years']), ('2001', '2025', '24', '2002'))
+        self.assertEqual((line['first_year'], line['unavailable_years']), ('2001', '2002'))
         line = next(line for line in self.coverage if line['indicator_id'] == 'crime.prison.pretrial')
-        self.assertEqual((line['first_year'], line['observations'], line['unavailable_years']), ('2010', '16', '2001-2009'))
+        self.assertEqual((line['first_year'], line['unavailable_years']), ('2010', '2001-2009'))
 
     def test_cells_found_by_label_not_position(self):
         # xls cell addresses come from 0-based row and column; xlsx addresses are read as printed
@@ -267,18 +314,20 @@ class CrimePackageTests(unittest.TestCase):
         self.assertEqual(columns, {'B': 2015, 'C': 2016, 'D': 2017})
         columns = prepare.year_columns({2: heading(Decimal('2024.0'), Decimal('2025.0'), 'I-II quarters, 2026')}, 2)
         self.assertEqual(columns, {'B': 2024, 'C': 2025})
-        for odd in ('Q1 2026', '2026', 'I-II Q., 2027'):
+        columns = prepare.year_columns({2: heading(Decimal('2024.0'), Decimal('2025.0'), 'I-III Q., 2026')}, 2)
+        self.assertEqual(columns, {'B': 2024, 'C': 2025})  # the next edition's part-year column
+        for odd in ('Q1 2026', '2026', 'I-II Q.'):
             with self.assertRaisesRegex(ValueError, 'heading'):
                 prepare.year_columns({2: heading(Decimal('2024'), Decimal('2025'), odd)}, 2)
         with self.assertRaisesRegex(ValueError, 'heading'):
             prepare.year_columns({2: heading(Decimal('2024'), Decimal('2025.5'))}, 2)
-        # Real headings of all served workbooks end at 2025, with the quarterly column skipped
+        # Real headings of all served workbooks end at 2025 or later, with the part-year column skipped
         for source_id in {spec.source_id for spec in prepare.SPECS.values()}:
             sheet = prepare.sheet(source_id)
             for header in prepare.header_rows(sheet):
                 years = list(prepare.year_columns(sheet, header).values())
                 self.assertEqual(years, sorted(set(years)))
-                self.assertEqual(max(years), 2025, source_id)
+                self.assertGreaterEqual(max(years), 2025, source_id)
 
     def test_sources(self):
         with (prepare.ROOT / 'source-manifest.csv').open(encoding='utf-8-sig', newline='') as handle:
@@ -292,13 +341,16 @@ class CrimePackageTests(unittest.TestCase):
             line['source_id'] for line in manifest}, set())
         georgian = [line for line in manifest if line['source_id'].endswith('_ka')]
         self.assertEqual(len(georgian), 11)  # ten workbooks and the page capture
-        self.assertEqual(sorted(re_media(line['retrieved_file_url']) for line in georgian if line['local_file'] != 'official/crime-page-ka.html'),
-                         sorted(['81889', '31826', '81979', '81981', '81983', '81985', '81045', '81891', '81913', '81893']))
+        # Addresses and retrieval dates are the topic's source-archives rows, which the update tool rewrites
+        archive = prepare._archive()
         for line in manifest:
             data = (prepare.ROOT / line['local_file']).read_bytes()
             self.assertEqual((hashlib.sha256(data).hexdigest().upper(), str(len(data))), (line['sha256'], line['bytes']), line['local_file'])
             self.assertTrue(line['retrieved_file_url'].startswith('https://'))
-            self.assertEqual(line['retrieved_at'], '2026-10-16')
+            self.assertEqual(line['retrieved_at'], archive[line['local_file']][1])
+            if line['local_file'].endswith(('.xls', '.xlsx', '.XLS')):
+                self.assertEqual(line['resolved_file_url'], archive[line['local_file']][0])
+                self.assertRegex(re_media(line['resolved_file_url']), r'^\d+$')
         # Every file in official/ is in the manifest, and the Unified Report PDF is not archived
         on_disk = sorted(f'official/{path.name}' for path in (prepare.ROOT / 'official').iterdir())
         self.assertEqual(on_disk, sorted(line['local_file'] for line in manifest))
@@ -336,6 +388,45 @@ class CrimePackageTests(unittest.TestCase):
 
     def test_generated_files_are_current(self):
         prepare.build(check=True)
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every table one year longer. The recipe serves the new year for every indicator, re-read from
+        its new cell, with no code edit; every check still passes and no earlier row moves."""
+        original = prepare._workbook
+        try:
+            clear_caches()
+            served = {spec.source_id for spec in prepare.SPECS.values()}
+            extended = {source_id: (prepare.sheet_name(source_id), with_extra_year(prepare.sheet(source_id))) for source_id in served}
+            prepare._workbook = lambda source_id: extended.get(source_id) or original(source_id)
+            clear_caches()
+            rows = prepare.extract()
+            prepare.validate(rows)
+            prepare.assert_no_row_removed(rows)
+            before = {(row['indicator_id'], row['year']): row['value'] for row in self.rows}
+            after = {(row['indicator_id'], row['year']): row['value'] for row in rows}
+            self.assertEqual({key: after[key] for key in before}, before)
+            added = set(after) - set(before)
+            self.assertEqual(len(added), len(prepare.SPECS))
+            for indicator, year in added:
+                self.assertEqual(year, self.years(indicator)[-1] + 1)
+                self.assertEqual(after[(indicator, year)], before[(indicator, year - 1)])
+        finally:
+            prepare._workbook = original
+            clear_caches()
+
+    def test_a_shorter_file_stops(self):
+        original = prepare._workbook
+        try:
+            clear_caches()
+            shorter = {RECORDED_SOURCE: (prepare.sheet_name(RECORDED_SOURCE), with_extra_year(prepare.sheet(RECORDED_SOURCE), drop_last=True))}
+            prepare._workbook = lambda source_id: shorter.get(source_id) or original(source_id)
+            clear_caches()
+            rows = prepare.extract()
+            with self.assertRaisesRegex(ValueError, 'removed'):
+                prepare.assert_no_row_removed(rows)
+        finally:
+            prepare._workbook = original
+            clear_caches()
 
 
 def re_media(url):

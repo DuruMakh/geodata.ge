@@ -10,7 +10,32 @@ import unittest
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
-import prepare
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '_tools'))
+import prepare  # noqa: E402
+from extra_year import add_year_column  # noqa: E402
+
+READ_SHEET = prepare.read_sheet
+OPEN_SHEETS = [key for key, layout in prepare.LAYOUTS.items() if isinstance(layout[2], prepare.Since)]
+
+
+def series(rows):
+    """{(indicator, dimension, group, sector): {year: value}} of the primary rows."""
+    out = {}
+    for row in rows:
+        if row['role'] == 'primary':
+            out.setdefault((row['indicator_id'], row['dimension'], row['group_id'], row['sector_id']), {})[row['year']] = row['value']
+    return out
+
+
+def year_heading(rows):
+    """(row, {column: year}) of a sheet's year heading: the first row that prints at least three whole-number years."""
+    for r in sorted(rows):
+        years = {col: int(c['value']) for col, c in rows[r].items()
+                 if isinstance(c['value'], Decimal) and c['value'] % 1 == 0 and 1990 <= c['value'] <= 2100}
+        if len(years) >= 3:
+            return r, years
+    raise AssertionError('No year heading')
 
 
 def failed_checks(observations, unavailable, manifest, transcriptions):
@@ -174,6 +199,89 @@ class EarningsValidationTests(unittest.TestCase):
         primary = [row for row in self.observations if row['role'] == 'primary']
         self.assertTrue(all(row['unit'] == 'gel' and Decimal(row['value']) > 0 for row in primary))
         self.assertEqual(min(row['year'] for row in primary), prepare.PRIMARY_START)
+
+
+    def collect_from(self, sheets):
+        """prepare.collect() with the named (source_id, sheet) pairs read through `sheets[key](rows)` instead."""
+        files = {(prepare.ROOT / r['local_file']).resolve(): r['source_id'] for r in self.manifest}
+
+        def read(path, sheet):
+            change = sheets.get((files.get(Path(path).resolve()), sheet))
+            return READ_SHEET(path, sheet) if change is None else change(path, sheet)
+        with patch.object(prepare, 'read_sheet', read):
+            return prepare.collect()
+
+    def extended(self, keys):
+        """Readers for the sheets in `keys` as Geostat would publish them a year later (extra_year.add_year_column)."""
+        scratch = Path(tempfile.mkdtemp(prefix='wages-extra-year-'))
+        self.addCleanup(shutil.rmtree, scratch, True)
+        readers = {}
+        for source_id, sheet in keys:
+            local = next(r['local_file'] for r in self.manifest if r['source_id'] == source_id)
+            target = scratch / f'{source_id}-{sheet}.xlsx'
+            target.write_bytes(add_year_column((prepare.ROOT / local).read_bytes(), sheet=sheet))
+            readers[(source_id, sheet)] = lambda path, name, target=target: READ_SHEET(target, name)
+        return readers
+
+    def test_one_more_year_is_served_without_code_changes(self):
+        """Geostat's next edition: every open table one year longer. Each series gains the year, read from its new cell, with
+        no code edit; every check still passes and no earlier row moves."""
+        manifest, _, observations, unavailable, _ = self.collect_from(self.extended(OPEN_SHEETS))
+        checks, failures = prepare.validate(observations, unavailable, manifest, self.transcriptions)
+        self.assertEqual(failures, [])
+        prepare.assert_no_row_removed(observations, unavailable)
+        before, after = series(self.observations), series(observations)
+        self.assertEqual(set(after), set(before))
+        for key, years in before.items():
+            last = max(years)
+            self.assertEqual(after[key], {**years, last + 1: years[last]}, key)
+        self.assertEqual(sum(map(len, after.values())), sum(map(len, before.values())) + len(before))
+        self.assertEqual(len(unavailable), len(self.unavailable) + 1)  # public-sector mining stays "…"
+
+    def test_a_workbook_ahead_of_the_others_serves_its_own_years(self):
+        """Geostat updates tables on different days: the activity workbook has the new year, the headline workbook not yet.
+        The activity series gain the year; the national total keeps its last year; no cross-check fails."""
+        key = ('geostat_earnings_annual_activity', 'NACE2')
+        manifest, _, observations, unavailable, _ = self.collect_from(self.extended([key]))
+        _, failures = prepare.validate(observations, unavailable, manifest, self.transcriptions)
+        self.assertEqual(failures, [])
+        before, after = series(self.observations), series(observations)
+        total = (prepare.AVERAGE, 'national', 'georgia', 'total')
+        self.assertEqual(after[total], before[total])
+        sector = (prepare.AVERAGE, 'national', 'georgia', 'sector.k')
+        self.assertEqual(max(after[sector]), max(before[sector]) + 1)
+
+    def test_an_unfilled_new_year_column_is_not_served(self):
+        """A re-upload that heads the next year but prints only "…" under it serves nothing new and fails nothing."""
+        key = ('geostat_earnings_annual_headline', '1')
+        extended = self.extended([key])[key]
+
+        def unfilled(path, sheet):
+            rows = extended(path, sheet)
+            header, years = year_heading(rows)
+            newest = max(years, key=years.get)
+            for r, cells in rows.items():
+                if r > header and newest in cells:
+                    cells[newest] = {**cells[newest], 'value': '…', 'kind': 's'}
+            return rows
+        manifest, _, observations, unavailable, _ = self.collect_from({key: unfilled})
+        self.assertEqual(observations, self.observations)
+        self.assertEqual(unavailable, self.unavailable)
+
+    def test_a_shorter_file_stops(self):
+        """A re-upload that ends a year earlier than the committed package stops the build."""
+        key = ('geostat_earnings_annual_headline', '1')
+
+        def truncated(path, sheet):
+            rows = READ_SHEET(path, sheet)
+            _, years = year_heading(rows)
+            last = max(years, key=years.get)
+            for cells in rows.values():
+                cells.pop(last, None)
+            return rows
+        _, _, observations, unavailable, _ = self.collect_from({key: truncated})
+        with self.assertRaisesRegex(ValueError, 'removed.*earlier than'):
+            prepare.assert_no_row_removed(observations, unavailable)
 
 
 if __name__ == '__main__':
