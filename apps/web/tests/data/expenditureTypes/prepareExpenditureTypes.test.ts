@@ -28,10 +28,10 @@ test("serves ten types for 2002-2025 in GEL and as a share of GDP", async () => 
   expect(find(facts, "total", "nominal", 2025)?.value).toBe("29743800000");
   // A float-noise cell (24834.300000000003) is read at the file's one-decimal precision.
   expect(find(facts, "expense", "nominal", 2025)?.value).toBe("24834300000");
-  expect(Number(find(facts, "total", "share_of_gdp", 2025)?.value)).toBeCloseTo(28.44, 2);
-  // Amounts are the Ministry's; only shares lean on the preliminary 2025 GDP.
+  expect(Number(find(facts, "total", "share_of_gdp", 2025)?.value)).toBeCloseTo(27.43, 2);
+  // Amounts are the Ministry's; a share would be preliminary only if its year's GDP were (2025 GDP is final).
   expect(find(facts, "total", "nominal", 2025)?.status).toBe("published");
-  expect(find(facts, "total", "share_of_gdp", 2025)?.status).toBe("preliminary");
+  expect(find(facts, "total", "share_of_gdp", 2025)?.status).toBe("published");
   expect(find(facts, "total", "share_of_gdp", 2024)?.status).toBe("published");
   // Real zeros stay zeros, not gaps.
   expect(find(facts, "grants", "nominal", 2003)?.value).toBe("0");
@@ -119,4 +119,30 @@ test("a first year other than 2002 is refused", async () => {
   manifest.file.firstYear = 2003;
   await fs.writeFile(path.join(dir, manifestPath), JSON.stringify(manifest));
   await expect(prepareExpenditureTypes(dir)).rejects.toThrow(/annual coverage/);
+});
+
+test("a changed share gets a new review date, unchanged rows keep theirs, and a re-run on another day is byte-identical", async () => {
+  const dir = await tampered(bytes => bytes, false);
+  const csvPath = "data/imports/expenditure-types-annual.csv";
+  await fs.copyFile(path.join(root, csvPath), path.join(dir, csvPath));
+  const committed = (await fs.readFile(path.join(dir, csvPath), "utf8")).trim().split("\n").slice(1).map(line => line.split(","));
+  // Geostat revises 2024 GDP: the ten 2024 shares move, every amount and every other year stays.
+  const gdpPath = path.join(dir, "data/imports/national-gdp-annual-1996-2025.csv");
+  await fs.writeFile(gdpPath, (await fs.readFile(gdpPath, "utf8")).replace(/^(2024,[^,]*,)(\d+)/m, (_, head: string, gel: string) => `${head}${BigInt(gel) + BigInt(1000000000)}`));
+  const previous = process.env.DATA_REVIEWED_AT;
+  try {
+    process.env.DATA_REVIEWED_AT = "2027-01-20";
+    const validation = await writeExpenditureTypesArtifacts(true, dir);
+    const written = await fs.readFile(path.join(dir, csvPath), "utf8");
+    const rows = written.trim().split("\n").slice(1).map(line => line.split(","));
+    const moved = rows.filter((row, index) => row.at(-1) !== committed[index]!.at(-1));
+    expect(moved.map(row => [row[1], row[2], row.at(-1)])).toEqual(Array.from({ length: 10 }, () => ["2024", "share_of_gdp", "2027-01-20"]));
+    expect(validation.reviewedAt).toBe("2027-01-20");
+    process.env.DATA_REVIEWED_AT = "2027-03-01";
+    await writeExpenditureTypesArtifacts(true, dir);
+    expect(await fs.readFile(path.join(dir, csvPath), "utf8")).toBe(written);
+  } finally {
+    if (previous === undefined) delete process.env.DATA_REVIEWED_AT;
+    else process.env.DATA_REVIEWED_AT = previous;
+  }
 });

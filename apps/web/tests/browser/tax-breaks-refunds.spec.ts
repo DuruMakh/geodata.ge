@@ -22,14 +22,14 @@ for (const prefix of ["", "/en"]) {
   });
 }
 
-test("the % of GDP switch shows shares and names preliminary 2025 GDP", async ({ page }) => {
+test("the % of GDP switch shows shares of GDP", async ({ page }) => {
   await page.goto(`/en${PATH}`);
   await ready(page);
   await page.getByRole("group", { name: "Measure" }).getByRole("button", { name: "Compared with GDP" }).click();
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-view", "gdp");
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "percent");
   await expect(page.getByTestId("tax-breaks-refunds-unit-label")).toHaveText("%");
-  await expect(page.getByTestId("tax-breaks-refunds-latest")).toContainText("2.6%");
+  await expect(page.getByTestId("tax-breaks-refunds-latest")).toContainText("2.5%");
   await expect(page.getByTestId("source-label")).toContainText("2025");
   expect(page.url()).toContain("tab=gdp");
   // The switch survives a reload.

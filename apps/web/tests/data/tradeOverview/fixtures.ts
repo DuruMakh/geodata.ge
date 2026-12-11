@@ -1,7 +1,9 @@
-import type { TradeOverviewFact } from "../../../lib/data/tradeOverview/types";
+import type { TradeOverviewFact, TradeOverviewSourceLayout } from "../../../lib/data/tradeOverview/types";
 
 const sourceId = "geostat_trade_ftrade-1995-2026";
 const sheet = "1995-2026";
+/** Where the fixture facts' cells sit: the layout validation compares their source references with. */
+export const tradeFixtureLayout: TradeOverviewSourceLayout = { sheet, columns: { 2024: "AE", 2025: "AF" }, exportRow: 5, importRow: 20 };
 
 export function tradeFixtureFacts(): TradeOverviewFact[] {
   return [

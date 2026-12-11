@@ -96,22 +96,16 @@
     "labelEn": "Algeria"
   },
   {
-    "id": "partner.2020-2024.020",
+    "id": "partner.2020-2024.016",
     "kind": "country",
-    "labelKa": "ანდორა",
-    "labelEn": "Andorra"
+    "labelKa": "ამერიკის სამოა",
+    "labelEn": "American Samoa"
   },
   {
     "id": "partner.2020-2024.024",
     "kind": "country",
     "labelKa": "ანგოლა",
     "labelEn": "Angola"
-  },
-  {
-    "id": "partner.2020-2024.028",
-    "kind": "country",
-    "labelKa": "ანტიგუა და ბარბუდა",
-    "labelEn": "Antigua and Barbuda"
   },
   {
     "id": "partner.2020-2024.031",
@@ -136,12 +130,6 @@
     "kind": "country",
     "labelKa": "ავსტრია",
     "labelEn": "Austria"
-  },
-  {
-    "id": "partner.2020-2024.044",
-    "kind": "country",
-    "labelKa": "ბაჰამის კუნძულები",
-    "labelEn": "Bahamas"
   },
   {
     "id": "partner.2020-2024.048",
@@ -174,34 +162,10 @@
     "labelEn": "Belgium"
   },
   {
-    "id": "partner.2020-2024.060",
-    "kind": "country",
-    "labelKa": "ბერმუდა",
-    "labelEn": "Bermuda"
-  },
-  {
-    "id": "partner.2020-2024.064",
-    "kind": "country",
-    "labelKa": "ბუტანი",
-    "labelEn": "Bhutan"
-  },
-  {
-    "id": "partner.2020-2024.068",
-    "kind": "country",
-    "labelKa": "ბოლივია",
-    "labelEn": "Bolivia"
-  },
-  {
     "id": "partner.2020-2024.070",
     "kind": "country",
     "labelKa": "ბოსნია და ჰერცეგოვინა",
     "labelEn": "Bosnia and Herzegovina"
-  },
-  {
-    "id": "partner.2020-2024.072",
-    "kind": "country",
-    "labelKa": "ბოტსვანა",
-    "labelEn": "Botswana"
   },
   {
     "id": "partner.2020-2024.076",
@@ -240,12 +204,6 @@
     "labelEn": "Belarus"
   },
   {
-    "id": "partner.2020-2024.116",
-    "kind": "country",
-    "labelKa": "კამბოჯა",
-    "labelEn": "Cambodia"
-  },
-  {
     "id": "partner.2020-2024.120",
     "kind": "country",
     "labelKa": "კამერუნი",
@@ -270,12 +228,6 @@
     "labelEn": "Sri Lanka"
   },
   {
-    "id": "partner.2020-2024.148",
-    "kind": "country",
-    "labelKa": "ჩადი",
-    "labelEn": "Chad"
-  },
-  {
     "id": "partner.2020-2024.152",
     "kind": "country",
     "labelKa": "ჩილე",
@@ -298,12 +250,6 @@
     "kind": "country",
     "labelKa": "კოლუმბია",
     "labelEn": "Colombia"
-  },
-  {
-    "id": "partner.2020-2024.174",
-    "kind": "country",
-    "labelKa": "კომორის კუნძულები",
-    "labelEn": "Comoros"
   },
   {
     "id": "partner.2020-2024.188",
@@ -348,12 +294,6 @@
     "labelEn": "Dominica"
   },
   {
-    "id": "partner.2020-2024.214",
-    "kind": "country",
-    "labelKa": "დომინიკელთა რესპუბლიკა",
-    "labelEn": "Dominican Republic"
-  },
-  {
     "id": "partner.2020-2024.218",
     "kind": "country",
     "labelKa": "ეკვადორი",
@@ -370,12 +310,6 @@
     "kind": "country",
     "labelKa": "ეთიოპია",
     "labelEn": "Ethiopia"
-  },
-  {
-    "id": "partner.2020-2024.232",
-    "kind": "country",
-    "labelKa": "ერიტრეა",
-    "labelEn": "Eritrea"
   },
   {
     "id": "partner.2020-2024.233",
@@ -402,10 +336,22 @@
     "labelEn": "Gabon"
   },
   {
+    "id": "partner.2020-2024.275",
+    "kind": "country",
+    "labelKa": "პალესტინის ტერიტორიები",
+    "labelEn": "State of Palestine"
+  },
+  {
     "id": "partner.2020-2024.276",
     "kind": "country",
     "labelKa": "გერმანია",
     "labelEn": "Germany"
+  },
+  {
+    "id": "partner.2020-2024.288",
+    "kind": "country",
+    "labelKa": "განა",
+    "labelEn": "Ghana"
   },
   {
     "id": "partner.2020-2024.292",
@@ -418,6 +364,12 @@
     "kind": "country",
     "labelKa": "საბერძნეთი",
     "labelEn": "Greece"
+  },
+  {
+    "id": "partner.2020-2024.308",
+    "kind": "country",
+    "labelKa": "გრენადა",
+    "labelEn": "Grenada"
   },
   {
     "id": "partner.2020-2024.336",
@@ -484,12 +436,6 @@
     "kind": "country",
     "labelKa": "იტალია",
     "labelEn": "Italy"
-  },
-  {
-    "id": "partner.2020-2024.384",
-    "kind": "country",
-    "labelKa": "კოტ-დივუარი",
-    "labelEn": "Cote d'ivoire"
   },
   {
     "id": "partner.2020-2024.392",
@@ -666,10 +612,10 @@
     "labelEn": "Netherlands"
   },
   {
-    "id": "partner.2020-2024.533",
+    "id": "partner.2020-2024.531",
     "kind": "country",
-    "labelKa": "არუბა",
-    "labelEn": "Aruba"
+    "labelKa": "კიურასაო",
+    "labelEn": "Curacao"
   },
   {
     "id": "partner.2020-2024.554",
@@ -756,22 +702,34 @@
     "labelEn": "Russia"
   },
   {
-    "id": "partner.2020-2024.659",
+    "id": "partner.2020-2024.646",
     "kind": "country",
-    "labelKa": "სენტ-კიტსი და ნევისი",
-    "labelEn": "Saint Kitts and Nevis"
+    "labelKa": "რუანდა",
+    "labelEn": "Rwanda"
+  },
+  {
+    "id": "partner.2020-2024.662",
+    "kind": "country",
+    "labelKa": "სენტ-ლუსია",
+    "labelEn": "Saint Lucia"
+  },
+  {
+    "id": "partner.2020-2024.670",
+    "kind": "country",
+    "labelKa": "სენტ-ვინსენტი და გრენადინები",
+    "labelEn": "Saint Vincent and the Grenadines"
+  },
+  {
+    "id": "partner.2020-2024.674",
+    "kind": "country",
+    "labelKa": "სან-მარინო",
+    "labelEn": "San Marino"
   },
   {
     "id": "partner.2020-2024.682",
     "kind": "country",
     "labelKa": "საუდის არაბეთი",
     "labelEn": "Saudi Arabia"
-  },
-  {
-    "id": "partner.2020-2024.686",
-    "kind": "country",
-    "labelKa": "სენეგალი",
-    "labelEn": "Senegal"
   },
   {
     "id": "partner.2020-2024.688",
@@ -838,6 +796,12 @@
     "kind": "country",
     "labelKa": "სუდანი",
     "labelEn": "Sudan"
+  },
+  {
+    "id": "partner.2020-2024.732",
+    "kind": "country",
+    "labelKa": "დასავლეთ საჰარა",
+    "labelEn": "Western Sahara"
   },
   {
     "id": "partner.2020-2024.752",
@@ -924,6 +888,12 @@
     "labelEn": "United Kingdom"
   },
   {
+    "id": "partner.2020-2024.832",
+    "kind": "country",
+    "labelKa": "ჯერზი",
+    "labelEn": "Jersey"
+  },
+  {
     "id": "partner.2020-2024.833",
     "kind": "country",
     "labelKa": "მენის კუნძული",
@@ -970,6 +940,12 @@
     "kind": "country",
     "labelKa": "იემენი",
     "labelEn": "Yemen"
+  },
+  {
+    "id": "partner.2020-2024.891",
+    "kind": "country",
+    "labelKa": "სერბეთი და მონტენეგრო",
+    "labelEn": "Serbia and  Montenegro"
   },
   {
     "id": "services.other_countries",

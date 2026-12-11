@@ -1269,15 +1269,15 @@
   },
   "source.geostat_trade_export_product_by_4_digit_2015_2026": {
     "name": {
-      "text": "Geostat goods exports by four-digit product codes, 2015–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Geostat goods exports by four-digit product codes, from 2015",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_trade_import_product_by_4_digit_2015_2026": {
     "name": {
-      "text": "Geostat goods imports by four-digit product codes, 2015–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Geostat goods imports by four-digit product codes, from 2015",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
@@ -1353,15 +1353,15 @@
   },
   "source.geostat_trade_domestic_export_country_2014_2026": {
     "name": {
-      "text": "Domestic exports by country in 2014–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Domestic exports by country from 2014",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_trade_domestic_exports_by_4_digit_2014_2026": {
     "name": {
-      "text": "Domestic exports by four-digit product in 2014–2025",
-      "reviewedAt": "2026-10-10"
+      "text": "Domestic exports by four-digit product from 2014",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
@@ -1485,8 +1485,16 @@
     "name": { "text": "Aggregated Energy Balance, 2024 (Energy Balance of Georgia 2024)", "reviewedAt": "2026-10-11" },
     "derivation": null
   },
+  "source.geostat_energy_balance_2025_aggregated": {
+    "name": { "text": "Aggregated Energy Balance, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
+    "derivation": null
+  },
   "source.geostat_energy_balance_2024_electricity": {
     "name": { "text": "Electricity and heat, 2024 (Energy Balance of Georgia 2024)", "reviewedAt": "2026-10-11" },
+    "derivation": null
+  },
+  "source.geostat_energy_balance_2025_electricity": {
+    "name": { "text": "Electricity and heat, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
     "derivation": null
   },
   "source.geostat_energy_efficiency": {
@@ -1551,6 +1559,10 @@
   },
   "source.geostat_energy_balance_page_2024": {
     "name": { "text": "Energy Balance of Georgia 2024 (source page capture)", "reviewedAt": "2026-10-11" },
+    "derivation": null
+  },
+  "source.geostat_energy_balance_page_2025": {
+    "name": { "text": "Energy Balance of Georgia 2025 (source page capture)", "reviewedAt": "2026-10-11" },
     "derivation": null
   },
   "source.geostat_energy_balance_index_page": {
@@ -1791,15 +1803,15 @@
   },
   "source.geostat_services_georgian_exports_of_services_by_types": {
     "name": {
-      "text": "Services exports by type, 2020–2024",
-      "reviewedAt": "2026-10-11"
+      "text": "Services exports by type, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_services_georgian_imports_of_services_by_types": {
     "name": {
-      "text": "Services imports by type, 2020–2024",
-      "reviewedAt": "2026-10-11"
+      "text": "Services imports by type, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
@@ -1845,15 +1857,15 @@
   },
   "source.geostat_services_georgian_exports_of_services_by_countries": {
     "name": {
-      "text": "Services exports by country, 2020–2024",
-      "reviewedAt": "2026-10-14"
+      "text": "Services exports by country, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },
   "source.geostat_services_georgian_imports_of_services_by_countries": {
     "name": {
-      "text": "Services imports by country, 2020–2024",
-      "reviewedAt": "2026-10-14"
+      "text": "Services imports by country, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "derivation": null
   },

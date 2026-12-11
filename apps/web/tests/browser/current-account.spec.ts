@@ -27,7 +27,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await page.evaluate(() => document.fonts.ready);
     await page.getByTestId("measure-share-toggle").click();
     await expect(panel).toHaveAttribute("data-unit", "gdp");
-    await expect(key.locator('[data-series-id="ca.balance"]')).toContainText(/[−-]2\.9/);
+    await expect(key.locator('[data-series-id="ca.balance"]')).toContainText(/[−-]2\.8/);
     await expect(page.getByTestId("source-label")).toContainText("2025");
     await page.getByTestId("current-account-tab-in").click();
     await expect(panel).toHaveAttribute("data-tab", "in");

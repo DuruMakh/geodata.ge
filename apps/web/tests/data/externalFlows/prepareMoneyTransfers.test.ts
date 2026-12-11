@@ -70,7 +70,7 @@ test("refuses a file that has lost the last year the site already serves", async
   const run = await prepare(), directory = await createMoneyTransfersPackageFixture();
   await run(directory, "write"); // the CSV the site serves, to 2025
   await editResearchCsvs(directory, { "money-transfers-annual.csv": withoutYear(2025), "prepared-reconciliation.csv": withoutYear(2025) });
-  await expect(run(directory, "write")).rejects.toThrow(/Money transfers: \d+ rows of the CSV being replaced are missing/);
+  await expect(run(directory, "write")).rejects.toThrow(/Money transfers no longer carry \d+ published observation/);
 }, 90_000);
 
 test("rejects failing independent evidence, an unreviewed identity and a missing English label", async () => {

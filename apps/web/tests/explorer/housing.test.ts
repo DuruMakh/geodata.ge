@@ -342,7 +342,7 @@ test("the workbook Sources sheet lists the six served Geostat workbooks, archive
   expect(en.map(source => source.sourceId).sort()).toEqual([...HOUSING_SOURCES].sort());
   expect(en.find(source => source.sourceId === "geostat_housing_permits_regions")).toEqual({
     sourceId: "geostat_housing_permits_regions", years: Array.from({ length: 20 }, (_, i) => 2006 + i), title: "Permissions granted for construction by region",
-    organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/housing/files/0503en020101_permissions.xls", retrievedAt: "2026-10-16",
+    organization: "National Statistics Office of Georgia (Geostat)", downloadHref: "/downloads/methodology/housing/files/0503en020101_permissions.xls", retrievedAt: "2026-12-10",
   });
   expect(en.find(source => source.sourceId === "geostat_housing_price_index")).toMatchObject({ years: [2020, 2021, 2022, 2023, 2024, 2025], title: "Residential property price index, 2020 average = 100" });
   expect(en.find(source => source.sourceId === "geostat_housing_tbilisi_prices")).toMatchObject({ years: [2021, 2022, 2023, 2024, 2025] });

@@ -6,7 +6,8 @@ import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedResearchPackage } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import { CURRENT_ACCOUNT_FLOWS, CURRENT_ACCOUNT_SOURCE, CURRENT_ACCOUNT_YEARS, type CurrentAccountAcceptance, type CurrentAccountFact, type CurrentAccountSeriesId } from "./types";
 import { validateCurrentAccountFacts } from "./currentAccountValidation";
 
@@ -44,7 +45,7 @@ export async function prepareCurrentAccountData(repositoryRoot: string, mode: "w
   facts.sort((a, b) => a.seriesId.localeCompare(b.seriesId, "en") || a.year - b.year || a.flow.localeCompare(b.flow, "en"));
   const previous = await fs.readFile(path.join(repositoryRoot, "data/imports/current-account-annual.csv"), "utf8").catch(() => null);
   const values = facts.map(f => [f.seriesId, f.year, f.flow, f.valueUsd, f.unit, f.basis, f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt]);
-  refuseRemovedRows(previous, fields, values, ["series_id", "year", "flow"], "Current account");
+  assertNoOfficialRowRemoved(previous, fields, values, ["series_id", "year", "flow"], "Current account");
   const kept = keepReviewDates(previous, fields, values, { keyColumns: ["series_id", "year", "flow"] });
   const content = serializeBomCsvRows([fields, ...kept]);
   const report: CurrentAccountAcceptance = { status: "passed", scope: "annual_current_account", years, observations: facts.length, inputSha256, canonicalSha256: hash(content), reviewedAt: kept.map(row => String(row[11])).sort().at(-1)! };

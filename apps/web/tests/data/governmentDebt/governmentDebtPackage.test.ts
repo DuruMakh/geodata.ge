@@ -401,9 +401,9 @@ describe("government debt research package", () => {
       ),
     ).toMatchObject({
       debt_total_million_gel: 35934.4,
-      gdp_million_gel: 104598.1,
+      gdp_million_gel: 108418.1,
       published_share_percent: 34.4,
-      comparison_status: "rounding_match",
+      comparison_status: "possible_gdp_vintage_difference",
     });
   });
 

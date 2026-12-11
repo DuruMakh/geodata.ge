@@ -6,14 +6,13 @@ import { strFromU8, unzipSync } from "fflate";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
+import { reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved, readPreviousCsv, stampReviewDates } from "../recipeRows";
 import type { CsvRecord } from "../csv";
-import { ENERGY_FOOD_PUBLIC_SOURCES, ENERGY_FOOD_SOURCES, energyFoodFactKey, type EnergyFoodAcceptance, type EnergyFoodFact } from "./types";
+import { energyFoodFactKey, energyFoodPublicSources, energyFoodSources, type EnergyFoodAcceptance, type EnergyFoodFact } from "./types";
 import { validateEnergyFoodFacts } from "./validation";
 
 const RESEARCH = "docs/Raw Data/EnergyFood/geostat-energy-food-annual";
-export const REVIEWED_AT = "2026-10-11";
-/** The farming rows were added and reviewed later than the energy and food rows. */
-export const FARMING_REVIEWED_AT = "2026-10-20";
 export const ENERGY_FOOD_CSV_HEADERS = ["year", "indicator_id", "value", "published_value", "unit", "basis", "value_status", "source_id", "source_sheet", "source_cell", "source_number_format", "last_reviewed_at"];
 type Source = { source_id: string; local_file: string; sha256: string; bytes: number };
 export type WorkbookCell = { token?: string; text?: string };
@@ -67,23 +66,33 @@ export function readWorkbookCells(bytes: Uint8Array): Map<string, WorkbookCell> 
 const isDash = (cell: WorkbookCell | undefined) => cell?.text?.replace(/\s/g, "") === "-";
 
 /**
- * Promotes the research package's 1,389 primary observations into the canonical
- * serving CSV. Every value is re-read from its archived workbook cell.
+ * Promotes the research package's primary observations into the canonical serving CSV. Every value is re-read from its archived
+ * workbook cell. The years of the energy balance are the rows of the package's balance-years.csv, and the package's own count, the
+ * independent check's count and the rows read must agree. `last_reviewed_at` moves only with the data: a row whose figures equal
+ * the committed CSV's keeps its date, and an official row the new files no longer carry stops the run.
  */
 export async function prepareEnergyFoodData(repositoryRoot: string, mode: "write" | "check"): Promise<void> {
   const directory = path.join(repositoryRoot, RESEARCH);
   const manifest: Source[] = JSON.parse(await fs.readFile(path.join(directory, "source-manifest.json"), "utf8"));
-  if (manifest.length !== ENERGY_FOOD_PUBLIC_SOURCES.length || ENERGY_FOOD_PUBLIC_SOURCES.some(id => manifest.filter(source => source.source_id === id).length !== 1)) throw new Error("Energy and food source inventory mismatch");
+  const balanceYears = (parse(await fs.readFile(path.join(directory, "balance-years.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[]).map(row => Number(row.year));
+  const publicSources = energyFoodPublicSources(balanceYears), sources = energyFoodSources(balanceYears);
+  if (manifest.length !== publicSources.length || publicSources.some(id => manifest.filter(source => source.source_id === id).length !== 1)) throw new Error("Energy and food source inventory mismatch");
   const workbooks = new Map<string, Map<string, WorkbookCell>>();
   for (const source of manifest) {
     const { bytes } = await readVerifiedPackageFile(directory, source.local_file, source, `Energy and food source capture mismatch: ${source.local_file}`);
     // The efficiency workbook is an .xls that only cross-checks totals; none of its cells is served.
-    if (ENERGY_FOOD_SOURCES.includes(source.source_id) && source.local_file.endsWith(".xlsx")) workbooks.set(source.source_id, readWorkbookCells(bytes));
+    if (sources.includes(source.source_id) && source.local_file.endsWith(".xlsx")) workbooks.set(source.source_id, readWorkbookCells(bytes));
   }
-  const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { status: string; reconciliation_failed_count: number; imputed_values: number };
-  const independent = JSON.parse(await fs.readFile(path.join(directory, "independent-validation.json"), "utf8")) as { status: string };
-  if (report.status !== "passed" || report.reconciliation_failed_count !== 0 || report.imputed_values !== 0 || independent.status !== "passed") throw new Error("Energy and food research package validation has not passed");
+  const report = JSON.parse(await fs.readFile(path.join(directory, "validation-report.json"), "utf8")) as { status: string; primary_observation_count: number; reconciliation_failed_count: number; imputed_values: number };
+  const independent = JSON.parse(await fs.readFile(path.join(directory, "independent-validation.json"), "utf8")) as { status: string; observations: number };
   const rows = parse(await fs.readFile(path.join(directory, "energy-food-annual.csv")), { columns: true, bom: true, skip_empty_lines: true }) as CsvRecord[];
+  if (report.status !== "passed" || report.reconciliation_failed_count !== 0 || report.imputed_values !== 0 || independent.status !== "passed") throw new Error("Energy and food research package validation has not passed");
+  if (report.primary_observation_count !== rows.length || independent.observations !== rows.length) {
+    throw new Error(`Energy and food research package counts disagree: ${rows.length} rows, report ${report.primary_observation_count}, independent check ${independent.observations}`);
+  }
+  const rowYears = [...new Set(rows.filter(row => row.indicator_id.startsWith("energy.")).map(row => Number(row.year)))].sort((a, b) => a - b);
+  if (rowYears.join() !== balanceYears.join()) throw new Error(`Energy and food energy balance years differ: balance-years.csv lists ${balanceYears.join(", ")}, the package's rows carry ${rowYears.join(", ")}`);
+  const reviewedToday = reviewDateToday();
   const facts: EnergyFoodFact[] = rows.map(row => {
     const where = `${row.source_id}:${row.source_sheet}:${row.source_cell}`;
     const cell = workbooks.get(row.source_id)?.get(`${row.source_sheet}:${row.source_cell}`);
@@ -92,16 +101,24 @@ export async function prepareEnergyFoodData(repositoryRoot: string, mode: "write
       year: Number(row.year), indicatorId: row.indicator_id as EnergyFoodFact["indicatorId"], value: row.value, publishedValue: row.published_value,
       unit: row.unit as EnergyFoodFact["unit"], basis: row.basis as "actual", valueStatus: row.value_status as EnergyFoodFact["valueStatus"],
       sourceId: row.source_id, sourceSheet: row.source_sheet, sourceCell: row.source_cell, sourceNumberFormat: row.source_number_format,
-      lastReviewedAt: row.indicator_id.startsWith("farming.") ? FARMING_REVIEWED_AT : REVIEWED_AT,
+      lastReviewedAt: reviewedToday,
     };
   });
-  validateEnergyFoodFacts(facts);
   facts.sort((a, b) => energyFoodFactKey(a).localeCompare(energyFoodFactKey(b)));
-  const csv = serializeBomCsvRows([ENERGY_FOOD_CSV_HEADERS, ...facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.sourceNumberFormat, f.lastReviewedAt])]);
+  const factRows = () => facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.sourceNumberFormat, f.lastReviewedAt]);
+  // An official row never disappears from the CSV: a year or series the new files no longer carry stops the run.
+  const previousCsv = await readPreviousCsv(repositoryRoot, "data/imports/energy-food-annual.csv");
+  const keyColumns = ["indicator_id", "year"];
+  assertNoOfficialRowRemoved(previousCsv, ENERGY_FOOD_CSV_HEADERS, factRows(), keyColumns, "The new files");
+  validateEnergyFoodFacts(facts);
+  // Review dates move only with the data: an unchanged row keeps the date of the CSV it replaces.
+  const stamped = stampReviewDates(previousCsv, ENERGY_FOOD_CSV_HEADERS, factRows(), keyColumns);
+  facts.forEach((fact, index) => { fact.lastReviewedAt = stamped.dates[index]!; });
+  const csv = serializeBomCsvRows([ENERGY_FOOD_CSV_HEADERS, ...stamped.rows]);
   const years = facts.map(f => f.year);
   const acceptance: EnergyFoodAcceptance = {
     status: "passed", years: { min: Math.min(...years), max: Math.max(...years) }, observations: facts.length,
-    researchStatus: report.status, canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: facts.map(f => f.lastReviewedAt).sort().at(-1)!,
+    researchStatus: report.status, canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: stamped.reviewedAt,
   };
   for (const [relative, content] of [["data/imports/energy-food-annual.csv", csv], ["data/reports/energy-food-validation.json", `${JSON.stringify(acceptance, null, 2)}\n`]]) {
     const target = path.join(repositoryRoot, relative);

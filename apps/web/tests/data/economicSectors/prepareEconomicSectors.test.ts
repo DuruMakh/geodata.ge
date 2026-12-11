@@ -7,6 +7,8 @@ import { parse } from "csv-parse/sync";
 import * as XLSX from "xlsx";
 import { afterEach, expect, test } from "vitest";
 import { prepareEconomicSectors, writeEconomicSectorsArtifacts } from "../../../lib/data/economicSectors/prepareEconomicSectors";
+import { appendYear, cellText, setCell } from "../../helpers/workbookXml";
+import { appendGdpYear, copyRoot as copyRootOf, latestQuarterYear, workbookEditor } from "../../helpers/recipeFixtures";
 
 const root = path.resolve(process.cwd(), "../..");
 const manifestPath = "docs/Raw Data/Economy/economic-sectors/source-manifest.json";
@@ -20,19 +22,23 @@ test("retains original XML decimal digits before GEL conversion and growth subtr
   expect(result.validation.growthChecks.find(f => f.seriesId === "sector.b" && f.year === 2011)?.previousVolume).toBe("412.65746793035271");
   expect(result.facts.find(f => f.seriesId === "economy.gdp_total" && f.year === 2010 && f.measure === "nominal")?.value).toBe("22148652202.055619");
 });
-afterEach(async () => { await Promise.all(temporary.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true }))); });
+const originalReviewDate = process.env.DATA_REVIEWED_AT;
+afterEach(async () => {
+  if (originalReviewDate === undefined) delete process.env.DATA_REVIEWED_AT; else process.env.DATA_REVIEWED_AT = originalReviewDate;
+  await Promise.all(temporary.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
+});
 
 // Compact generated sheets retain reviewed row/column coordinates, but use simple
 // values: twenty sectors of 1m, basic total 20m, taxes 2m, subsidies 1m, GDP 21m.
+// The years and the asterisks are the files' own: `lastYear` and `preliminary` decide what the generated headers say.
 async function fixture(
   mutate?: (sheet: XLSX.WorkSheet, role: string) => void,
   rehash = true,
-  mutateManifest?: (manifest: { files: Array<{ role: string; annualYears: number[]; preliminaryYears: number[]; lastAnnualColumn: string }> }) => void,
+  { lastYear = 2025, preliminary = [lastYear] }: { lastYear?: number; preliminary?: number[] } = {},
 ) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "economic-sectors-"));
   temporary.push(dir);
   const manifest = JSON.parse(await fs.readFile(path.join(root, manifestPath), "utf8"));
-  mutateManifest?.(manifest);
   const registry = JSON.parse(await fs.readFile(path.join(root, "data/taxonomy/economic-sectors.json"), "utf8"));
   const save = async (file: string, content: string | Buffer) => {
     await fs.mkdir(path.dirname(path.join(dir, file)), { recursive: true });
@@ -42,15 +48,16 @@ async function fixture(
   for (const entry of manifest.files) {
     const sheet = XLSX.utils.aoa_to_sheet([]);
     const put = (address: string, value: string | number) => { sheet[address] = { t: typeof value === "number" ? "n" : "s", v: value }; };
-    sheet["!ref"] = "A1:CZ36";
+    const entryYears = Array.from({ length: lastYear - (entry.role === "growth" ? 2011 : 2010) + 1 }, (_, i) => i + (entry.role === "growth" ? 2011 : 2010));
+    sheet["!ref"] = "A1:DZ36";
     put("A2", "NACE \nRev. 2 ");
     for (let i = 0; i < 20; i++) { put(`A${i + 3}`, registry[i].classificationCode); put(`B${i + 3}`, registry[i].officialName); }
     ["(=) GDP at basic prices", "(+) Taxes on products", "(-) Subsidies on products", "(=) GDP at market prices"].forEach((label, i) => put(`B${i + 23}`, label));
     put("B32", "* Revised data will be published on November 16, 2026.");
-    put("B36", "Last update: 19.06.2026");
-    entry.annualYears.forEach((year: number, i: number) => {
+    put("B36", "Last update: 13.11.2026");
+    entryYears.forEach((year: number, i: number) => {
       const c = 6 + i * 5;
-      put(XLSX.utils.encode_cell({ r: 1, c }), entry.preliminaryYears.includes(year) ? `${year}*` : year);
+      put(XLSX.utils.encode_cell({ r: 1, c }), preliminary.includes(year) ? `${year}*` : year);
       for (let r = 2; r <= 25; r++) put(XLSX.utils.encode_cell({ r, c }), entry.role === "growth" ? 100 : r < 22 ? 1 : [20, 2, 1, 21][r - 22]);
     });
     const book = XLSX.utils.book_new();
@@ -63,7 +70,8 @@ async function fixture(
     await save(entry.file, bytes);
   }
   await save(manifestPath, JSON.stringify(manifest));
-  const nominalYears = manifest.files.find((entry: { role: string }) => entry.role === "nominal").annualYears;
+  await save("data/methodology/source-archives/economic-sectors.csv", "repository_source_path,retrieved_at\n" + manifest.files.map((entry: { file: string }) => `${entry.file},2026-12-10\n`).join(""));
+  const nominalYears = Array.from({ length: lastYear - 2009 }, (_, i) => 2010 + i);
   await save("data/imports/gdp-overview-annual.csv", "series_id,year,value\n" + nominalYears.map((year: number) => `nominal_gel,${year},21000000\n`).join(""));
   return dir;
 }
@@ -80,9 +88,10 @@ test("extracts every archived annual observation and reconciles all sixteen year
   }
   expect(result.validation.growthChecks).toHaveLength(315);
   expect(result.facts.find(f => f.seriesId === "sector.a" && f.year === 2010 && f.measure === "nominal")?.value).toBe("1963727396.7742849");
-  expect(result.facts.find(f => f.seriesId === "sector.t" && f.year === 2025 && f.measure === "nominal")).toMatchObject({ value: "86354085.573384111", status: "preliminary" });
-  expect(result.facts.find(f => f.seriesId === "economy.gdp_total" && f.year === 2025 && f.measure === "real_growth")).toMatchObject({ value: "7.46161492416432", calculation: "index_to_growth" });
-  expect(result.facts.filter(f => f.status === "preliminary")).toHaveLength(63);
+  expect(result.facts.find(f => f.seriesId === "sector.t" && f.year === 2025 && f.measure === "nominal")).toMatchObject({ value: "85693260.208949113", status: "published" });
+  expect(result.facts.find(f => f.seriesId === "economy.gdp_total" && f.year === 2025 && f.measure === "real_growth")).toMatchObject({ value: "8.43936448426629", calculation: "index_to_growth" });
+  // Geostat's November 2026 revision made 2025 final: no year carries an asterisk any more.
+  expect(result.facts.filter(f => f.status === "preliminary")).toHaveLength(0);
 });
 
 test("allows exactly the 21 unsupported 2010 growth cells without inventing rates", async () => {
@@ -93,26 +102,30 @@ test("allows exactly the 21 unsupported 2010 growth cells without inventing rate
   expect(result.facts.filter(f => f.measure === "real_growth").every(f => f.value === "0")).toBe(true);
 });
 
-test("derives future validation counts and wording from manifest coverage", async () => {
-  const dir = await fixture(undefined, true, (manifest) => {
-    for (const file of manifest.files) {
-      file.annualYears.push(2026);
-      file.preliminaryYears = [2026];
-      file.lastAnnualColumn = file.role === "growth" ? "CD" : "CI";
-    }
-  });
-
-  const result = await prepareEconomicSectors(dir);
+test("derives future validation counts and wording from the years the files carry", async () => {
+  const result = await prepareEconomicSectors(await fixture(undefined, true, { lastYear: 2026 }));
   expect(result.validation.fullGridObservations).toBe(21 * 17 * 3);
   expect(result.validation.missingGrowthReason).toContain("2011-2026");
 });
 
 test("accepts any contiguous preliminary-year suffix ending at the latest year", async () => {
-  const dir = await fixture(undefined, true, (manifest) => {
-    for (const file of manifest.files) file.preliminaryYears = [2022, 2023, 2024, 2025];
-  });
+  const dir = await fixture(undefined, true, { preliminary: [2022, 2023, 2024, 2025] });
 
   await expect(prepareEconomicSectors(dir)).resolves.toMatchObject({ validation: { status: "PASS" } });
+});
+
+test("rejects preliminary years that are not the newest years", async () => {
+  await expect(prepareEconomicSectors(await fixture(undefined, true, { preliminary: [2022, 2025] }))).rejects.toThrow(/newest annual years/);
+});
+
+test("rejects sources that carry different Geostat release dates", async () => {
+  const dir = await fixture((sheet, role) => { if (role === "growth") sheet.B36 = { t: "s", v: "Last update: 19.06.2026" }; });
+  await expect(prepareEconomicSectors(dir)).rejects.toThrow(/release date/);
+});
+
+test("rejects a file without a Last update note", async () => {
+  const dir = await fixture((sheet, role) => { if (role === "nominal") sheet.B36 = { t: "s", v: "Updated sometime" }; });
+  await expect(prepareEconomicSectors(dir)).rejects.toThrow(/release mismatch/);
 });
 
 test.each([
@@ -166,4 +179,117 @@ test("writes BOM CSV with flat fields and checks exact bytes without rewriting s
   const stale = await fs.readFile(file);
   await expect(writeEconomicSectorsArtifacts(false, dir)).rejects.toThrow(/stale/);
   expect(await fs.readFile(file)).toEqual(stale);
+});
+
+// ---- a real archive copied into a temporary root: the recipe on a file with one more year ----------------------
+
+const REAL_FILES = [
+  "docs/Raw Data/Economy/economic-sectors",
+  "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx",
+  "data/taxonomy/economic-sectors.json",
+  "data/imports/gdp-overview-annual.csv",
+  "data/imports/economic-sectors-annual.csv",
+  "data/methodology/source-archives/economic-sectors.csv",
+];
+const OUTPUTS = ["data/imports/economic-sectors-annual.csv", "data/staging/economic-sectors-reconciliation.csv", "data/reports/economic-sectors-validation.json"];
+
+const copyRoot = () => copyRootOf(temporary, root, "economic-sectors-real-", REAL_FILES, ["data/staging", "data/reports"]);
+const editWorkbookXml = workbookEditor(manifestPath);
+
+const addYear = (role: string, options: { preliminary?: boolean } = {}) => appendYear({ growthIndex: role === "growth", ...options });
+
+/** Adds the new last year to the GDP overview copy at the nominal workbook's own GDP figure, as the GDP overview recipe would. */
+const addOverviewYear = (dir: string) => appendGdpYear(dir, "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx", 26, "data/imports/gdp-overview-annual.csv",
+  (year, gdp) => `nominal_gel,${year},${gdp},gel,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!X26,2026-12-10\n`);
+
+test("economic sectors runs on a file with one more year, with no code edit", async () => {
+  const before = await prepareEconomicSectors(root);
+  const lastYear = before.reconciliation.at(-1)!.year;
+  const dir = await copyRoot();
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, addYear(role));
+  await addOverviewYear(dir);
+
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  const after = await prepareEconomicSectors(dir);
+
+  // One more year: 21 series x (nominal + share + growth) new observations.
+  expect(after.facts).toHaveLength(before.facts.length + 21 * 3);
+  expect(after.validation.counts).toEqual(Object.fromEntries(Object.entries(before.validation.counts).map(([measure, count]) => [measure, count + 21])));
+  expect(after.facts.filter(f => f.year === lastYear + 1)).toHaveLength(63);
+  const key = (f: { seriesId: string; year: number; measure: string }) => `${f.seriesId}|${f.year}|${f.measure}`;
+  const earlier = after.facts.filter(f => f.year <= lastYear);
+  expect(earlier.map(f => [key(f), f.value, f.status])).toEqual(before.facts.map(f => [key(f), f.value, f.status]));
+  expect(earlier.map(f => f.lastReviewedAt)).toEqual(before.facts.map(f => f.lastReviewedAt));
+  expect(after.facts.filter(f => f.year === lastYear + 1).every(f => f.lastReviewedAt === "2027-01-20" && f.status === "published")).toBe(true);
+  expect(after.validation.reviewedAt).toBe("2027-01-20");
+  expect(after.validation.fullGridObservations).toBe(21 * (lastYear + 1 - 2010 + 1) * 3);
+  expect(after.validation.missingGrowthReason).toContain(`2011-${lastYear + 1}`);
+  expect(after.reconciliation).toHaveLength(before.reconciliation.length + 1);
+});
+
+test("economic sectors re-run on unchanged files is byte-identical", async () => {
+  const dir = await copyRoot();
+  const read = () => Promise.all(OUTPUTS.map(file => fs.readFile(path.join(dir, file), "utf8")));
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  await writeEconomicSectorsArtifacts(true, dir);
+  const first = await read();
+  process.env.DATA_REVIEWED_AT = "2027-03-05";
+  await writeEconomicSectorsArtifacts(true, dir);
+  expect(await read()).toEqual(first);
+  // ... and equal to what is committed, so the recipe has been run on the archived files.
+  expect(first).toEqual(await Promise.all(OUTPUTS.map(file => fs.readFile(path.join(root, file), "utf8"))));
+});
+
+test("serves a newest year marked with an asterisk as preliminary and a year that lost it as published", async () => {
+  const dir = await copyRoot();
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, addYear(role, { preliminary: true }));
+  const lastYear = (await prepareEconomicSectors(root)).reconciliation.at(-1)!.year;
+  await addOverviewYear(dir);
+  const result = await prepareEconomicSectors(dir);
+  const status = (year: number) => [...new Set(result.facts.filter(f => f.year === year).map(f => f.status))];
+  expect(status(lastYear + 1)).toEqual(["preliminary"]);
+  expect(status(lastYear)).toEqual(["published"]);
+  expect(result.facts.find(f => f.year === lastYear + 1)!.sourceLocator).toContain(`${lastYear + 1}*`);
+
+  // Geostat later drops the asterisk from all three files: the same year is published.
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, (xml, annual) => {
+    const newest = annual.at(-1)!;
+    return setCell(xml, `${XLSX.utils.encode_col(newest.column)}2`, `<c r="${XLSX.utils.encode_col(newest.column)}2"><v>${newest.year}</v></c>`);
+  });
+  const cleared = await prepareEconomicSectors(dir);
+  expect([...new Set(cleared.facts.filter(f => f.year === lastYear + 1).map(f => f.status))]).toEqual(["published"]);
+});
+
+test("moves the review date of a revised year only and leaves quarter columns out of the yearly series", async () => {
+  const dir = await copyRoot();
+  const before = await prepareEconomicSectors(dir);
+  const lastYear = before.reconciliation.at(-1)!.year;
+  // Geostat revises one past year: sector T up and sector S down by the same amount, so every total still reconciles.
+  await editWorkbookXml(dir, "nominal", (xml, annual) => {
+    const letter = XLSX.utils.encode_col(annual.find(entry => entry.year === lastYear - 1)!.column);
+    const move = (row: number, by: number) => setCell(xml = xml, `${letter}${row}`, `<c r="${letter}${row}"><v>${new Decimal(cellText(xml, `${letter}${row}`)).plus(by).toFixed()}</v></c>`);
+    xml = move(22, 1);
+    return move(21, -1);
+  });
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  const after = await prepareEconomicSectors(dir);
+  const moved = after.facts.filter((f, i) => f.lastReviewedAt !== before.facts[i].lastReviewedAt);
+  expect(moved.length).toBeGreaterThan(0);
+  expect(new Set(moved.map(f => f.year))).toEqual(new Set([lastYear - 1]));
+  expect(new Set(moved.map(f => f.seriesId))).toEqual(new Set(["sector.s", "sector.t"]));
+  expect(moved.every(f => f.lastReviewedAt === "2027-01-20" && f.measure !== "real_growth")).toBe(true);
+
+  // The files also carry quarter columns of the year after the last annual figure; none becomes a row.
+  expect(await latestQuarterYear(path.join(dir, "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx"))).toBeGreaterThan(lastYear);
+  expect(Math.max(...after.facts.map(f => f.year))).toBe(lastYear);
+});
+
+test("stops and names the series when the new files no longer carry an observation the CSV has", async () => {
+  const dir = await copyRoot();
+  // Geostat drops the newest annual column from all three files.
+  for (const role of ["nominal", "growth", "growth_validation"]) await editWorkbookXml(dir, role, (xml, annual) => {
+    const letter = XLSX.utils.encode_col(annual.at(-1)!.column);
+    return setCell(xml, `${letter}2`, `<c r="${letter}2" t="inlineStr"><is><t>I 99</t></is></c>`);
+  });
+  await expect(prepareEconomicSectors(dir)).rejects.toThrow(/no official row is removed/);
 });

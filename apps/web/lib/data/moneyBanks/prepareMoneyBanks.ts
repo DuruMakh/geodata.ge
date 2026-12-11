@@ -8,7 +8,8 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import type { CsvRecord } from "../csv";
 import { MONEY_BANKS_INDICATORS, MONEY_BANKS_PUBLIC_SOURCES, MONEY_BANKS_SOURCES, type MoneyBanksAcceptance, type MoneyBanksFact, type MoneyBanksSeriesBreak } from "./types";
 import { validateMoneyBanksFacts } from "./validation";
@@ -89,7 +90,7 @@ export async function prepareMoneyBanksData(repositoryRoot: string, mode: "write
   const canonicalPath = path.join(repositoryRoot, "data/imports/money-banks-annual.csv");
   const previous = await fs.readFile(canonicalPath, "utf8").catch(() => null);
   const values = facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]);
-  refuseRemovedRows(previous, MONEY_BANKS_CSV_HEADERS, values, ["year", "indicator_id"], "Money and banks");
+  assertNoOfficialRowRemoved(previous, MONEY_BANKS_CSV_HEADERS, values, ["year", "indicator_id"], "Money and banks");
   const kept = keepReviewDates(previous, MONEY_BANKS_CSV_HEADERS, values, { keyColumns: ["year", "indicator_id"] });
   kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[10]); });
   const csv = serializeBomCsvRows([MONEY_BANKS_CSV_HEADERS, ...kept]);

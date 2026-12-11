@@ -6,7 +6,7 @@ import { parse } from "csv-parse/sync";
 import { assertSameServedRows } from "../servedDataParity";
 import { resolveServedDataSource } from "../servedDataSource";
 import { toClientTradeOverviewFact } from "../tradeOverview/importTradeOverview";
-import type { ClientTradeOverviewFact, TradeOverviewFact, TradeChartIndicator } from "../tradeOverview/types";
+import { tradePreliminaryYears, type ClientTradeOverviewFact, type TradeOverviewFact, type TradeChartIndicator } from "../tradeOverview/types";
 import type { Locale } from "../../i18n/types";
 import { roundTradeFactsToWholeDollars, roundTradeTotalsToWholeDollars } from "../tradePartners/importTradePartners";
 import { readTradeProductCatalogue } from "./catalogue";
@@ -16,7 +16,7 @@ import { tradeProductsEnglishLabels, validateTradeProductsData } from "./validat
 export type ClientTradeProductFact = [entityIndex: number, year: number, measureIndex: 0 | 1, valueUsd: number | null];
 /** A product as a page ships it: see `projectTradeProductsForPage`. */
 export type ClientTradeProductEntity = Omit<TradeProductEntity, "sourceLabelEn" | "aliasesKa" | "aliasesEn"> & Partial<Pick<TradeProductEntity, "sourceLabelEn" | "aliasesKa" | "aliasesEn">>;
-export type ClientTradeProductsData = { entities: ClientTradeProductEntity[]; years: number[]; facts: ClientTradeProductFact[]; nationalFacts: ClientTradeOverviewFact[]; catalogueFingerprint: string; sourceBlock?: TradeProductSourceBlock; measures?: readonly TradeChartIndicator[] };
+export type ClientTradeProductsData = { entities: ClientTradeProductEntity[]; years: number[]; facts: ClientTradeProductFact[]; nationalFacts: ClientTradeOverviewFact[]; catalogueFingerprint: string; sourceBlock?: TradeProductSourceBlock; measures?: readonly TradeChartIndicator[]; preliminaryYears?: number[] };
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 export async function loadTradeProductsData(): Promise<TradeProductsData> {
@@ -67,7 +67,7 @@ export function toClientTradeProductsData(data: TradeProductsData, nationalFacts
   const years = [...new Set(facts.map(fact => fact.year))].sort((a, b) => a - b);
   // One block's products add up to the national total of each year and flow.
   const clientFacts = roundTradeFactsToWholeDollars(facts.map((fact): ClientTradeProductFact => [indices.get(fact.entityId)!, fact.year, fact.indicatorId === "trade.exports" ? 0 : 1, fact.valueUsd === null ? null : Number(fact.valueUsd)]), ([entity, year, measure]) => `${entities[entity]!.sourceBlock}:${year}:${measure}`, ([entity]) => entities[entity]!.id);
-  return { entities, years, facts: clientFacts, nationalFacts: roundTradeTotalsToWholeDollars(nationalFacts.filter(fact => !sourceBlock || years.includes(fact.year)).map(toClientTradeOverviewFact)), catalogueFingerprint, ...(sourceBlock ? { sourceBlock } : {}) };
+  return { entities, years, facts: clientFacts, nationalFacts: roundTradeTotalsToWholeDollars(nationalFacts.filter(fact => !sourceBlock || years.includes(fact.year)).map(toClientTradeOverviewFact)), catalogueFingerprint, ...(sourceBlock ? { sourceBlock } : {}), ...tradePreliminaryYears(facts) };
 }
 /**
  * The products as one page ships them. The search reads each product's Georgian and English name on either page: an

@@ -7,7 +7,8 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { readVerifiedPackageFile } from "../sourcePackage";
-import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import {
   TAX_BREAKS_REFUNDS_CSV_PATH, TAX_BREAKS_REFUNDS_INDICATORS, TAX_BREAKS_REFUNDS_PACKAGE, TAX_BREAKS_REFUNDS_REPORT_PATH,
   type TaxBreaksRefundsAcceptance, type TaxBreaksRefundsFact, type TaxBreaksRefundsIndicator,
@@ -124,7 +125,7 @@ export async function prepareTaxBreaksRefundsData(repositoryRoot: string, mode: 
   // A row keeps its previous review date unless its data changed, so a re-run on the same files writes the same bytes.
   const previous = await fs.readFile(path.join(repositoryRoot, TAX_BREAKS_REFUNDS_CSV_PATH), "utf8").catch(() => null);
   const values = facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]);
-  refuseRemovedRows(previous, TAX_BREAKS_REFUNDS_CSV_HEADERS, values, ["year", "indicator_id"], "Tax breaks and refunds");
+  assertNoOfficialRowRemoved(previous, TAX_BREAKS_REFUNDS_CSV_HEADERS, values, ["year", "indicator_id"], "Tax breaks and refunds");
   const kept = keepReviewDates(previous, TAX_BREAKS_REFUNDS_CSV_HEADERS, values, { keyColumns: ["year", "indicator_id"] });
   const csv = serializeBomCsvRows([TAX_BREAKS_REFUNDS_CSV_HEADERS, ...kept]);
   const years = facts.map(f => f.year);

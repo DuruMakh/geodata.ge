@@ -48,11 +48,11 @@ test("VAT rows alone over years before the report fall back to the report's year
   expect(buildTaxBreaksRefundsModel(facts, state, gdpFacts).range).toMatchObject({ start: 2018, end: 2024 });
 });
 
-test("the % of GDP view divides by the site's GDP, preliminary 2025 included", () => {
+test("the % of GDP view divides by the site's GDP, 2025 included", () => {
   const model = buildTaxBreaksRefundsModel(facts, parseTaxBreaksRefundsHash("#tab=gdp", facts, gdpFacts), gdpFacts);
   expect(model.unit).toBe("percent");
   expect(model.series.find(s => s.id === "tax_breaks.total")!.valuesByYear[2024]).toBeCloseTo(6.88, 2);
-  expect(model.series.find(s => s.id === "tax_refunds.total")!.valuesByYear[2025]).toBeCloseTo(2721.1 / 104598.1 * 100, 6);
+  expect(model.series.find(s => s.id === "tax_refunds.total")!.valuesByYear[2025]).toBeCloseTo(2721.1 / 108418.1 * 100, 6);
   expect(buildTaxBreaksRefundsModel(facts, parseTaxBreaksRefundsHash("", facts, gdpFacts), gdpFacts).unit).toBe("gel");
 });
 

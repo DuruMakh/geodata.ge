@@ -1,10 +1,10 @@
 {
-  "full_manifest_sha256": "c9b273fefe788c04240dc353cef46d9dbcc046a5294cfc498591c6e53cb189b2",
-  "layout_sha256": "607aea395fde2b71ae2f4f6545cdd2c8444eec4bf021b0bc84b2f1f71321a8dc",
+  "full_manifest_sha256": "76b076e5d0f57ea2fc291c7a680dea220610289fc0aa3c3f9fc76c24c0803412",
+  "layout_sha256": "c78d5696ff4e0fe500c540fe298df91256c0d48790f0da371f4b6ce8183c9631",
   "source_count": 45,
   "workbook_count": 31,
   "table_count": 38,
-  "observation_count": 364495,
+  "observation_count": 363367,
   "blocks": [
     {
       "source_id": "geostat_services_georgian-exports-of-services-by-countries",
@@ -13,12 +13,12 @@
       "family": "services",
       "flow": "export",
       "year": "2020",
-      "source_key_count": 150,
-      "key_sha256": "915083b5ff97b4906bfe330fd91efb063efe29f9ece08bce1bc14cf41c0e3c13",
-      "metadata_sha256": "6ed2466cc15282f1b6065fef5d7a6b9303f6913e20edbd51fe6bb6b7965f5d78",
-      "identity_count": 150,
+      "source_key_count": 139,
+      "key_sha256": "140b20375f4b3563f69faead1a27be83c0245688b669622d19fe4727572f195f",
+      "metadata_sha256": "b639e4613966f6f173bbb63f533a60a0d4e9d4ce182f5c3cfd41533129276e25",
+      "identity_count": 139,
       "status_counts": {
-        "numeric": 150
+        "numeric": 139
       }
     },
     {
@@ -28,12 +28,12 @@
       "family": "services",
       "flow": "export",
       "year": "2021",
-      "source_key_count": 150,
-      "key_sha256": "3efd7813cfc3fc0e5645adb8d7e4722c149cbac2450dcfb8d9dff5f939f4320a",
-      "metadata_sha256": "8fe92e93bf613afaa1e7235a7ea3dfdc0a4c461b73c1efd7f6da479fccec3373",
-      "identity_count": 150,
+      "source_key_count": 139,
+      "key_sha256": "8f0a0b825bfbdc8ffbda8df858f2472d08d3209eae1216d42edd318df4ed1e67",
+      "metadata_sha256": "eac9d71a0874101d3bd1d9e78080f4ff3d6a170718c67f0189e9e7cc51e37a94",
+      "identity_count": 139,
       "status_counts": {
-        "numeric": 150
+        "numeric": 139
       }
     },
     {
@@ -43,12 +43,12 @@
       "family": "services",
       "flow": "export",
       "year": "2022",
-      "source_key_count": 150,
-      "key_sha256": "f3861e7939343505ab0c9e157698c05c923228847e46f3db1f0601fc9f35d04c",
-      "metadata_sha256": "c1e12e15615395ea6bd6bf1acf47237b60273a53012e440701f2aec9a1c0cc5b",
-      "identity_count": 150,
+      "source_key_count": 139,
+      "key_sha256": "080add9e856e51ed562d45844884212535eb75a9c10c303e037d694a89c1bafb",
+      "metadata_sha256": "d17c8a8279e623bcb19bd399626276b8aa0f8365c4422878f09c3e39016c2c1d",
+      "identity_count": 139,
       "status_counts": {
-        "numeric": 150
+        "numeric": 139
       }
     },
     {
@@ -58,12 +58,12 @@
       "family": "services",
       "flow": "export",
       "year": "2023",
-      "source_key_count": 150,
-      "key_sha256": "f0b1bff74bf871812b3127215e25c087988fca9da3f23a96c456c0f7d47c1fa3",
-      "metadata_sha256": "c5e47c6f551c3815ee568c3ccb3ba8a19e03dbb838b7f96f887856b8b24b13aa",
-      "identity_count": 150,
+      "source_key_count": 139,
+      "key_sha256": "ce1ce3a0f72382351e158cf3e4097b4be1c53af350fe6148f9d94dd779567f00",
+      "metadata_sha256": "d8c98d01f96b8bc1392de5e606fadcb1ccf0231a787e0aae8c903b59eb350782",
+      "identity_count": 139,
       "status_counts": {
-        "numeric": 150
+        "numeric": 139
       }
     },
     {
@@ -73,12 +73,27 @@
       "family": "services",
       "flow": "export",
       "year": "2024",
-      "source_key_count": 150,
-      "key_sha256": "5166b85cee99c7d58e5db3dd6df326a7dd8107240bd063f582afdb64c05235e9",
-      "metadata_sha256": "77831c14af53d94cfc5e8114a4f62e70fea2cc98c59c612810a6eb24d9a996fb",
-      "identity_count": 150,
+      "source_key_count": 139,
+      "key_sha256": "86eadddd815561ca6aabd264458b331de960850155a9cdbebdb8f86e7708ec31",
+      "metadata_sha256": "45776180b5119efa527668803cad60d352d5965547c261844db97c9a1c35c3b9",
+      "identity_count": 139,
       "status_counts": {
-        "numeric": 150
+        "numeric": 139
+      }
+    },
+    {
+      "source_id": "geostat_services_georgian-exports-of-services-by-countries",
+      "source_sheet": "Sheet1",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "export",
+      "year": "2025",
+      "source_key_count": 139,
+      "key_sha256": "990ea128f90c632f67ab9702f6a285a16dd264944199cfaa831eaea5f9fb2784",
+      "metadata_sha256": "d9d83d0b0c706012720c157acb545cf1993896c3db2d97aafed21860026890d1",
+      "identity_count": 139,
+      "status_counts": {
+        "numeric": 139
       }
     },
     {
@@ -158,19 +173,33 @@
       }
     },
     {
+      "source_id": "geostat_services_georgian-exports-of-services-by-types",
+      "source_sheet": "Sheet1",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "export",
+      "year": "2025",
+      "source_key_count": 13,
+      "key_sha256": "37d719cd5cd10d939162093fdd186b354098771cff5f113b648c065c9dc225fd",
+      "metadata_sha256": "ffcb406b66441706f4f02cb75421f45a00eae5f8404231280712cdd6c89aa6f2",
+      "identity_count": 13,
+      "status_counts": {
+        "numeric": 13
+      }
+    },
+    {
       "source_id": "geostat_services_georgian-exports-of-services-by-types-and-countries",
       "source_sheet": "Sheet1 ",
       "source_block": "2020-2024",
       "family": "services",
       "flow": "export",
       "year": "2020",
-      "source_key_count": 807,
-      "key_sha256": "79f9c3ebbceb43c89d89b304efce3d7d8c42a9a7bc559ae8d842db680b8ed43d",
-      "metadata_sha256": "0efd0ae774b22c77c221bf2aef7b01e428994649d09dee4e5d482f13cfcae82b",
-      "identity_count": 181,
+      "source_key_count": 517,
+      "key_sha256": "df4be7c3d0e20087d2bc91ac9e27c1485b07d86660f2598ecc9fe41b1c8ff24c",
+      "metadata_sha256": "f3cb1e422e231d3aa2339d62921f26658b28433d69c82cb74118434d60bfb196",
+      "identity_count": 163,
       "status_counts": {
-        "numeric": 804,
-        "blank": 2,
+        "numeric": 516,
         "not_applicable": 1
       }
     },
@@ -181,14 +210,12 @@
       "family": "services",
       "flow": "export",
       "year": "2021",
-      "source_key_count": 807,
-      "key_sha256": "82c73fecf6c4c8532afeed8a4486bb66e4046fe71e7f39bf4b1916b0eae4eaf7",
-      "metadata_sha256": "4f9f0a38b6fca99e58ee4caf91a21321308fd8fba11009acde70df195ea3cfe5",
-      "identity_count": 181,
+      "source_key_count": 517,
+      "key_sha256": "f765dae7dbdf1427850a7e3c4137309b4a34027ac67875b648d250c9bcc33587",
+      "metadata_sha256": "0c6994d1e702a45929e32eca2403e963f4afe455a6821c0d4491587724c81148",
+      "identity_count": 163,
       "status_counts": {
-        "numeric": 804,
-        "blank": 2,
-        "not_applicable": 1
+        "numeric": 517
       }
     },
     {
@@ -198,14 +225,12 @@
       "family": "services",
       "flow": "export",
       "year": "2022",
-      "source_key_count": 807,
-      "key_sha256": "e1970b7b658ac88bd26bfa1788bf5a57689f23608f8efafc91089742b78977af",
-      "metadata_sha256": "cf84d7971d0301e69483ac56271c9e4b32c7877c0b502bbadbe90409f0998219",
-      "identity_count": 181,
+      "source_key_count": 517,
+      "key_sha256": "1fe21de973c9d4343a33c53c96bbbcad49ebacfd7e6baeab968efe45572d3117",
+      "metadata_sha256": "e79e7cf4f6fa8d9f14f4cc559bb792f644dacb44b0ce774e75dcf489e6c8ab2a",
+      "identity_count": 163,
       "status_counts": {
-        "numeric": 804,
-        "blank": 2,
-        "not_applicable": 1
+        "numeric": 517
       }
     },
     {
@@ -215,14 +240,12 @@
       "family": "services",
       "flow": "export",
       "year": "2023",
-      "source_key_count": 807,
-      "key_sha256": "c5269d4289b143a833bcd2b610c7b89243b91ba57496413abc92a0f0f5d75e76",
-      "metadata_sha256": "37d0e07266ccf7557bbbacafd4f05d590e9605c58ea2371ca4d7fd2b93c1989d",
-      "identity_count": 181,
+      "source_key_count": 517,
+      "key_sha256": "b9b383c4c41feeb5462c5f593007b28abcf4014219c983ad90240cfbde92ec1b",
+      "metadata_sha256": "1006e2d1037d66c9b1608e2edc436912ed6b9c49c3b7bfd3937e9fa18d4ec7e5",
+      "identity_count": 163,
       "status_counts": {
-        "numeric": 804,
-        "blank": 2,
-        "not_applicable": 1
+        "numeric": 517
       }
     },
     {
@@ -232,13 +255,27 @@
       "family": "services",
       "flow": "export",
       "year": "2024",
-      "source_key_count": 807,
-      "key_sha256": "2b3843be075a56743c73dcd27b71c2acb44865bc1138b7b320e85e30a86a27e1",
-      "metadata_sha256": "545fe4e924cc2feabc29f573fede0b34d9f8a8bb24f9e83038fd496ea1beed59",
-      "identity_count": 181,
+      "source_key_count": 517,
+      "key_sha256": "6b3246ae073441302078b212a91e8912d23d6769a5cb917dc11086767576e472",
+      "metadata_sha256": "3056f5b8e544a81a93611ddab031892e9266d9c1aa5a53ae6e06e4f3a095d7e4",
+      "identity_count": 163,
       "status_counts": {
-        "numeric": 805,
-        "blank": 2
+        "numeric": 517
+      }
+    },
+    {
+      "source_id": "geostat_services_georgian-exports-of-services-by-types-and-countries",
+      "source_sheet": "Sheet1 ",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "export",
+      "year": "2025",
+      "source_key_count": 517,
+      "key_sha256": "b1fad36a6cb96fb678b01b27eedb5e7eb80c26c47ad150ad6aa0a012b4fa655a",
+      "metadata_sha256": "c8e1a5bb23dfa8a78130538e5513d4b42ab4e9a5bf82e62d5b05a744821014e3",
+      "identity_count": 163,
+      "status_counts": {
+        "numeric": 517
       }
     },
     {
@@ -248,13 +285,12 @@
       "family": "services",
       "flow": "import",
       "year": "2020",
-      "source_key_count": 115,
-      "key_sha256": "c6c57cdc959ad918cbc063d93c444e878c085adb0518f180c2ed7c4e1f3e08d8",
-      "metadata_sha256": "0504418c74b3bd8c4a41cf0e234835ab9c70d6410a75ecfde3e870ffa339baa4",
-      "identity_count": 115,
+      "source_key_count": 118,
+      "key_sha256": "6312137ce8a1adbc610962f8fe8fae5ce5caf908331c452d6e16d94a8745b6ed",
+      "metadata_sha256": "4a6a8e0d62c4674139d8f1f187e90cb58fd54851995b4919474e7cb1dbbb1097",
+      "identity_count": 118,
       "status_counts": {
-        "numeric": 111,
-        "not_applicable": 4
+        "numeric": 118
       }
     },
     {
@@ -264,13 +300,12 @@
       "family": "services",
       "flow": "import",
       "year": "2021",
-      "source_key_count": 115,
-      "key_sha256": "63207d1c9783a7a2c150dcba7ffb77ffd0aae9dba699e7b4ed15af94f53845c5",
-      "metadata_sha256": "eebe2420a6ab6c0035181e9c069bda690c04253ce609590a5ef6321dfa94041b",
-      "identity_count": 115,
+      "source_key_count": 118,
+      "key_sha256": "8fbd458734e516662639cc5c7b7619957a14df945b32982ab9e823be2eaf7d03",
+      "metadata_sha256": "1b9e43781120ce923ae00bb52458951c208115bfd601f519cc6f86d1136a9bc7",
+      "identity_count": 118,
       "status_counts": {
-        "numeric": 109,
-        "not_applicable": 6
+        "numeric": 118
       }
     },
     {
@@ -280,13 +315,12 @@
       "family": "services",
       "flow": "import",
       "year": "2022",
-      "source_key_count": 115,
-      "key_sha256": "e2d8c6cb39a02b26fd7b5a1eda959ec94ae9b19e8c21c78db61a0920e66bb79b",
-      "metadata_sha256": "a8efccd08acdd25b475183ff2cbef1390da2cb88a86eaaf918917572f7361930",
-      "identity_count": 115,
+      "source_key_count": 118,
+      "key_sha256": "d771333f46d36688dca1b257ff9e1003ee62abd5f503a43ff89beb7558069007",
+      "metadata_sha256": "aa71f82a3fca94e7c77564d5c75281ed99f554e5839349906166425e0d5a6edb",
+      "identity_count": 118,
       "status_counts": {
-        "numeric": 112,
-        "not_applicable": 3
+        "numeric": 118
       }
     },
     {
@@ -296,12 +330,12 @@
       "family": "services",
       "flow": "import",
       "year": "2023",
-      "source_key_count": 115,
-      "key_sha256": "e46a4959dfb5f4202cf2e7e045b1629da364839ae7702a5e9e4e0b341947439b",
-      "metadata_sha256": "5e3729384fca942a7e8997cc38fff576ab5fb9f8cc327f17db5fbd9284034b8b",
-      "identity_count": 115,
+      "source_key_count": 118,
+      "key_sha256": "19d7f917c02128ccb787c401e226c32e6a41afa22c217bcfdfbd0a25388e226a",
+      "metadata_sha256": "2fac33982fdf3f4afb086ba6b5683f6463664906a434a47624fdf4f9d17763ec",
+      "identity_count": 118,
       "status_counts": {
-        "numeric": 115
+        "numeric": 118
       }
     },
     {
@@ -311,13 +345,27 @@
       "family": "services",
       "flow": "import",
       "year": "2024",
-      "source_key_count": 115,
-      "key_sha256": "90dc63c70f5aa6221b28456c833c3148fbb37dea143304c7894c6b596d2ccb2f",
-      "metadata_sha256": "3082dfbe9d145c07efc1d319dddf79f8827c5e96a43d46f4cf03890f51162584",
-      "identity_count": 115,
+      "source_key_count": 118,
+      "key_sha256": "650b63b7d37c5fb716c734e9de3e8014ddb65cb4d012c46b2cbfd8326f15925e",
+      "metadata_sha256": "f7e4243ef039473d7b227f92a4f73bd8ec4dda4c077fbea9d6e9dc94a24b256d",
+      "identity_count": 118,
       "status_counts": {
-        "numeric": 114,
-        "not_applicable": 1
+        "numeric": 118
+      }
+    },
+    {
+      "source_id": "geostat_services_georgian-imports-of-services-by-countries",
+      "source_sheet": "Sheet1",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "import",
+      "year": "2025",
+      "source_key_count": 118,
+      "key_sha256": "99ca5a13bb2d296014707ac5c8fc678a17640b09f64642bb2d3d9e96d6e5d329",
+      "metadata_sha256": "73fb1ecf45408f49397fa8e3834cb9b83b84c2b42b6267bf02436bafb37ee033",
+      "identity_count": 118,
+      "status_counts": {
+        "numeric": 118
       }
     },
     {
@@ -396,19 +444,33 @@
       }
     },
     {
+      "source_id": "geostat_services_georgian-imports-of-services-by-types",
+      "source_sheet": "Sheet1",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "import",
+      "year": "2025",
+      "source_key_count": 13,
+      "key_sha256": "a6ef01620a4cbb20074dd051788c62ec9c226518e2898da44b60fee6410a22f2",
+      "metadata_sha256": "5e1fd0130293ba4d56d1eec3c453a10b1a08a63ae2af5b33e38f7aaa99fd21e7",
+      "identity_count": 13,
+      "status_counts": {
+        "numeric": 13
+      }
+    },
+    {
       "source_id": "geostat_services_georgian-imports-of-services-by-types-and-countries",
       "source_sheet": "Sheet1",
       "source_block": "2020-2024",
       "family": "services",
       "flow": "import",
       "year": "2020",
-      "source_key_count": 816,
-      "key_sha256": "80d03285d9a5559d62f62c7dda7d5a8bf33f7c7ec0f5b0acf2747e6e0192520b",
-      "metadata_sha256": "0829012ab28b7772d318e4e07b85a7ff937fb299127cd746d58dcd488ab7dffe",
-      "identity_count": 142,
+      "source_key_count": 547,
+      "key_sha256": "e3d2afc0713224cd681f3911d28607505b5814380915cefcf30bfe1ffbe370c0",
+      "metadata_sha256": "5a151b19300fe8db1b129ca5928927566b13c99bee9f503df5bdf39a12da8a57",
+      "identity_count": 138,
       "status_counts": {
-        "numeric": 514,
-        "not_applicable": 302
+        "numeric": 547
       }
     },
     {
@@ -418,13 +480,12 @@
       "family": "services",
       "flow": "import",
       "year": "2021",
-      "source_key_count": 816,
-      "key_sha256": "0b3582e3109e07b810a54de373656c1594f7ecbe44e05023893cc614f38bf421",
-      "metadata_sha256": "6b9c96e9a2c1a6764689d84c7ef0be08c5403ef306dc262663055e645d2f2549",
-      "identity_count": 142,
+      "source_key_count": 547,
+      "key_sha256": "3c622775b55a2a7684be9b4bdd2cb9528a9464e153824f4c5940c30d73116dbc",
+      "metadata_sha256": "b940222eb52e1dd30133fd84d98e74c72b2efc49c2fddc22328a8243a047ce78",
+      "identity_count": 138,
       "status_counts": {
-        "numeric": 510,
-        "not_applicable": 306
+        "numeric": 547
       }
     },
     {
@@ -434,13 +495,12 @@
       "family": "services",
       "flow": "import",
       "year": "2022",
-      "source_key_count": 816,
-      "key_sha256": "d74d931efcca3933c4493194853d2b04c52d58649e98fda70220100fb6049c0a",
-      "metadata_sha256": "236b2afb4ddc356446155084bbbe76570eeb9774f00e9071de50b08bfdb440e4",
-      "identity_count": 142,
+      "source_key_count": 547,
+      "key_sha256": "457e5c896db794098aa5c3e750eadc53ff6e83fc6e870a5f145b93b69beb44ab",
+      "metadata_sha256": "5a6cf66e2a8895010ffdb28fa1e91f5a73951399c0dd24e67bdd075b2ff8dbbb",
+      "identity_count": 138,
       "status_counts": {
-        "numeric": 604,
-        "not_applicable": 212
+        "numeric": 547
       }
     },
     {
@@ -450,14 +510,12 @@
       "family": "services",
       "flow": "import",
       "year": "2023",
-      "source_key_count": 816,
-      "key_sha256": "4359cc23d2f0a6bee80bdb2cf5dbe373bf609f3ccba9637ab044d08b36389fa0",
-      "metadata_sha256": "0748310d8628407b9b7bed2f3093009d596b3dd94bcc0bd04aa5551df1c44319",
-      "identity_count": 142,
+      "source_key_count": 547,
+      "key_sha256": "10138e024c7aefd53fb559493d520049c5e0b75584d43e94ace2a81214196d23",
+      "metadata_sha256": "d7fb909369da0e2b4568a517f2e0eda8705714e6a5edcfd0fa8187b239f8e7a3",
+      "identity_count": 138,
       "status_counts": {
-        "numeric": 696,
-        "not_applicable": 119,
-        "blank": 1
+        "numeric": 547
       }
     },
     {
@@ -467,13 +525,27 @@
       "family": "services",
       "flow": "import",
       "year": "2024",
-      "source_key_count": 816,
-      "key_sha256": "3a1a5d055f8582ea5ef6ff10f0444780aacf0687d0cd4446c5b55e70bc34cb1c",
-      "metadata_sha256": "7f3f485597d4f2bc0472f7f0abe7012b988ecd6cc330087bb3b14cf6c906d73c",
-      "identity_count": 142,
+      "source_key_count": 547,
+      "key_sha256": "66249a82583b18c4cee410dc4ab4484a5d53da7609849f8d5008eecabdc61ff0",
+      "metadata_sha256": "6255b0f93d8f6aed6497bad8c0f8b980af45e9c3f6d8d4e5c0a9e1d833568e18",
+      "identity_count": 138,
       "status_counts": {
-        "numeric": 726,
-        "not_applicable": 90
+        "numeric": 547
+      }
+    },
+    {
+      "source_id": "geostat_services_georgian-imports-of-services-by-types-and-countries",
+      "source_sheet": "Sheet1",
+      "source_block": "2020-2024",
+      "family": "services",
+      "flow": "import",
+      "year": "2025",
+      "source_key_count": 547,
+      "key_sha256": "809e8135624743cfbe33ac4cfe91f1e046ad11243de6a3c1e0a6c79a1c8e4418",
+      "metadata_sha256": "74e5b909db497efdecc8a086214c297b838c31af1ca3b382a56e00446ff3e4c4",
+      "identity_count": 138,
+      "status_counts": {
+        "numeric": 547
       }
     },
     {
@@ -1698,12 +1770,12 @@
       "family": "goods_regions",
       "flow": "export",
       "year": "2022",
-      "source_key_count": 4763,
-      "key_sha256": "d1c7db9c8504a236a6a20ca577dfb311f2c3d81d45ead08cd9c475bcdb172dd5",
-      "metadata_sha256": "41be820287cd35aeeb0d326763f9a45bdc17e222663a3429ad4e236c72a73b0b",
-      "identity_count": 915,
+      "source_key_count": 4800,
+      "key_sha256": "16a4eff57265ab783e4e6022fb117eee32578ba7f25726eb0caa4e6807bc7dfe",
+      "metadata_sha256": "5031723099b746930cd165cbf95bd06063f28a8bc93324151d10a5a0b64c73d0",
+      "identity_count": 917,
       "status_counts": {
-        "numeric": 4763
+        "numeric": 4800
       }
     },
     {
@@ -1713,12 +1785,12 @@
       "family": "goods_regions",
       "flow": "export",
       "year": "2023",
-      "source_key_count": 4763,
-      "key_sha256": "9fceddaa7e56c564d6d6dcad0c23710f5d38e7b5476ea633a3cb77929ca2ba9c",
-      "metadata_sha256": "a9baa2d96e7a1b05e38a47466e2ad9a1e01d782c3c26cd3ea43f7607f4d382f0",
-      "identity_count": 915,
+      "source_key_count": 4800,
+      "key_sha256": "6b32771e9ce04d6a50be7b755397ba1d5df7e2e36b6f6ccb7e347c207e800323",
+      "metadata_sha256": "d409a4a8b68be398de844fee200ba6d682760b5e0ab5e636cd988091a8769aa2",
+      "identity_count": 917,
       "status_counts": {
-        "numeric": 4763
+        "numeric": 4800
       }
     },
     {
@@ -1728,12 +1800,12 @@
       "family": "goods_regions",
       "flow": "export",
       "year": "2024",
-      "source_key_count": 4763,
-      "key_sha256": "43cfdd60451ec23b36bc98f47dae4777c5291d15a785e0e26b0b58f2378c46bc",
-      "metadata_sha256": "3c09963c91700493a0efc5d635236593676010b4ce205aa54eb364c235c2d3c6",
-      "identity_count": 915,
+      "source_key_count": 4800,
+      "key_sha256": "f05654b994e9a593727d99e1af75345c7ed92411e7d12fcb339ee048962daaea",
+      "metadata_sha256": "c41d99f0db452ec5c314410f849b10ee760d54eff63de5627b4c17c9b2214bde",
+      "identity_count": 917,
       "status_counts": {
-        "numeric": 4763
+        "numeric": 4800
       }
     },
     {
@@ -1743,12 +1815,12 @@
       "family": "goods_regions",
       "flow": "export",
       "year": "2025",
-      "source_key_count": 4763,
-      "key_sha256": "17f3951d37937d8727fc07b464e2e804436ca4f17d49e695f67cb01c15862755",
-      "metadata_sha256": "ff045792b4c848da4bb94562c0bd4b0adb9b41fb03bc0cadef604d18fbeefb81",
-      "identity_count": 915,
+      "source_key_count": 4800,
+      "key_sha256": "08c4a0220462b76fdc1aaab9520b79ba8814999ea546a4f1294db01adf4984ce",
+      "metadata_sha256": "918feffad9b82fe39e7397a730dc1547aeaf6c0c5a76b0ad2fc376e1c546a512",
+      "identity_count": 917,
       "status_counts": {
-        "numeric": 4763
+        "numeric": 4800
       }
     },
     {
@@ -4811,12 +4883,12 @@
       "family": "goods_regions",
       "flow": "import",
       "year": "2022",
-      "source_key_count": 8229,
-      "key_sha256": "86942206859ba71ed66fa8fb2497f72d0743fbcc870076cf6e4de9dea54c46fd",
-      "metadata_sha256": "46f0721b0998d31c6738c84ebd5a9b764878cfaab6ceff60cc32de3b5c8dbd9f",
+      "source_key_count": 8282,
+      "key_sha256": "6c132286c4980b49bdacaede1b516bb706e37f7863ffbde202049ec5cf84fa21",
+      "metadata_sha256": "ed0c4e2aae83c9e83a8c1ad7c581dd3bd9b4aee1286ca39c855c6e81bd6b89ee",
       "identity_count": 985,
       "status_counts": {
-        "numeric": 8229
+        "numeric": 8282
       }
     },
     {
@@ -4826,12 +4898,12 @@
       "family": "goods_regions",
       "flow": "import",
       "year": "2023",
-      "source_key_count": 8229,
-      "key_sha256": "4b295925192f8f27acf5640c854732b7fae143010ffc67db82cf0554e7834d45",
-      "metadata_sha256": "602058426a8dca6fe6d8d31b81207b22605b157e6a3eca3de8c1047c2f1e1ed8",
+      "source_key_count": 8282,
+      "key_sha256": "d5134ee2d929e6c33b42e8ec128674edc05358bf35c045660b7be2a1729d3d65",
+      "metadata_sha256": "d80f9a27738692ed42cf6a965af7c8f0663b7eeaccceef1659c8a2f828ab88ae",
       "identity_count": 985,
       "status_counts": {
-        "numeric": 8229
+        "numeric": 8282
       }
     },
     {
@@ -4841,12 +4913,12 @@
       "family": "goods_regions",
       "flow": "import",
       "year": "2024",
-      "source_key_count": 8229,
-      "key_sha256": "ee76561652f507dbf5fa9861c4161ae6dae49e29088549bbbeb8b7b06786924d",
-      "metadata_sha256": "b2d1cc3f9b10574b93bae276b1fc3ccd3ff69157419edfdcf94f58931cb8b097",
+      "source_key_count": 8282,
+      "key_sha256": "3e38503cc12ace724fd9213ed64eb248f0a55a5bace1b3acc563260364b1c584",
+      "metadata_sha256": "28886d3da2bb41c9297f7ba703c56bcaa4a8ad9e1456c6e29a332fc6242ff0f5",
       "identity_count": 985,
       "status_counts": {
-        "numeric": 8229
+        "numeric": 8282
       }
     },
     {
@@ -4856,12 +4928,12 @@
       "family": "goods_regions",
       "flow": "import",
       "year": "2025",
-      "source_key_count": 8229,
-      "key_sha256": "7435880a49abcee00a0b93554db1e8892f2b63f915f1f8174dacca44e8ce2126",
-      "metadata_sha256": "9c2f37287b4a61c2983a3c626270bc69c2004bafca2c062d3bdeee4df46d2734",
+      "source_key_count": 8282,
+      "key_sha256": "9994e465ad37b4231fcf8a49b54a9f0d12cb23b1c80c2d43dba6b7a32267a811",
+      "metadata_sha256": "f023722c22d13b1951ee5fb78cfe7668b8205e05af16364c00248532c95e0448",
       "identity_count": 985,
       "status_counts": {
-        "numeric": 8229
+        "numeric": 8282
       }
     },
     {

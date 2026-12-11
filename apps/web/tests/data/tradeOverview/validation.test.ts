@@ -1,19 +1,19 @@
 import { expect, test } from "vitest";
 import type { TradeOverviewFact } from "../../../lib/data/tradeOverview/types";
 import { validateTradeOverviewFacts } from "../../../lib/data/tradeOverview/validation";
-import { tradeFixtureFacts } from "./fixtures";
+import { tradeFixtureFacts, tradeFixtureLayout } from "./fixtures";
 
 const years = [2024, 2025];
 
 test("accepts source-backed USD amounts and a signed exports-minus-imports balance", () => {
-  expect(() => validateTradeOverviewFacts(tradeFixtureFacts(), years)).not.toThrow();
+  expect(() => validateTradeOverviewFacts(tradeFixtureFacts(), years, tradeFixtureLayout)).not.toThrow();
 });
 test("rejects an omitted whole year even when all remaining totals reconcile", () => {
-  expect(() => validateTradeOverviewFacts(tradeFixtureFacts().filter(f => f.year !== 2024), years)).toThrow(/coverage/i);
+  expect(() => validateTradeOverviewFacts(tradeFixtureFacts().filter(f => f.year !== 2024), years, tradeFixtureLayout)).toThrow(/coverage/i);
 });
 test("rejects duplicate indicator-year observations", () => {
   const facts = tradeFixtureFacts();
-  expect(() => validateTradeOverviewFacts([...facts, facts[0]], years)).toThrow(/duplicate/i);
+  expect(() => validateTradeOverviewFacts([...facts, facts[0]], years, tradeFixtureLayout)).toThrow(/duplicate/i);
 });
 test.each([
   ["wrong conversion", (facts: TradeOverviewFact[]) => { facts[0].valueUsd = "81"; }, /conversion/i],
@@ -29,10 +29,10 @@ test.each([
 ] as const)("rejects %s", (_name, mutate, message) => {
   const facts = tradeFixtureFacts();
   mutate(facts);
-  expect(() => validateTradeOverviewFacts(facts, years)).toThrow(message);
+  expect(() => validateTradeOverviewFacts(facts, years, tradeFixtureLayout)).toThrow(message);
 });
 test("rejects extra re-export indicators and unsupported years", () => {
   const facts = tradeFixtureFacts();
-  expect(() => validateTradeOverviewFacts([...facts, { ...facts[0], indicatorId: "trade.reexports" } as unknown as TradeOverviewFact], years)).toThrow(/indicator|contract/i);
-  expect(() => validateTradeOverviewFacts([...facts, { ...facts[0], year: 2026 }], years)).toThrow(/coverage/i);
+  expect(() => validateTradeOverviewFacts([...facts, { ...facts[0], indicatorId: "trade.reexports" } as unknown as TradeOverviewFact], years, tradeFixtureLayout)).toThrow(/indicator|contract/i);
+  expect(() => validateTradeOverviewFacts([...facts, { ...facts[0], year: 2026 }], years, tradeFixtureLayout)).toThrow(/coverage/i);
 });

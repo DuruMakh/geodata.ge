@@ -8,7 +8,8 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedPackageFile } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import type { CsvRecord } from "../csv";
 import { EXTERNAL_POSITION_INDICATORS, EXTERNAL_POSITION_PUBLIC_SOURCES, EXTERNAL_POSITION_SOURCES, type ExternalPositionAcceptance, type ExternalPositionFact } from "./types";
 import { validateExternalPositionFacts } from "./validation";
@@ -61,7 +62,7 @@ export async function prepareExternalPositionData(repositoryRoot: string, mode: 
   facts.sort((a, b) => EXTERNAL_POSITION_INDICATORS.indexOf(a.indicatorId) - EXTERNAL_POSITION_INDICATORS.indexOf(b.indicatorId) || a.year - b.year);
   const previous = await fs.readFile(path.join(repositoryRoot, "data/imports/external-position-annual.csv"), "utf8").catch(() => null);
   const values = facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.periodEnd, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]);
-  refuseRemovedRows(previous, EXTERNAL_POSITION_CSV_HEADERS, values, ["year", "indicator_id"], "Foreign debt and reserves");
+  assertNoOfficialRowRemoved(previous, EXTERNAL_POSITION_CSV_HEADERS, values, ["year", "indicator_id"], "Foreign debt and reserves");
   const kept = keepReviewDates(previous, EXTERNAL_POSITION_CSV_HEADERS, values, { keyColumns: ["year", "indicator_id"] });
   kept.forEach((row, i) => { facts[i].lastReviewedAt = String(row[11]); });
   const csv = serializeBomCsvRows([EXTERNAL_POSITION_CSV_HEADERS, ...kept]);

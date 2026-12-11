@@ -4,10 +4,12 @@ import { buildGdpCsv } from "../../lib/factQuery/publications";
 import { expect, it } from "vitest";
 import { queryGdp } from "../../lib/factQuery/queryGdp";
 import { loadPackagedSnapshot } from "../../lib/mcp/snapshot";
+import { withPreliminaryNewestGdpYear } from "../helpers/factQuerySnapshot";
 import { observationSchema } from "../../lib/factQuery/schemas";
 const snapshot = loadPackagedSnapshot();
 it("returns source values with distinct price bases and preliminary status", () => {
-  const response = queryGdp(snapshot, {
+  // The newest Geostat year is marked preliminary here; the committed data has none once Geostat finalises it.
+  const response = queryGdp(withPreliminaryNewestGdpYear(snapshot), {
     seriesIds: [
       "real_usd_2015",
       "real_growth_percent",
@@ -38,7 +40,7 @@ it("returns source values with distinct price bases and preliminary status", () 
     "preliminary",
   );
   expect(rows.find((r) => r.seriesId === "per_capita_usd")?.value).toBeCloseTo(
-    10296.54436,
+    10045.47813,
   );
   expect(
     rows.every(

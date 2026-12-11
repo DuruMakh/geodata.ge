@@ -6,7 +6,8 @@ import { parse } from "csv-parse/sync";
 import { serializeBomCsvRows } from "../csvEscape";
 import { readVerifiedResearchPackage } from "../sourcePackage";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
-import { keepReviewDates, refuseRemovedRows, reviewDateToday } from "../reviewDates";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import { MONEY_TRANSFER_SOURCES, MONEY_TRANSFER_TOTAL_ID, MONEY_TRANSFER_YEARS, PERSONAL_TRANSFERS_ID, moneyTransferFactKey, type MoneyTransferEntity, type MoneyTransferFact, type MoneyTransfersAcceptance } from "./types";
 import { moneyTransfersEnglishLabels, validateMoneyTransfersData } from "./validation";
 
@@ -69,7 +70,7 @@ export async function prepareMoneyTransfersData(repositoryRoot: string, mode: "w
   facts.sort((a, b) => a.entityId.localeCompare(b.entityId, "en") || a.year - b.year || a.measure.localeCompare(b.measure, "en"));
   const previous = await fs.readFile(path.join(repositoryRoot, "data/imports/money-transfers-annual.csv"), "utf8").catch(() => null);
   const values = facts.map(f => [f.entityId, f.year, f.measure, f.valueUsd ?? "", f.unit, f.basis, f.valueStatus, f.monthsReported ?? "", f.sourceId, f.sourceSheet, f.sourceCells, f.sourceUnit, f.vintage, f.lastReviewedAt]);
-  refuseRemovedRows(previous, fields, values, ["entity_id", "year", "measure"], "Money transfers");
+  assertNoOfficialRowRemoved(previous, fields, values, ["entity_id", "year", "measure"], "Money transfers");
   const kept = keepReviewDates(previous, fields, values, { keyColumns: ["entity_id", "year", "measure"] });
   const content = serializeBomCsvRows([fields, ...kept]);
   const valueStatusCounts = { numeric: 0, blank: 0, partial_months: 0 };

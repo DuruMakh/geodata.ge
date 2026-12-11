@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
@@ -33,7 +34,7 @@ test("accepts every captured partner observation, exact decimals and missing sta
   expect(content.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   const facts = parse(content, { columns: true, bom: true }) as Record<string, string>[];
   expect(facts).toHaveLength(22992);
-  expect(await readTradePartnersReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_partners", countryEntities: 212, groupEntities: 5, primaryObservations: 12462, derivedObservations: 10530, primaryValueStatusCounts: { numeric: 11782, blank: 25, not_applicable: 655 }, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 2 });
+  expect(await readTradePartnersReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_partners", countryEntities: 212, groupEntities: 5, primaryObservations: 12462, derivedObservations: 10530, primaryValueStatusCounts: { numeric: 11782, blank: 25, not_applicable: 655 }, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 18 });
   const value = (id: string, measure: string) => facts.find(f => f.entity_id === id && f.year === "2025" && f.indicator_id === measure)?.value_usd;
   expect(value("partner.1995-2025.643", "trade.exports")).toBe("749443386.58028818");
   expect(value("partner.1995-2025.643", "trade.turnover")).toBe("2690188844.24309948");
@@ -85,4 +86,15 @@ test.each(["prepared-validation.json", "unresolved-source-issues.json"])("reject
     await expect(run(directory, "write")).rejects.toThrow(/source acceptance hold/i);
     await expect(readFile(path.join(directory, "data/reports/trade-partners-validation.json"))).rejects.toMatchObject({ code: "ENOENT" });
   }
+}, 90_000);
+test("names each partner table's block and years when they disagree", async () => {
+  const run = await prepare(), directory = await createTradePartnersPackageFixture();
+  const file = path.join(directory, TRADE_RESEARCH, "source-layouts.json"), inventoryFile = path.join(directory, TRADE_RESEARCH, "expected-observation-inventory.json");
+  const layouts = JSON.parse(await readFile(file, "utf8")) as { source_id: string; family: string; year_columns: Record<string, string> }[];
+  const table = layouts.find(layout => layout.family === "goods_country_groups")!;
+  delete table.year_columns["2010"];
+  const bytes = JSON.stringify(layouts), inventory = JSON.parse(await readFile(inventoryFile, "utf8"));
+  inventory.layout_sha256 = createHash("sha256").update(bytes).digest("hex");
+  await writeFile(file, bytes); await writeFile(inventoryFile, JSON.stringify(inventory));
+  await expect(run(directory, "write")).rejects.toThrow(new RegExp(`Trade partner layouts disagree on years or block.*${table.source_id} 1995-2025 1995–2009, 2011–\\d{4}`));
 }, 90_000);

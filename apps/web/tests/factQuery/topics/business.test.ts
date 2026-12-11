@@ -87,7 +87,7 @@ describe("business topic adapter", () => {
     expect(testSnapshot({ releaseCommit: "test", generatedAt: "2026-11-11T00:00:00.000Z" }).topics.units.enterprises).toEqual({ labelKa: "საწარმო", labelEn: "firms" });
   });
 
-  it("serves nothing the pages do not show, and a year Geostat left blank as missing", () => {
+  it("serves nothing the pages do not show, and each year Geostat prints as published", () => {
     const ids = builds.flatMap((build) => build.series.map((series) => series.seriesId));
     // The unknown activity's rates are not listed; the region rows sit on the area pages only; Abkhazeti AR and the unknown region have no page.
     expect(ids).not.toContain("business.birth_rate.sector_unknown");
@@ -95,9 +95,10 @@ describe("business topic adapter", () => {
     expect(ids.filter((id) => id.includes("region_"))).toEqual([]);
     expect(dataset("business-regions").entities.map((entity) => entity.entityId).filter((id) => /abkhazeti|unknown/.test(id))).toEqual([]);
     expect(served.some((fact) => fact.indicatorId === "business.active.region_abkhazeti")).toBe(true);
-    // Geostat publishes no section death rates for 2016 and 2019: missing, never zero.
-    expect(csv.some((row) => row.indicator_id === "business.death_rate.sector_a" && row.year === "2016")).toBe(false);
-    expect(factOf("business-firms", GEORGIA_PLACE_ID, "business.death_rate.sector_a", 2016)).toMatchObject({ value: null, sourceIds: [] });
+    // Geostat's earlier editions had no section death rates for 2016 and 2019; the December 2026 edition prints them, so they are served as published.
+    expect(factOf("business-firms", GEORGIA_PLACE_ID, "business.death_rate.sector_a", 2016)!.value).toBe(Number(rowOf("business.death_rate.sector_a", 2016).published_value));
+    // A year before the series begins is missing, never zero.
+    expect(factOf("business-firms", GEORGIA_PLACE_ID, "business.death_rate.sector_a", 2013)).toBeUndefined();
     expect(factOf("business-firms", GEORGIA_PLACE_ID, "business.death_rate.total", 2016)!.value).toBe(Number(rowOf("business.death_rate.total", 2016).published_value));
   });
 

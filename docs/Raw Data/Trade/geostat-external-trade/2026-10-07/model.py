@@ -59,12 +59,13 @@ def extract_layouts(sources: dict,layouts: list[dict],package_root,families: set
                 if product_code(cells[coordinate],dims['classification'])!=dims.get('product_code'):
                     raise ValueError('source_layout: frozen product identity differs')
             label=' | '.join(c['value'] for c in spec['label_cells'])
+            preliminary=set(table.get('preliminary_years',()))
             for year,column in table['year_columns'].items():
                 coordinate=f'{column}{spec["row_index"]}'
                 cell=cells.get(coordinate,Cell(None,'','n','General'))
                 row=dict.fromkeys(ALL_FIELDS,'')
                 row.update(dims)
-                row.update(family=table['family'],year=year,flow=table['flow'],item_id=spec['item_id'],publication_status='unspecified',role=spec['role'],source_block=table['source_block'],source_id=table['source_id'],source_sheet=table['source_sheet'],source_cell=coordinate,source_label=label,source_number_format=cell.number_format)
+                row.update(family=table['family'],year=year,flow=table['flow'],item_id=spec['item_id'],publication_status='preliminary' if year in preliminary else 'unspecified',role=spec['role'],source_block=table['source_block'],source_id=table['source_id'],source_sheet=table['source_sheet'],source_cell=coordinate,source_label=label,source_number_format=cell.number_format)
                 row.update(value_fields(cell,table['source_unit']))
                 observations.append(row)
     return observations

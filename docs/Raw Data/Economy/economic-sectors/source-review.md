@@ -1,5 +1,7 @@
 # National economic sector source review
 
+Refreshed 2026-12-10: the three originals are now Geostat's 13 November 2026 versions ("Last update: 13.11.2026"), which made 2025 final. The text below records the first review of 2026-09-11; the year coverage and preliminary years it names are now read from the files by the recipe, and the manifest no longer lists them.
+
 Reviewed 2026-09-11. Source inspection is complete for the available observations. The user approved nominal/share2010–2025 and real growth2011–2025. No sector page is live or implemented by this review.
 
 ## Originals and mapping

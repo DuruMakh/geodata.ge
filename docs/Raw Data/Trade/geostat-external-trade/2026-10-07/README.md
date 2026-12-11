@@ -1,10 +1,10 @@
 # Prepared annual trade research package
 
-The source capture and reproducible research files are prepared. **Overall source acceptance is held** for two publisher discrepancies in UK service imports (2022 and 2024). Both published representations remain unchanged and the relevant comparisons remain failed. No product integration has been authorized.
+The source capture and reproducible research files are prepared. **Overall source acceptance is held** for 18 publisher discrepancies in the services type-country import table (transport, travel and the table total, 2020-2025). The published representations remain unchanged and the relevant comparisons remain failed. No product integration has been authorized.
 
-The core capture preserves 45 original files, including 31 Geostat Excel workbooks. Preparation covers **364,495 source observations**, **364,461 primary observations** and **3,473 reviewed derivations**. The reconciliation report contains **59,166 passed checks**, **3,220 unavailable comparisons**, **82 source-code allocation exceptions** and **2 unresolved failures**. Source fidelity and the publisher's internal agreement are separate checks.
+The core capture preserves 45 original files, including 31 Geostat Excel workbooks. Preparation covers **363,367 source observations**, **363,343 primary observations** and **3,473 reviewed derivations**. The reconciliation report contains **59,205 passed checks**, **3,426 unavailable comparisons**, **82 source-code allocation exceptions** and **18 unresolved failures**. Source fidelity and the publisher's internal agreement are separate checks.
 
-See [the methodology](../../../../data-methodology/trade-annual.md), `source-review.md`, `source-limitations.csv` and `unresolved-source-issues.json`. The two UK differences are approximately USD 192,237 (2022) and USD 379,884 (2024). Historical source-code allocation exceptions retain their measured differences and never receive a passing prefix label.
+See [the methodology](../../../../data-methodology/trade-annual.md), `source-review.md`, `source-limitations.csv` and `unresolved-source-issues.json`. The services files are Geostat's 30 October 2026 edition; the reviewed rows it no longer carries are listed, with the owner's approval of 2026-12-10, in `approved-removals.csv`, and the superseded edition is kept in `../../superseded/geostat-services-2025-10-31-edition/`. The two UK differences of that superseded edition (2022 and 2024) clear in the current one. Historical source-code allocation exceptions retain their measured differences and never receive a passing prefix label.
 
 [Verification and final review](verification-review.md) records the independent reader, 44 focused tests, fresh-checkout fixes and the requested review's derivation/schema fixes. The full website suite passes 3,026 tests with a recorded local timing exception; the build, data validation and localization checks pass. The standard combined check's earlier timeouts remain explicitly recorded. The follow-up review's minor manifest block-label issue is deferred.
 
@@ -23,7 +23,9 @@ $tradePackage = 'docs/Raw Data/Trade/geostat-external-trade/2026-10-07'
 & $tradePython -X utf8 "$tradePackage/test_prepare.py"
 ```
 
-Write/check commands reproduce source-faithful files and return 0 on byte parity. The acceptance command returns **2** while the two source discrepancies remain; a passing reproduction or independent cell match does not clear that hold. The independent report is regenerated only by its separate reader. All commands are offline and leave original workbooks untouched.
+`prepare.py --write` also regenerates the manifests (URL, retrieval date, size and hash from the file's row in `data/methodology/source-archives/trade.csv`), `source-layouts.json` and the observation inventory from the archived workbooks, and rewrites the year column of the archive rows, so a new Geostat edition needs no code edit; run the scripts as above, without Python's `-I` flag, because they import their neighbours. `one_more_year.py` (standard library, `python3 -I one_more_year.py <root> [--final]`) is the test helper that adds a year to a copy.
+
+Write/check commands reproduce source-faithful files and return 0 on byte parity. The acceptance command returns **2** while the recorded source discrepancies remain; a passing reproduction or independent cell match does not clear that hold. The independent report is regenerated only by its separate reader. All commands are offline and leave original workbooks untouched.
 
 Family CSVs contain source-preserving series with their roles; `source-observations/` additionally retains supporting/unidentified cells. Product/source chunks follow the published blocks, with complete-year splits only if a chunk exceeds 50,000,000 bytes. Every generated CSV uses UTF-8 BOM and LF records. Excel may auto-convert codes or round long decimals; import code/value text columns explicitly when full fidelity matters.
 

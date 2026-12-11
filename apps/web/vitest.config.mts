@@ -12,6 +12,8 @@ const HEAVY_TESTS = [
   "tests/data/tradePartners/prepareTradePartners.test.ts",
   "tests/data/tradeProducts/prepareTradeProducts.test.ts",
   "tests/data/tradeServices/prepareTradeServices.test.ts",
+  // Rebuilds copies of the 435 MB trade research package (Python with openpyxl; CI installs it) about four minutes.
+  "tests/data/trade/tradeRecipe.test.ts",
   "tests/data/inflation/prepareProducts.test.ts",
   "tests/data/adminSpending/olderMinistryYears.test.ts",
   "tests/data/governmentDebt/governmentDebtPackage.test.ts",

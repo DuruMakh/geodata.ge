@@ -22,7 +22,7 @@ test("each page starts with only its reference selected and coverage taken from 
   expect(defaultEnergyFoodState("food-self-sufficiency")).toEqual({ mode: "line", range: { kind: "all" }, selectedIds: ["food.self_sufficiency.wheat"] });
   expect(defaultEnergyFoodState("electricity").selectedIds).toEqual(["electricity.production.total"]);
   expect(defaultEnergyFoodState("energy-use").selectedIds).toEqual(["energy.final.total"]);
-  expect(energyFoodCoverage("energy-supply", facts)).toMatchObject({ min: 2013, max: 2024 });
+  expect(energyFoodCoverage("energy-supply", facts)).toMatchObject({ min: 2013, max: 2025 });
   expect(energyFoodCoverage("food-self-sufficiency", facts)).toMatchObject({ min: 2014, max: 2025 });
   expect(defaultEnergyFoodState("energy-supply")).not.toHaveProperty("view");
 });
@@ -142,7 +142,7 @@ test("the hash round-trips, drops unknown ids, keeps an explicit empty selection
 
 test("a range outside the coverage is refitted and a full range collapses to all", () => {
   expect(parseEnergyFoodHash("#start=2000&end=2030", "energy-supply", facts).range).toEqual({ kind: "all" });
-  expect(parseEnergyFoodHash("#start=2013&end=2024", "energy-supply", facts).range).toEqual({ kind: "all" });
+  expect(parseEnergyFoodHash("#start=2013&end=2025", "energy-supply", facts).range).toEqual({ kind: "all" });
   expect(parseEnergyFoodHash("#start=2016&end=2020", "energy-supply", facts).range).toEqual({ kind: "manual", start: 2016, end: 2020 });
 });
 
@@ -316,19 +316,19 @@ test("the hub has five cards with sparklines and the latest published values in 
   expect(cards.map(card => card.index)).toEqual(["01", "02", "03", "04", "05"]);
   expect(cards.map(card => card.title)).toEqual(["Energy supply", "Electricity", "Energy use", "Food self-sufficiency", "Farming"]);
   expect(cards.map(card => card.footer)).toEqual([
-    "2024 · 5,914.5 ktoe · 2013–2024", "2024 · 14,234.1 GWh · 2013–2024", "2024 · 5,456.7 ktoe · 2013–2024", "2025 · 19% · 2014–2025", "2025 · 8,384.9 million ₾ · 2006–2025",
+    "2025 · 6,103.1 ktoe · 2013–2025", "2025 · 13,837.6 GWh · 2013–2025", "2025 · 5,617.5 ktoe · 2013–2025", "2025 · 19% · 2014–2025", "2025 · 8,384.9 million ₾ · 2006–2025",
   ]);
   // Each sparkline spans its page's years; Farming's page reaches back to 2006 through its other series.
-  expect(cards.map(card => card.series?.length)).toEqual([12, 12, 12, 12, 20]);
+  expect(cards.map(card => card.series?.length)).toEqual([13, 13, 13, 12, 20]);
   expect(cards.map(card => card.latest?.caption ?? null)).toEqual([null, null, null, "Wheat self-sufficiency", "Farm output"]);
   // Farming's latest output is published as preliminary.
   expect(cards.map(card => card.latest?.status ?? null)).toEqual([null, null, null, null, "preliminary"]);
-  expect(cards.map(card => card.series!.at(-1))).toEqual([5914.5, 14234.1, 5456.7, 19, 8384.9]);
+  expect(cards.map(card => card.series!.at(-1))).toEqual([6103.1, 13837.6, 5617.5, 19, 8384.9]);
   expect(cards.every(card => card.comingSoon === false && card.seriesColor === INK)).toBe(true);
   expect(cards.map(card => card.description)).toEqual(ENERGY_FOOD_SECTIONS.map(s => `${s.id} summary`));
   const ka = buildEnergyFoodHubCards(facts, await presentationFor("ka"));
   expect(ka.map(card => card.footer)).toEqual([
-    "2024 · 5,914.5 ათასი ტ.ნ.ე. · 2013–2024", "2024 · 14,234.1 გვტ.სთ · 2013–2024", "2024 · 5,456.7 ათასი ტ.ნ.ე. · 2013–2024", "2025 · 19% · 2014–2025", "2025 · 8,384.9 მლნ ₾ · 2006–2025",
+    "2025 · 6,103.1 ათასი ტ.ნ.ე. · 2013–2025", "2025 · 13,837.6 გვტ.სთ · 2013–2025", "2025 · 5,617.5 ათასი ტ.ნ.ე. · 2013–2025", "2025 · 19% · 2014–2025", "2025 · 8,384.9 მლნ ₾ · 2006–2025",
   ]);
 });
 
@@ -445,7 +445,7 @@ test("the output workbook marks 2025 preliminary in the status column", async ()
 
 test("each page's updated date comes from its own facts", async () => {
   const served = await loadEnergyFoodFacts();
-  expect(energyFoodLastReviewedAt("energy-supply", served)).toBe("2026-10-11");
+  expect(energyFoodLastReviewedAt("energy-supply", served)).toBe("2026-12-10");
   expect(energyFoodLastReviewedAt("food-self-sufficiency", served)).toBe("2026-10-11");
   expect(energyFoodLastReviewedAt("farming", served)).toBe("2026-10-20");
 });

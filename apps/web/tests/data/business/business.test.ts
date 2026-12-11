@@ -3,13 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import Decimal from "decimal.js";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { copyRoot, csvRows, linkWebModules, rebuildPackage, reviseCell, run, updateArchiveRow } from "../../helpers/recipeFixtures";
 import { assertBusinessParity, loadBusinessFacts, toClientBusinessFact } from "../../../lib/data/business/importBusiness";
 import { businessMirrorCreateRows, loadBusinessFactsFromMirror } from "../../../lib/db/mirrorRows";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { BUSINESS_CSV_HEADERS, REVIEWED_AT, prepareBusinessData } from "../../../lib/data/business/prepareBusiness";
+import { BUSINESS_CSV_HEADERS, prepareBusinessData } from "../../../lib/data/business/prepareBusiness";
 import { BUSINESS_INDICATORS, BUSINESS_PUBLIC_SOURCES, BUSINESS_SOURCES, businessSourceDocumentId, type BusinessFact, type BusinessIndicator } from "../../../lib/data/business/types";
-import { businessDisplayDecimals, expectedBusinessKeys, validateBusinessFacts } from "../../../lib/data/business/validation";
+import { businessDisplayDecimals, businessLastYears, expectedBusinessKeys, validateBusinessFacts } from "../../../lib/data/business/validation";
 
 const root = path.resolve(process.cwd(), "../..");
 const research = path.join(root, "docs/Raw Data/Business/geostat-business-annual");
@@ -39,11 +40,11 @@ test("serves every reviewed value of the research package over its coverage", as
   expect(BUSINESS_INDICATORS).toHaveLength(284);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(BUSINESS_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(BUSINESS_SOURCES));
-  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && f.lastReviewedAt === REVIEWED_AT)).toBe(true);
+  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt))).toBe(true);
   expect(find(facts, "business.turnover.total", 2025).publishedValue).toBe("253725.5");
   expect(find(facts, "business.turnover.size_large", 2025).publishedValue).toBe("173004.5");
-  expect(find(facts, "business.active.total", 2024).publishedValue).toBe("249236");
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  expect(find(facts, "business.active.total", 2024).publishedValue).toBe("249543");
+  expect(businessLastYears(facts)).toMatchObject({ turnover: 2025, profit: 2025, active: 2025, death_rate: 2025 });
 });
 
 test("the expected keys are the package's coverage, without its unavailable years", async () => {
@@ -52,9 +53,11 @@ test("the expected keys are the package's coverage, without its unavailable year
     const unavailable = row.unavailable_years ? row.unavailable_years.split(";").map(Number) : [];
     for (let year = Number(row.first_year); year <= Number(row.last_year); year++) if (!unavailable.includes(year)) keys.add(`${row.indicator_id}:${year}`);
   }
-  expect(expectedBusinessKeys()).toEqual(keys);
-  expect(expectedBusinessKeys().has("business.death_rate.sector_a:2016")).toBe(false);
-  expect(expectedBusinessKeys().has("business.death_rate.total:2016")).toBe(true);
+  const expected = expectedBusinessKeys(businessLastYears(await loadFacts()));
+  expect(expected).toEqual(keys);
+  // Geostat's December 2026 edition prints the section death rates of 2016 and 2019 as well.
+  expect(expected.has("business.death_rate.sector_a:2016")).toBe(true);
+  expect(expected.has("business.death_rate.total:2016")).toBe(true);
 });
 
 test("published values round from the value as Excel displays it", async () => {
@@ -80,7 +83,7 @@ test.each([
   ["a duplicate observation", (facts: BusinessFact[]) => { facts.push({ ...facts[0] }); }, /Duplicate/],
   ["a missing observation", (facts: BusinessFact[]) => { facts.pop(); }, /Incomplete/],
   ["a 2005 survey region row", (facts: BusinessFact[]) => { facts.push({ ...find(facts, "business.turnover.region_guria", 2006), year: 2005 }); }, /region before 2006/],
-  ["a 2026 row", (facts: BusinessFact[]) => { facts.push({ ...find(facts, "business.turnover.total", 2025), year: 2026 }); }, /after 2025/],
+  ["a lone row for the year after a measure's last", (facts: BusinessFact[]) => { facts.push({ ...find(facts, "business.turnover.total", 2025), year: 2026 }); }, /Incomplete/],
   ["a 2013 active-firms row", (facts: BusinessFact[]) => { facts.push({ ...find(facts, "business.active.total", 2014), year: 2013 }); }, /outside the approved coverage/],
   ["sizes not adding up to the total", (facts: BusinessFact[]) => { plus(find(facts, "business.turnover.size_small", 2020), "10"); }, /turnover sizes do not add up/],
   ["regions drifting from their recorded difference", (facts: BusinessFact[]) => { plus(find(facts, "business.turnover.region_guria", 2025), "0.1"); }, /turnover regions do not add up/],
@@ -88,7 +91,7 @@ test.each([
   ["a birth rate that disagrees with births per active firm", (facts: BusinessFact[]) => { setValue(find(facts, "business.birth_rate.total", 2020), "30.0"); }, /birth_rate is not births per 100 active firms/],
   ["a calculated status", (facts: BusinessFact[]) => { (find(facts, "business.turnover.total", 2020) as { valueStatus: string }).valueStatus = "calculated"; }, /source contract/],
   ["a section O row", (facts: BusinessFact[]) => { facts.push({ ...find(facts, "business.active.sector_n", 2020), indicatorId: "business.active.sector_o" as BusinessIndicator }); }, /identity/],
-  ["a changed anchor", (facts: BusinessFact[]) => { setValue(find(facts, "business.turnover.size_large", 2025), "173004.0"); }, /anchor/],
+  ["a changed anchor", (facts: BusinessFact[]) => { setValue(find(facts, "business.turnover.size_large", 1999), "766.0"); }, /anchor/],
 ] as const)("validation rejects %s", async (_, mutate, error) => {
   const facts = (await loadFacts()).map(f => ({ ...f }));
   validateBusinessFacts(facts);
@@ -96,9 +99,9 @@ test.each([
   expect(() => validateBusinessFacts(facts)).toThrow(error);
 });
 
-test("loading serves the same 4,643 values as the canonical file", async () => {
+test("loading serves the same values as the canonical file", async () => {
   const facts = await loadBusinessFacts();
-  expect(facts).toHaveLength(4643);
+  expect(facts).toHaveLength((await readCsv(path.join(root, "data/imports/business-annual.csv"))).length);
   expect(facts).toEqual(await loadFacts());
 });
 
@@ -143,7 +146,7 @@ test("client facts carry numeric values in lari, persons, firms or percent with 
   const facts = await loadFacts();
   expect(toClientBusinessFact(find(facts, "business.turnover.total", 2025))).toMatchObject({ year: 2025, indicatorId: "business.turnover.total", value: 253725500000, unit: "gel", decimals: 1 });
   expect(toClientBusinessFact(find(facts, "business.employed.total", 2025))).toMatchObject({ value: 899026, unit: "persons", decimals: 0 });
-  expect(toClientBusinessFact(find(facts, "business.active.total", 2024))).toMatchObject({ value: 249236, unit: "enterprises", decimals: 0 });
+  expect(toClientBusinessFact(find(facts, "business.active.total", 2024))).toMatchObject({ value: 249543, unit: "enterprises", decimals: 0 });
   const rate = find(facts, "business.birth_rate.total", 2020);
   expect(toClientBusinessFact(rate)).toMatchObject({ value: Number(rate.publishedValue), unit: "percent", decimals: 1 });
 });
@@ -163,4 +166,115 @@ test("every archived source has a source-document row", async () => {
   const csv = await fs.readFile(path.join(root, "data/sources/source-documents.csv"));
   const ids = new Set((parse(csv, { columns: true, bom: true }) as Record<string, string>[]).map(r => r.source_id));
   expect(BUSINESS_PUBLIC_SOURCES.filter(id => !ids.has(businessSourceDocumentId(id)))).toEqual([]);
+});
+
+// ---- The recipe on files that change: a package prepared on a temporary copy of the repository's inputs ----------------
+
+const PACKAGE = "docs/Raw Data/Business/geostat-business-annual";
+const temporary: string[] = [];
+afterEach(async () => {
+  delete process.env.DATA_REVIEWED_AT;
+  await Promise.all(temporary.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
+});
+
+/** A temporary copy of everything the Python recipe, the independent check and the promoter read, with the canonical CSV they replace. */
+async function copyBusinessRoot() {
+  const dir = await copyRoot(temporary, root, "business-run-", [
+    PACKAGE, "docs/Raw Data/Unemployment/geostat-labour-force-annual/prepare.py", "docs/Raw Data/_tools/extra_year.py", "data/methodology/source-archives/business.csv",
+    "data/imports/business-annual.csv", "data/imports/business-series-breaks.csv", "data/reports/business-validation.json",
+  ]);
+  await linkWebModules(dir);
+  return dir;
+}
+
+const CSV = "data/imports/business-annual.csv";
+
+test("business runs on a file with one more year, with no code edit", async () => {
+  const committed = await csvRows(root, CSV);
+  const dir = await copyBusinessRoot();
+  run("python3", ["-I", path.join(dir, PACKAGE, "one_more_year.py"), dir], dir);
+  rebuildPackage(dir, PACKAGE);
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  await prepareBusinessData(dir, "write");
+  const next = await csvRows(dir, CSV);
+  const series = new Set(committed.map(row => row.indicator_id));
+  expect(next).toHaveLength(committed.length + series.size);
+  const before = new Map(committed.map(row => [row.key, row]));
+  const added = next.filter(row => !before.has(row.key));
+  expect(added.map(row => row.indicator_id).sort()).toEqual([...series].sort());
+  expect(added.every(row => row.last_reviewed_at === "2027-01-20")).toBe(true);
+  for (const row of next.filter(row => before.has(row.key))) {
+    const old = before.get(row.key)!;
+    expect([row.value, row.published_value, row.last_reviewed_at]).toEqual([old.value, old.published_value, old.last_reviewed_at]);
+  }
+  const asFacts = (rows: typeof next) => rows.map(row => ({ year: Number(row.year), indicatorId: row.indicator_id }) as BusinessFact);
+  const lastYears = businessLastYears(asFacts(next));
+  const expectedYears = Object.fromEntries(Object.entries(businessLastYears(asFacts(committed))).map(([measure, year]) => [measure, year + 1]));
+  expect(lastYears).toEqual(expectedYears);
+  expect(Object.keys(lastYears)).toEqual(expect.arrayContaining(["turnover", "employed", "investment", "profit", "loss", "active", "births", "deaths"]));
+  const acceptance = JSON.parse(await fs.readFile(path.join(dir, "data/reports/business-validation.json"), "utf8"));
+  expect(acceptance).toMatchObject({ status: "passed", observations: next.length, reviewedAt: "2027-01-20", years: { min: Math.min(...asFacts(committed).map(f => f.year)), max: Math.max(...asFacts(next).map(f => f.year)) } });
+}, 180_000);
+
+test("business re-run on unchanged files is byte-identical", async () => {
+  const dir = await copyBusinessRoot();
+  const outputs = ["data/imports/business-annual.csv", "data/imports/business-series-breaks.csv", "data/reports/business-validation.json"];
+  const read = () => Promise.all(outputs.map(file => fs.readFile(path.join(dir, file))));
+  process.env.DATA_REVIEWED_AT = "2027-02-01";
+  await prepareBusinessData(dir, "write");
+  const first = await read();
+  process.env.DATA_REVIEWED_AT = "2027-03-15";
+  await prepareBusinessData(dir, "write");
+  expect(await read()).toEqual(first);
+  for (const [index, file] of outputs.entries()) expect(first[index]).toEqual(await fs.readFile(path.join(root, file)));
+  await expect(prepareBusinessData(dir, "check")).resolves.toBeUndefined();
+}, 60_000);
+
+test("business moves a row's review date when Geostat revises a past value, and no other row's", async () => {
+  const dir = await copyBusinessRoot();
+  const committed = await csvRows(root, CSV);
+  const target = committed.find(row => row.indicator_id === "business.profit.region_imereti" && row.year === "2015")!;
+  const file = path.join(dir, PACKAGE, "official/0502EN0114_Profit-and-loss.xlsx");
+  const revised = new Decimal(target.value).plus("0.1").toFixed();
+  const bytes = reviseCell(await fs.readFile(file), target.source_sheet, target.source_cell, revised);
+  await fs.writeFile(file, bytes);
+  // The archive row of the file follows it, as the update tool leaves it.
+  await updateArchiveRow(path.join(dir, "data/methodology/source-archives/business.csv"), `${PACKAGE}/official/0502EN0114_Profit-and-loss.xlsx`, bytes);
+  rebuildPackage(dir, PACKAGE);
+  process.env.DATA_REVIEWED_AT = "2027-01-20";
+  await prepareBusinessData(dir, "write");
+  const next = await csvRows(dir, CSV);
+  const before = new Map(committed.map(row => [row.key, row]));
+  const moved = next.filter(row => row.last_reviewed_at !== before.get(row.key)!.last_reviewed_at);
+  expect(moved.map(row => row.key)).toEqual([target.key]);
+  expect(moved[0]).toMatchObject({ value: revised, last_reviewed_at: "2027-01-20" });
+  expect(next.filter(row => row.value !== before.get(row.key)!.value).map(row => row.key)).toEqual([target.key]);
+}, 180_000);
+
+test("business stops when the new files no longer carry a published row", async () => {
+  const dir = await copyBusinessRoot();
+  const file = path.join(dir, "data/imports/business-annual.csv");
+  const csv = await fs.readFile(file, "utf8");
+  const [header, first] = csv.split("\n");
+  await fs.writeFile(file, `${csv.trimEnd()}\n${first.replace(/^\ufeff?\d{4}/, "1990")}\n`);
+  expect(header).toContain("indicator_id");
+  await expect(prepareBusinessData(dir, "write")).rejects.toThrow(/no longer carry 1 published observation[\s\S]*no official row is removed/);
+}, 60_000);
+
+test("firm regions add up exactly in every year; a new year's survey parts must reconcile too", async () => {
+  const facts = (await loadFacts()).map(f => ({ ...f }));
+  // A firm measure's regions must equal Georgia exactly: a shortfall stops the run as an excess does, in every year.
+  for (const year of [2014, 2020, 2025]) {
+    for (const measure of ["active", "births", "deaths"]) {
+      expect(() => validateBusinessFacts(facts.map(f => ({ ...f })).map(f => { if (f.indicatorId === `business.${measure}.region_tbilisi` && f.year === year) plus(f, "-5"); return f; }))).toThrow(/regions do not add up/);
+    }
+  }
+  // A survey year nobody has recorded must reconcile within the tolerance, in either direction.
+  const next = facts.filter(f => f.indicatorId.startsWith("business.profit.") && f.year === 2025).map(f => ({ ...f, year: 2026 }));
+  // The copied year carries 2025's recorded printed shortfall (-7.4); balancing one region makes it a year that reconciles.
+  const withNextYear = (change: (rows: BusinessFact[]) => void) => { const rows = next.map(f => ({ ...f })); plus(find(rows, "business.profit.region_guria", 2026), "7.4"); change(rows); return [...facts, ...rows]; };
+  expect(() => validateBusinessFacts(withNextYear(() => {}))).not.toThrow();
+  expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.region_guria", 2026), "-20"); }))).toThrow(/profit regions do not add up/);
+  expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.region_guria", 2026), "20"); }))).toThrow(/profit regions do not add up/);
+  expect(() => validateBusinessFacts(withNextYear(rows => { plus(find(rows, "business.profit.size_large", 2026), "20"); }))).toThrow(/profit sizes do not add up/);
 });

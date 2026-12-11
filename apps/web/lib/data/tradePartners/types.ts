@@ -1,4 +1,4 @@
-import type { TradeOverviewIndicator } from "../tradeOverview/types";
+import type { TradeOverviewIndicator, TradePublicationStatus } from "../tradeOverview/types";
 
 export type TradePartnerKind = "country" | "group";
 export type TradePartnerEntity = { id: string; kind: TradePartnerKind; sourceCode: string | null; labelKa: string };
@@ -26,7 +26,7 @@ export const TRADE_PARTNER_SEARCH_ALIASES: Readonly<Record<string, readonly stri
 };
 export type TradePartnerFact = {
   entityId: string; year: number; indicatorId: TradeOverviewIndicator; valueUsd: string | null;
-  unit: "usd"; basis: "actual"; valueStatus: "numeric" | "blank" | "not_applicable"; publicationStatus: "unspecified";
+  unit: "usd"; basis: "actual"; valueStatus: "numeric" | "blank" | "not_applicable"; publicationStatus: TradePublicationStatus;
   role: "detail" | "subtotal" | "derived"; sourceId: string; sourceRefs: string;
   sourceValue: string | null; sourceUnit: string | null; sourceLabel: string | null; sourceNumberFormat: string | null;
   sourceBlock: string; lastReviewedAt: string;
