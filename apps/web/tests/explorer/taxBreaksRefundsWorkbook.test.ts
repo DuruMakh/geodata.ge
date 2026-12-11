@@ -27,8 +27,8 @@ const SOURCES = TAX_BREAKS_REFUNDS_SOURCES.map(sourceId => ({
 }));
 const GDP_SOURCES = [{ years: [2008, 2025], title: "Geostat GDP", organization: "Geostat", downloadHref: "https://www.geostat.ge/media/gdp.xlsx" as const, retrievedAt: "2026-08-13" }];
 const labels = { "tax_refunds.total": "Tax refunds", "tax_breaks.total": "Total tax breaks", "tax_breaks.vat.child_care": "Child care" };
-const workbook = async (view: "amount" | "gdp", selectedIds: string[], start: number, end: number) => buildTaxBreaksRefundsWorkbookExportModel({
-  facts, gdpFacts, gdpSources: GDP_SOURCES, sources: SOURCES, siteOrigin: "https://fiscal.ge", labels,
+const workbook = async (view: "amount" | "gdp", selectedIds: string[], start: number, end: number, gdpFacts_ = gdpFacts) => buildTaxBreaksRefundsWorkbookExportModel({
+  facts, gdpFacts: gdpFacts_, gdpSources: GDP_SOURCES, sources: SOURCES, siteOrigin: "https://fiscal.ge", labels,
   state: { mode: "table", view, range: { kind: "manual", start, end }, selectedIds },
 }, await presentation());
 
@@ -61,8 +61,11 @@ test("the % of GDP workbook exports shares to two decimals and adds the GDP sour
   expect(model.readable.subtitle).not.toContain("2025");
 });
 
-test("a % of GDP workbook reaching 2025 names the preliminary GDP year", async () => {
-  const gdp = await workbook("gdp", ["tax_refunds.total"], 2020, 2025);
+test("a % of GDP workbook reaching a preliminary GDP year names it", async () => {
+  // 2025 is marked preliminary here; the committed GDP has no preliminary year once Geostat finalises the last one.
+  const preliminary = gdpFacts.map(fact => fact.year === 2025 ? { ...fact, status: "preliminary" as const } : fact);
+  const gdp = await workbook("gdp", ["tax_refunds.total"], 2020, 2025, preliminary);
   expect(gdp.readable.subtitle).toMatch(/· Preliminary: 2025$/);
-  expect((await workbook("amount", ["tax_refunds.total"], 2020, 2025)).readable.subtitle).not.toContain("Preliminary");
+  expect((await workbook("amount", ["tax_refunds.total"], 2020, 2025, preliminary)).readable.subtitle).not.toContain("Preliminary");
+  expect((await workbook("gdp", ["tax_refunds.total"], 2020, 2025)).readable.subtitle).not.toContain("Preliminary");
 });

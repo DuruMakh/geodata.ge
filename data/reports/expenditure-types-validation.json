@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "reviewedAt": "2026-10-21",
+  "reviewedAt": "2026-12-10",
   "capturedOn": "2026-10-21",
   "sourcePage": "https://mof.ge/en/fl/sakhelmtsifo_finansebis_statistika__naerti_biujeti",
   "counts": {
@@ -8,9 +8,7 @@
     "share_of_gdp": 240
   },
   "identityToleranceMillionGel": "0.05",
-  "preliminaryShareYears": [
-    2025
-  ],
+  "preliminaryShareYears": [],
   "notServed": "Revenue, net operating balance, net lending/borrowing (the IMF balance stays on the Deficit page), financing, consumption of fixed capital (zero in every year).",
   "sourceHashes": {
     "docs/Raw Data/Budget/expenditure-types/sources/general20022025.xlsx": "45b7cb1d5a9babccf0594f892f2fcca861aae2c575383542393a3d96a07ed42c"

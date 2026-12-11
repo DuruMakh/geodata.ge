@@ -151,7 +151,7 @@ export type BusinessModel = { range: ResolvedPeriodRange; years: number[]; serie
 
 /**
  * The years (the selection's unit's coverage), values, colours and units of a list of series. A year Geostat left blank
- * (such as the section death rates of 2016 and 2019) is null, never zero. Shared by the topic and area pages.
+ * is null, never zero. Shared by the topic and area pages.
  */
 export function buildBusinessSeriesModel(definitions: readonly BusinessSeriesDefinition[], facts: readonly ClientBusinessFact[], state: TopicState): BusinessModel {
   const byCell = new Map(facts.map(f => [businessFactKey(f), f]));

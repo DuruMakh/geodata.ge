@@ -36,7 +36,7 @@ test("GDP reuses chart/table/range and preserves indicator state", async ({
     page.getByRole("button", { name: "USD", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("chart-mode-table").click();
-  await expect(page.getByTestId("explorer-table")).toContainText("Preliminary");
+  await expect(page.getByTestId("explorer-table")).not.toContainText("Preliminary");
   await page.reload();
   await expect(page.getByTestId("gdp-tab-per_capita")).toHaveAttribute(
     "aria-pressed",

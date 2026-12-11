@@ -14,7 +14,7 @@ economy.gdp_total,2021,nominal,60724140108.707114,gel,market_prices,current_pric
 economy.gdp_total,2022,nominal,72860059026.366784,gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO26 [2022],2026-09-11
 economy.gdp_total,2023,nominal,80882761660.035656,gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT26 [2023],2026-09-11
 economy.gdp_total,2024,nominal,93022275315.705381,gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY26 [2024],2026-09-11
-economy.gdp_total,2025,nominal,104598139883.332,gel,market_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26 [2025*],2026-09-11
+economy.gdp_total,2025,nominal,108418149545.5176,gel,market_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26 [2025],2026-12-10
 economy.gdp_total,2010,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G26 [2010]; GDP at current prices!G26 [2010],2026-09-11
 economy.gdp_total,2011,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L26 [2011]; GDP at current prices!L26 [2011],2026-09-11
 economy.gdp_total,2012,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q26 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -30,7 +30,7 @@ economy.gdp_total,2021,share_of_gdp,100,percent,market_prices,current_prices,rat
 economy.gdp_total,2022,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO26 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 economy.gdp_total,2023,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT26 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 economy.gdp_total,2024,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY26 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-economy.gdp_total,2025,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+economy.gdp_total,2025,share_of_gdp,100,percent,market_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 economy.gdp_total,2011,real_growth,7.94915853127959,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G26 [2011],2026-09-11
 economy.gdp_total,2012,real_growth,6.57903969286873,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L26 [2012],2026-09-11
 economy.gdp_total,2013,real_growth,5.13355465853915,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q26 [2013],2026-09-11
@@ -45,7 +45,7 @@ economy.gdp_total,2021,real_growth,10.64401290352339,percent,market_prices,volum
 economy.gdp_total,2022,real_growth,10.95953828397201,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ26 [2022],2026-09-11
 economy.gdp_total,2023,real_growth,7.83172263123228,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO26 [2023],2026-09-11
 economy.gdp_total,2024,real_growth,9.67979392614724,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT26 [2024],2026-09-11
-economy.gdp_total,2025,real_growth,7.46161492416432,percent,market_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY26 [2025*],2026-09-11
+economy.gdp_total,2025,real_growth,8.43936448426629,percent,market_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY26 [2025],2026-12-10
 sector.a,2010,nominal,1963727396.7742849,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G3 [2010],2026-09-11
 sector.a,2011,nominal,2541748063.6588643,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L3 [2011],2026-09-11
 sector.a,2012,nominal,2389561953.6582544,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q3 [2012],2026-09-11
@@ -61,7 +61,7 @@ sector.a,2021,nominal,4388716151.2401835,gel,basic_prices,current_prices,publish
 sector.a,2022,nominal,4832333977.6585872,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO3 [2022],2026-09-11
 sector.a,2023,nominal,4865741221.3467323,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT3 [2023],2026-09-11
 sector.a,2024,nominal,5102683630.4131193,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY3 [2024],2026-09-11
-sector.a,2025,nominal,5419971597.4820028,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD3 [2025*],2026-09-11
+sector.a,2025,nominal,5415155953.9794571,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD3 [2025],2026-12-10
 sector.a,2010,share_of_gdp,8.8661259333515162189,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G3 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.a,2011,share_of_gdp,9.73873141132775579257,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L3 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.a,2012,share_of_gdp,8.56570388230316113219,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q3 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -77,7 +77,7 @@ sector.a,2021,share_of_gdp,7.22730061452264878819,percent,basic_prices,current_p
 sector.a,2022,share_of_gdp,6.63234979800091824608,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO3 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.a,2023,share_of_gdp,6.01579511070392314804,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT3 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.a,2024,share_of_gdp,5.48544272121411936813,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY3 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.a,2025,share_of_gdp,5.18170935307970052627,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD3 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.a,2025,share_of_gdp,4.99469505491420676174,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD3 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.a,2011,real_growth,10.68205993351516,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G3 [2011],2026-09-11
 sector.a,2012,real_growth,-3.511093694411443,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L3 [2012],2026-09-11
 sector.a,2013,real_growth,15.66360933054843,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q3 [2013],2026-09-11
@@ -92,7 +92,7 @@ sector.a,2021,real_growth,2.34182603134907,percent,basic_prices,volume_change,in
 sector.a,2022,real_growth,-1.754824196435038,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ3 [2022],2026-09-11
 sector.a,2023,real_growth,-3.424256962342028,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO3 [2023],2026-09-11
 sector.a,2024,real_growth,13.4717478981941,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT3 [2024],2026-09-11
-sector.a,2025,real_growth,-5.67461791842112,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY3 [2025*],2026-09-11
+sector.a,2025,real_growth,0.75233668808519,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY3 [2025],2026-12-10
 sector.b,2010,nominal,145527999.57485672,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G4 [2010],2026-09-11
 sector.b,2011,nominal,173418559.65546819,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L4 [2011],2026-09-11
 sector.b,2012,nominal,186647449.92428709,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q4 [2012],2026-09-11
@@ -108,7 +108,7 @@ sector.b,2021,nominal,701084251.35204322,gel,basic_prices,current_prices,publish
 sector.b,2022,nominal,802813086.90603464,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO4 [2022],2026-09-11
 sector.b,2023,nominal,599295857.98361893,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT4 [2023],2026-09-11
 sector.b,2024,nominal,795378852.66481089,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY4 [2024],2026-09-11
-sector.b,2025,nominal,994837870.62718307,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD4 [2025*],2026-09-11
+sector.b,2025,nominal,1007230458.0096984,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD4 [2025],2026-12-10
 sector.b,2010,share_of_gdp,0.65705126545510633531,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G4 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.b,2011,share_of_gdp,0.6644548286948527407,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L4 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.b,2012,share_of_gdp,0.66906270581972114081,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q4 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -124,7 +124,7 @@ sector.b,2021,share_of_gdp,1.15453961158935561418,percent,basic_prices,current_p
 sector.b,2022,share_of_gdp,1.10185621262742951172,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO4 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.b,2023,share_of_gdp,0.74094386205872132563,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT4 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.b,2024,share_of_gdp,0.8550412790542905581,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY4 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.b,2025,share_of_gdp,0.95110474405837231216,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD4 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.b,2025,share_of_gdp,0.92902384170173375246,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD4 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.b,2011,real_growth,1.8611639894096,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G4 [2011],2026-09-11
 sector.b,2012,real_growth,3.24709848897164,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L4 [2012],2026-09-11
 sector.b,2013,real_growth,-30.029232207552766,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q4 [2013],2026-09-11
@@ -139,7 +139,7 @@ sector.b,2021,real_growth,0.19054426209078,percent,basic_prices,volume_change,in
 sector.b,2022,real_growth,-1.105032725589496,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ4 [2022],2026-09-11
 sector.b,2023,real_growth,-19.575876564800879,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO4 [2023],2026-09-11
 sector.b,2024,real_growth,1.5411839181515,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT4 [2024],2026-09-11
-sector.b,2025,real_growth,-3.025665818556917,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY4 [2025*],2026-09-11
+sector.b,2025,real_growth,-3.702093855653914,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY4 [2025],2026-12-10
 sector.c,2010,nominal,2009231015.7671618,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G5 [2010],2026-09-11
 sector.c,2011,nominal,2466757725.1185021,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L5 [2011],2026-09-11
 sector.c,2012,nominal,2662742900.032189,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q5 [2012],2026-09-11
@@ -155,7 +155,7 @@ sector.c,2021,nominal,6021419598.5870829,gel,basic_prices,current_prices,publish
 sector.c,2022,nominal,7084364108.5354902,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO5 [2022],2026-09-11
 sector.c,2023,nominal,6758041835.449395,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT5 [2023],2026-09-11
 sector.c,2024,nominal,7848018253.9015086,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY5 [2024],2026-09-11
-sector.c,2025,nominal,8353740547.5511478,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD5 [2025*],2026-09-11
+sector.c,2025,nominal,8918033293.1882476,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD5 [2025],2026-12-10
 sector.c,2010,share_of_gdp,9.07157238028544614806,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G5 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.c,2011,share_of_gdp,9.4514052298187040031,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L5 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.c,2012,share_of_gdp,9.54495746028388875529,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q5 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -171,7 +171,7 @@ sector.c,2021,share_of_gdp,9.91602283343602833106,percent,basic_prices,current_p
 sector.c,2022,share_of_gdp,9.72324783043585299151,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO5 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.c,2023,share_of_gdp,8.35535495666508355303,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT5 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.c,2024,share_of_gdp,8.43670854885710517397,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY5 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.c,2025,share_of_gdp,7.98650966151869325009,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD5 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.c,2025,share_of_gdp,8.22559076185316748962,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD5 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.c,2011,real_growth,13.95289196849541,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G5 [2011],2026-09-11
 sector.c,2012,real_growth,5.57360435635292,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L5 [2012],2026-09-11
 sector.c,2013,real_growth,4.60572263520586,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q5 [2013],2026-09-11
@@ -186,7 +186,7 @@ sector.c,2021,real_growth,7.14100427530089,percent,basic_prices,volume_change,in
 sector.c,2022,real_growth,13.39805862742874,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ5 [2022],2026-09-11
 sector.c,2023,real_growth,3.02439384062301,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO5 [2023],2026-09-11
 sector.c,2024,real_growth,3.88393212509128,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT5 [2024],2026-09-11
-sector.c,2025,real_growth,3.93575232180426,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY5 [2025*],2026-09-11
+sector.c,2025,real_growth,4.67097338743041,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY5 [2025],2026-12-10
 sector.d,2010,nominal,514161591.11732077,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G6 [2010],2026-09-11
 sector.d,2011,nominal,536988701.42861347,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L6 [2011],2026-09-11
 sector.d,2012,nominal,509958877.12206945,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q6 [2012],2026-09-11
@@ -202,7 +202,7 @@ sector.d,2021,nominal,1745382547.8464705,gel,basic_prices,current_prices,publish
 sector.d,2022,nominal,2097471643.7006209,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO6 [2022],2026-09-11
 sector.d,2023,nominal,2047242247.535529,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT6 [2023],2026-09-11
 sector.d,2024,nominal,1927511341.2074877,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY6 [2024],2026-09-11
-sector.d,2025,nominal,1995851155.9450355,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD6 [2025*],2026-09-11
+sector.d,2025,nominal,2026507997.9026627,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD6 [2025],2026-12-10
 sector.d,2010,share_of_gdp,2.32141254658196029023,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G6 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.d,2011,share_of_gdp,2.05747721770776517952,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L6 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.d,2012,share_of_gdp,1.82801568584238820856,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q6 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -218,7 +218,7 @@ sector.d,2021,share_of_gdp,2.87428120797087015241,percent,basic_prices,current_p
 sector.d,2022,share_of_gdp,2.87876742309745111748,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO6 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.d,2023,share_of_gdp,2.53112307927917319676,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT6 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.d,2024,share_of_gdp,2.07209653243351385202,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY6 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.d,2025,share_of_gdp,1.90811343124379962967,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD6 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.d,2025,share_of_gdp,1.86915936713332873838,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD6 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.d,2011,real_growth,1.89877054447774,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G6 [2011],2026-09-11
 sector.d,2012,real_growth,-2.437287840278714,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L6 [2012],2026-09-11
 sector.d,2013,real_growth,10.6861466648668,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q6 [2013],2026-09-11
@@ -233,7 +233,7 @@ sector.d,2021,real_growth,44.60625040559066,percent,basic_prices,volume_change,i
 sector.d,2022,real_growth,34.27472745582799,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ6 [2022],2026-09-11
 sector.d,2023,real_growth,-2.527268074499631,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO6 [2023],2026-09-11
 sector.d,2024,real_growth,-10.498717941442621,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT6 [2024],2026-09-11
-sector.d,2025,real_growth,-4.473542434570632,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY6 [2025*],2026-09-11
+sector.d,2025,real_growth,-7.633163533458159,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY6 [2025],2026-12-10
 sector.e,2010,nominal,212488297.04046915,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G7 [2010],2026-09-11
 sector.e,2011,nominal,178551755.62429551,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L7 [2011],2026-09-11
 sector.e,2012,nominal,210310714.49485395,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q7 [2012],2026-09-11
@@ -249,7 +249,7 @@ sector.e,2021,nominal,485963460.69429921,gel,basic_prices,current_prices,publish
 sector.e,2022,nominal,455663140.42063266,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO7 [2022],2026-09-11
 sector.e,2023,nominal,503270221.15596651,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT7 [2023],2026-09-11
 sector.e,2024,nominal,752114897.4341321,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY7 [2024],2026-09-11
-sector.e,2025,nominal,791182807.05145469,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD7 [2025*],2026-09-11
+sector.e,2025,nominal,838654903.22812479,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD7 [2025],2026-12-10
 sector.e,2010,share_of_gdp,0.95937348738876348563,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G7 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.e,2011,share_of_gdp,0.68412271692377402046,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L7 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.e,2012,share_of_gdp,0.75388683724253825828,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q7 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -265,7 +265,7 @@ sector.e,2021,share_of_gdp,0.80028051418157154491,percent,basic_prices,current_p
 sector.e,2022,share_of_gdp,0.62539496468941388109,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO7 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.e,2023,share_of_gdp,0.62222185645848612654,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT7 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.e,2024,share_of_gdp,0.80853203695733409252,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY7 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.e,2025,share_of_gdp,0.75640236808602352279,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD7 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.e,2025,share_of_gdp,0.77353737058206213325,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD7 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.e,2011,real_growth,-17.584777525302826,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G7 [2011],2026-09-11
 sector.e,2012,real_growth,19.29871933849074,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L7 [2012],2026-09-11
 sector.e,2013,real_growth,-21.110167941969777,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q7 [2013],2026-09-11
@@ -280,7 +280,7 @@ sector.e,2021,real_growth,75.41377873699247,percent,basic_prices,volume_change,i
 sector.e,2022,real_growth,-8.214546530825402,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ7 [2022],2026-09-11
 sector.e,2023,real_growth,6.05425892858078,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO7 [2023],2026-09-11
 sector.e,2024,real_growth,37.45933132187326,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT7 [2024],2026-09-11
-sector.e,2025,real_growth,4.25875943772425,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY7 [2025*],2026-09-11
+sector.e,2025,real_growth,9.3779978189249,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY7 [2025],2026-12-10
 sector.f,2010,nominal,856879498.86753404,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G8 [2010],2026-09-11
 sector.f,2011,nominal,1258596022.4962023,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L8 [2011],2026-09-11
 sector.f,2012,nominal,1688016344.7418263,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q8 [2012],2026-09-11
@@ -296,7 +296,7 @@ sector.f,2021,nominal,3839216033.2104331,gel,basic_prices,current_prices,publish
 sector.f,2022,nominal,5100565519.2504673,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO8 [2022],2026-09-11
 sector.f,2023,nominal,5362778740.0647394,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT8 [2023],2026-09-11
 sector.f,2024,nominal,6894243279.4248398,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY8 [2024],2026-09-11
-sector.f,2025,nominal,7323650339.9737094,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD8 [2025*],2026-09-11
+sector.f,2025,nominal,8438707282.6223648,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD8 [2025],2026-12-10
 sector.f,2010,share_of_gdp,3.86876587816935855602,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G8 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.f,2011,share_of_gdp,4.82232239839369321188,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L8 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.f,2012,share_of_gdp,6.05091997527431676267,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q8 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -312,7 +312,7 @@ sector.f,2021,share_of_gdp,6.32238847077545611605,percent,basic_prices,current_p
 sector.f,2022,share_of_gdp,7.00049600207524075736,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO8 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.f,2023,share_of_gdp,6.63031111945142662463,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT8 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.f,2024,share_of_gdp,7.41138964406824482287,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY8 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.f,2025,share_of_gdp,7.0017022751479666946,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD8 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.f,2025,share_of_gdp,7.78348211807425337344,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD8 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.f,2011,real_growth,18.76917573005537,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G8 [2011],2026-09-11
 sector.f,2012,real_growth,16.39167121558103,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L8 [2012],2026-09-11
 sector.f,2013,real_growth,3.03570567653328,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q8 [2013],2026-09-11
@@ -327,7 +327,7 @@ sector.f,2021,real_growth,-23.903303589718448,percent,basic_prices,volume_change
 sector.f,2022,real_growth,15.85129133356169,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ8 [2022],2026-09-11
 sector.f,2023,real_growth,15.00074399351563,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO8 [2023],2026-09-11
 sector.f,2024,real_growth,12.17621833897475,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT8 [2024],2026-09-11
-sector.f,2025,real_growth,0.84447081752361,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY8 [2025*],2026-09-11
+sector.f,2025,real_growth,2.5233917744426,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY8 [2025],2026-12-10
 sector.g,2010,nominal,3303318133.3486154,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G9 [2010],2026-09-11
 sector.g,2011,nominal,4025815364.1981389,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L9 [2011],2026-09-11
 sector.g,2012,nominal,3852598108.8530484,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q9 [2012],2026-09-11
@@ -343,7 +343,7 @@ sector.g,2021,nominal,8116128107.3505752,gel,basic_prices,current_prices,publish
 sector.g,2022,nominal,9595524883.9465912,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO9 [2022],2026-09-11
 sector.g,2023,nominal,11243785911.166757,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT9 [2023],2026-09-11
 sector.g,2024,nominal,12433770463.411138,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY9 [2024],2026-09-11
-sector.g,2025,nominal,13539752762.857315,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD9 [2025*],2026-09-11
+sector.g,2025,nominal,14265024516.239773,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD9 [2025],2026-12-10
 sector.g,2010,share_of_gdp,14.91430766627882692516,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G9 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.g,2011,share_of_gdp,15.42494911438410178021,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L9 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.g,2012,share_of_gdp,13.81015232831076956689,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q9 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -359,7 +359,7 @@ sector.g,2021,share_of_gdp,13.36557107736931080815,percent,basic_prices,current_
 sector.g,2022,share_of_gdp,13.16980113957104835765,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO9 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.g,2023,share_of_gdp,13.90133778867040769512,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT9 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.g,2024,share_of_gdp,13.36644413524884724294,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY9 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.g,2025,share_of_gdp,12.94454449950970081943,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD9 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.g,2025,share_of_gdp,13.15741375040793703894,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD9 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.g,2011,real_growth,3.90558965702617,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G9 [2011],2026-09-11
 sector.g,2012,real_growth,0.27406993983119,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L9 [2012],2026-09-11
 sector.g,2013,real_growth,1.34792640314711,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q9 [2013],2026-09-11
@@ -374,7 +374,7 @@ sector.g,2021,real_growth,12.75411051764029,percent,basic_prices,volume_change,i
 sector.g,2022,real_growth,4.9985432139745,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ9 [2022],2026-09-11
 sector.g,2023,real_growth,17.83244513810997,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO9 [2023],2026-09-11
 sector.g,2024,real_growth,9.32556429445061,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT9 [2024],2026-09-11
-sector.g,2025,real_growth,3.8000719060725,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY9 [2025*],2026-09-11
+sector.g,2025,real_growth,7.49338443506798,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY9 [2025],2026-12-10
 sector.h,2010,nominal,1415847421.6748004,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G10 [2010],2026-09-11
 sector.h,2011,nominal,1691941498.5814542,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L10 [2011],2026-09-11
 sector.h,2012,nominal,1765625418.8556748,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q10 [2012],2026-09-11
@@ -390,7 +390,7 @@ sector.h,2021,nominal,3206098788.9865291,gel,basic_prices,current_prices,publish
 sector.h,2022,nominal,4109030508.9878993,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO10 [2022],2026-09-11
 sector.h,2023,nominal,4307806099.3180898,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT10 [2023],2026-09-11
 sector.h,2024,nominal,5071711822.0357588,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY10 [2024],2026-09-11
-sector.h,2025,nominal,5554579572.1593558,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD10 [2025*],2026-09-11
+sector.h,2025,nominal,5900249123.7191462,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD10 [2025],2026-12-10
 sector.h,2010,share_of_gdp,6.3924766561795368988,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G10 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.h,2011,share_of_gdp,6.48268963157775831075,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L10 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.h,2012,share_of_gdp,6.32912006396472261829,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q10 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -406,7 +406,7 @@ sector.h,2021,share_of_gdp,5.27977635129461957444,percent,basic_prices,current_p
 sector.h,2022,share_of_gdp,5.63962006605143273184,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO10 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.h,2023,share_of_gdp,5.32598790014681944993,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT10 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.h,2024,share_of_gdp,5.45214767626682448474,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY10 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.h,2025,share_of_gdp,5.31039995391399236949,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD10 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.h,2025,share_of_gdp,5.44212306560537854549,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD10 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.h,2011,real_growth,14.45534186728035,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G10 [2011],2026-09-11
 sector.h,2012,real_growth,10.03758911912804,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L10 [2012],2026-09-11
 sector.h,2013,real_growth,-10.96952254184626,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q10 [2013],2026-09-11
@@ -421,7 +421,7 @@ sector.h,2021,real_growth,32.8724429683175,percent,basic_prices,volume_change,in
 sector.h,2022,real_growth,36.42677890994815,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ10 [2022],2026-09-11
 sector.h,2023,real_growth,12.28393987770009,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO10 [2023],2026-09-11
 sector.h,2024,real_growth,11.20002836478045,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT10 [2024],2026-09-11
-sector.h,2025,real_growth,8.85221777510054,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY10 [2025*],2026-09-11
+sector.h,2025,real_growth,10.83672588241149,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY10 [2025],2026-12-10
 sector.i,2010,nominal,339522715.91569058,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G11 [2010],2026-09-11
 sector.i,2011,nominal,437520251.78214842,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L11 [2011],2026-09-11
 sector.i,2012,nominal,588484141.52095506,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q11 [2012],2026-09-11
@@ -437,7 +437,7 @@ sector.i,2021,nominal,1732244862.1650083,gel,basic_prices,current_prices,publish
 sector.i,2022,nominal,2397911103.1050952,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO11 [2022],2026-09-11
 sector.i,2023,nominal,2691148461.2994745,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT11 [2023],2026-09-11
 sector.i,2024,nominal,3228075681.0484399,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY11 [2024],2026-09-11
-sector.i,2025,nominal,3701892468.8727848,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD11 [2025*],2026-09-11
+sector.i,2025,nominal,3988014764.2175079,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD11 [2025],2026-12-10
 sector.i,2010,share_of_gdp,1.53292720847447068155,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G11 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.i,2011,share_of_gdp,1.67636292520245019207,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L11 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.i,2012,share_of_gdp,2.10949998094119303889,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q11 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -453,7 +453,7 @@ sector.i,2021,share_of_gdp,2.852646178379766213,percent,basic_prices,current_pri
 sector.i,2022,share_of_gdp,3.29111880383919674538,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO11 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.i,2023,share_of_gdp,3.3272212843211765106,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT11 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.i,2024,share_of_gdp,3.47021793446007974808,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY11 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.i,2025,share_of_gdp,3.53915707583504694943,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD11 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.i,2025,share_of_gdp,3.67836453668968463961,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD11 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.i,2011,real_growth,13.25136157985646,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G11 [2011],2026-09-11
 sector.i,2012,real_growth,13.04550295324938,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L11 [2012],2026-09-11
 sector.i,2013,real_growth,0.67061772720496,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q11 [2013],2026-09-11
@@ -468,7 +468,7 @@ sector.i,2021,real_growth,34.72001184569589,percent,basic_prices,volume_change,i
 sector.i,2022,real_growth,18.3482135839018,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ11 [2022],2026-09-11
 sector.i,2023,real_growth,1.53882113908179,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO11 [2023],2026-09-11
 sector.i,2024,real_growth,4.89086762673243,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT11 [2024],2026-09-11
-sector.i,2025,real_growth,5.61580913298098,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY11 [2025*],2026-09-11
+sector.i,2025,real_growth,8.68258069814445,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY11 [2025],2026-12-10
 sector.j,2010,nominal,959804036.52350924,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G12 [2010],2026-09-11
 sector.j,2011,nominal,847447722.6253382,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L12 [2011],2026-09-11
 sector.j,2012,nominal,911538372.20023456,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q12 [2012],2026-09-11
@@ -484,7 +484,7 @@ sector.j,2021,nominal,1874760412.5074695,gel,basic_prices,current_prices,publish
 sector.j,2022,nominal,3183269870.9280021,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO12 [2022],2026-09-11
 sector.j,2023,nominal,4208134827.4707079,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT12 [2023],2026-09-11
 sector.j,2024,nominal,5160443673.3085313,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY12 [2024],2026-09-11
-sector.j,2025,nominal,7369807851.7010354,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD12 [2025*],2026-09-11
+sector.j,2025,nominal,7670724949.5300548,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD12 [2025],2026-12-10
 sector.j,2010,share_of_gdp,4.33346475337415662327,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G12 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.j,2011,share_of_gdp,3.24700385289532036999,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L12 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.j,2012,share_of_gdp,3.26753100570185819125,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q12 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -500,7 +500,7 @@ sector.j,2021,share_of_gdp,3.08733958052153845676,percent,basic_prices,current_p
 sector.j,2022,share_of_gdp,4.36901906677845577883,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO12 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.j,2023,share_of_gdp,5.20275858675329608472,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT12 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.j,2024,share_of_gdp,5.54753542180586688562,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY12 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.j,2025,share_of_gdp,7.04583070016471149608,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD12 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.j,2025,share_of_gdp,7.07512993136783381306,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD12 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.j,2011,real_growth,-1.985653767104907,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G12 [2011],2026-09-11
 sector.j,2012,real_growth,9.20623967525449,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L12 [2012],2026-09-11
 sector.j,2013,real_growth,-8.920444484073272,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q12 [2013],2026-09-11
@@ -515,7 +515,7 @@ sector.j,2021,real_growth,32.59368773539489,percent,basic_prices,volume_change,i
 sector.j,2022,real_growth,58.4500978588527,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ12 [2022],2026-09-11
 sector.j,2023,real_growth,27.49416280853787,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO12 [2023],2026-09-11
 sector.j,2024,real_growth,24.63342493810681,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT12 [2024],2026-09-11
-sector.j,2025,real_growth,28.74975642183657,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY12 [2025*],2026-09-11
+sector.j,2025,real_growth,28.9482919366549,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY12 [2025],2026-12-10
 sector.k,2010,nominal,1011759217.9024284,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G13 [2010],2026-09-11
 sector.k,2011,nominal,1081548881.4739479,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L13 [2011],2026-09-11
 sector.k,2012,nominal,1295435236.0600817,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q13 [2012],2026-09-11
@@ -531,7 +531,7 @@ sector.k,2021,nominal,2619200172.7005772,gel,basic_prices,current_prices,publish
 sector.k,2022,nominal,3151007662.8384572,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO13 [2022],2026-09-11
 sector.k,2023,nominal,3502990917.2084385,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT13 [2023],2026-09-11
 sector.k,2024,nominal,3959020528.7136941,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY13 [2024],2026-09-11
-sector.k,2025,nominal,4687247812.335434,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD13 [2025*],2026-09-11
+sector.k,2025,nominal,4901352764.9094358,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD13 [2025],2026-12-10
 sector.k,2010,share_of_gdp,4.56803966522408487102,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G13 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.k,2011,share_of_gdp,4.14396462635031265488,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L13 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.k,2012,share_of_gdp,4.64366057293658450358,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q13 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -547,7 +547,7 @@ sector.k,2021,share_of_gdp,4.31327667713653681295,percent,basic_prices,current_p
 sector.k,2022,share_of_gdp,4.32473937702707941795,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO13 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.k,2023,share_of_gdp,4.33094870317623407535,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT13 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.k,2024,share_of_gdp,4.25599192803798721141,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY13 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.k,2025,share_of_gdp,4.48119614513561705649,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD13 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.k,2025,share_of_gdp,4.5207862202552003633,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD13 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.k,2011,real_growth,5.39703737169819,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G13 [2011],2026-09-11
 sector.k,2012,real_growth,19.33910458603808,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L13 [2012],2026-09-11
 sector.k,2013,real_growth,8.68580384773665,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q13 [2013],2026-09-11
@@ -562,7 +562,7 @@ sector.k,2021,real_growth,23.56554764799994,percent,basic_prices,volume_change,i
 sector.k,2022,real_growth,11.7283742981372,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ13 [2022],2026-09-11
 sector.k,2023,real_growth,2.86226576244368,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO13 [2023],2026-09-11
 sector.k,2024,real_growth,8.82164401357169,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT13 [2024],2026-09-11
-sector.k,2025,real_growth,12.94451464582332,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY13 [2025*],2026-09-11
+sector.k,2025,real_growth,15.91685117855573,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY13 [2025],2026-12-10
 sector.l,2010,nominal,2702305781.466192,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G14 [2010],2026-09-11
 sector.l,2011,nominal,2810587396.2496598,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L14 [2011],2026-09-11
 sector.l,2012,nominal,2892395509.594367,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q14 [2012],2026-09-11
@@ -578,7 +578,7 @@ sector.l,2021,nominal,5188721065.3662096,gel,basic_prices,current_prices,publish
 sector.l,2022,nominal,6158947015.7086271,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO14 [2022],2026-09-11
 sector.l,2023,nominal,7436537206.097586,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT14 [2023],2026-09-11
 sector.l,2024,nominal,7911368293.0868708,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY14 [2024],2026-09-11
-sector.l,2025,nominal,8556137451.1846407,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD14 [2025*],2026-09-11
+sector.l,2025,nominal,8834746578.0214116,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD14 [2025],2026-12-10
 sector.l,2010,share_of_gdp,12.20076850191087782998,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G14 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.l,2011,share_of_gdp,10.76879182145885215796,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L14 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.l,2012,share_of_gdp,10.36817790296638558425,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q14 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -594,7 +594,7 @@ sector.l,2021,share_of_gdp,8.54474193636578013658,percent,basic_prices,current_p
 sector.l,2022,share_of_gdp,8.45311834496292631978,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO14 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.l,2023,share_of_gdp,9.19421772139117598687,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT14 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.l,2024,share_of_gdp,8.5048105588008100447,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY14 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.l,2025,share_of_gdp,8.18000918632787716637,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD14 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.l,2025,share_of_gdp,8.14877086083477810572,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD14 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.l,2011,real_growth,8.31600334973326,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G14 [2011],2026-09-11
 sector.l,2012,real_growth,0.10104320239361,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L14 [2012],2026-09-11
 sector.l,2013,real_growth,3.88295335835933,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q14 [2013],2026-09-11
@@ -609,7 +609,7 @@ sector.l,2021,real_growth,7.27824906562439,percent,basic_prices,volume_change,in
 sector.l,2022,real_growth,-4.525163057230813,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ14 [2022],2026-09-11
 sector.l,2023,real_growth,-1.995974491954982,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO14 [2023],2026-09-11
 sector.l,2024,real_growth,1.63959856245457,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT14 [2024],2026-09-11
-sector.l,2025,real_growth,4.98785961360646,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY14 [2025*],2026-09-11
+sector.l,2025,real_growth,6.48514113189209,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY14 [2025],2026-12-10
 sector.m,2010,nominal,230306924.8072897,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G15 [2010],2026-09-11
 sector.m,2011,nominal,388762705.42391978,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L15 [2011],2026-09-11
 sector.m,2012,nominal,585545780.74596657,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q15 [2012],2026-09-11
@@ -625,7 +625,7 @@ sector.m,2021,nominal,1126791754.0283152,gel,basic_prices,current_prices,publish
 sector.m,2022,nominal,1218923899.2321923,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO15 [2022],2026-09-11
 sector.m,2023,nominal,1608977110.3414614,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT15 [2023],2026-09-11
 sector.m,2024,nominal,1968052664.5598313,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY15 [2024],2026-09-11
-sector.m,2025,nominal,2191023541.0178548,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD15 [2025*],2026-09-11
+sector.m,2025,nominal,2227344464.0069329,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD15 [2025],2026-12-10
 sector.m,2010,share_of_gdp,1.03982365475906875898,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G15 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.m,2011,share_of_gdp,1.48954793159737205064,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L15 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.m,2012,share_of_gdp,2.09896703440704102158,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q15 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -641,7 +641,7 @@ sector.m,2021,share_of_gdp,1.85559112407545935007,percent,basic_prices,current_p
 sector.m,2022,share_of_gdp,1.67296584098440684808,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO15 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.m,2023,share_of_gdp,1.98927073868257938218,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT15 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.m,2024,share_of_gdp,2.11567891441111187887,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY15 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.m,2025,share_of_gdp,2.09470602771875907967,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD15 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.m,2025,share_of_gdp,2.05440184447329871281,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD15 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.m,2011,real_growth,37.52441967065852,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G15 [2011],2026-09-11
 sector.m,2012,real_growth,52.55658746971707,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L15 [2012],2026-09-11
 sector.m,2013,real_growth,2.06100142978636,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q15 [2013],2026-09-11
@@ -656,7 +656,7 @@ sector.m,2021,real_growth,2.01671198636986,percent,basic_prices,volume_change,in
 sector.m,2022,real_growth,-6.242359975355811,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ15 [2022],2026-09-11
 sector.m,2023,real_growth,23.58411446206306,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO15 [2023],2026-09-11
 sector.m,2024,real_growth,19.81799046416846,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT15 [2024],2026-09-11
-sector.m,2025,real_growth,8.28097449600929,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY15 [2025*],2026-09-11
+sector.m,2025,real_growth,8.74386374878466,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY15 [2025],2026-12-10
 sector.n,2010,nominal,100807408.65439169,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G16 [2010],2026-09-11
 sector.n,2011,nominal,169722832.56197954,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L16 [2011],2026-09-11
 sector.n,2012,nominal,202881479.81749842,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q16 [2012],2026-09-11
@@ -672,7 +672,7 @@ sector.n,2021,nominal,505018632.56781803,gel,basic_prices,current_prices,publish
 sector.n,2022,nominal,646978311.50983575,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO16 [2022],2026-09-11
 sector.n,2023,nominal,764869853.28837147,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT16 [2023],2026-09-11
 sector.n,2024,nominal,924862284.96905028,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY16 [2024],2026-09-11
-sector.n,2025,nominal,1077505958.3186248,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD16 [2025*],2026-09-11
+sector.n,2025,nominal,1192208395.9707065,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD16 [2025],2026-12-10
 sector.n,2010,share_of_gdp,0.45514014909239372416,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G16 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.n,2011,share_of_gdp,0.65029461586823504355,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L16 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.n,2012,share_of_gdp,0.72725575357427753083,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q16 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -688,7 +688,7 @@ sector.n,2021,share_of_gdp,0.8316604099518642834,percent,basic_prices,current_pr
 sector.n,2022,share_of_gdp,0.88797390525816838609,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO16 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.n,2023,share_of_gdp,0.94565249453678741778,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT16 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.n,2024,share_of_gdp,0.99423743595841877095,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY16 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.n,2025,share_of_gdp,1.03013873814626824437,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD16 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.n,2025,share_of_gdp,1.09963912958150716228,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD16 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.n,2011,real_growth,45.51957138251964,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G16 [2011],2026-09-11
 sector.n,2012,real_growth,17.89198429777494,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L16 [2012],2026-09-11
 sector.n,2013,real_growth,13.78529074821482,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q16 [2013],2026-09-11
@@ -703,7 +703,7 @@ sector.n,2021,real_growth,34.42175505921449,percent,basic_prices,volume_change,i
 sector.n,2022,real_growth,12.90803428306208,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ16 [2022],2026-09-11
 sector.n,2023,real_growth,8.47183920532213,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO16 [2023],2026-09-11
 sector.n,2024,real_growth,18.88358364782256,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT16 [2024],2026-09-11
-sector.n,2025,real_growth,12.42543317965301,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY16 [2025*],2026-09-11
+sector.n,2025,real_growth,23.41344055048692,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY16 [2025],2026-12-10
 sector.o,2010,nominal,1867100917.0430755,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G17 [2010],2026-09-11
 sector.o,2011,nominal,1946830169.1504835,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L17 [2011],2026-09-11
 sector.o,2012,nominal,2034965111.9324528,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q17 [2012],2026-09-11
@@ -719,7 +719,7 @@ sector.o,2021,nominal,3548136501.0802756,gel,basic_prices,current_prices,publish
 sector.o,2022,nominal,4031916073.4135899,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO17 [2022],2026-09-11
 sector.o,2023,nominal,4677136764.3617486,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT17 [2023],2026-09-11
 sector.o,2024,nominal,5546878165.3629667,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY17 [2024],2026-09-11
-sector.o,2025,nominal,6119852717.6799698,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD17 [2025*],2026-09-11
+sector.o,2025,nominal,6340625161.7893204,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD17 [2025],2026-12-10
 sector.o,2010,share_of_gdp,8.42986245849212281021,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G17 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.o,2011,share_of_gdp,7.45929795006267566103,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L17 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.o,2012,share_of_gdp,7.29460415660944887655,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q17 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -735,7 +735,7 @@ sector.o,2021,share_of_gdp,5.84304116077802696635,percent,basic_prices,current_p
 sector.o,2022,share_of_gdp,5.53378095940673041097,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO17 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.o,2023,share_of_gdp,5.78261259676143302406,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT17 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.o,2024,share_of_gdp,5.96295687945450803569,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY17 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.o,2025,share_of_gdp,5.85082366140163558289,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD17 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.o,2025,share_of_gdp,5.84830601552308533091,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD17 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.o,2011,real_growth,-6.119604161521963,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G17 [2011],2026-09-11
 sector.o,2012,real_growth,3.93016676554893,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L17 [2012],2026-09-11
 sector.o,2013,real_growth,20.42884960967245,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q17 [2013],2026-09-11
@@ -750,7 +750,7 @@ sector.o,2021,real_growth,-0.907206859218405,percent,basic_prices,volume_change,
 sector.o,2022,real_growth,1.83658979382531,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ17 [2022],2026-09-11
 sector.o,2023,real_growth,15.64910824281614,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO17 [2023],2026-09-11
 sector.o,2024,real_growth,15.46451899445537,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT17 [2024],2026-09-11
-sector.o,2025,real_growth,9.26981232007384,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY17 [2025*],2026-09-11
+sector.o,2025,real_growth,8.49997005783536,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY17 [2025],2026-12-10
 sector.p,2010,nominal,858441788.01692738,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G18 [2010],2026-09-11
 sector.p,2011,nominal,984028165.34942872,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L18 [2011],2026-09-11
 sector.p,2012,nominal,1138642034.5879339,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q18 [2012],2026-09-11
@@ -766,7 +766,7 @@ sector.p,2021,nominal,2490522953.8600493,gel,basic_prices,current_prices,publish
 sector.p,2022,nominal,2834584904.9006947,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO18 [2022],2026-09-11
 sector.p,2023,nominal,3465138345.6699891,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT18 [2023],2026-09-11
 sector.p,2024,nominal,4551148261.8270638,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY18 [2024],2026-09-11
-sector.p,2025,nominal,5862418377.3818113,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD18 [2025*],2026-09-11
+sector.p,2025,nominal,5533822138.8293841,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD18 [2025],2026-12-10
 sector.p,2010,share_of_gdp,3.87581953152551331003,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G18 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.p,2011,share_of_gdp,3.77031309299972091719,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L18 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.p,2012,share_of_gdp,4.08161440689656605171,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q18 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -782,7 +782,7 @@ sector.p,2021,share_of_gdp,4.1013721221931937308,percent,basic_prices,current_pr
 sector.p,2022,share_of_gdp,3.89045101359979393459,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO18 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.p,2023,share_of_gdp,4.28414939667190085865,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT18 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.p,2024,share_of_gdp,4.89253595053557283651,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY18 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.p,2025,share_of_gdp,5.60470614861861775885,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD18 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.p,2025,share_of_gdp,5.10414737940726309153,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD18 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.p,2011,real_growth,14.17166765399625,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G18 [2011],2026-09-11
 sector.p,2012,real_growth,8.75631230498442,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L18 [2012],2026-09-11
 sector.p,2013,real_growth,5.82914681268288,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q18 [2013],2026-09-11
@@ -797,7 +797,7 @@ sector.p,2021,real_growth,8.83283620061475,percent,basic_prices,volume_change,in
 sector.p,2022,real_growth,5.42073187591865,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ18 [2022],2026-09-11
 sector.p,2023,real_growth,18.03155125063944,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO18 [2023],2026-09-11
 sector.p,2024,real_growth,28.17119943745513,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT18 [2024],2026-09-11
-sector.p,2025,real_growth,24.48592830066465,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY18 [2025*],2026-09-11
+sector.p,2025,real_growth,16.7844625131298,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY18 [2025],2026-12-10
 sector.q,2010,nominal,575792301.75129555,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G19 [2010],2026-09-11
 sector.q,2011,nominal,688642702.95027166,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L19 [2011],2026-09-11
 sector.q,2012,nominal,774995650.24635103,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q19 [2012],2026-09-11
@@ -813,7 +813,7 @@ sector.q,2021,nominal,2594225291.6671273,gel,basic_prices,current_prices,publish
 sector.q,2022,nominal,2446653272.8456718,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO19 [2022],2026-09-11
 sector.q,2023,nominal,2690899185.0789457,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT19 [2023],2026-09-11
 sector.q,2024,nominal,2948209811.2506665,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY19 [2024],2026-09-11
-sector.q,2025,nominal,3572193227.7665601,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD19 [2025*],2026-09-11
+sector.q,2025,nominal,3427658810.7278963,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD19 [2025],2026-12-10
 sector.q,2010,share_of_gdp,2.599671964228397605,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G19 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.q,2011,share_of_gdp,2.63854093892743892784,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L19 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.q,2012,share_of_gdp,2.77807538738232977109,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q19 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -829,7 +829,7 @@ sector.q,2021,share_of_gdp,4.27214825442237341989,percent,basic_prices,current_p
 sector.q,2022,share_of_gdp,3.35801714346713701275,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO19 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.q,2023,share_of_gdp,3.32691308982408879814,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT19 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.q,2024,share_of_gdp,3.16935895326665547723,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY19 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.q,2025,share_of_gdp,3.41515942037875462467,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD19 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.q,2025,share_of_gdp,3.16151753658998707939,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD19 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.q,2011,real_growth,5.20512946312839,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G19 [2011],2026-09-11
 sector.q,2012,real_growth,1.57638073453505,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L19 [2012],2026-09-11
 sector.q,2013,real_growth,12.07608124984756,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q19 [2013],2026-09-11
@@ -844,7 +844,7 @@ sector.q,2021,real_growth,40.97010269852092,percent,basic_prices,volume_change,i
 sector.q,2022,real_growth,-13.705335397594226,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ19 [2022],2026-09-11
 sector.q,2023,real_growth,-4.630537720137468,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO19 [2023],2026-09-11
 sector.q,2024,real_growth,5.1903098621622,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT19 [2024],2026-09-11
-sector.q,2025,real_growth,11.94513476748604,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY19 [2025*],2026-09-11
+sector.q,2025,real_growth,6.18247318936184,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY19 [2025],2026-12-10
 sector.r,2010,nominal,304972387.3547905,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G20 [2010],2026-09-11
 sector.r,2011,nominal,678841405.14570936,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L20 [2011],2026-09-11
 sector.r,2012,nominal,823420817.85200344,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q20 [2012],2026-09-11
@@ -860,7 +860,7 @@ sector.r,2021,nominal,2146458738.0473031,gel,basic_prices,current_prices,publish
 sector.r,2022,nominal,2574964373.4824685,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO20 [2022],2026-09-11
 sector.r,2023,nominal,2771917421.9989914,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT20 [2023],2026-09-11
 sector.r,2024,nominal,3059449483.9956269,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY20 [2024],2026-09-11
-sector.r,2025,nominal,3722116316.7577415,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD20 [2025*],2026-09-11
+sector.r,2025,nominal,3657907112.1371817,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD20 [2025],2026-12-10
 sector.r,2010,share_of_gdp,1.37693429185946572893,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G20 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.r,2011,share_of_gdp,2.60098717497820451158,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L20 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.r,2012,share_of_gdp,2.95166186649658526094,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q20 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -876,7 +876,7 @@ sector.r,2021,share_of_gdp,3.53477008353639352596,percent,basic_prices,current_p
 sector.r,2022,share_of_gdp,3.53412337004919777065,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO20 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.r,2023,share_of_gdp,3.42708058566279355223,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT20 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.r,2024,share_of_gdp,3.28894286192447702111,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY20 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.r,2025,share_of_gdp,3.55849188227377925574,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD20 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.r,2025,share_of_gdp,3.37388816122661158529,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD20 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.r,2011,real_growth,48.75337124108589,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G20 [2011],2026-09-11
 sector.r,2012,real_growth,25.40656041388503,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L20 [2012],2026-09-11
 sector.r,2013,real_growth,1.18132967380598,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q20 [2013],2026-09-11
@@ -891,7 +891,7 @@ sector.r,2021,real_growth,43.98767918051257,percent,basic_prices,volume_change,i
 sector.r,2022,real_growth,10.00603883431094,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ20 [2022],2026-09-11
 sector.r,2023,real_growth,4.86798573591179,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO20 [2023],2026-09-11
 sector.r,2024,real_growth,8.02872671563131,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT20 [2024],2026-09-11
-sector.r,2025,real_growth,12.27600612252311,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY20 [2025*],2026-09-11
+sector.r,2025,real_growth,11.21932199336071,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY20 [2025],2026-12-10
 sector.s,2010,nominal,138907526.86150714,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G21 [2010],2026-09-11
 sector.s,2011,nominal,198098935.20986731,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L21 [2011],2026-09-11
 sector.s,2012,nominal,249137657.44243022,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q21 [2012],2026-09-11
@@ -907,7 +907,7 @@ sector.s,2021,nominal,447179433.22773567,gel,basic_prices,current_prices,publish
 sector.s,2022,nominal,602267943.71269739,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO21 [2022],2026-09-11
 sector.s,2023,nominal,739996033.59082516,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT21 [2023],2026-09-11
 sector.s,2024,nominal,801303038.60385834,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY21 [2024],2026-09-11
-sector.s,2025,nominal,836414971.86081472,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD21 [2025*],2026-09-11
+sector.s,2025,nominal,883211605.23046467,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD21 [2025],2026-12-10
 sector.s,2010,share_of_gdp,0.62716017929350624863,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G21 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.s,2011,share_of_gdp,0.75901791781116699663,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L21 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.s,2012,share_of_gdp,0.89306719849446572117,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q21 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -923,7 +923,7 @@ sector.s,2021,share_of_gdp,0.73641130599330709679,percent,basic_prices,current_p
 sector.s,2022,share_of_gdp,0.82660918994691883294,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO21 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.s,2023,share_of_gdp,0.91489956376756454017,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT21 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.s,2024,share_of_gdp,0.86140984606573114182,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY21 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.s,2025,share_of_gdp,0.79964612448533583916,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD21 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.s,2025,share_of_gdp,0.81463445828289350743,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD21 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.s,2011,real_growth,30.86748740598924,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G21 [2011],2026-09-11
 sector.s,2012,real_growth,6.66933787227264,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L21 [2012],2026-09-11
 sector.s,2013,real_growth,-33.101696002543761,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q21 [2013],2026-09-11
@@ -938,7 +938,7 @@ sector.s,2021,real_growth,33.24843059685222,percent,basic_prices,volume_change,i
 sector.s,2022,real_growth,29.23518111080213,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ21 [2022],2026-09-11
 sector.s,2023,real_growth,12.14306541637697,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO21 [2023],2026-09-11
 sector.s,2024,real_growth,4.2961811695376,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT21 [2024],2026-09-11
-sector.s,2025,real_growth,-1.462150170712803,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY21 [2025*],2026-09-11
+sector.s,2025,real_growth,0.53380567187446,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY21 [2025],2026-12-10
 sector.t,2010,nominal,21963618.299791698,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G22 [2010],2026-09-11
 sector.t,2011,nominal,27489186.265077088,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L22 [2011],2026-09-11
 sector.t,2012,nominal,32011006.001515931,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q22 [2012],2026-09-11
@@ -954,7 +954,7 @@ sector.t,2021,nominal,48785734.728593575,gel,basic_prices,current_prices,publish
 sector.t,2022,nominal,71360067.043184898,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO22 [2022],2026-09-11
 sector.t,2023,nominal,83199883.432788099,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT22 [2023],2026-09-11
 sector.t,2024,nominal,95180799.881987809,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY22 [2024],2026-09-11
-sector.t,2025,nominal,86354085.573384111,gel,basic_prices,current_prices,published,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD22 [2025*],2026-09-11
+sector.t,2025,nominal,85693260.208949113,gel,basic_prices,current_prices,published,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD22 [2025],2026-12-10
 sector.t,2010,share_of_gdp,0.09916458166133130222,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!G22 [2010]; GDP at current prices!G26 [2010],2026-09-11
 sector.t,2011,share_of_gdp,0.10532507355043504893,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!L22 [2011]; GDP at current prices!L26 [2011],2026-09-11
 sector.t,2012,share_of_gdp,0.11474772519031717521,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!Q22 [2012]; GDP at current prices!Q26 [2012],2026-09-11
@@ -970,7 +970,7 @@ sector.t,2021,share_of_gdp,0.08033993505920108578,percent,basic_prices,current_p
 sector.t,2022,share_of_gdp,0.09794126987649150123,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BO22 [2022]; GDP at current prices!BO26 [2022],2026-09-11
 sector.t,2023,share_of_gdp,0.10286479062435047613,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BT22 [2023]; GDP at current prices!BT26 [2023],2026-09-11
 sector.t,2024,share_of_gdp,0.10232043836700046221,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!BY22 [2024]; GDP at current prices!BY26 [2024],2026-09-11
-sector.t,2025,share_of_gdp,0.08255795530370121906,percent,basic_prices,current_prices,ratio_to_gdp,preliminary,source.geostat_national_gdp_sna_2008,GDP at current prices!CD22 [2025*]; GDP at current prices!CD26 [2025*],2026-09-11
+sector.t,2025,share_of_gdp,0.07903958937518315498,percent,basic_prices,current_prices,ratio_to_gdp,published,source.geostat_national_gdp_sna_2008,GDP at current prices!CD22 [2025]; GDP at current prices!CD26 [2025],2026-12-10
 sector.t,2011,real_growth,13.16445015680108,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!G22 [2011],2026-09-11
 sector.t,2012,real_growth,11.50696496717758,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!L22 [2012],2026-09-11
 sector.t,2013,real_growth,0.23233019988453,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!Q22 [2013],2026-09-11
@@ -985,4 +985,4 @@ sector.t,2021,real_growth,-17.968502756873363,percent,basic_prices,volume_change
 sector.t,2022,real_growth,35.76039961858407,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BJ22 [2022],2026-09-11
 sector.t,2023,real_growth,5.17209728728186,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BO22 [2023],2026-09-11
 sector.t,2024,real_growth,4.06910246706522,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BT22 [2024],2026-09-11
-sector.t,2025,real_growth,-13.017548174793561,percent,basic_prices,volume_change,index_to_growth,preliminary,source.geostat_sector_growth,Real GDP Growth!BY22 [2025*],2026-09-11
+sector.t,2025,real_growth,-13.677654807231093,percent,basic_prices,volume_change,index_to_growth,published,source.geostat_sector_growth,Real GDP Growth!BY22 [2025],2026-12-10

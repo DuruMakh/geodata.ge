@@ -53,7 +53,7 @@ describe("GDP by expenditure on the sectors explorer", () => {
     const share = buildEconomicSectorsModel(facts, GDP_EXPENDITURE, { ...defaultSectorState(CONFIG), measure: "share_of_gdp" }, sources, CONFIG);
     expect(share.headline?.seriesId).toBe("gdp_use.households");
     expect(share.headline?.year).toBe(2025);
-    expect(share.headline?.value).toBeCloseTo(69.09, 2);
+    expect(share.headline?.value).toBeCloseTo(68.74, 2);
   });
 
   test("negative inventories stay negative values, not gaps", () => {

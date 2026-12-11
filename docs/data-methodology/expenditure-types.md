@@ -45,7 +45,7 @@ This file is used because:
 ## Calculations
 
 - Each cell's XML text is read and rounded to the file's one decimal. A cell that carries real extra precision fails. The amount is million GEL × 1,000,000 in decimal arithmetic.
-- Share of GDP = amount ÷ same-year GDP (`data/imports/national-gdp-annual-1996-2025.csv`) × 100. A share is marked preliminary when that year's GDP is preliminary (2025). The amounts themselves are not marked preliminary. The Ministry may still revise past years.
+- Share of GDP = amount ÷ same-year GDP (`data/imports/national-gdp-annual-1996-2025.csv`) × 100. A share is marked preliminary when that year's GDP is preliminary (none since Geostat's November 2026 edition made 2025 final at 108,418.1 million GEL). The amounts themselves are not marked preliminary. The Ministry may still revise past years.
 - Real zeros (grants 2002–2004, other expense 2002–2003) are served as 0.
 
 ## Checks
@@ -59,6 +59,8 @@ The preparation fails unless every one of these holds:
 - there is no missing, extra or duplicate observation.
 
 The per-year identity differences are in `data/reports/expenditure-types-validation.json`.
+
+Each row's `last_reviewed_at` moves only when its data changes: a run stamps the day's date (`DATA_REVIEWED_AT` overrides it) and an unchanged row keeps the date of the CSV it replaces, so a re-run on unchanged inputs writes the same bytes. The report's `reviewedAt` is the latest row date. The ten 2025 shares re-divided by the final 2025 GDP carry 2026-12-10; every other row keeps 2026-10-21.
 
 ## Reproduction
 

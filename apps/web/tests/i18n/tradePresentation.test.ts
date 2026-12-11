@@ -17,11 +17,12 @@ test("Trade has explicit USD and publication wording", async () => {
   expect(en["trade.publicationUnspecified"]).toBe("Unspecified");
   expect(ka["trade.indicator.trade.turnover"]).toBe("საგარეო სავაჭრო ბრუნვა");
 });
-test("Trade registers its six explorers and twenty-four translated original documents", async () => {
+test("Trade registers its six explorers and twenty-eight translated original documents", async () => {
   const root = path.resolve(process.cwd(), "../..");
   const [manifest, catalogue, paths] = await Promise.all([loadReviewedSourceManifest(root, "trade"), loadEnglishCatalogue(root), listPublicPagePaths()]);
-  expect(manifest).toHaveLength(24);
-  expect(manifest.map(row => path.basename(row.repository_source_path)).sort()).toEqual(["Export-Country_1995-2026.xlsx", "Export-_Country_Group-1995-2026.xlsx", "FTrade_1995-2026.xlsx", "Import-Country-1995-2026.xlsx", "Import_Country_Group-1995-2026.xlsx", "external_trade_methodology.html", "metadata-en.html", "Export-Product-by-4-digit-1995-1999.xlsx", "Export-Product-by-4-digit-2000-2014.xlsx", "Export-Product-by-4-digit-2015-2026.xlsx", "Import-products--1995-1999_eng.xlsx", "Import-Product-by-4-digit-2000-2014.xlsx", "Import-Product-by-4-digit-2015-2026.xlsx", "Domestic-Export-Country_2014-2026.xlsx", "Domestic-Exports_by-4-digit-2014-2026.xlsx", "Georgian-Exports-of-services-by-types.xlsx", "Georgian-Imports-of-services-by-types.xlsx", "Georgian-Exports-of-services-by-countries.xlsx", "Georgian-Imports-of-services-by-countries.xlsx", "1004_180325_EN.PDF", "Export-SITC_2000-2026.xlsx", "Import-SITC_2000-2026.xlsx", "Export-BEC_2000-2026.xlsx", "Import-BEC-2000-2026.xlsx"].sort());
+  // Twenty-four current originals and the four superseded 31 October 2025 services workbooks, kept as history.
+  expect(manifest).toHaveLength(28);
+  expect(manifest.map(row => path.basename(row.repository_source_path)).sort()).toEqual(["Export-Country_1995-2026.xlsx", "Export-_Country_Group-1995-2026.xlsx", "FTrade_1995-2026.xlsx", "Import-Country-1995-2026.xlsx", "Import_Country_Group-1995-2026.xlsx", "external_trade_methodology.html", "metadata-en.html", "Export-Product-by-4-digit-1995-1999.xlsx", "Export-Product-by-4-digit-2000-2014.xlsx", "Export-Product-by-4-digit-2015-2026.xlsx", "Import-products--1995-1999_eng.xlsx", "Import-Product-by-4-digit-2000-2014.xlsx", "Import-Product-by-4-digit-2015-2026.xlsx", "Domestic-Export-Country_2014-2026.xlsx", "Domestic-Exports_by-4-digit-2014-2026.xlsx", "Georgian-Exports-of-services-by-types.xlsx", "Georgian-Imports-of-services-by-types.xlsx", "Georgian-Exports-of-services-by-countries.xlsx", "Georgian-Imports-of-services-by-countries.xlsx", "1004_180325_EN.PDF", "Export-SITC_2000-2026.xlsx", "Import-SITC_2000-2026.xlsx", "Export-BEC_2000-2026.xlsx", "Import-BEC-2000-2026.xlsx", "Georgian-Exports-of-services-by-types.xlsx", "Georgian-Imports-of-services-by-types.xlsx", "Georgian-Exports-of-services-by-countries.xlsx", "Georgian-Imports-of-services-by-countries.xlsx"].sort());
   for (const source of manifest) expect(catalogue.documents[source.source_id].title.text).toBeTruthy();
   // The Trade hub is the Trade section of the External sector page (/explorer/external) now.
   expect(paths).toContain("/explorer/external"); expect(paths).not.toContain("/explorer/trade"); expect(paths).toContain("/explorer/trade/overview"); expect(paths).toContain("/methodology/trade");
@@ -70,20 +71,20 @@ test("Services metadata and page inputs use accepted services coverage, labels a
     const href = locale === "en" ? "/en/explorer/trade/services" : "/explorer/trade/services";
     const title = locale === "en" ? "Services trade" : "მომსახურებით ვაჭრობა";
     expect(metadata.title).toBe(`${title} | Fiscal.ge`);
-    expect(metadata.description).toContain("2020–2024");
+    expect(metadata.description).toContain("2020–2025");
     expect(metadata.alternates?.canonical).toMatch(new RegExp(`${href}$`));
     expect(metadata.alternates?.languages?.en).toMatch(/\/en\/explorer\/trade\/services$/);
     expect(metadata.alternates?.languages?.ka).toMatch(/\/explorer\/trade\/services$/);
     const page = await renderTradeServicesPage(locale), elements = pageElements(page);
     const dataset = elements.find(element => element.props.testId === "explorer-dataset-json-ld")!.props.data as Record<string, unknown>;
-    expect(dataset).toMatchObject({ "@type": "Dataset", name: title, temporalCoverage: "2020/2024", dateModified: "2026-10-14" });
+    expect(dataset).toMatchObject({ "@type": "Dataset", name: title, temporalCoverage: "2020/2025", dateModified: "2026-12-10" });
     expect(dataset.url).toMatch(new RegExp(`${href}$`));
     const workspace = elements.find(element => element.type === TradeServices)!;
     const props = workspace.props as unknown as Parameters<typeof TradeServices>[0];
-    expect(props.lastReviewedAt).toBe("2026-10-14");
-    expect(props.data.national).toHaveLength(20);
+    expect(props.lastReviewedAt).toBe("2026-12-10");
+    expect(props.data.national).toHaveLength(24);
     expect(props.data.types.entities).toHaveLength(12);
-    expect(props.data.countries.entities).toHaveLength(153);
+    expect(props.data.countries.entities).toHaveLength(149);
     expect(props.data.countries).toMatchObject({ dataset: "services", dimension: "countries" });
     expect(props.data.types.dataset).toBe("services");
     expect(page.props.englishLabels["services.total"]).toBeTruthy();

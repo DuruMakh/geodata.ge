@@ -23,6 +23,8 @@ let facts: ClientBusinessFact[];
 beforeAll(async () => { facts = (await loadBusinessFacts()).map(toClientBusinessFact); });
 const span = (coverage: { min: number; max: number }) => [coverage.min, coverage.max];
 const TOPICS: readonly BusinessTopicId[] = ["sales", "jobs", "investment-profit", "firms"];
+/** The facts as Geostat's October 2026 edition had them: no section death rate for 2016 and 2019. */
+const withBlankSectionDeathRates = () => facts.filter(f => !(/^business\.death_rate\.sector_/.test(f.indicatorId) && [2016, 2019].includes(f.year)));
 
 test("the hub lists four topic pages and the regions page", () => {
   expect(BUSINESS_HUB_PATH).toBe("/explorer/business");
@@ -44,8 +46,8 @@ test("each topic page starts on its default selection, with coverage from the fa
   expect(span(businessCoverage("sales", facts))).toEqual([1999, 2025]);
   expect(span(businessCoverage("jobs", facts))).toEqual([1999, 2025]);
   expect(span(businessCoverage("investment-profit", facts))).toEqual([2006, 2025]);
-  expect(span(businessCoverage("firms", facts))).toEqual([2014, 2024]);
-  expect(span(businessCoverage("firms", facts, ["business.birth_rate.total"]))).toEqual([2014, 2024]);
+  expect(span(businessCoverage("firms", facts))).toEqual([2014, 2025]);
+  expect(span(businessCoverage("firms", facts, ["business.birth_rate.total"]))).toEqual([2014, 2025]);
 });
 
 test("Sales and Jobs list the total, then three sizes and fourteen industries under their headings, all top-level", () => {
@@ -159,13 +161,16 @@ test("the topic models carry the published values, the unit and gaps as null, an
   expect(buildBusinessModel("firms", facts, defaultBusinessState("firms")).unit).toBe("enterprises");
   // The unit is the selection's, the list's first series' when nothing is selected; each series keeps its own.
   expect(buildBusinessModel("firms", facts, { ...defaultBusinessState("firms"), selectedIds: [] }).unit).toBe("enterprises");
-  // Geostat prints "…" for section death rates in 2016 and 2019: those years are null, never zero, while the total has a value.
-  const rate = buildBusinessModel("firms", facts, { ...defaultBusinessState("firms"), selectedIds: ["business.death_rate.total"] });
+  // A year Geostat leaves blank (its earlier editions printed "…" for the section death rates of 2016 and 2019) is null, never zero, while the total has a value.
+  const rate = buildBusinessModel("firms", withBlankSectionDeathRates(), { ...defaultBusinessState("firms"), selectedIds: ["business.death_rate.total"] });
   expect(rate.unit).toBe("percent");
   expect(rate.series.find(s => s.id === "business.active.total")!.unit).toBe("enterprises");
   const total = rate.series.find(s => s.id === "business.death_rate.total")!, section = rate.series.find(s => s.id === "business.death_rate.sector_c")!;
   for (const year of [2016, 2019]) { expect(section.valuesByYear[year]).toBeNull(); expect(total.valuesByYear[year]).not.toBeNull(); }
   expect(section.valuesByYear[2015]).not.toBeNull();
+  // The current edition prints them.
+  const current = buildBusinessModel("firms", facts, { ...defaultBusinessState("firms"), selectedIds: ["business.death_rate.total"] });
+  for (const year of [2016, 2019]) expect(current.series.find(s => s.id === "business.death_rate.sector_c")!.valuesByYear[year]).not.toBeNull();
 });
 
 test("an industry wears its economic-sector colour under every parent; the unknown activity wears the other colour", () => {
@@ -276,20 +281,20 @@ test("area pages start with sales selected, and their years follow the selection
   expect(span(businessAreaCoverage("georgia", facts, ["business.investment.total"]))).toEqual([1999, 2025]);
   expect(span(businessAreaCoverage("region_guria", facts, ["business.turnover.region_guria"]))).toEqual([2006, 2025]);
   expect(span(businessAreaCoverage("region_guria", facts, ["business.employed.region_guria"]))).toEqual([2006, 2025]);
-  expect(span(businessAreaCoverage("georgia", facts, ["business.births.total"]))).toEqual([2014, 2024]);
+  expect(span(businessAreaCoverage("georgia", facts, ["business.births.total"]))).toEqual([2014, 2025]);
   const guria = buildBusinessAreaModel("region_guria", facts, parseBusinessAreaHash("", "region_guria", facts));
   expect(guria.years[0]).toBe(2006);
   expect(guria.unit).toBe("gel");
   expect(guria.selected.map(s => s.id)).toEqual(["business.turnover.region_guria"]);
   const firms = buildBusinessAreaModel("georgia", facts, parseBusinessAreaHash("#sel=business.births.total", "georgia", facts));
   expect(firms.unit).toBe("enterprises");
-  expect([firms.years[0], firms.years.at(-1)]).toEqual([2014, 2024]);
+  expect([firms.years[0], firms.years.at(-1)]).toEqual([2014, 2025]);
   expect(buildBusinessAreaModel("georgia", facts, parseBusinessAreaHash("#sel=", "georgia", facts)).unit).toBe("gel");
 });
 
 test("an area list row shows its latest figure up to the chart's last year, so unticked firm counts are never blank", () => {
-  expect(listLatest(facts, "business.births.region_guria", 2025)?.year).toBe(2024);
-  expect(listLatest(facts, "business.births.region_guria", 2025)?.value).toBeGreaterThan(0);
+  expect(listLatest(facts, "business.births.region_guria", 2026)?.year).toBe(2025);
+  expect(listLatest(facts, "business.births.region_guria", 2026)?.value).toBeGreaterThan(0);
   expect(listLatest(facts, "business.turnover.region_guria", 2025)?.year).toBe(2025);
   expect(listLatest(facts, "business.turnover.region_guria", 2020)?.year).toBe(2020);
   expect(listLatest(facts, "business.births.region_guria", 2010)).toBeUndefined();
@@ -337,9 +342,9 @@ const SOURCES = BUSINESS_SOURCES.map(sourceId => ({
 }));
 // The page hands over a label for every series it lists, parents included.
 const labelsFor = (ids: readonly string[]) => Object.fromEntries([...ids, "business.profit.total", "business.loss.total"].map(id => [id, id]));
-const topicWorkbook = async (section: BusinessTopicId, selectedIds: string[], start: number, end: number) =>
+const topicWorkbook = async (section: BusinessTopicId, selectedIds: string[], start: number, end: number, data: readonly ClientBusinessFact[] = facts) =>
   buildBusinessWorkbookExportModel({
-    section, facts, sources: SOURCES, siteOrigin: "https://fiscal.ge", labels: labelsFor(selectedIds), title: "Title",
+    section, facts: data, sources: SOURCES, siteOrigin: "https://fiscal.ge", labels: labelsFor(selectedIds), title: "Title",
     state: { mode: "table", range: { kind: "manual", start, end }, selectedIds },
   }, await presentation());
 const areaWorkbook = async (area: Parameters<typeof businessAreaSeries>[0], selectedIds: string[], start: number, end: number) =>
@@ -383,10 +388,10 @@ test("nested series are labelled with their parent, and the sources follow the e
 
 test("the Firms rate workbook uses one decimal and the -rate file name (the counts the plain one), with Geostat's blank section death rates left empty", async () => {
   const ids = ["business.death_rate.sector_c", "business.birth_rate.total"];
-  const model = await topicWorkbook("firms", ids, 2014, 2024);
-  expect(model.filename).toBe("fiscal-business-firms-rate-2014-2024-en.xlsx");
+  const model = await topicWorkbook("firms", ids, 2014, 2025, withBlankSectionDeathRates());
+  expect(model.filename).toBe("fiscal-business-firms-rate-2014-2025-en.xlsx");
   // The counts keep the plain name.
-  expect((await topicWorkbook("firms", ["business.births.total"], 2014, 2024)).filename).toBe("fiscal-business-firms-2014-2024-en.xlsx");
+  expect((await topicWorkbook("firms", ["business.births.total"], 2014, 2025)).filename).toBe("fiscal-business-firms-2014-2025-en.xlsx");
   expect(model.readable.unitLabel).toBe("%");
   expect(model.readable.numberFormat).toBe("0.0");
   const section = model.readable.rows.find(row => row.label === "business.death_rate.sector_c")!;
@@ -435,8 +440,8 @@ test("the hub has five cards: four headline series with their latest values and 
   const cards = buildBusinessHubCards(facts, { ...base, messages: { ...await getMessages("en", ["business"]), ...base.messages } });
   expect(cards.map(card => card.href)).toEqual(BUSINESS_SECTIONS.map(section => section.href));
   expect(cards.map(card => card.title)).toEqual(["Sales", "Jobs", "Investment and profit", "New and closed firms", "Regions"]);
-  expect(cards.map(card => card.footer)).toEqual(["2025 · 253.7 bn GEL · 1999–2025", "2025 · 899.0 thousand · 1999–2025", "2025 · 8.0 bn GEL · 2006–2025", "2024 · 56,259 new firms · 2014–2024", "2006–2025"]);
-  expect(cards.map(card => card.series?.length ?? null)).toEqual([27, 27, 20, 11, null]);
+  expect(cards.map(card => card.footer)).toEqual(["2025 · 253.7 bn GEL · 1999–2025", "2025 · 899.0 thousand · 1999–2025", "2025 · 8.0 bn GEL · 2006–2025", "2025 · 51,276 new firms · 2014–2025", "2006–2025"]);
+  expect(cards.map(card => card.series?.length ?? null)).toEqual([27, 27, 20, 12, null]);
   expect(cards[0].series!.at(-1)).toBe(253725500000);
   // Investment and profit names the figure its page's line leads with; the other titles name theirs.
   expect(cards.map(card => card.latest?.caption ?? null)).toEqual([null, null, "Investment", null, null]);

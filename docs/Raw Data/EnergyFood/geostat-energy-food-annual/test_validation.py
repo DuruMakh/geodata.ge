@@ -2,11 +2,14 @@
 
 from collections import Counter
 import copy
+import csv
 from decimal import Decimal
+import io
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
@@ -46,14 +49,21 @@ class EnergyFoodPackageTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = prepare.extract()
 
-    def test_primary_count_is_1389(self):
+    def test_primary_count_is_what_the_files_print(self):
         groups = Counter('electricity' if row['indicator_id'].startswith('electricity.') else
                          'food' if row['indicator_id'].startswith('food.') else
                          'farming' if row['indicator_id'].startswith('farming.') else
                          'supply page' if row['indicator_id'].split('.')[1] in ('supply', 'production', 'imports', 'exports') else
                          'use page' for row in self.rows)
-        self.assertEqual(len(self.rows), 1389)
-        self.assertEqual(groups, {'supply page': 204, 'use page': 168, 'electricity': 165, 'food': 144, 'farming': 708})
+        # One observation per series and year, from each series' pinned first year to the last year its file prints.
+        spans = {indicator_id: last - first + 1 for indicator_id, (first, last) in prepare.coverage().items()}
+        self.assertEqual(len(self.rows), sum(spans.values()))
+        expected = Counter()
+        for indicator_id, count in spans.items():
+            family = indicator_id.split('.')
+            expected['electricity' if family[0] == 'electricity' else 'food' if family[0] == 'food' else 'farming' if family[0] == 'farming' else
+                     'supply page' if family[1] in ('supply', 'production', 'imports', 'exports') else 'use page'] += count
+        self.assertEqual(groups, expected)
         prepare.validate(self.rows)
 
     def test_farming_spot_values(self):
@@ -103,9 +113,15 @@ class EnergyFoodPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Food balance production'):
             prepare.check_food_balance_production(altered(self.rows, 'farming.harvest.potatoes', 2017, str(current + 1)))
 
-    def test_only_output_2025_is_preliminary(self):
-        preliminary = sorted((row['indicator_id'], row['year']) for row in self.rows if row['value_status'] == 'preliminary')
-        self.assertEqual(preliminary, [(f'farming.output.{key}', 2025) for key in ('crops', 'livestock', 'services', 'total')])
+    def test_a_year_is_preliminary_only_where_its_file_marks_it(self):
+        starred = set()
+        for key in prepare.FARMING_SHEETS:
+            years = prepare.farming_years(prepare.farming_sheet(key))
+            starred |= {(f'geostat_farming_{key}', year) for year, mark in years.values() if mark}
+        marked = {(row['source_id'], row['year']) for row in self.rows if row['value_status'] == 'preliminary'}
+        self.assertEqual(marked, starred)
+        # Only the farm output carries a star in the committed edition; the food balance sheets and the energy balance carry none.
+        self.assertTrue(all(source.startswith('geostat_farming_general') for source, _ in marked))
         self.assertFalse([row for row in self.rows if row['indicator_id'].startswith('farming.') and row['value_status'] == 'no_flow'])
 
     def test_altered_cell_fails(self):
@@ -130,17 +146,19 @@ class EnergyFoodPackageTests(unittest.TestCase):
             prepare.validate(self.rows + [extra])
 
     def test_balance_identity_fails_when_violated(self):
-        for year in range(2013, 2025):
+        for year in prepare.balance_years():
             prepare.check_energy_balance(year)
-        sheet, columns = prepare.read_ktoe(2024)
+        last = prepare.balance_years()[-1]
+        sheet, columns = prepare.read_ktoe(last)
         broken = copy.deepcopy(sheet)
         broken[prepare.find_row(sheet, 'imports')][columns['natural_gas']]['value'] += Decimal('1')
         with self.assertRaisesRegex(ValueError, 'Balance identity'):
-            prepare.check_energy_balance(2024, broken, columns)
-        broken = copy.deepcopy(sheet)  # 0.3 of coal stock change that supply does not reflect
-        broken[prepare.find_row(sheet, 'stock changes')][columns['coal']]['value'] += Decimal('0.3')
-        with self.assertRaisesRegex(ValueError, 'Balance identity'):
-            prepare.check_energy_balance(2024, broken, columns)
+            prepare.check_energy_balance(last, broken, columns)
+        for delta in ('0.45', '-0.45'):  # a coal stock change that supply does not reflect, whichever way the printed rounding leans
+            broken = copy.deepcopy(sheet)
+            broken[prepare.find_row(sheet, 'stock changes')][columns['coal']]['value'] += Decimal(delta)
+            with self.assertRaisesRegex(ValueError, 'Balance identity'):
+                prepare.check_energy_balance(last, broken, columns)
 
     def test_total_column_fails_when_violated(self):
         for indicator_id in ('energy.supply.coal', 'energy.imports.natural_gas', 'energy.final_fuel.electricity'):
@@ -192,7 +210,7 @@ class EnergyFoodPackageTests(unittest.TestCase):
 
     def test_wind_starts_2016(self):
         wind = [row['year'] for row in self.rows if row['indicator_id'] == 'electricity.production.wind']
-        self.assertEqual(sorted(wind), list(range(2016, 2025)))
+        self.assertEqual(sorted(wind), list(range(2016, prepare.balance_years()[-1] + 1)))
         for indicator in ('electricity.production.thermal', 'electricity.production.hydro'):
             self.assertEqual(min(row['year'] for row in self.rows if row['indicator_id'] == indicator), 2013)
 
@@ -252,7 +270,7 @@ class EnergyFoodPackageTests(unittest.TestCase):
                 prepare.read_named(path, 'GWh&TJ')
 
     def test_real_workbooks_resolve_sheets_by_case_insensitive_name(self):
-        names = {prepare.sheet_name(prepare.ROOT / f'official/energy-balance-{year}-electricity.xlsx', 'GWh&TJ') for year in range(2013, 2025)}
+        names = {prepare.sheet_name(prepare.ROOT / f'official/energy-balance-{year}-electricity.xlsx', 'GWh&TJ') for year in prepare.balance_years()}
         self.assertEqual(names, {'GWh&TJ', 'GWH&TJ'})
         food = prepare.sheet_names(prepare.ROOT / 'official/food-balance-sheets.xlsx')
         self.assertEqual(sorted(food), sorted(prepare.FOODS.values()))
@@ -274,6 +292,125 @@ class EnergyFoodPackageTests(unittest.TestCase):
 
     def test_committed_outputs_reproduce(self):
         prepare.build(check=True)
+
+
+class YearsComeFromTheFilesTests(unittest.TestCase):
+    """No year, count or edition date is in the recipe: the files and balance-years.csv say what is served."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = prepare.extract()
+
+    def test_balance_years_are_the_rows_of_balance_years_csv(self):
+        with open(prepare.ROOT / 'balance-years.csv', encoding='utf-8-sig', newline='') as handle:
+            listed = [int(row['year']) for row in csv.DictReader(handle)]
+        self.assertEqual(prepare.balance_years(), listed)
+        self.assertEqual(listed, list(range(prepare.FIRST_BALANCE_YEAR, listed[-1] + 1)))
+        energy = {row['year'] for row in self.rows if row['indicator_id'].startswith('energy.')}
+        self.assertEqual(energy, set(listed))
+
+    def test_each_series_runs_to_the_last_year_its_file_prints(self):
+        last = {}
+        for row in self.rows:
+            last[row['indicator_id']] = max(last.get(row['indicator_id'], 0), row['year'])
+        self.assertEqual(set(last.values()), {prepare.balance_years()[-1], prepare.food_years()[-1], *(prepare.farming_last(key) for key in prepare.FARMING_SHEETS)})
+        for indicator_id, (first, final) in prepare.coverage().items():
+            self.assertEqual(final, last[indicator_id], indicator_id)
+
+    def test_balance_years_must_be_a_run_from_the_first_year(self):
+        header = 'year,category_page_en,category_page_ka,aggregated_file,electricity_file\n'
+        row = lambda year, page=82: (f'{year},https://www.geostat.ge/en/modules/categories/{page},https://www.geostat.ge/ka/modules/categories/{page},'
+                                     f'official/energy-balance-{year}-aggregated.xlsx,official/energy-balance-{year}-electricity.xlsx\n')
+        self.assertEqual([r['year'] for r in prepare.read_balance_years(header + row(2013) + row(2014, 83))], ['2013', '2014'])
+        with self.assertRaisesRegex(ValueError, 'balance-years.csv.*2013'):
+            prepare.read_balance_years(header + row(2014, 83))
+        with self.assertRaisesRegex(ValueError, 'balance-years.csv.*2014'):
+            prepare.read_balance_years(header + row(2013) + row(2015, 84))
+        with self.assertRaisesRegex(ValueError, 'balance-years.csv.*category page'):
+            prepare.read_balance_years(header + row(2013).replace('categories/82', 'category/82'))
+        with self.assertRaisesRegex(ValueError, 'balance-years.csv.*official/energy-balance-2013-aggregated.xlsx'):
+            prepare.read_balance_years(header + row(2013).replace('official/energy-balance-2013-aggregated.xlsx', 'official/other.xlsx'))
+
+    def test_year_headings_are_plain_years_with_an_optional_star(self):
+        row = {'A': {'kind': 's', 'value': 'Indicators'}, 'B': {'kind': 'n', 'value': Decimal(2025)}, 'C': {'kind': 's', 'value': '2026*'},
+               'D': {'kind': 's', 'value': '2027 January-March'}, 'E': {'kind': 's', 'value': 'I 27'}, 'F': {'kind': 's', 'value': '2027 Q1'}}
+        self.assertEqual(prepare._year_cells(row), {'B': (2025, False), 'C': (2026, True)})
+
+    def test_a_year_without_a_following_part_year_run_must_be_contiguous(self):
+        sheet = {5: {'A': {'kind': 's', 'value': 'Indicators'}, **{column: {'kind': 'n', 'value': Decimal(year)} for column, year in zip('BCDEF', (2014, 2015, 2017, 2018, 2019))}}}
+        with self.assertRaisesRegex(ValueError, 'not a run of years.*2016'):
+            prepare.food_year_run(sheet, 'Wheat')
+
+    def test_balance_workbook_title_names_its_year(self):
+        sheet = {1: {'A': {'kind': 's', 'value': 'AGGREGATED ENERGY BALANCE OF GEORGIA, 2024'}}}
+        prepare.check_title(sheet, 'aggregated energy balance of georgia', 2024, 'x.xlsx')
+        with self.assertRaisesRegex(ValueError, 'x.xlsx.*names 2024, not 2025'):
+            prepare.check_title(sheet, 'aggregated energy balance of georgia', 2025, 'x.xlsx')
+        with self.assertRaisesRegex(ValueError, 'x.xlsx.*no title'):
+            prepare.check_title({1: {'A': {'kind': 's', 'value': 'Something else'}}}, 'aggregated energy balance of georgia', 2025, 'x.xlsx')
+
+    def test_a_preliminary_note_marks_a_balance_workbook(self):
+        plain = {1: {'A': {'kind': 's', 'value': 'Production'}}}
+        noted = {1: {'A': {'kind': 's', 'value': 'Production'}}, 90: {'A': {'kind': 's', 'value': '* Preliminary data.'}}}
+        self.assertFalse(prepare.has_preliminary_note(plain))
+        self.assertTrue(prepare.has_preliminary_note(noted))
+        self.assertFalse(any(row['value_status'] == 'preliminary' for row in self.rows if row['indicator_id'].startswith(('energy.', 'electricity.'))))
+
+    def test_prose_containing_the_word_preliminary_is_not_a_note(self):
+        prose = {1: {'A': {'kind': 's', 'value': 'Production'}}, 90: {'A': {'kind': 's', 'value': 'Figures for earlier years were preliminary at the time.'}}}
+        self.assertFalse(prepare.has_preliminary_note(prose))
+        starred = {1: {'A': {'kind': 'inlineStr', 'value': '* Provisional data. Final data follow.'}}}
+        self.assertTrue(prepare.has_preliminary_note(starred))
+
+    def test_the_wind_row_label_is_pinned_to_its_years(self):
+        wind, wind_and_solar = 'wind electricity plants', 'wind and solar electricity plants'
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2024), {wind})
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2025), {wind_and_solar})
+        self.assertEqual(prepare._labels_for(prepare.WIND_LABELS, 2016), {wind})
+
+    def test_a_year_before_2025_carrying_the_wind_and_solar_label_stops_the_run(self):
+        sheet = {3: {'A': {'kind': 's', 'value': 'Transformation sector-production'}},
+                 4: {'A': {'kind': 's', 'value': 'Wind and Solar Electricity Plants'}}}
+        for year, label in ((2024, 'Wind Electricity Plants'), (2025, 'Wind and Solar Electricity Plants')):
+            sheet[4]['A']['value'] = label
+            self.assertEqual(prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, year), after='transformation sector-production'), 4)
+        sheet[4]['A']['value'] = 'Wind and Solar Electricity Plants'
+        with self.assertRaisesRegex(ValueError, 'Expected row'):
+            prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, 2024), after='transformation sector-production')
+        sheet[4]['A']['value'] = 'Wind Electricity Plants'
+        with self.assertRaisesRegex(ValueError, 'Expected row'):
+            prepare.find_row(sheet, prepare._labels_for(prepare.WIND_LABELS, 2025), after='transformation sector-production')
+
+    def test_a_file_that_is_not_the_one_its_archive_row_describes_stops_the_run(self):
+        text, archived = prepare.archive_rows()
+        path = f'{prepare.PACKAGE}/official/food-balance-sheets.xlsx'
+        wrong = {**archived, path: {**archived[path], 'sha256': '0' * 64}}
+        with mock.patch.object(prepare, 'archive_rows', return_value=(text, wrong)):
+            with self.assertRaisesRegex(ValueError, 'food-balance-sheets.xlsx is not the file its source-archives row describes'):
+                prepare.manifest()
+        missing = {key: value for key, value in archived.items() if key != path}
+        with mock.patch.object(prepare, 'archive_rows', return_value=(text, missing)):
+            with self.assertRaisesRegex(ValueError, 'food-balance-sheets.xlsx has no source-archives row'):
+                prepare.manifest()
+
+    def test_urls_and_retrieval_dates_come_from_the_archive_rows(self):
+        _, archived = prepare.archive_rows()
+        for record in prepare.manifest():
+            row = archived[f'{prepare.PACKAGE}/{record["local_file"]}']
+            self.assertEqual((record['retrieved_at'], record['sha256'].lower(), record['bytes']), (row['retrieved_at'], row['sha256'], int(row['byte_size'])))
+            self.assertTrue(record['resolved_file_url'] == row['official_url_or_archive_url'], record['source_id'])
+
+    def test_a_year_the_food_file_has_before_the_farm_tables_is_listed_not_checked(self):
+        rows = [row for row in self.rows if not (row['indicator_id'].startswith('farming.') and row['year'] == prepare.farming_last('annual_crops'))]
+        pending = prepare.food_production_pending(rows)
+        self.assertEqual(pending, {prepare.farming_last('annual_crops')})
+        self.assertEqual(prepare.food_production_pending(self.rows), set())
+
+    def test_the_committed_report_lists_what_it_did_not_cross_check(self):
+        report = prepare.build(check=True)
+        self.assertEqual(report['food_production_pending_years'], [])
+        self.assertEqual(report['primary_observation_count'], len(self.rows))
+        self.assertEqual(report['retrieved_at']['energy and food'], max(row['retrieved_at'] for row in prepare.manifest() if 'farming' not in row['source_id'] and 'agriculture' not in row['source_id']))
 
 
 if __name__ == '__main__':

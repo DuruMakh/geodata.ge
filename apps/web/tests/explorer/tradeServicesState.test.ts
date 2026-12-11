@@ -13,9 +13,9 @@ async function fixture() {
   const raw = await loadTradeServicesData(), data = toClientTradeServicesData(raw);
   return { raw, data, presentation: { locale: "en" as const, englishLabels: data.englishLabels, messages: await getMessages("en", ["trade", "format"]) } };
 }
-test("services adapter preserves the national identity, twenty numeric points and missing type exports", async () => {
+test("services adapter preserves the national identity, twenty-four numeric points and missing type exports", async () => {
   const { raw, data } = await fixture();
-  expect(data.national).toHaveLength(20);
+  expect(data.national).toHaveLength(24);
   expect(data.national.every(f => Number.isFinite(f.valueUsd))).toBe(true);
   expect(data.types.dataset).toBe("services");
   expect(data.types.entities).toHaveLength(12);
@@ -64,7 +64,7 @@ test("all twelve types rank independently, shares use the same-year services tot
   const model = buildTradePartnersModel(data.types, state, presentation);
   expect(model.ranking).toHaveLength(12);
   expect(model.totalCount).toBe(13);
-  for (const row of model.ranking) expect(row.shareOfNational).toBe(row.valueUsd! / model.valuesByEntity["services.total"][2024]!);
+  for (const row of model.ranking) expect(row.shareOfNational).toBe(row.valueUsd! / model.valuesByEntity["services.total"][2025]!);
   expect(buildTradePartnersModel(data.types, { ...state, selectedIds: [] }, presentation).unit).toEqual(model.unit);
   const overview = parseTradeOverviewHash("", data.national);
   expect(buildTradeOverviewModel(data.national, { ...overview, selectedIds: [] }, presentation).unit).toEqual(buildTradeOverviewModel(data.national, overview, presentation).unit);
@@ -79,7 +79,7 @@ test("country comparisons keep saved selections, national shares and real missin
   const { data, presentation } = await fixture(), initial = parseTradePartnersHash("", data.countries);
   expect(initial.tab).toBe("countries");
   expect(initial.selectedIds).toEqual(["services.total"]);
-  expect(tradePartnersBulkSelection(data.countries)).toHaveLength(154);
+  expect(tradePartnersBulkSelection(data.countries)).toHaveLength(150);
   for (const selectedIds of [[], ["partner.2020-2024.826"], tradePartnersBulkSelection(data.countries)]) {
     const state = { ...initial, selectedIds, mode: "table" as const, measure: "trade.imports" as const, range: { kind: "manual" as const, start: 2022, end: 2024 } };
     const hash = serializeTradePartnersHash(state, data.countries);
@@ -87,17 +87,18 @@ test("country comparisons keep saved selections, national shares and real missin
     expect(parseTradePartnersHash(hash, data.countries)).toEqual(state);
   }
   const imports = buildTradePartnersModel(data.countries, { ...initial, measure: "trade.imports", selectedIds: [] }, presentation);
-  expect(imports.valuesByEntity["partner.2020-2024.826"][2024]).toBeCloseTo(96175488.549999951, 6);
-  expect(imports.activeEntities).toHaveLength(153);
-  expect(imports.ranking.length + imports.missingRanking.length).toBe(149);
+  expect(imports.valuesByEntity["partner.2020-2024.826"][2024]).toBeCloseTo(96555372.419999971, 6);
+  expect(imports.activeEntities).toHaveLength(149);
+  expect(imports.ranking.length + imports.missingRanking.length).toBe(145);
   expect(imports.ranking.every(row => row.kind === "country")).toBe(true);
-  for (const row of imports.ranking) expect(row.shareOfNational).toBe(row.valueUsd! / imports.valuesByEntity["services.total"][2024]!);
+  for (const row of imports.ranking) expect(row.shareOfNational).toBe(row.valueUsd! / imports.valuesByEntity["services.total"][2025]!);
   for (const measure of ["trade.imports", "trade.turnover", "trade.balance"] as const) {
     const model = buildTradePartnersModel(data.countries, { ...initial, measure, range: { kind: "manual", start: 2020, end: 2020 } }, presentation);
     expect(model.valuesByEntity["partner.2020-2024.496"][2020]).toBeNull();
   }
+  // State of Palestine is named in the exports table only, so it has no balance.
   const balance = buildTradePartnersModel(data.countries, { ...initial, measure: "trade.balance" }, presentation);
-  expect(balance.valuesByEntity["partner.2020-2024.174"][2024]).toBeNull();
+  expect(balance.valuesByEntity["partner.2020-2024.275"][2025]).toBeNull();
   expect(balance.ranking.every(row => row.shareOfNational === null)).toBe(true);
 });
 test("negative balances rank by magnitude without shares and missing derivations stay gaps", async () => {

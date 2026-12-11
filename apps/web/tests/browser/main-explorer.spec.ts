@@ -144,7 +144,8 @@ test("explorer hydrates with the editorial shell and default expenditure view", 
   await expect(page.getByTestId("source-label").getByText("ხარჯვითი მონაცემები: 2004–2026", { exact: true })).toBeVisible();
   await expect(page.getByTestId("source-label")).toContainText("12-თვიანი ფაქტობრივი შესრულება; 2026 — დამტკიცებული ბიუჯეტის გეგმა.");
   await expect(page.getByTestId("source-label")).toContainText("მშპ: საქსტატი, მიმდინარე ფასებში");
-  await expect(page.getByTestId("source-label")).toContainText("2025 წლის მშპ წინასწარია");
+  // Geostat finalised 2025 in its November 2026 revision; the preliminary-GDP note appears again with the next preliminary year.
+  await expect(page.getByTestId("source-label")).not.toContainText("მშპ წინასწარია");
 
   // Indicators below the chart.
   await expect(page.getByTestId("period-indicators")).toBeVisible();

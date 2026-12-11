@@ -4190,8 +4190,20 @@
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
   },
+  "geostat_energy_balance_2025_aggregated": {
+    "title": { "text": "Aggregated Energy Balance, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
   "geostat_energy_balance_2024_electricity": {
     "title": { "text": "Electricity and heat, 2024 (Energy Balance of Georgia 2024)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
+  "geostat_energy_balance_2025_electricity": {
+    "title": { "text": "Electricity and heat, 2025 (Energy Balance of Georgia 2025)", "reviewedAt": "2026-10-11" },
     "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
@@ -4288,6 +4300,12 @@
   },
   "geostat_energy_balance_page_2024": {
     "title": { "text": "Energy Balance of Georgia 2024 (source page capture)", "reviewedAt": "2026-10-11" },
+    "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
+    "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
+    "documentLanguage": "en"
+  },
+  "geostat_energy_balance_page_2025": {
+    "title": { "text": "Energy Balance of Georgia 2025 (source page capture)", "reviewedAt": "2026-10-11" },
     "publisher": { "text": "National Statistics Office of Georgia (Geostat)", "reviewedAt": "2026-10-11" },
     "attribution": { "text": "Geostat", "reviewedAt": "2026-10-11" },
     "documentLanguage": "en"
@@ -4648,8 +4666,8 @@
   },
   "geostat_services_georgian-exports-of-services-by-types": {
     "title": {
-      "text": "Services exports by type, 2020–2024",
-      "reviewedAt": "2026-10-11"
+      "text": "Services exports by type, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "publisher": {
       "text": "National Statistics Office of Georgia (Geostat)",
@@ -4663,8 +4681,8 @@
   },
   "geostat_services_georgian-imports-of-services-by-types": {
     "title": {
-      "text": "Services imports by type, 2020–2024",
-      "reviewedAt": "2026-10-11"
+      "text": "Services imports by type, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "publisher": {
       "text": "National Statistics Office of Georgia (Geostat)",
@@ -4771,8 +4789,8 @@
   },
   "geostat_services_georgian-exports-of-services-by-countries": {
     "title": {
-      "text": "Services exports by country, 2020–2024",
-      "reviewedAt": "2026-10-14"
+      "text": "Services exports by country, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "publisher": {
       "text": "National Statistics Office of Georgia (Geostat)",
@@ -4786,8 +4804,8 @@
   },
   "geostat_services_georgian-imports-of-services-by-countries": {
     "title": {
-      "text": "Services imports by country, 2020–2024",
-      "reviewedAt": "2026-10-14"
+      "text": "Services imports by country, 2020–2025",
+      "reviewedAt": "2026-12-10"
     },
     "publisher": {
       "text": "National Statistics Office of Georgia (Geostat)",
@@ -4796,6 +4814,66 @@
     "attribution": {
       "text": "Geostat",
       "reviewedAt": "2026-10-14"
+    },
+    "documentLanguage": "en"
+  },
+  "geostat_services_georgian-exports-of-services-by-types-2025-10-31-edition": {
+    "title": {
+      "text": "Services exports by type, 2020–2024 (superseded edition, 31 October 2025)",
+      "reviewedAt": "2026-12-10"
+    },
+    "publisher": {
+      "text": "National Statistics Office of Georgia (Geostat)",
+      "reviewedAt": "2026-12-10"
+    },
+    "attribution": {
+      "text": "Geostat",
+      "reviewedAt": "2026-12-10"
+    },
+    "documentLanguage": "en"
+  },
+  "geostat_services_georgian-imports-of-services-by-types-2025-10-31-edition": {
+    "title": {
+      "text": "Services imports by type, 2020–2024 (superseded edition, 31 October 2025)",
+      "reviewedAt": "2026-12-10"
+    },
+    "publisher": {
+      "text": "National Statistics Office of Georgia (Geostat)",
+      "reviewedAt": "2026-12-10"
+    },
+    "attribution": {
+      "text": "Geostat",
+      "reviewedAt": "2026-12-10"
+    },
+    "documentLanguage": "en"
+  },
+  "geostat_services_georgian-exports-of-services-by-countries-2025-10-31-edition": {
+    "title": {
+      "text": "Services exports by country, 2020–2024 (superseded edition, 31 October 2025)",
+      "reviewedAt": "2026-12-10"
+    },
+    "publisher": {
+      "text": "National Statistics Office of Georgia (Geostat)",
+      "reviewedAt": "2026-12-10"
+    },
+    "attribution": {
+      "text": "Geostat",
+      "reviewedAt": "2026-12-10"
+    },
+    "documentLanguage": "en"
+  },
+  "geostat_services_georgian-imports-of-services-by-countries-2025-10-31-edition": {
+    "title": {
+      "text": "Services imports by country, 2020–2024 (superseded edition, 31 October 2025)",
+      "reviewedAt": "2026-12-10"
+    },
+    "publisher": {
+      "text": "National Statistics Office of Georgia (Geostat)",
+      "reviewedAt": "2026-12-10"
+    },
+    "attribution": {
+      "text": "Geostat",
+      "reviewedAt": "2026-12-10"
     },
     "documentLanguage": "en"
   },

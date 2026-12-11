@@ -1,34 +1,40 @@
 ﻿family,flow,source_id,source_sheet,source_block,year,identity_count,numeric_count,blank_count,not_applicable_count,source_key_count,key_sha256
-services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2020,150,150,0,0,150,915083b5ff97b4906bfe330fd91efb063efe29f9ece08bce1bc14cf41c0e3c13
-services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2021,150,150,0,0,150,3efd7813cfc3fc0e5645adb8d7e4722c149cbac2450dcfb8d9dff5f939f4320a
-services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2022,150,150,0,0,150,f3861e7939343505ab0c9e157698c05c923228847e46f3db1f0601fc9f35d04c
-services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2023,150,150,0,0,150,f0b1bff74bf871812b3127215e25c087988fca9da3f23a96c456c0f7d47c1fa3
-services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2024,150,150,0,0,150,5166b85cee99c7d58e5db3dd6df326a7dd8107240bd063f582afdb64c05235e9
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2020,139,139,0,0,139,140b20375f4b3563f69faead1a27be83c0245688b669622d19fe4727572f195f
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2021,139,139,0,0,139,8f0a0b825bfbdc8ffbda8df858f2472d08d3209eae1216d42edd318df4ed1e67
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2022,139,139,0,0,139,080add9e856e51ed562d45844884212535eb75a9c10c303e037d694a89c1bafb
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2023,139,139,0,0,139,ce1ce3a0f72382351e158cf3e4097b4be1c53af350fe6148f9d94dd779567f00
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2024,139,139,0,0,139,86eadddd815561ca6aabd264458b331de960850155a9cdbebdb8f86e7708ec31
+services,export,geostat_services_georgian-exports-of-services-by-countries,Sheet1,2020-2024,2025,139,139,0,0,139,990ea128f90c632f67ab9702f6a285a16dd264944199cfaa831eaea5f9fb2784
 services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2020,13,12,0,1,13,d31fee9e7e39f7ba9d4bab782c748c55c0afdd54be90a95c1bfe62f8ec8457b5
 services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2021,13,13,0,0,13,23042d4779156eaebf506e5ae151f0c92cca742392ece85c54fc0478e7c265ae
 services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2022,13,13,0,0,13,36ece31b22482b518af2d409193f66c6918835d6eb5589a3e027413093e01fc3
 services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2023,13,13,0,0,13,e39439261afb25b000a71f22e2fde3cdbe35483122a31fb09ead2287254eeba8
 services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2024,13,13,0,0,13,61d323177e641bc76f319bec20d337c5d4adc80a0c705738bc401bc13865e36c
-services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2020,181,804,2,1,807,79f9c3ebbceb43c89d89b304efce3d7d8c42a9a7bc559ae8d842db680b8ed43d
-services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2021,181,804,2,1,807,82c73fecf6c4c8532afeed8a4486bb66e4046fe71e7f39bf4b1916b0eae4eaf7
-services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2022,181,804,2,1,807,e1970b7b658ac88bd26bfa1788bf5a57689f23608f8efafc91089742b78977af
-services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2023,181,804,2,1,807,c5269d4289b143a833bcd2b610c7b89243b91ba57496413abc92a0f0f5d75e76
-services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2024,181,805,2,0,807,2b3843be075a56743c73dcd27b71c2acb44865bc1138b7b320e85e30a86a27e1
-services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2020,115,111,0,4,115,c6c57cdc959ad918cbc063d93c444e878c085adb0518f180c2ed7c4e1f3e08d8
-services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2021,115,109,0,6,115,63207d1c9783a7a2c150dcba7ffb77ffd0aae9dba699e7b4ed15af94f53845c5
-services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2022,115,112,0,3,115,e2d8c6cb39a02b26fd7b5a1eda959ec94ae9b19e8c21c78db61a0920e66bb79b
-services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2023,115,115,0,0,115,e46a4959dfb5f4202cf2e7e045b1629da364839ae7702a5e9e4e0b341947439b
-services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2024,115,114,0,1,115,90dc63c70f5aa6221b28456c833c3148fbb37dea143304c7894c6b596d2ccb2f
+services,export,geostat_services_georgian-exports-of-services-by-types,Sheet1,2020-2024,2025,13,13,0,0,13,37d719cd5cd10d939162093fdd186b354098771cff5f113b648c065c9dc225fd
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2020,163,516,0,1,517,df4be7c3d0e20087d2bc91ac9e27c1485b07d86660f2598ecc9fe41b1c8ff24c
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2021,163,517,0,0,517,f765dae7dbdf1427850a7e3c4137309b4a34027ac67875b648d250c9bcc33587
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2022,163,517,0,0,517,1fe21de973c9d4343a33c53c96bbbcad49ebacfd7e6baeab968efe45572d3117
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2023,163,517,0,0,517,b9b383c4c41feeb5462c5f593007b28abcf4014219c983ad90240cfbde92ec1b
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2024,163,517,0,0,517,6b3246ae073441302078b212a91e8912d23d6769a5cb917dc11086767576e472
+services,export,geostat_services_georgian-exports-of-services-by-types-and-countries,Sheet1 ,2020-2024,2025,163,517,0,0,517,b1fad36a6cb96fb678b01b27eedb5e7eb80c26c47ad150ad6aa0a012b4fa655a
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2020,118,118,0,0,118,6312137ce8a1adbc610962f8fe8fae5ce5caf908331c452d6e16d94a8745b6ed
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2021,118,118,0,0,118,8fbd458734e516662639cc5c7b7619957a14df945b32982ab9e823be2eaf7d03
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2022,118,118,0,0,118,d771333f46d36688dca1b257ff9e1003ee62abd5f503a43ff89beb7558069007
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2023,118,118,0,0,118,19d7f917c02128ccb787c401e226c32e6a41afa22c217bcfdfbd0a25388e226a
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2024,118,118,0,0,118,650b63b7d37c5fb716c734e9de3e8014ddb65cb4d012c46b2cbfd8326f15925e
+services,import,geostat_services_georgian-imports-of-services-by-countries,Sheet1,2020-2024,2025,118,118,0,0,118,99ca5a13bb2d296014707ac5c8fc678a17640b09f64642bb2d3d9e96d6e5d329
 services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2020,13,13,0,0,13,91e73d2c2d3997de355bb1c9f958223b0213f1eec4e7bdd8686d363718dc1cfe
 services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2021,13,13,0,0,13,77c5903ad13e2ea2160f802595294d20b9765b42666b2825ab0d5a69721367d5
 services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2022,13,13,0,0,13,17ce277b44b3779269a82eab080f082fcb1d167822490344f22a5cb15b6db42c
 services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2023,13,13,0,0,13,f9dee555e88c8d26bf782e6359c9e6aefd61025106fce9ad329928bedab1e0c3
 services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2024,13,13,0,0,13,b7dad377149ab361c0ab37f69c3800443368d5fa122916188adc0fd7dcef0af0
-services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2020,142,514,0,302,816,80d03285d9a5559d62f62c7dda7d5a8bf33f7c7ec0f5b0acf2747e6e0192520b
-services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2021,142,510,0,306,816,0b3582e3109e07b810a54de373656c1594f7ecbe44e05023893cc614f38bf421
-services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2022,142,604,0,212,816,d74d931efcca3933c4493194853d2b04c52d58649e98fda70220100fb6049c0a
-services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2023,142,696,1,119,816,4359cc23d2f0a6bee80bdb2cf5dbe373bf609f3ccba9637ab044d08b36389fa0
-services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2024,142,726,0,90,816,3a1a5d055f8582ea5ef6ff10f0444780aacf0687d0cd4446c5b55e70bc34cb1c
+services,import,geostat_services_georgian-imports-of-services-by-types,Sheet1,2020-2024,2025,13,13,0,0,13,a6ef01620a4cbb20074dd051788c62ec9c226518e2898da44b60fee6410a22f2
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2020,138,547,0,0,547,e3d2afc0713224cd681f3911d28607505b5814380915cefcf30bfe1ffbe370c0
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2021,138,547,0,0,547,3c622775b55a2a7684be9b4bdd2cb9528a9464e153824f4c5940c30d73116dbc
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2022,138,547,0,0,547,457e5c896db794098aa5c3e750eadc53ff6e83fc6e870a5f145b93b69beb44ab
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2023,138,547,0,0,547,10138e024c7aefd53fb559493d520049c5e0b75584d43e94ace2a81214196d23
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2024,138,547,0,0,547,66249a82583b18c4cee410dc4ab4484a5d53da7609849f8d5008eecabdc61ff0
+services,import,geostat_services_georgian-imports-of-services-by-types-and-countries,Sheet1,2020-2024,2025,138,547,0,0,547,809e8135624743cfbe33ac4cfe91f1e046ad11243de6a3c1e0a6c79a1c8e4418
 goods_domestic,domestic_export,geostat_trade_domestic-export-country-2014-2026,2014-2025-years,2014-2025,2014,190,190,0,0,190,da5b90796e88e087bb045d20178c76ecde1bdcf1b02abefe13c76dadfc408935
 goods_domestic,domestic_export,geostat_trade_domestic-export-country-2014-2026,2014-2025-years,2014-2025,2015,190,190,0,0,190,41ebabee518fc17d64fa8f2a51f294a8701fb0eed2e7f0cc340efb4a70291ca1
 goods_domestic,domestic_export,geostat_trade_domestic-export-country-2014-2026,2014-2025-years,2014-2025,2016,190,190,0,0,190,5cf4da21e3e9a14bb99b14eb030e9a05ef5c656a3382638e3a7ce2b841e03f0a
@@ -110,10 +116,10 @@ goods_products,export,geostat_trade_export-bec-2000-2026,BEC-2000-2025-years,200
 goods_products,export,geostat_trade_export-bec-2000-2026,BEC-2000-2025-years,2000-2025,2023,8,8,0,0,8,320c584a0807ffb1f091193c1061297492b7a90948c4b138ed7dd7703bd80b1c
 goods_products,export,geostat_trade_export-bec-2000-2026,BEC-2000-2025-years,2000-2025,2024,8,8,0,0,8,9f56ebd77dd159eb3065c109cd5430e8b9dee51dd570da9f13b65ed770b0b105
 goods_products,export,geostat_trade_export-bec-2000-2026,BEC-2000-2025-years,2000-2025,2025,8,8,0,0,8,2ea9978e21e9d5fb34d9be447602ef11ae0c0c0dfa745a25e4b031832bf5999a
-goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2022,915,4763,0,0,4763,d1c7db9c8504a236a6a20ca577dfb311f2c3d81d45ead08cd9c475bcdb172dd5
-goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2023,915,4763,0,0,4763,9fceddaa7e56c564d6d6dcad0c23710f5d38e7b5476ea633a3cb77929ca2ba9c
-goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2024,915,4763,0,0,4763,43cfdd60451ec23b36bc98f47dae4777c5291d15a785e0e26b0b58f2378c46bc
-goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2025,915,4763,0,0,4763,17f3951d37937d8727fc07b464e2e804436ca4f17d49e695f67cb01c15862755
+goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2022,917,4800,0,0,4800,16a4eff57265ab783e4e6022fb117eee32578ba7f25726eb0caa4e6807bc7dfe
+goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2023,917,4800,0,0,4800,6b32771e9ce04d6a50be7b755397ba1d5df7e2e36b6f6ccb7e347c207e800323
+goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2024,917,4800,0,0,4800,f05654b994e9a593727d99e1af75345c7ed92411e7d12fcb339ee048962daaea
+goods_regions,export,geostat_trade_export-by-regions-and-sitc-4-digital,Export,2022-2025,2025,917,4800,0,0,4800,08c4a0220462b76fdc1aaab9520b79ba8814999ea546a4f1294db01adf4984ce
 goods_countries,export,geostat_trade_export-country-1995-2026,1995-2025-years,1995-2025,1995,191,120,0,71,191,756a5b362a8f75ef401a8399d3b5a516f95bf58d02b0bb3b407f6966f89e2424
 goods_countries,export,geostat_trade_export-country-1995-2026,1995-2025-years,1995-2025,1996,191,120,0,71,191,c1a6d644e01b46f7f6a01910912903a8661d6cb05fd7665466af1493a84e5236
 goods_countries,export,geostat_trade_export-country-1995-2026,1995-2025-years,1995-2025,1997,191,120,0,71,191,279d9ece9ead2d664c5ab10a000f7da41889a355f46a4655d6d4b735554341b9
@@ -316,10 +322,10 @@ goods_products,import,geostat_trade_import-bec-2000-2026,BEC-2000-2025-years,200
 goods_products,import,geostat_trade_import-bec-2000-2026,BEC-2000-2025-years,2000-2025,2023,8,8,0,0,8,d3a85a500fc1e6d6c2d2e10eb4b68b9a4d3f9dc5a9b4453c72719b87644a85b7
 goods_products,import,geostat_trade_import-bec-2000-2026,BEC-2000-2025-years,2000-2025,2024,8,8,0,0,8,5daa974c734a2907313ff051ad16f2f68a44e44fdd3b43253dc8c5ad7bc1535b
 goods_products,import,geostat_trade_import-bec-2000-2026,BEC-2000-2025-years,2000-2025,2025,8,8,0,0,8,d9229ddc2e787ac816336e8d5f6bcfe019e2f8d465a016b33c2211dfa527f122
-goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2022,985,8229,0,0,8229,86942206859ba71ed66fa8fb2497f72d0743fbcc870076cf6e4de9dea54c46fd
-goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2023,985,8229,0,0,8229,4b295925192f8f27acf5640c854732b7fae143010ffc67db82cf0554e7834d45
-goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2024,985,8229,0,0,8229,ee76561652f507dbf5fa9861c4161ae6dae49e29088549bbbeb8b7b06786924d
-goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2025,985,8229,0,0,8229,7435880a49abcee00a0b93554db1e8892f2b63f915f1f8174dacca44e8ce2126
+goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2022,985,8282,0,0,8282,6c132286c4980b49bdacaede1b516bb706e37f7863ffbde202049ec5cf84fa21
+goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2023,985,8282,0,0,8282,d5134ee2d929e6c33b42e8ec128674edc05358bf35c045660b7be2a1729d3d65
+goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2024,985,8282,0,0,8282,3e38503cc12ace724fd9213ed64eb248f0a55a5bace1b3acc563260364b1c584
+goods_regions,import,geostat_trade_import-by-regions-and-sitc-4-digital,Import,2022-2025,2025,985,8282,0,0,8282,9994e465ad37b4231fcf8a49b54a9f0d12cb23b1c80c2d43dba6b7a32267a811
 goods_countries,import,geostat_trade_import-country-1995-2026,1995-2025-years,1995-2025,1995,209,149,1,59,209,b9abafe10959389c359bbbf6d0f1b37163bb6237c5ed8a8395157c6ebfe589d5
 goods_countries,import,geostat_trade_import-country-1995-2026,1995-2025-years,1995-2025,1996,209,150,1,58,209,529731efa30fdcbcf30ad3d65093869e0f803427b3d687d2a6f49b685bc0e6a3
 goods_countries,import,geostat_trade_import-country-1995-2026,1995-2025-years,1995-2025,1997,209,150,1,58,209,dfaf52205255a3cd806dec0259eb02738b7f02e6ee6804f93476d893331f7096

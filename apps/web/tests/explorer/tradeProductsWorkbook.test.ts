@@ -38,7 +38,8 @@ test.each(["en", "ka"] as const)("%s exports all committed historical series bey
   expect(model.readable.subtitle).toContain("2019–2021");
   expect(model.readable.subtitle).toContain(p.messages["trade.products.historicalNote"]);
   expect(model.readable.rows.map(row => row.label).join(" ")).toMatch(/8703 · 2015–2019/);
-  expect(model.readable.rows.map(row => row.label).join(" ")).toMatch(/8703 · 2020–2025/);
+  // The latest block is named by the years the data has (these fixture data end in 2021), not by its id.
+  expect(model.readable.rows.map(row => row.label).join(" ")).toMatch(/8703 · 2020–2021/);
   expect(model.analysis.headers.join(" ")).not.toMatch(/GEL|₾|%|source_cell|entity_id/);
   expect(model.analysis.headers[3]).toMatch(/USD|აშშ დოლარი/);
   expect(model.sources.map(source => source.title)).toEqual(["export-product-by-4-digit-2015-2026.xlsx"]);

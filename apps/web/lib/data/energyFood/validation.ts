@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { ENERGY_FOOD_INDICATORS, ENERGY_FOOD_SOURCES, ENERGY_FOOD_UNIT_DECIMALS, energyFoodFactKey, energyFoodIndicatorUnit, type EnergyFoodFact, type EnergyFoodIndicator } from "./types";
+import { ENERGY_FOOD_INDICATORS, ENERGY_FOOD_UNIT_DECIMALS, energyFoodBalanceYears, energyFoodFactKey, energyFoodIndicatorUnit, energyFoodSources, type EnergyFoodFact, type EnergyFoodIndicator } from "./types";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
@@ -18,20 +18,41 @@ const farmingSource = (id: EnergyFoodIndicator): [string, string] => {
   if (kind === "harvest") return PERMANENT_CROPS.has(item) ? ["permanent_crops", "Permanent Crops production"] : ["annual_crops", "Production"];
   return FARMING_SOURCES[kind];
 };
-/** Each indicator's published years (research package coverage.csv). */
-const years = (id: EnergyFoodIndicator) => {
-  if (group(id) === "farming") return id.startsWith("farming.output.") ? range(2010, 2025) : id.startsWith("farming.price.") ? range(2014, 2025) : range(2006, 2025);
-  return group(id) === "food" ? range(2014, 2025) : id === "electricity.production.wind" ? range(2016, 2024) : range(2013, 2024);
+/** First years, pinned as the first-year check (the research package's `FIRST_BALANCE_YEAR` and so on); the last years are what the files print. */
+const FIRST_BALANCE_YEAR = 2013;
+const WIND_FIRST_YEAR = 2016;
+const FIRST_FOOD_YEAR = 2014;
+const farmingFirstYear = (id: EnergyFoodIndicator) => (id.startsWith("farming.output.") ? 2010 : id.startsWith("farming.price.") ? 2014 : 2006);
+/** The last year each table prints, as the facts carry it: the energy balance (one value for energy and electricity), the food balance sheets, and each farming workbook. */
+export type EnergyFoodLastYears = { balance: number; food: number; farming: Record<string, number> };
+export function energyFoodLastYears(facts: readonly Pick<EnergyFoodFact, "indicatorId" | "year">[]): EnergyFoodLastYears {
+  const last = { balance: 0, balanceEnergy: 0, balanceElectricity: 0, food: 0, farming: {} as Record<string, number> };
+  for (const { indicatorId, year } of facts) {
+    const kind = group(indicatorId);
+    if (kind === "farming") last.farming[farmingSource(indicatorId)[0]] = Math.max(last.farming[farmingSource(indicatorId)[0]] ?? 0, year);
+    else if (kind === "food") last.food = Math.max(last.food, year);
+    else if (kind === "energy") last.balanceEnergy = Math.max(last.balanceEnergy, year);
+    else last.balanceElectricity = Math.max(last.balanceElectricity, year);
+  }
+  // One balance of one year holds the energy and the electricity workbook, so they end in the same year.
+  if (last.balanceEnergy !== last.balanceElectricity) throw new Error(`Energy and food energy and electricity end in different years: ${last.balanceEnergy} and ${last.balanceElectricity}`);
+  return { balance: last.balanceEnergy, food: last.food, farming: last.farming };
+}
+/** Each indicator's published years: its pinned first year to the last year its table prints (research package coverage.csv). */
+const years = (id: EnergyFoodIndicator, last: EnergyFoodLastYears) => {
+  if (group(id) === "farming") return range(farmingFirstYear(id), last.farming[farmingSource(id)[0]] ?? 0);
+  if (group(id) === "food") return range(FIRST_FOOD_YEAR, last.food);
+  return range(id === "electricity.production.wind" ? WIND_FIRST_YEAR : FIRST_BALANCE_YEAR, last.balance);
 };
-/** Only farm output 2025 (Geostat's "2025*") is preliminary; only an energy row may be a dash. */
-const statusAllowed = (fact: EnergyFoodFact) => group(fact.indicatorId) === "farming"
-  ? fact.valueStatus === (fact.indicatorId.startsWith("farming.output.") && fact.year === 2025 ? "preliminary" : "published")
-  : ["published", "no_flow"].includes(fact.valueStatus);
+/** A year is preliminary where its file says so (a starred year heading, a note in a balance workbook); only an energy row may be a dash. */
+const statusAllowed = (fact: EnergyFoodFact) => group(fact.indicatorId) === "energy" || group(fact.indicatorId) === "electricity"
+  ? ["published", "preliminary", "no_flow"].includes(fact.valueStatus)
+  : ["published", "preliminary"].includes(fact.valueStatus);
 
 /** Every key the serving package must contain, exactly once. */
-export function expectedEnergyFoodKeys(): Set<string> {
+export function expectedEnergyFoodKeys(last: EnergyFoodLastYears): Set<string> {
   const keys = new Set<string>();
-  for (const indicatorId of ENERGY_FOOD_INDICATORS) for (const year of years(indicatorId)) keys.add(`${indicatorId}:${year}`);
+  for (const indicatorId of ENERGY_FOOD_INDICATORS) for (const year of years(indicatorId, last)) keys.add(`${indicatorId}:${year}`);
   return keys;
 }
 
@@ -58,7 +79,10 @@ const sheetMatches = (fact: EnergyFoodFact) => {
 };
 
 export function validateEnergyFoodFacts(facts: readonly EnergyFoodFact[]): void {
-  const expected = expectedEnergyFoodKeys();
+  if (!facts.length) throw new Error("Energy and food has no observations");
+  const last = energyFoodLastYears(facts);
+  const expected = expectedEnergyFoodKeys(last);
+  const sources = energyFoodSources(energyFoodBalanceYears(facts));
   const seen = new Set<string>();
   for (const fact of facts) {
     const key = energyFoodFactKey(fact);
@@ -68,7 +92,7 @@ export function validateEnergyFoodFacts(facts: readonly EnergyFoodFact[]): void 
     const unit = energyFoodIndicatorUnit(fact.indicatorId);
     if (
       fact.unit !== unit || fact.basis !== "actual" || !statusAllowed(fact) || fact.sourceId !== expectedSource(fact) ||
-      !ENERGY_FOOD_SOURCES.includes(fact.sourceId) || !sheetMatches(fact) || !/^[A-Z]+\d+$/.test(fact.sourceCell) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt)
+      !sources.includes(fact.sourceId) || !sheetMatches(fact) || !/^[A-Z]+\d+$/.test(fact.sourceCell) || !/^\d{4}-\d{2}-\d{2}$/.test(fact.lastReviewedAt)
     ) throw new Error(`Invalid energy and food source contract: ${key}`);
     let value: Decimal;
     try { value = new D(fact.value); } catch { throw new Error(`Invalid energy and food value: ${key}`); }
@@ -90,5 +114,12 @@ export function validateEnergyFoodFacts(facts: readonly EnergyFoodFact[]): void 
   }
   const missing = [...expected].filter(key => !seen.has(key));
   if (missing.length) throw new Error(`Incomplete energy and food coverage: ${missing.length} missing, first ${missing[0]}`);
-  for (const id of ENERGY_FOOD_SOURCES.filter(id => id !== "geostat_energy_efficiency")) if (!facts.some(f => f.sourceId === id)) throw new Error(`Energy and food source missing from the serving package: ${id}`);
+  for (const id of sources.filter(id => id !== "geostat_energy_efficiency")) if (!facts.some(f => f.sourceId === id)) throw new Error(`Energy and food source missing from the serving package: ${id}`);
+  // A file marks a whole year of a table as preliminary or not: the rows of one workbook and year agree (a dash is no flow, not a status).
+  const statuses = new Map<string, Set<string>>();
+  for (const fact of facts.filter(f => f.valueStatus !== "no_flow")) {
+    const id = `${fact.sourceId}:${fact.year}`;
+    statuses.set(id, (statuses.get(id) ?? new Set()).add(fact.valueStatus));
+  }
+  for (const [id, set] of statuses) if (set.size > 1) throw new Error(`Energy and food rows of one workbook and year differ in preliminary status: ${id}`);
 }

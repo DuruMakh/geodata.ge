@@ -50,8 +50,8 @@ describe("spending by type on the sectors explorer", () => {
     expect(state.selectedIds).toEqual(["spending_type.total"]);
     const model = buildEconomicSectorsModel(facts, EXPENDITURE_TYPES, state, sources, CONFIG);
     expect(model.headline?.seriesId).toBe("spending_type.total");
-    expect(model.headline?.value).toBeCloseTo(28.44, 2);
-    expect(model.headline?.status).toBe("preliminary");
+    expect(model.headline?.value).toBeCloseTo(27.43, 2);
+    expect(model.headline?.status).toBe("published");
   });
 
   test("every row has its own colour", () => {

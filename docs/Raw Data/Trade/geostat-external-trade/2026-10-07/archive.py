@@ -4,13 +4,15 @@ import csv
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-FROZEN_MANIFEST_SHA256 = 'c9b273fefe788c04240dc353cef46d9dbcc046a5294cfc498591c6e53cb189b2'
+ARCHIVE_REGISTER = Path('data/methodology/source-archives/trade.csv')
+MANIFESTS = ('full-source-manifest','source-manifest')
 NS = {'x':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 FORMATS = {0:'General',1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',9:'0%',10:'0.00%',11:'0.00E+00',12:'# ?/?',13:'# ??/??',14:'mm-dd-yy',15:'d-mmm-yy',16:'d-mmm',17:'mmm-yy',18:'h:mm AM/PM',19:'h:mm:ss AM/PM',20:'h:mm',21:'h:mm:ss',22:'m/d/yy h:mm',37:'#,##0 ;(#,##0)',38:'#,##0 ;[Red](#,##0)',39:'#,##0.00;(#,##0.00)',40:'#,##0.00;[Red](#,##0.00)',45:'mm:ss',46:'[h]:mm:ss',47:'mmss.0',48:'##0.0E+0',49:'@'}
 
@@ -21,12 +23,59 @@ class Cell:
     native_type: str
     number_format: str
 
+def repository_root(package_root: Path) -> Path:
+    """The repository holding the package: the nearest parent with the trade source-archives register."""
+    for parent in package_root.resolve().parents:
+        if (parent/ARCHIVE_REGISTER).is_file(): return parent
+    raise ValueError(f'source_inventory: no {ARCHIVE_REGISTER.as_posix()} above {package_root}')
+
+def archive_rows(package_root: Path) -> tuple[Path,str,dict[str,dict]]:
+    """The source-archives register's path, text and the rows of this package's files, by package-relative file."""
+    register=repository_root(package_root)/ARCHIVE_REGISTER
+    text=register.read_text(encoding='utf-8-sig')
+    prefix=package_root.resolve().relative_to(register.parents[3]).as_posix()+'/'
+    rows={r['repository_source_path'].removeprefix(prefix):r for r in csv.DictReader(io.StringIO(text,newline='')) if r['repository_source_path'].startswith(prefix)}
+    return register,text,rows
+
+def sheet_names(path: Path) -> list[str]:
+    with ZipFile(path) as archive:
+        return [s.get('name') for s in ET.fromstring(archive.read('xl/workbook.xml')).findall('x:sheets/x:sheet',NS)]
+
+def manifest_records(package_root: Path) -> dict[str,list[dict]]:
+    """Both manifests as they must read: each file's URL, retrieval date, hash and size from its source-archives row,
+    which must describe the file on disk; a file without a row (archived by hand) keeps its reviewed record."""
+    _,_,archived=archive_rows(package_root)
+    result={}
+    for name in MANIFESTS:
+        records=json.loads((package_root/f'{name}.json').read_text(encoding='utf-8'))
+        for record in records:
+            row=archived.get(record['local_file'])
+            if row is None: continue
+            if row['source_id']!=record['source_id']: raise ValueError(f'source_inventory: {record["local_file"]} is {row["source_id"]} in source-archives, {record["source_id"]} in {name}')
+            if row['official_url_or_archive_url']!=record['resolved_file_url']:
+                record['resolved_file_url']=record['retrieved_file_url']=row['official_url_or_archive_url']
+            if record['retrieved_at'][:10]!=row['retrieved_at']: record['retrieved_at']=row['retrieved_at']
+            record['sha256']=row['sha256']; record['bytes']=int(row['byte_size'])
+            if 'worksheet_names' in record: record['worksheet_names']=sheet_names(package_root/record['local_file'])
+        result[name]=records
+    return result
+
+def manifest_bytes(package_root: Path,records: dict[str,list[dict]]) -> dict[str,bytes]:
+    output={}
+    for name,rows in records.items():
+        output[f'{name}.json']=(json.dumps(rows,indent=2,ensure_ascii=False)+'\n').replace('\n','\r\n').encode('utf-8')
+        with (package_root/f'{name}.csv').open(encoding='utf-8-sig',newline='') as stream: fields=csv.DictReader(stream).fieldnames
+        text=io.StringIO(newline='')
+        writer=csv.DictWriter(text,fieldnames=fields,lineterminator='\r\n',extrasaction='ignore'); writer.writeheader(); writer.writerows(rows)
+        output[f'{name}.csv']=b'\xef\xbb\xbf'+text.getvalue().encode('utf-8')
+    return output
+
 def load_verified_sources(package_root: Path) -> dict[str,dict]:
     raw=(package_root/'full-source-manifest.json').read_bytes()
     records=json.loads(raw)
     ids=[r['source_id'] for r in records]
-    if len(records)!=45 or len(set(ids))!=45 or sum(r['local_file'].endswith('.xlsx') for r in records)!=31 or hashlib.sha256(raw).hexdigest()!=FROZEN_MANIFEST_SHA256:
-        raise ValueError('source_inventory: frozen 45-source capture differs')
+    if len(records)!=45 or len(set(ids))!=45 or sum(r['local_file'].endswith('.xlsx') for r in records)!=31:
+        raise ValueError('source_inventory: 45-source capture differs')
     with (package_root/'full-source-manifest.csv').open(encoding='utf-8-sig',newline='') as stream:
         reader=csv.DictReader(stream); fields=reader.fieldnames; counterpart=list(reader)
     if len(counterpart)!=45 or {r['source_id'] for r in counterpart}!=set(ids):
@@ -35,10 +84,17 @@ def load_verified_sources(package_root: Path) -> dict[str,dict]:
     for record in records:
         if any(by_id[record['source_id']][f] != str(record.get(f,'')) for f in fields):
             raise ValueError('source_inventory: manifest CSV/JSON parity')
+    _,_,archived=archive_rows(package_root)
+    known={r['local_file'] for r in records}
+    if set(archived)-known: raise ValueError(f'source_inventory: source-archives rows without a manifest record {sorted(set(archived)-known)}')
+    for record in records:
         path=(package_root/record['local_file']).resolve()
         if not path.is_relative_to(package_root.resolve()):
             raise ValueError('source_inventory: path outside capture')
         data=path.read_bytes()
+        row=archived.get(record['local_file'])
+        if row is not None and (len(data)!=int(row['byte_size']) or hashlib.sha256(data).hexdigest()!=row['sha256']):
+            raise ValueError(f'source_fingerprint: {record["source_id"]} is not the file its source-archives row describes')
         if len(data)!=record['bytes'] or hashlib.sha256(data).hexdigest()!=record['sha256']:
             raise ValueError(f'source_fingerprint: {record["source_id"]}')
         if path.suffix=='.xlsx':

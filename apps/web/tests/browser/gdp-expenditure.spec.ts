@@ -42,7 +42,7 @@ test("the share view's line is household consumption's share of GDP", async ({ p
   await page.goto("/en/explorer/economy/expenditure");
   await expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
   await page.getByRole("button", { name: "% of GDP", exact: true }).click();
-  await expect(page.getByTestId("sectors-headline")).toHaveText("Household consumption · 2025: 69.1% · Preliminary");
+  await expect(page.getByTestId("sectors-headline")).toHaveText("Household consumption · 2025: 68.7%");
   await expect(page.getByText("Because of imports, the shares do not add up to 100%.", { exact: false })).toBeVisible();
 });
 
@@ -62,8 +62,9 @@ test("the workbook carries the page's name, its rows and the archived originals"
   const book = new ExcelJS.Workbook(); await book.xlsx.readFile(filename);
   expect(book.worksheets.map(s => s.name)).toEqual(["Summary", "Data", "Sources"]);
   const cell = book.worksheets[0].getCell("B4");
-  expect(cell.value).toBeCloseTo(72.26749753651864, 10);
-  expect(cell.numFmt).toContain("Preliminary");
+  expect(cell.value).toBeCloseTo(74.525899274462266, 10);
+  // Geostat's November 2026 revision made 2025 final: the cell carries no preliminary marker.
+  expect(cell.numFmt).not.toContain("Preliminary");
   expect(JSON.stringify(book.worksheets[2].model)).toContain("/downloads/methodology/gdp-expenditure/files/");
 });
 

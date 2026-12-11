@@ -188,7 +188,11 @@ describe.each(["ka", "en"] as const)("GDP summary figures: %s", (locale) => {
     expect(yearsOf(growth).filter((year) => year >= 2000 && at(growth, year) < 0)).toHaveLength(2);
     // "the starting year, 2020, was a year of economic contraction"
     expect(at(growth, last - 5)).toBeLessThan(0);
-    // The 2025 Geostat series are preliminary, as the nominal and per-capita copy says.
-    expect(facts.some((fact) => fact.seriesId === "nominal_gel" && fact.year === last && fact.status === "preliminary")).toBe(true);
+    // The nominal and per-capita copy calls the newest Geostat year preliminary exactly when the data does.
+    const preliminary = facts.some((fact) => fact.seriesId === "nominal_gel" && fact.year === last && fact.status === "preliminary");
+    const messages = messagesByLocale.get(locale)!;
+    for (const key of ["gdp.nominalSummary.recent", "gdp.per_capitaSummary.recent"]) {
+      expect(/preliminary|წინასწარი/.test(messages[key]!), `${key} and the data disagree about the newest year being preliminary`).toBe(preliminary);
+    }
   });
 });

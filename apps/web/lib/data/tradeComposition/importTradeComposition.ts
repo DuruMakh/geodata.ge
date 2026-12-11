@@ -5,7 +5,7 @@ import Decimal from "decimal.js";
 import { assertSameServedRows } from "../servedDataParity";
 import { resolveServedDataSource } from "../servedDataSource";
 import { toClientTradeOverviewFact } from "../tradeOverview/importTradeOverview";
-import type { TradeOverviewFact } from "../tradeOverview/types";
+import { tradePreliminaryYears, type TradeOverviewFact } from "../tradeOverview/types";
 import { packTradePartnerFacts, type ClientTradePartnersData } from "../tradePartners/importTradePartners";
 import { TRADE_COMPOSITION_FIELDS, tradeCompositionFactKey, type TradeCompositionAcceptance, type TradeCompositionClassification, type TradeCompositionData, type TradeCompositionEntity, type TradeCompositionFact } from "./types";
 import { tradeCompositionHash, validateTradeCompositionData } from "./validation";
@@ -62,7 +62,7 @@ export function toClientTradeCompositionData(data: TradeCompositionData, nationa
     const years = new Set(facts.map(f => f.year));
     return {
       dataset: "composition", classification, entities, facts: packTradePartnerFacts(entities, facts), measures: ["trade.exports", "trade.imports"],
-      nationalFacts: national.filter(f => years.has(f.year) && (f.indicatorId === "trade.exports" || f.indicatorId === "trade.imports")).map(toClientTradeOverviewFact),
+      nationalFacts: national.filter(f => years.has(f.year) && (f.indicatorId === "trade.exports" || f.indicatorId === "trade.imports")).map(toClientTradeOverviewFact), ...tradePreliminaryYears(facts),
     };
   };
   return { sitc: project("sitc"), bec: project("bec"), englishLabels: Object.fromEntries(data.entities.map(e => [e.id, e.labelEn])) };

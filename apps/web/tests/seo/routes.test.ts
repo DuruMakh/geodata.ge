@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, test, vi } from "vitest";
 import sitemap from "../../lib/seo/sitemap";
 import { MUNICIPALITY_ROUTES } from "../../lib/explorer/municipalityRoutes";
 import { loadServedElectricityBuyersData } from "../../lib/data/electricityBuyers/importElectricityBuyers";
+import { loadServedExpenditureTypesData } from "../../lib/data/expenditureTypes/importExpenditureTypes";
 import { loadServedExplorerData, loadServedGeneralGovernmentBalanceData, loadServedGovernmentDebtData, loadServedLandingData, loadServedMunicipalData } from "../../lib/data/servedData";
+import { loadServedTaxBreaksRefundsData } from "../../lib/data/taxBreaksRefunds/importTaxBreaksRefunds";
 import { citedReviewedAt } from "../../lib/data/sources";
 import { loadServedRegionalEconomyData } from "../../lib/data/regionalEconomies/importRegionalEconomies";
 import { loadServedTradeOverviewData } from "../../lib/data/tradeOverview/importTradeOverview";
@@ -498,7 +500,8 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
   // The hub is the Energy and food section of the Society and environment page now, dated with the group.
   it("dates each energy and food page by its own facts", async () => {
     const dates = await sitemapDates();
-    for (const page of ["energy-supply", "electricity", "energy-use", "food-self-sufficiency"]) expect(dates.get(`${SITE}/explorer/energy-food/${page}`), page).toBe("2026-10-11");
+    for (const page of ["energy-supply", "electricity", "energy-use"]) expect(dates.get(`${SITE}/explorer/energy-food/${page}`), page).toBe("2026-12-10");
+    expect(dates.get(`${SITE}/explorer/energy-food/food-self-sufficiency`)).toBe("2026-10-11");
     expect(dates.get(`${SITE}/explorer/energy-food/farming`)).toBe("2026-10-20");
   });
 
@@ -625,10 +628,13 @@ describe("sitemap lastmod reports each entity's own reviewed date", () => {
     expect(dates.get(`${SITE}/explorer/economy`)).toBe(latest(gdp, sectors, expenditure, regional, business, housing));
     expect(dates.get(`${SITE}/explorer/external`)).toBe(latest(trade, partners, products, domestic, services, composition, transfers, investment, { facts: account }, position));
     expect(dates.get(`${SITE}/explorer/prices`)).toBe(latest(inflation, inflationProducts, money));
-    // Budget is dated by the sources its own rows cite, not by every source on the site.
-    const { facts: budgetFacts, adminFacts } = await loadServedExplorerData();
-    const budgetCited = { facts: [{ lastReviewedAt: citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts]) }] };
-    expect(dates.get(`${SITE}/explorer/budget`)).toBe(latest(budgetCited, debt, balance));
+    // Budget is dated as its header dates it (lib/pages/topicHubs.server.ts): the sources its budget, ministry and municipal rows
+    // cite, and every other dataset its eight cards read, not every source on the site.
+    const [{ facts: budgetFacts, adminFacts }, { functionFacts, totalFacts, countryFunctionFacts, countryTotalFacts }, { facts: expenditureTypes }, { facts: taxBreaksRefunds }] = await Promise.all([
+      loadServedExplorerData(), loadServedMunicipalData(), loadServedExpenditureTypesData(), loadServedTaxBreaksRefundsData(),
+    ]);
+    const budgetReviewed = citedReviewedAt(sourceDocuments, [...budgetFacts, ...adminFacts, ...functionFacts, ...totalFacts, ...countryFunctionFacts, ...countryTotalFacts], [debt.facts, balance.facts, expenditureTypes, taxBreaksRefunds]);
+    expect(dates.get(`${SITE}/explorer/budget`)).toBe(budgetReviewed);
     // All data is dated by its newest page: Largest electricity users, reviewed after every budget dataset.
     expect(dates.get(`${SITE}/explorer`)).toBe(latest({ facts: sourceDocuments }, debt, balance, electricityBuyers));
   });

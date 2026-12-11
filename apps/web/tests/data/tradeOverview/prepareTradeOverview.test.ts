@@ -38,7 +38,7 @@ async function mutateCsv(directory: string, filename: string, mutate: (rows: Rec
 test("prepares all 124 source-matched observations without changing the wider research acceptance", async () => {
   const directory = await fixture();
   const before = await readFile(path.join(directory, research, "prepared-validation.json"));
-  await expect(prepareTradeOverviewData(directory, "write")).resolves.toBeUndefined();
+  await expect(prepareTradeOverviewData(directory, "write")).resolves.toMatchObject({ status: "passed" });
   const content = await readFile(path.join(directory, "data/imports/trade-overview-annual.csv"));
   expect(content.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   const rows = parse(content, { columns: true, bom: true }) as Record<string, string>[];
@@ -51,9 +51,9 @@ test("prepares all 124 source-matched observations without changing the wider re
   expect(value("trade.balance")).toBe("-11360708279.6124982");
   expect(new Set(rows.map(row => row.publication_status))).toEqual(new Set(["unspecified"]));
   const report = JSON.parse(await readFile(path.join(directory, "data/reports/trade-overview-validation.json"), "utf8"));
-  expect(report).toMatchObject({ status: "passed", scope: "national_goods_overview", primaryObservations: 62, derivedObservations: 62, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 2 });
+  expect(report).toMatchObject({ status: "passed", scope: "national_goods_overview", primaryObservations: 62, derivedObservations: 62, researchPackageStatus: "requires_source_resolution", outsideScopeHoldCount: 18 });
   expect(await readFile(path.join(directory, research, "prepared-validation.json"))).toEqual(before);
-  await expect(prepareTradeOverviewData(directory, "check")).resolves.toBeUndefined();
+  await expect(prepareTradeOverviewData(directory, "check")).resolves.toMatchObject({ status: "passed" });
   await prepareTradeOverviewData(directory, "write");
   expect(await readFile(path.join(directory, "data/imports/trade-overview-annual.csv"))).toEqual(content);
   await writeFile(path.join(directory, "data/imports/trade-overview-annual.csv"), content.toString("utf8").replace("7287805027.5742908", "7287805028.5742908"));
@@ -100,4 +100,11 @@ test("refuses a source acceptance hold that affects the national goods subset", 
   report.unresolved_source_issues.push({ family: "goods_national", flow: "export", year: "2025", status: "fail" });
   await writeFile(file, JSON.stringify(report));
   await expect(prepareTradeOverviewData(directory, "write")).rejects.toThrow(/hold|resolution/i);
+});
+test("names the year whose column the file and the layout disagree on", async () => {
+  const directory = await fixture(), file = path.join(directory, research, "source-layouts.json");
+  const layouts = JSON.parse(await readFile(file, "utf8")) as { family: string; year_columns: Record<string, string> }[];
+  for (const layout of layouts.filter(layout => layout.family === "goods_national")) layout.year_columns["2010"] = "ZZ";
+  await writeFile(file, JSON.stringify(layouts));
+  await expect(prepareTradeOverviewData(directory, "write")).rejects.toThrow(/^Trade source coverage mismatch: 2010: the file heads column [A-Z]+, the layout reads ZZ$/);
 });

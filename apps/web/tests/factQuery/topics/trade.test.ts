@@ -75,7 +75,7 @@ describe("trade topic adapter", () => {
     // flows. Domestic exports: 3 national, 2 × countries, products. Services: 4 national, 12 types and the countries in 4
     // measures. Composition: 10 goods groups and 7 economic categories in 2 flows, and both national flows.
     expect(builds.map((build) => [build.page.datasetId, build.entities.length, build.series.length])).toEqual([
-      ["trade-overview", 1, 4], ["trade-partners", 1, 776], ["trade-products", 1, 2266], ["trade-domestic-exports", 1, 474], ["trade-services", 1, 517], ["trade-composition", 1, 36],
+      ["trade-overview", 1, 4], ["trade-partners", 1, 776], ["trade-products", 1, 2266], ["trade-domestic-exports", 1, 474], ["trade-services", 1, 501], ["trade-composition", 1, 36],
     ]);
     for (const build of builds) {
       expect(build.entities).toEqual([{ entityId: GEORGIA_PLACE_ID, entityType: "country", labelKa: "საქართველო", labelEn: "Georgia", parentEntityId: null }]);
@@ -137,8 +137,8 @@ describe("trade topic adapter", () => {
     const groups = dataset("trade-partners").series.filter((series) => series.headingEn === "Exports · Country groups").map((series) => series.seriesId);
     expect(groups).toEqual(["group.eu", "group.cis", "group.bsec", "group.oecd", "group.guam"].map((group) => `trade.exports.${group}`).sort((a, b) => groups.indexOf(a) - groups.indexOf(b)));
     expect(groups).toHaveLength(5);
-    // Services stop at 2024 and composition starts at 2000, as their pages do.
-    expect([dataset("trade-services").facts.at(0)!.year, Math.max(...dataset("trade-services").facts.map((fact) => fact.year))]).toEqual([2020, 2024]);
+    // Services stop at 2025 and composition starts at 2000, as their pages do.
+    expect([dataset("trade-services").facts.at(0)!.year, Math.max(...dataset("trade-services").facts.map((fact) => fact.year))]).toEqual([2020, 2025]);
     expect(Math.min(...dataset("trade-composition").facts.map((fact) => fact.year))).toBe(2000);
   });
 });

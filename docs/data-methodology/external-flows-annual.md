@@ -33,7 +33,7 @@ Archived but not prepared: NBG REMM (used only as a check), REMS (by transfer sy
 
 **Identities.** FDI countries use their published numeric codes (`m49_040` for Austria, leading zeros kept). NACE sections use their letters. Money-transfer labels changed spelling between NBG's period sheets. `money-transfer-country-identities.csv` joins 28 renamed or abbreviated labels (for example `USA`, `United States`, `United States of America`) to one identifier. It keeps remainders (`Other Countries`, `Areas not elsewhere specified`, `Other Territories`) and labels that exist in only one period (Saint Martin, Netherlands Antilles) separate.
 
-**Shares of GDP.** `shares-of-gdp-annual.csv` divides four series by nominal GDP in USD from `data/imports/gdp-overview-annual.csv`: the current-account balance, personal-transfer credit, money-transfer inflow and Geostat FDI. Each share records both inputs. In 2025 the current account was −2.94% of GDP.
+**Shares of GDP.** `shares-of-gdp-annual.csv` divides four series by nominal GDP in USD from `data/imports/gdp-overview-annual.csv`: the current-account balance, personal-transfer credit, money-transfer inflow and Geostat FDI. Each share records both inputs. In 2025 the current account was −2.84% of GDP (re-run on Geostat's November 2026 GDP edition, which made 2025 final; −2.94% on the preliminary GDP).
 
 ## Validation and reconciliation
 

@@ -5,7 +5,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
   "slug": "trade",
   "title": "External trade in goods and services",
   "summary": "Georgia’s annual goods trade and separately reviewed services trade in nominal USD.",
-  "reviewedAt": "2026-10-14",
+  "reviewedAt": "2026-12-10",
   "archiveManifestId": "trade",
   "coverageSource": {
     "kind": "archive"
@@ -13,7 +13,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
   "canonicalDocuments": [
     "docs/data-methodology/trade-annual.md"
   ],
-  "disclosure": "Goods pages and Services trade use separately reviewed annual subsets. Services covers national totals and twelve types for 2020–2024; services countries and partial-year data remain excluded.",
+  "disclosure": "Goods pages and Services trade use separately reviewed annual subsets. Services covers national totals and twelve types for 2020–2025; services countries and partial-year data remain excluded.",
   "keyFacts": [
     {
       "label": "Coverage",
@@ -41,7 +41,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "scope",
       "title": "Which trade is covered?",
       "paragraphs": [
-        "Annual national totals, individual partner countries, five published country groups and four-digit products are covered. Total exports include re-exports. Domestic exports and supported national/country re-export comparisons are included; regional comparisons are excluded. A separate Services trade page covers national totals, twelve types and published country totals for exports and imports for 2020–2024. The incomplete 2026 column is not served."
+        "Annual national totals, individual partner countries, five published country groups and four-digit products are covered. Total exports include re-exports. Domestic exports and supported national/country re-export comparisons are included; regional comparisons are excluded. A separate Services trade page covers national totals, twelve types and published country totals for exports and imports for 2020–2025. The incomplete 2026 column is not served."
       ]
     },
     {
@@ -76,7 +76,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "limitations",
       "title": "Annual data and publication status",
       "paragraphs": [
-        "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality."
+        "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality. A whole year that a later Geostat file still marks with a star is recorded as preliminary in the data until the star is dropped; a part year is not added."
       ]
     },
     {
@@ -113,7 +113,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "title": "How are the figures checked?",
       "paragraphs": [
         "The accepted Overview subset contains 62 original export/import observations and 62 derived totals/balances. Every year has all four indicators. Checks compare the original file fingerprint, exact source cell values, units, year/flow references and both formulas. Exact source decimals are retained; displayed figures use a common rounded USD scale. Missing values are shown as gaps or dashes.",
-        "The accepted partner subset adds 212 country identities and five groups: 12,462 source observations and 10,530 derived amounts. Separate checks verify all four originals, exact cells, roles, units, source codes, missingness, formulas and declared reconciliations against the matching national totals. Groups are never summed. The two UK services source discrepancies remain unresolved outside this accepted goods subset.",
+        "The accepted partner subset adds 212 country identities and five groups: 12,462 source observations and 10,530 derived amounts. Separate checks verify all four originals, exact cells, roles, units, source codes, missingness, formulas and declared reconciliations against the matching national totals. Groups are never summed. The recorded services source discrepancies remain unresolved outside this accepted goods subset.",
         "The complete reviewed product archive retains 4,768 period-qualified identities and 69,624 detail observations. Six original workbooks and every canonical source cell are checked; 62 native total controls reconcile against national totals within USD 1. Exact source decimals and native cell references are retained. The public Products page selects only the 2020–2025 source block from this accepted package. No historical blocks are joined."
       ]
     },
@@ -123,11 +123,11 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "title": "Services trade: national totals, types and countries",
       "sourceLinks": [{ "href": "https://www.geostat.ge/en/modules/categories/766/international-trade-in-services", "label": "Geostat services trade source page" }],
       "paragraphs": [
-        "Services trade covers annual transactions between Georgian residents and non-residents for 2020–2024. Exports are supplied by residents to non-residents; imports are received by residents from non-residents. Goods FOB/CIF valuation, domestic exports and re-exports do not apply to these series. Amounts are nominal USD: exact source decimals in thousand USD are converted to USD without inflation adjustment or currency conversion.",
+        "Services trade covers annual transactions between Georgian residents and non-residents for 2020–2025. Exports are supplied by residents to non-residents; imports are received by residents from non-residents. Goods FOB/CIF valuation, domestic exports and re-exports do not apply to these series. Amounts are nominal USD: exact source decimals in thousand USD are converted to USD without inflation adjustment or currency conversion.",
         "Overview shows total services trade, exports, imports and balance; Service types retains all twelve published categories and the national services total. Travel keeps its complete published meaning; Telecommunications, computer, and information services is not an IT-only estimate. n.i.e. means “not included elsewhere”. Type shares use the matching same-year national services total; Balance has no share.",
         "Total services trade = exports + imports; services balance = exports − imports. Each calculation requires two numerical source counterparts for the same type or country and year. A positive balance means exports exceed imports. The published dash for maintenance and repair exports in 2020 remains unavailable, as do its turnover and balance. Neither the alternative joint table’s zero nor NBG’s rounded 0.0 replaces it. Other published zero and negative values are preserved. Missing workbook amounts remain blank; observed basis is actual and publication status unspecified.",
-        "The accepted subset contains 166 identities: the national total, twelve types, 149 named countries and four other/unknown entries. It preserves 1,415 original observations (1,400 numerical and 15 dashes) and 1,142 supported derivations: 2,557 facts. Another 40 country-file totals are validation controls. Four originals, exact source cells and complete inventories are checked; type sums and country detail plus residuals reconcile to their own totals, and country-file totals to the national type-file totals, within USD 1.",
-        "Country exports and imports use Geostat’s published country totals, as approved on 14 October 2026. The two UK country-versus-type-country import differences in 2022 and 2024 remain recorded; the joint table is not used to replace the country amounts. Other countries and International Organization are retained across both flows; undefined export country and unknown import country remain separate. Rankings list named countries only. Missing counterparts stay unavailable, so a balance or total trade is calculated only where both values exist. Type-country detail and the wider package remain unaccepted. Current account retains its separate NBG source and vintage, with no backfill here."
+        "The accepted subset contains 162 identities: the national total, twelve types, 145 named countries and four other/unknown entries. It preserves 1,650 original observations (1,649 numerical and 1 dash) and 1,354 supported derivations: 3,004 facts. Another 48 country-file totals are validation controls. Four originals, exact source cells and complete inventories are checked; type sums and country detail plus residuals reconcile to their own totals, and country-file totals to the national type-file totals, within USD 1.",
+        "Country exports and imports use Geostat’s published country totals, as approved on 14 October 2026. Geostat’s 30 October 2026 edition names fewer countries and counts the rest in Other countries; the page follows it, so 20 export and 5 import countries it no longer names are no longer shown. Its UK imports now agree with the type-country table. That table’s own import differences (transport countries short of their subtotal, a travel subtotal that includes construction) remain recorded; the joint table is not used to replace the country amounts. Other countries and International Organization are retained across both flows; undefined export country and unknown import country remain separate. Rankings list named countries only. Missing counterparts stay unavailable, so a balance or total trade is calculated only where both values exist. Type-country detail and the wider package remain unaccepted. Current account retains its separate NBG source and vintage, with no backfill here."
       ]
     },
     {
@@ -138,7 +138,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
         "Trade composition covers goods exports and imports for 2000–2025: ten SITC (Standard International Trade Classification) sections and seven published BEC (Broad Economic Categories) categories. In source labels, n.e.s. means ‘not elsewhere specified’. BEC is not a pure three-way capital/intermediate/consumer split. Capital goods includes its stated parts and accessories; transport equipment is separate.",
         "Amounts are nominal USD. Exports include re-exports and use FOB valuation; imports use CIF. End-year category shares use the matching same-year national exports or imports. A missing or zero denominator yields no share. Missing amounts stay gaps, dashes and blank workbook cells; published zero and negative values retain their meaning.",
         "The accepted subset has 17 identities and 884 original category observations (520 SITC and 364 BEC). Its 104 classification totals are validation controls, not selectable series. Four originals, exact source cells, years, codes, units and decimals are verified; category sums reconcile to classification totals and totals to national amounts within USD 1. Exact thousand-USD conversion uses Decimal precision 50. The private mirror preserves provenance and exact values through the parity-checked import.",
-        "The first release offers Exports and Imports in USD only. Excel includes all committed series and selected years with applicable native originals, and omits percentage, publication-status and internal metadata columns. The two UK services discrepancies and wider research package remain unresolved; no country-by-product join or additional measure is accepted."
+        "The first release offers Exports and Imports in USD only. Excel includes all committed series and selected years with applicable native originals, and omits percentage, publication-status and internal metadata columns. The recorded services discrepancies and wider research package remain unresolved; no country-by-product join or additional measure is accepted."
       ]
     },
     {
@@ -146,7 +146,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "Twenty-four frozen Geostat originals are available: the national workbook, four partner-country/group workbooks, six product workbooks, two domestic-export workbooks, two services type and two services country workbooks, four SITC/BEC workbooks, services metadata PDF, brief merchandise-trade methodology and external-trade metadata page, retrieved on 7 October 2026. HTML captures download as plain-text attachments. Excel includes the chosen measure, every selected year and all committed series, beyond the visible table page. Products downloads are limited to 2020 onward and follow the selected date range. Product codes, actual basis, unspecified publication status and applicable original-source links are retained. Missing amounts stay blank. Public workbooks do not expose internal cell metadata."
+        "Twenty-four frozen Geostat originals are available: the national workbook, four partner-country/group workbooks, six product workbooks, two domestic-export workbooks, two services type and two services country workbooks, four SITC/BEC workbooks, services metadata PDF, brief merchandise-trade methodology and external-trade metadata page, retrieved on 7 October 2026; the goods workbooks were refreshed to Geostat’s December editions on 10 December 2026. HTML captures download as plain-text attachments. Excel includes the chosen measure, every selected year and all committed series, beyond the visible table page. Products downloads are limited to 2020 onward and follow the selected date range. Product codes, actual basis, unspecified publication status and applicable original-source links are retained. Missing amounts stay blank. Public workbooks do not expose internal cell metadata."
       ]
     }
   ],
@@ -156,7 +156,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "trade",
       "title": "Which trade is covered?",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "Annual national totals, individual partner countries, five published country groups and four-digit products are covered. Total exports include re-exports. Domestic exports and supported national/country re-export comparisons are included; regional comparisons are excluded. A separate Services trade page covers national totals, twelve types and published country totals for exports and imports for 2020–2024. The incomplete 2026 column is not served.",
+      "summary": "Annual national totals, individual partner countries, five published country groups and four-digit products are covered. Total exports include re-exports. Domestic exports and supported national/country re-export comparisons are included; regional comparisons are excluded. A separate Services trade page covers national totals, twelve types and published country totals for exports and imports for 2020–2025. The incomplete 2026 column is not served.",
       "detail": [],
       "canonicalDecisionIds": [
         "trade.scope"
@@ -189,7 +189,7 @@ export const TRADE_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "trade",
       "title": "Annual data and publication status",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality.",
+      "summary": "Actual annual observations describe recorded trade rather than planned amounts. The captured source does not explicitly assign final or preliminary status to these annual cells, so publication status remains unspecified. A complete calendar year is not treated as proof of finality. A whole year that a later Geostat file still marks with a star is recorded as preliminary in the data until the star is dropped; a part year is not added.",
       "detail": [],
       "canonicalDecisionIds": [
         "trade.publication"

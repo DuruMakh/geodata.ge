@@ -55,7 +55,8 @@ describe.each(["ka", "en"] as const)("the All data pages (%s)", async (locale) =
     expect(row("/explorer/wages/regions").caption).toBe(locale === "en" ? "11 regions" : "11 რეგიონი");
     expect(row("/explorer/wages/regions").value).toMatch(/–/);
     expect(row("/explorer/demography/age-sex").caption).toBe(locale === "en" ? "Population aged 65+" : "65+ წლის მოსახლეობა");
-    expect(row("/explorer/economy/sectors").status).toBe("preliminary");
+    // Geostat's November 2026 revision made the newest sector year final, so its card carries no mark.
+    expect(row("/explorer/economy/sectors").status).toBeUndefined();
   });
 
   it("puts the topic in front of a vague page name", () => {

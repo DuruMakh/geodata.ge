@@ -22,7 +22,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await expect(section(page, "trade.imports")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-mode", "table");
     await expect(page.getByTestId("range-start-handle")).toHaveAttribute("aria-valuenow", "2022");
-    await expect(page.getByTestId("series-status")).toContainText("1 / 154");
+    await expect(page.getByTestId("series-status")).toContainText("1 / 150");
     const dimensions = await page.getByTestId("trade-services-dimensions").boundingBox(), search = page.getByTestId("series-search");
     expect(dimensions!.y).toBeLessThan((await search.boundingBox())!.y);
     await expect(page.getByTestId("trade-partners-ranking-row")).toHaveCount(10);
@@ -45,7 +45,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await expect(toggle(page, "services.travel")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("trade-services-dimension-countries").click();
     await expect(toggle(page, "partner.2020-2024.826")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("series-status")).toContainText("1 / 154");
+    await expect(page.getByTestId("series-status")).toContainText("1 / 150");
     await page.reload();
     await expect(page.getByTestId("trade-services")).toHaveAttribute("data-section", "countries");
     await expect(toggle(page, "partner.2020-2024.826")).toHaveAttribute("aria-pressed", "true");
@@ -65,21 +65,21 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await page.getByTestId("series-toggle-all").click();
     await expect(page.getByTestId("trade-partners-excel-download")).toBeDisabled();
     await page.getByTestId("series-toggle-all").click();
-    await expect(page.getByTestId("series-status")).toContainText("154 / 154");
+    await expect(page.getByTestId("series-status")).toContainText("150 / 150");
     await expect(page.getByTestId("trade-partners-ranking-row")).toHaveCount(10);
     await page.getByTestId("series-toggle-all").click();
     await page.reload();
-    await expect(page.getByTestId("series-status")).toContainText("0 / 154");
+    await expect(page.getByTestId("series-status")).toContainText("0 / 150");
     await expect(page.getByTestId("no-selection-callout")).toBeVisible();
     await page.getByTestId("trade-partners-show-all").click();
-    await expect(page.getByTestId("trade-partners-ranking-row")).toHaveCount(107);
-    await expect(page.getByTestId("trade-partners-unavailable-row")).toHaveCount(42);
+    await expect(page.getByTestId("trade-partners-ranking-row")).toHaveCount(111);
+    await expect(page.getByTestId("trade-partners-unavailable-row")).toHaveCount(34);
   });
 }
 
 test("country Excel uses published imports, gaps and the correct archived originals", async ({ page, request }) => {
   await page.goto("/en/explorer/trade/services#section=countries&measure=trade.imports&sel=partner.2020-2024.826,partner.2020-2024.496&start=2020&end=2024&view=table");
-  await expect(page.getByTestId("series-status")).toContainText("2 / 154");
+  await expect(page.getByTestId("series-status")).toContainText("2 / 150");
   const download = page.waitForEvent("download");
   await page.getByTestId("trade-partners-excel-download").click();
   const file = await download;
@@ -87,12 +87,12 @@ test("country Excel uses published imports, gaps and the correct archived origin
   const workbook = new ExcelJS.Workbook(); await workbook.xlsx.readFile((await file.path())!);
   expect(workbook.worksheets).toHaveLength(3);
   const rows = workbook.worksheets[1].getSheetValues() as unknown[][];
-  expect(rows.filter(row => row?.includes("United Kingdom") && row.includes(2024))[0][4]).toBeCloseTo(96175488.549999951, 6);
+  expect(rows.filter(row => row?.includes("United Kingdom") && row.includes(2024))[0][4]).toBeCloseTo(96555372.419999971, 6);
   expect(rows.filter(row => row?.includes("Mongolia") && row.includes(2020))[0][4] ?? null).toBeNull();
   const sourceCells = JSON.stringify(workbook.worksheets[2].getSheetValues());
   expect(sourceCells).toContain("georgian-imports-of-services-by-countries.xlsx");
   expect(sourceCells).not.toContain("services-by-types");
-  for (const [filename, hash] of [["georgian-imports-of-services-by-countries.xlsx", "06a2ce5527af858c2e9670354ef26fd549a255a9d02b37a3656aeb8cf621af50"], ["georgian-exports-of-services-by-countries.xlsx", "f34b544286ef73baf0a045b5273aa916eae5515e680c9361cfbae6294c1e1e9f"]]) {
+  for (const [filename, hash] of [["georgian-imports-of-services-by-countries.xlsx", "d4917751613846df97e68279add0eba3fec0fd4963a88868206f6f436f18cdc2"], ["georgian-exports-of-services-by-countries.xlsx", "5831e96bb9227d1238db148e21ab1e2de4bc2ad11c382b809bb6bbd525d600b2"]]) {
     const response = await request.get(`/downloads/methodology/trade/files/${filename}`);
     expect(response.status()).toBe(200);
     expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(hash);
@@ -121,7 +121,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await expect(toggle(page, "trade.turnover")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-mode", "line");
     await expect(page.getByTestId("range-start-handle")).toHaveAttribute("aria-valuenow", "2020");
-    await expect(page.getByTestId("range-end-handle")).toHaveAttribute("aria-valuenow", "2024");
+    await expect(page.getByTestId("range-end-handle")).toHaveAttribute("aria-valuenow", "2025");
     await expect(page.getByTestId("trade-summary").locator("[data-indicator]")).toHaveCount(4);
     await expect(page.getByTestId("trade-balance-context")).toBeVisible();
     await expect(page.getByTestId("source-label").getByRole("link")).toHaveAttribute("href", `${prefix}/methodology/trade`);
@@ -164,7 +164,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await expect(page.getByTestId("trade-partners-show-all")).toHaveCount(0);
     // Pin the denominator to the national amount, independently of selected chart series.
     const facts = parse(await readFile("../../data/imports/trade-services-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
-    const amount = (id: string) => Number(facts.find(row => row.entity_id === id && row.year === "2024" && row.indicator_id === "trade.turnover")!.value_usd);
+    const amount = (id: string) => Number(facts.find(row => row.entity_id === id && row.year === "2025" && row.indicator_id === "trade.turnover")!.value_usd);
     const travelRow = page.locator('[data-testid="trade-partners-ranking-row"][data-entity-id="services.travel"]');
     await expect(travelRow.locator("td").last()).toHaveText(`${(amount("services.travel") / amount("services.total") * 100).toFixed(1)}%`);
     const typeScale = await axis();
@@ -265,11 +265,11 @@ for (const prefix of ["", "/en"]) test(`Services real Excel includes every selec
       await expect(page.getByTestId("trade-partners-ranking")).toHaveAttribute("data-has-share", "false");
       expect(await ranking.locator("td").count()).toBe(2);
     } else {
-      const amount = (id: string) => Number(facts.find(row => row.entity_id === id && row.year === "2024" && row.indicator_id === measure)!.value_usd);
+      const amount = (id: string) => Number(facts.find(row => row.entity_id === id && row.year === "2025" && row.indicator_id === measure)!.value_usd);
       await expect(ranking.locator("td").last()).toHaveText(`${(amount("services.travel") / amount("services.total") * 100).toFixed(1)}%`);
     }
     const excel = await download("trade-partners-excel-download"), data = excel.worksheets[1];
-    expect(excel.worksheets).toHaveLength(3); expect(data.rowCount).toBe(66);
+    expect(excel.worksheets).toHaveLength(3); expect(data.rowCount).toBe(79);
     const seen = new Set<string>();
     data.eachRow((row, index) => {
       if (index === 1) return;
@@ -282,7 +282,7 @@ for (const prefix of ["", "/en"]) test(`Services real Excel includes every selec
       expect(row.getCell(5).value).toBe(workbookMessage(prefix ? "en" : "ka", value === null ? "workbook.unavailable" : "workbook.actual"));
       expect(row.getCell(6).value).toBe(prefix ? "Unspecified" : "დაუზუსტებელი");
     });
-    expect(seen.size).toBe(65);
+    expect(seen.size).toBe(78);
     expect(JSON.stringify(data.getRow(1).values)).not.toMatch(/source_id|entity_id|source_refs|source_block/);
     const links = excel.worksheets[2].getColumn(4).values.filter(value => typeof value === "object" && value !== null && "hyperlink" in value) as { hyperlink: string }[];
     expect(links).toHaveLength(measure === "trade.exports" || measure === "trade.imports" ? 1 : 2);
@@ -298,7 +298,7 @@ for (const prefix of ["", "/en"]) test(`Services real Excel includes every selec
   await section(page, "overview").click();
   await page.getByTestId("series-toggle-all").click(); await page.getByTestId("series-toggle-all").click();
   const national = await download("trade-excel-download");
-  expect(national.worksheets[1].rowCount).toBe(21);
+  expect(national.worksheets[1].rowCount).toBe(25);
   const nationalIndicators = prefix ? {
     "Total services trade": "trade.turnover", "Services exports": "trade.exports",
     "Services imports": "trade.imports", "Services balance": "trade.balance",
@@ -319,7 +319,7 @@ for (const prefix of ["", "/en"]) test(`Services real Excel includes every selec
     expect(row.getCell(4).value).toBe(Number(fact!.value_usd));
   });
   expect([...nationalPairs].sort()).toEqual(facts.filter(fact => fact.entity_id === "services.total").map(fact => `${fact.indicator_id}:${fact.year}`).sort());
-  expect(nationalPairs.size).toBe(20);
+  expect(nationalPairs.size).toBe(24);
   const metadata = archive.find(row => row.public_download_path.endsWith("1004_180325_en.pdf"))!;
   const response = await request.get(`/${metadata.public_download_path}`); expect(response.ok()).toBe(true);
   expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(metadata.sha256);

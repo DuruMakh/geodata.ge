@@ -1,3 +1,4 @@
+import type { TradePublicationStatus } from "../tradeOverview/types";
 import type { TradeProductCategoryId } from "../tradeProducts/types";
 
 export const TRADE_DOMESTIC_MEASURES = ["trade.domestic_exports", "trade.reexports"] as const;
@@ -15,7 +16,7 @@ export type TradeDomesticEntity = {
 };
 export type TradeDomesticFact = {
   entityId: string; year: number; indicatorId: TradeDomesticMeasure; valueUsd: string;
-  unit: "usd"; basis: "actual"; valueStatus: "numeric"; publicationStatus: "unspecified";
+  unit: "usd"; basis: "actual"; valueStatus: "numeric"; publicationStatus: TradePublicationStatus;
   role: "total" | "detail" | "residual" | "derived"; sourceId: string; sourceRefs: string;
   sourceValue: string | null; sourceUnit: string | null; sourceLabel: string | null; sourceNumberFormat: string | null;
   sourceBlock: string; lastReviewedAt: string;

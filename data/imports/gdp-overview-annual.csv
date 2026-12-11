@@ -28,7 +28,7 @@ nominal_gel,2021,60724140108.70711,gel,published,sna_2008,source.geostat_nationa
 nominal_gel,2022,72860059026.36678,gel,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO26,2026-09-11
 nominal_gel,2023,80882761660.03566,gel,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT26,2026-09-11
 nominal_gel,2024,93022275315.70538,gel,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY26,2026-09-11
-nominal_gel,2025,104598139883.332,gel,preliminary,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26,2026-09-11
+nominal_gel,2025,108418149545.5176,gel,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD26,2026-12-10
 nominal_usd,1996,3064559400.483133,usd,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!G28,2026-09-11
 nominal_usd,1997,3510738557.2112303,usd,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!L28,2026-09-11
 nominal_usd,1998,3606876529.5003363,usd,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!Q28,2026-09-11
@@ -58,7 +58,7 @@ nominal_usd,2021,18852987497.931405,usd,published,sna_2008,source.geostat_nation
 nominal_usd,2022,24989472465.00803,usd,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO29,2026-09-11
 nominal_usd,2023,30779055341.245115,usd,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT29,2026-09-11
 nominal_usd,2024,34189423544.91312,usd,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY29,2026-09-11
-nominal_usd,2025,38143610371.977644,usd,preliminary,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD29,2026-09-11
+nominal_usd,2025,39536646236.03916,usd,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD29,2026-12-10
 per_capita_gel,1996,861.2500164186275,gel_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!G26,2026-09-11
 per_capita_gel,1997,1047.1306594210837,gel_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!L26,2026-09-11
 per_capita_gel,1998,1183.4515575250937,gel_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!Q26,2026-09-11
@@ -78,17 +78,17 @@ per_capita_gel,2011,6947.900634236464,gel_per_person,published,sna_2008,source.g
 per_capita_gel,2012,7481.308914073322,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!Q27,2026-09-11
 per_capita_gel,2013,7837.636845950209,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!V27,2026-09-11
 per_capita_gel,2014,8528.87128433349,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AA27,2026-09-11
-per_capita_gel,2015,9273.987332575447,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AF27,2026-09-11
-per_capita_gel,2016,9806.370951214054,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AK27,2026-09-11
-per_capita_gel,2017,11088.98283210475,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AP27,2026-09-11
-per_capita_gel,2018,12175.974302075196,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AU27,2026-09-11
-per_capita_gel,2019,13366.702158490036,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AZ27,2026-09-11
-per_capita_gel,2020,13374.252854016015,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BE27,2026-09-11
-per_capita_gel,2021,16373.827420167425,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BJ27,2026-09-11
-per_capita_gel,2022,19625.594552236413,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO27,2026-09-11
-per_capita_gel,2023,21769.11387956629,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT27,2026-09-11
-per_capita_gel,2024,25144.165994930037,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY27,2026-09-11
-per_capita_gel,2025,28235.381420176403,gel_per_person,preliminary,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD27,2026-09-11
+per_capita_gel,2015,9266.149621367762,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AF27,2026-12-10
+per_capita_gel,2016,9767.975195189601,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AK27,2026-12-10
+per_capita_gel,2017,11016.1721489202,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AP27,2026-12-10
+per_capita_gel,2018,12067.744894623325,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AU27,2026-12-10
+per_capita_gel,2019,13199.741524977513,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AZ27,2026-12-10
+per_capita_gel,2020,13178.821100275842,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BE27,2026-12-10
+per_capita_gel,2021,16094.562388338894,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BJ27,2026-12-10
+per_capita_gel,2022,19165.82158238292,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO27,2026-12-10
+per_capita_gel,2023,20906.53720807114,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT27,2026-12-10
+per_capita_gel,2024,23774.61625091635,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY27,2026-12-10
+per_capita_gel,2025,27546.902767839598,gel_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD27,2026-12-10
 per_capita_usd,1996,682.2718400362654,usd_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!G27,2026-09-11
 per_capita_usd,1997,807.0825694105869,usd_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!L27,2026-09-11
 per_capita_usd,1998,849.9554634720103,usd_per_person,published,sna_1993,source.geostat_national_gdp_sna_1993,GDP at curr pr!Q27,2026-09-11
@@ -108,17 +108,17 @@ per_capita_usd,2011,4120.832373662301,usd_per_person,published,sna_2008,source.g
 per_capita_usd,2012,4530.662034812319,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!Q28,2026-09-11
 per_capita_usd,2013,4711.766049592927,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!V28,2026-09-11
 per_capita_usd,2014,4829.876570127809,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AA28,2026-09-11
-per_capita_usd,2015,4085.1350154770703,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AF28,2026-09-11
-per_capita_usd,2016,4143.450440650389,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AK28,2026-09-11
-per_capita_usd,2017,4420.3247257153425,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AP28,2026-09-11
-per_capita_usd,2018,4804.012742574322,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AU28,2026-09-11
-per_capita_usd,2019,4741.381315909229,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AZ28,2026-09-11
-per_capita_usd,2020,4300.8214956087095,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BE28,2026-09-11
-per_capita_usd,2021,5083.572416061922,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BJ28,2026-09-11
-per_capita_usd,2022,6731.167408127466,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO28,2026-09-11
-per_capita_usd,2023,8283.999545481674,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT28,2026-09-11
-per_capita_usd,2024,9241.491223114856,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY28,2026-09-11
-per_capita_usd,2025,10296.544362994053,usd_per_person,preliminary,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD28,2026-09-11
+per_capita_usd,2015,4081.6825513591557,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AF28,2026-12-10
+per_capita_usd,2016,4127.227220765063,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AK28,2026-12-10
+per_capita_usd,2017,4391.300705383641,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AP28,2026-12-10
+per_capita_usd,2018,4761.310989135878,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AU28,2026-12-10
+per_capita_usd,2019,4682.157730402326,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!AZ28,2026-12-10
+per_capita_usd,2020,4237.975585890631,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BE28,2026-12-10
+per_capita_usd,2021,4996.869168486123,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BJ28,2026-12-10
+per_capita_usd,2022,6573.474920311185,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BO28,2026-12-10
+per_capita_usd,2023,7955.755373755595,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT28,2026-12-10
+per_capita_usd,2024,8738.126667636112,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY28,2026-12-10
+per_capita_usd,2025,10045.47812516756,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD28,2026-12-10
 real_growth_percent,1961,4.86594070054342,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1961,2026-09-11
 real_growth_percent,1962,5.11301649671694,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1962,2026-09-11
 real_growth_percent,1963,4.20187909672116,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1963,2026-09-11

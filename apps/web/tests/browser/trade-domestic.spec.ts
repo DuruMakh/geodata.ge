@@ -1,8 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import ExcelJS from "exceljs";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { parse } from "csv-parse/sync";
 import { tableSeriesCount } from "./explorer-table";
 import { topicCards } from "./group-cards";
+
+/** The archived bytes follow Geostat's editions: a download must be the file its source-archives row describes. */
+const archivedSha256 = async (publicPath: string) => ((parse(await readFile("../../data/methodology/source-archives/trade.csv"), { columns: true, bom: true }) as Record<string, string>[]).find(row => row.public_download_path === publicPath))!.sha256;
 
 const section = (page: Page, name: string) => page.getByTestId(`trade-domestic-section-${name}`);
 
@@ -100,11 +105,8 @@ test("Domestic Excel preserves the national split, unavailable country match and
   products.getWorksheet("Data")!.eachRow(row => { if (row.getCell(3).value === "Other commodities" && row.getCell(1).value === 2025) remainder.push(row); });
   expect(remainder).toHaveLength(1);
   expect(remainder[0].getCell(4).value).toBe(429174637);
-  for (const [filename, hash] of [
-    ["domestic-export-country-2014-2026.xlsx", "c4591642eb78303086d4e1538aed31615e8b612b74b203bbbfcda98f826d972c"],
-    ["domestic-exports-by-4-digit-2014-2026.xlsx", "512d7a9511a0312b3c184b57e05862e414f737d663d1b02cb1941df435248679"],
-  ]) {
+  for (const filename of ["domestic-export-country-2014-2026.xlsx", "domestic-exports-by-4-digit-2014-2026.xlsx"]) {
     const response = await request.get(`/downloads/methodology/trade/files/${filename}`);
-    expect(response.ok()).toBe(true); expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(hash);
+    expect(response.ok()).toBe(true); expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(await archivedSha256(`downloads/methodology/trade/files/${filename}`));
   }
 });

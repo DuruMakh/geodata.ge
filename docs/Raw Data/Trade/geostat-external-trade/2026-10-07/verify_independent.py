@@ -79,10 +79,14 @@ def verify_derivations(derived: list[dict],sources: list[dict],identities: list[
         right=national.get((year,'import'))
         if flow=='export' and right is not None:
             record('trade_balance','national',left,right);record('trade_turnover','national',left,right)
+    # A reviewed pairing that reaches the end of its domestic block as first reviewed covers the years the block gained since.
+    block_ends=defaultdict(int)
+    for row in sources: block_ends[(row['source_id'],row['item_id'],row['source_block'].split('-')[-1])]=max(block_ends[(row['source_id'],row['item_id'],row['source_block'].split('-')[-1])],int(row['year']))
     for review in identities:
         if review['disposition']!='verified_equivalent' or review['family'] not in ('reexports_national','reexports_country','reexports_product'): continue
         dimension=review['family'].removeprefix('reexports_')
-        for year in range(int(review['first_year']),int(review['last_year'])+1):
+        last=max(int(review['last_year']),block_ends.get((review['right_source_id'],review['right_identity'],review['last_year']),0))
+        for year in range(int(review['first_year']),last+1):
             left=source_index.get((str(year),'export',review['left_source_id'],review['left_identity']))
             right=source_index.get((str(year),'domestic_export',review['right_source_id'],review['right_identity']))
             if left is None or right is None or left['value_status']!='numeric' or right['value_status']!='numeric' or right['family']!='goods_domestic': continue
@@ -96,10 +100,11 @@ def verify_derivations(derived: list[dict],sources: list[dict],identities: list[
         key=tuple(row[f] for f in ('year','dimension','item_id','indicator_id'))
         if key in seen: raise ValueError('duplicate_key: independent derived key repeats')
         seen.add(key)
-        if any(row.get(field)!=value for field,value in (('domain','goods'),('role','derived'),('value_status','numeric'),('publication_status','unspecified'))): raise ValueError('derived_inputs: independent meaning or status differs')
+        if any(row.get(field)!=value for field,value in (('domain','goods'),('role','derived'),('value_status','numeric'))): raise ValueError('derived_inputs: independent meaning or status differs')
         refs=tuple(tuple(ref) for ref in json.loads(row['input_source_refs']))
         if key not in expected or refs!=expected[key]: raise ValueError('derived_inputs: independent indicator, identity or reviewed period differs')
         left,right=(lookup[ref] for ref in refs)
+        if row.get('publication_status')!=('unspecified' if left['publication_status']==right['publication_status']=='unspecified' else 'preliminary'): raise ValueError('derived_inputs: independent meaning or status differs')
         wanted=Decimal(left['value_usd'])+Decimal(right['value_usd']) if row['indicator_id']=='trade_turnover' else Decimal(left['value_usd'])-Decimal(right['value_usd'])
         if wanted!=Decimal(row['value_usd']): raise ValueError('derived_inputs: independent arithmetic differs')
     if seen!=set(expected): raise ValueError('coverage: independent approved derivations omitted')
@@ -152,6 +157,12 @@ def walk_sources(package_root: Path):
                     fmt='General' if cell is None else cell.number_format
                     if text!=expected['value'] or fmt!=expected['format']:
                         raise ValueError(f'source_layout: independent metadata {source["source_id"]}:{expected["cell"]}')
+                # A year printed with a star ("2026*") is Geostat's preliminary figure; the heading cell says so.
+                statuses={}
+                for year,column in table['year_columns'].items():
+                    heading=[h['cell'] for h in table['header_cells'] if re.fullmatch(column+r'\d+',h['cell']) and re.fullmatch(r'\s*'+year+r'\*?\s*',str(cells[h['cell']].value) if h['cell'] in cells else '')]
+                    if len(heading)!=1: raise ValueError(f'source_layout: independent year heading {source["source_id"]}:{year}')
+                    statuses[year]='preliminary' if str(cells[heading[0]].value).strip().endswith('*') else 'unspecified'
                 for row in table['rows']:
                     dimensions=dict(row['dimensions'])
                     if row['code_cells']:
@@ -166,11 +177,12 @@ def walk_sources(package_root: Path):
                             dimensions['partner_code']=code
                     label=' | '.join('' if cells.get(c['cell']) is None or cells[c['cell']].value is None else str(cells[c['cell']].value) for c in row['label_cells'])
                     for year,column in table['year_columns'].items():
+                        status=statuses[year]
                         coordinate=f'{column}{row["row_index"]}'; cell=cells.get(coordinate)
                         value=None if cell is None else cell.value
-                        status='blank' if value is None else 'not_applicable' if value=='-' else 'numeric' if isinstance(value,(int,float)) and not isinstance(value,bool) else 'invalid'
-                        if status=='invalid': raise ValueError('cell_type: independent monetary type')
-                        metadata=dict(dimensions,family=table['family'],year=year,flow=table['flow'],item_id=row['item_id'],source_block=table['source_block'],source_id=source['source_id'],source_sheet=table['source_sheet'],source_cell=coordinate,source_unit=actual_unit,source_label=label,source_number_format='General' if cell is None else cell.number_format,value_status=status,publication_status='unspecified',role=row['role'])
+                        value_status='blank' if value is None else 'not_applicable' if value=='-' else 'numeric' if isinstance(value,(int,float)) and not isinstance(value,bool) else 'invalid'
+                        if value_status=='invalid': raise ValueError('cell_type: independent monetary type')
+                        metadata=dict(dimensions,family=table['family'],year=year,flow=table['flow'],item_id=row['item_id'],source_block=table['source_block'],source_id=source['source_id'],source_sheet=table['source_sheet'],source_cell=coordinate,source_unit=actual_unit,source_label=label,source_number_format='General' if cell is None else cell.number_format,value_status=value_status,publication_status=status,role=row['role'])
                         yield {field:metadata.get(field,'') for field in METADATA_FIELDS},value
         finally:
             book.close()
@@ -231,8 +243,9 @@ def verify_package(package_root: Path) -> dict:
             compare_primary_record(row,expected,native);seen_primary.add(key)
     if seen_primary!=primary_keys: raise ValueError('coverage: primary family CSV cells omitted')
     identities=list(read_csv(package_root/'identity-review.csv'))
+    holds=json.loads((package_root/'unresolved-source-issues.json').read_text(encoding='utf-8'))['issues']
     derived_count=verify_derivations(list(read_csv(package_root/'derived-annual.csv')),list(prepared.values()),identities)
-    return dict(status='source_cells_matched',coverage=coverage,source_observations=len(matched),primary_observations=len(seen_primary),derived_observations=derived_count,max_reader_difference_usd=str(maximum),reader_tolerance_usd='0.001',input_artifact_sha256=inputs,verifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),source_acceptance='requires_source_resolution: two UK country/type conflicts; this reader check does not resolve publisher inconsistencies')
+    return dict(status='source_cells_matched',coverage=coverage,source_observations=len(matched),primary_observations=len(seen_primary),derived_observations=derived_count,max_reader_difference_usd=str(maximum),reader_tolerance_usd='0.001',input_artifact_sha256=inputs,verifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),source_acceptance=f'requires_source_resolution: {len(holds)} recorded publisher discrepancies; this reader check does not resolve publisher inconsistencies' if holds else 'no recorded publisher discrepancies')
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--capture-inventory',action='store_true');args=parser.parse_args()

@@ -114,10 +114,10 @@ source.mof_debt_strategy_2022_2025,General Government Debt Management Strategy 2
 source.mof_debt_strategy_2023_2026,General Government Debt Management Strategy 2023-2026,docs/Raw Data/Debt/government-debt-annual/official/debt-management-strategy-2023-2026.pdf,2026-09-01
 source.mof_debt_strategy_2025_2029,General Government Debt Management Strategy 2025-2029,docs/Raw Data/Debt/government-debt-annual/official/debt-management-strategy-2025-2029.pdf,2026-09-01
 source.mof_central_government_liabilities_control,Central Government Debt Liabilities by Maturity; Residency; and Instrument with reference to GFSM 2001,docs/Raw Data/Debt/government-debt-annual/official/central-government-debt-liabilities-control.xlsx,2026-09-01
-source.wb_gdp_real_usd_2015,World Bank GDP Georgia NY.GDP.MKTP.KD,docs/Raw Data/Economy/gdp-overview/sources/NY.GDP.MKTP.KD.json,2026-09-11
-source.wb_gdp_real_growth_percent,World Bank GDP Georgia NY.GDP.MKTP.KD.ZG,docs/Raw Data/Economy/gdp-overview/sources/NY.GDP.MKTP.KD.ZG.json,2026-09-11
-source.geostat_sector_growth,Geostat real GDP growth by economic activity,docs/Raw Data/Economy/economic-sectors/sources/06_Real-GDP-Growth.xlsx,2026-09-11
-source.geostat_sector_volume,Geostat chain-linked GDP by economic activity at constant 2019 prices,docs/Raw Data/Economy/economic-sectors/sources/04_GDP-at-constant-prices.xlsx,2026-09-11
+source.wb_gdp_real_usd_2015,World Bank GDP Georgia NY.GDP.MKTP.KD,docs/Raw Data/Economy/gdp-overview/sources/NY.GDP.MKTP.KD.json,2026-12-10
+source.wb_gdp_real_growth_percent,World Bank GDP Georgia NY.GDP.MKTP.KD.ZG,docs/Raw Data/Economy/gdp-overview/sources/NY.GDP.MKTP.KD.ZG.json,2026-12-10
+source.geostat_sector_growth,Geostat real GDP growth by economic activity,docs/Raw Data/Economy/economic-sectors/sources/06_Real-GDP-Growth.xlsx,2026-12-10
+source.geostat_sector_volume,Geostat chain-linked GDP by economic activity at constant 2019 prices,docs/Raw Data/Economy/economic-sectors/sources/04_GDP-at-constant-prices.xlsx,2026-12-10
 source.geostat_gdp_use_current,Geostat GDP by categories of use at current prices,docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx,2026-10-20
 source.geostat_gdp_use_growth,Geostat real GDP growth by categories of use,docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx,2026-10-20
 source.geostat_gdp_use_volume,Geostat GDP by categories of use at constant 2019 prices,docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx,2026-10-20
@@ -185,10 +185,10 @@ source.geostat_trade_export_product_by_4_digit_1995_1999,"საქსტატ�
 source.geostat_trade_import_products__1995_1999_eng,"საქსტატი — საქონლის იმპორტი ოთხნიშნა კოდებით, 1995–1999",https://www.geostat.ge/media/78946/Import-products--1995-1999_eng.xlsx,2026-10-10
 source.geostat_trade_export_product_by_4_digit_2000_2014,"საქსტატი — საქონლის ექსპორტი ოთხნიშნა კოდებით, 2000–2014",https://www.geostat.ge/media/78909/Export-Product-by-4-digit-2000-2014.xlsx,2026-10-10
 source.geostat_trade_import_product_by_4_digit_2000_2014,"საქსტატი — საქონლის იმპორტი ოთხნიშნა კოდებით, 2000–2014",https://www.geostat.ge/media/78945/Import-Product-by-4-digit-2000-2014.xlsx,2026-10-10
-source.geostat_trade_export_product_by_4_digit_2015_2026,"საქსტატი — საქონლის ექსპორტი ოთხნიშნა კოდებით, 2015–2025",https://www.geostat.ge/media/82858/Export-Product-by-4-digit-2015-2026.xlsx,2026-10-10
-source.geostat_trade_import_product_by_4_digit_2015_2026,"საქსტატი — საქონლის იმპორტი ოთხნიშნა კოდებით, 2015–2025",https://www.geostat.ge/media/82884/Import-Product-by-4-digit-2015-2026.xlsx,2026-10-10
-source.geostat_trade_domestic_export_country_2014_2026,"საქსტატი — ადგილობრივი ექსპორტი ქვეყნების მიხედვით, 2014–2025",https://www.geostat.ge/media/82844/Domestic-Export-Country_2014-2026.xlsx,2026-10-10
-source.geostat_trade_domestic_exports_by_4_digit_2014_2026,"საქსტატი — ადგილობრივი ექსპორტი ოთხნიშნა პროდუქტებით, 2014–2025",https://www.geostat.ge/media/82974/Domestic-Exports_by-4-digit-2014-2026.xlsx,2026-10-10
+source.geostat_trade_export_product_by_4_digit_2015_2026,"საქსტატი — საქონლის ექსპორტი ოთხნიშნა კოდებით, 2015 წლიდან",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Export-Product-by-4-digit-2015-2026.xlsx,2026-12-10
+source.geostat_trade_import_product_by_4_digit_2015_2026,"საქსტატი — საქონლის იმპორტი ოთხნიშნა კოდებით, 2015 წლიდან",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Import-Product-by-4-digit-2015-2026.xlsx,2026-12-10
+source.geostat_trade_domestic_export_country_2014_2026,"საქსტატი — ადგილობრივი ექსპორტი ქვეყნების მიხედვით, 2014 წლიდან",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Domestic-Export-Country_2014-2026.xlsx,2026-12-10
+source.geostat_trade_domestic_exports_by_4_digit_2014_2026,"საქსტატი — ადგილობრივი ექსპორტი ოთხნიშნა პროდუქტებით, 2014 წლიდან",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Domestic-Exports_by-4-digit-2014-2026.xlsx,2026-12-10
 source.nbg_money_transfers_by_countries,ფულადი გზავნილები ქვეყნების მიხედვით,docs/Raw Data/External/2026-10-10/official/nbg/REMC_money-transfers-by-countries-eng.xlsx,2026-10-10
 source.nbg_balance_of_payments_bpm6,საქართველოს საგადამხდელო ბალანსი (BPM6),docs/Raw Data/External/2026-10-10/official/nbg/BOP-6_bopbpm6eng.xlsx,2026-10-10
 source.geostat_fdi_by_quarters,პირდაპირი უცხოური ინვესტიციები კვარტლების მიხედვით,docs/Raw Data/External/2026-10-10/official/geostat/FDI_Eng_by_Quarters.xlsx,2026-10-10
@@ -232,7 +232,9 @@ source.geostat_energy_balance_2022_electricity,"ელექტროენე�
 source.geostat_energy_balance_2023_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2023",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2023-aggregated.xlsx,2026-10-11
 source.geostat_energy_balance_2023_electricity,"ელექტროენერგია და სითბო, 2023",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2023-electricity.xlsx,2026-10-11
 source.geostat_energy_balance_2024_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-aggregated.xlsx,2026-10-11
+source.geostat_energy_balance_2025_aggregated,"აგრეგირებული ენერგეტიკული ბალანსი, 2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2025-aggregated.xlsx,2026-12-10
 source.geostat_energy_balance_2024_electricity,"ელექტროენერგია და სითბო, 2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2024-electricity.xlsx,2026-10-11
+source.geostat_energy_balance_2025_electricity,"ელექტროენერგია და სითბო, 2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-2025-electricity.xlsx,2026-12-10
 source.geostat_energy_efficiency,"ენერგოეფექტიანობის ინდიკატორები, 2013-2024",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-efficiency.xls,2026-10-11
 source.geostat_food_balance_sheets,"სურსათის ბალანსები, 2014-2025",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/food-balance-sheets.xlsx,2026-10-11
 source.geostat_energy_balance_2024_aggregated_ka,"აგრეგირებული ენერგეტიკული ბალანსი, 2024 (ქართული წარწერები)",docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/ka/energy-balance-2024-aggregated-ka.xlsx,2026-10-11
@@ -249,6 +251,7 @@ source.geostat_energy_balance_page_2021,საქართველოს ენ
 source.geostat_energy_balance_page_2022,საქართველოს ენერგეტიკული ბალანსი 2022 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2022.html,2026-10-11
 source.geostat_energy_balance_page_2023,საქართველოს ენერგეტიკული ბალანსი 2023 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2023.html,2026-10-11
 source.geostat_energy_balance_page_2024,საქართველოს ენერგეტიკული ბალანსი 2024 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2024.html,2026-10-11
+source.geostat_energy_balance_page_2025,საქართველოს ენერგეტიკული ბალანსი 2025 (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-page-2025.html,2026-12-10
 source.geostat_energy_balance_index_page,საქართველოს ენერგეტიკული ბალანსი (საინდექსო გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/energy-balance-index-page.html,2026-10-11
 source.geostat_food_security_page,სურსათის უსაფრთხოება (წყაროს გვერდი),docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/food-security-page.html,2026-10-11
 source.geostat_farming_general,სოფლის მეურნეობის სექტორის ზოგადი სტატისტიკა,docs/Raw Data/EnergyFood/geostat-energy-food-annual/official/farming-general.xlsx,2026-10-20
@@ -308,8 +311,8 @@ source.geostat_household_spending_capita_region,ერთ სულ მოსა
 source.geostat_household_income_page,შინამეურნეობების შემოსავლების წყაროს გვერდი,docs/Raw Data/Households/geostat-household-income-spending-annual/official/income-page-2026-10-11.html,2026-10-11
 source.geostat_household_spending_page,შინამეურნეობების ხარჯების წყაროს გვერდი,docs/Raw Data/Households/geostat-household-income-spending-annual/official/spending-page-2026-10-11.html,2026-10-11
 source.geostat_household_hies_metadata_2026,შინამეურნეობების შემოსავლებისა და ხარჯების კვლევის მეტამონაცემები,docs/Raw Data/Households/geostat-household-income-spending-annual/official/hies-metadata-2026.pdf,2026-10-10
-source.geostat_services_georgian_exports_of_services_by_types,"მომსახურების ექსპორტი სახეების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-types.xlsx,2026-10-11
-source.geostat_services_georgian_imports_of_services_by_types,"მომსახურების იმპორტი სახეების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-types.xlsx,2026-10-11
+source.geostat_services_georgian_exports_of_services_by_types,"მომსახურების ექსპორტი სახეების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-types.xlsx,2026-12-10
+source.geostat_services_georgian_imports_of_services_by_types,"მომსახურების იმპორტი სახეების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-types.xlsx,2026-12-10
 source.geostat_trade_export_sitc_2000_2026,Georgian Exports by Standard International Trade Classification (SITC) section,docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Export-SITC_2000-2026.xlsx,2026-10-14
 source.geostat_trade_import_sitc_2000_2026,Georgian Imports by Standard International Trade Classification (SITC) section,docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Import-SITC_2000-2026.xlsx,2026-10-14
 source.geostat_trade_export_bec_2000_2026,Georgian Exports by Broad Economic Categories (BEC),docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Export-BEC_2000-2026.xlsx,2026-10-14
@@ -317,8 +320,8 @@ source.geostat_trade_import_bec_2000_2026,Georgian Imports by Broad Economic Cat
 source.nbg_gross_external_debt_bpm6,NBG Gross External Debt by sector (ED-6 BPM-6),docs/Raw Data/External/nbg-external-position/official/edbpm6eng.xlsx,2026-10-15
 source.nbg_official_reserve_assets,NBG Official Reserve Assets (OIR),docs/Raw Data/External/nbg-external-position/official/templatesection-ieng.xlsx,2026-10-15
 source.nbg_api_category_24,NBG file list for category 24 (external sector),docs/Raw Data/External/nbg-external-position/official/api-category-24.json,2026-10-15
-source.geostat_services_georgian_exports_of_services_by_countries,"მომსახურების ექსპორტი ქვეყნების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-countries.xlsx,2026-10-14
-source.geostat_services_georgian_imports_of_services_by_countries,"მომსახურების იმპორტი ქვეყნების მიხედვით, 2020–2024",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-countries.xlsx,2026-10-14
+source.geostat_services_georgian_exports_of_services_by_countries,"მომსახურების ექსპორტი ქვეყნების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Exports-of-services-by-countries.xlsx,2026-12-10
+source.geostat_services_georgian_imports_of_services_by_countries,"მომსახურების იმპორტი ქვეყნების მიხედვით, 2020–2025",docs/Raw Data/Trade/geostat-external-trade/2026-10-07/official/Georgian-Imports-of-services-by-countries.xlsx,2026-12-10
 source.geostat_business_turnover,ბრუნვა (0502EN0101),docs/Raw Data/Business/geostat-business-annual/official/0502EN0101_Turnover.xlsx,2026-10-15
 source.geostat_business_production_value,გამოშვებული პროდუქციის ღირებულება (0502EN0102),docs/Raw Data/Business/geostat-business-annual/official/0502EN0102_Production-value.xlsx,2026-10-15
 source.geostat_business_employed,დასაქმებულთა რაოდენობა (0502EN0103),docs/Raw Data/Business/geostat-business-annual/official/0502EN0103_Number-of-persons-employed.xlsx,2026-10-15

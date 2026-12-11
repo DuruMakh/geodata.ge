@@ -54,6 +54,25 @@ A dataset is **new** when any file changed, **needs attention** when a file is n
 the owner's computer** when only blocked-site files remain, and **quiet** otherwise. The report also lists Geostat
 calendar releases from the last 14 days for datasets with no changed file and no archive dated on or after the release ("announced but not seen yet").
 
+## Loading a change
+
+`npm run data:apply-source-updates -- --report <dir>/report.json --dataset <id> [--dataset <id>]...` (from
+`apps/web`) loads every `changed` file of the named datasets into the archive. It downloads each file again, stops
+before writing anything if the bytes differ from the report's SHA-256 (the file changed since the check), and writes it
+over its `repository_source_path`. It then updates, in place, every record that describes the file: the
+source-archives row of **every** topic that archives that path (URL, `byte_size`, `sha256`, `retrieved_at` = the run
+date in Tbilisi, `retrieved_at_basis` = `exact`), any research-package manifest record under `docs/Raw Data` that
+carries the old hash (hash in the same letter case, size, URLs with the same file name, retrieval date in the same
+format). CSV and JSON files keep their layout; only the touched values change. Review dates are left alone
+(`data/sources/source-documents.csv`, the data CSVs' `last_reviewed_at`): they move only when a recipe finds that a figure
+changed, so Geostat re-saving a file with the same figures does not re-date a page. A file that another topic also archives (for example the population file read by Population and
+Pensions and social help) is refused unless that topic is named too, so no recipe is left reading a file it was not
+re-run on. The `year` coverage column is left alone (a person updates it when a refresh adds a year). Run the named topics' recipes next.
+
+## Year-agnostic Geostat economy recipes
+
+The recipes for GDP, Economy by sector, GDP by expenditure, Regional economies, Business, Housing and construction, Energy and food, and Trade (overview, partners, products, domestic exports, services, composition) read their years, preliminary status and review dates from the files, not from code. A new year in a refreshed file flows through with `npm run data:apply-source-updates` and the topic's `data:prepare-*` commands, with no code edit; each topic's methodology page has a `How this updates` section. One exception is Trade services by country: the 2025 edition is held until the owner decides how to treat countries Geostat dropped from it. The `year` coverage column of the source-archives rows is not rewritten by these recipes; check it when a refresh adds a year. The plan is `docs/superpowers/plans/2026-12-10-phase4b-geostat-economy-recipes.md`.
+
 ## The change report
 
 `cd apps/web && npm run data:change-report -- --base <git ref> [--out <file>]` compares every

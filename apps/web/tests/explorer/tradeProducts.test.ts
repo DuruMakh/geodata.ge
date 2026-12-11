@@ -78,3 +78,13 @@ test("uses selected published years for entirely missing values and full coverag
   expect(Object.values(missing.valuesByEntity[id])).toEqual([null, null]);
   expect(build(data, { ...initial, selectedIds: [] }, p).years).toEqual([2019, 2020, 2021, 2022, 2023, 2024, 2025]);
 });
+test("the historical view names each block by the years the data has: the latest block runs to the last year", async () => {
+  const { tradeProductLabel } = await modules();
+  const data = productData(), entity = (id: string) => data.entities.find(candidate => candidate.id === id)!;
+  const labels = (years: number[]) => ["goods.hs4.2015-2019.8703", "goods.hs4.2020-2025.8703"].map(id => tradeProductLabel(entity(id), productPresentation(), { years }).split(" · ").slice(1).join(" · "));
+  expect(labels(data.years)).toEqual(["8703 · 2015–2019", "8703 · 2020–2025"]);
+  // Next year's files: the block keeps its id (goods.hs4.2020-2025.*) and the label its coverage.
+  expect(labels([...data.years, 2026])).toEqual(["8703 · 2015–2019", "8703 · 2020–2026"]);
+  // The current view, one block only, names none.
+  expect(tradeProductLabel(entity("goods.hs4.2020-2025.8703"), productPresentation(), { years: [2026], sourceBlock: "2020-2025" })).not.toMatch(/20\d\d–/);
+});

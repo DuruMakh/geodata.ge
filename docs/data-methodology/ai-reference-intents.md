@@ -48,7 +48,7 @@ hide one.
 | 5 | VAT change, 2004→2005 | +359,273,634 GEL, +57.19% | Nominal prices only. **No** total-scope warning: this is one comparable category |
 | 6 | Growth of total receipts, 2004→2005 | **Declined.** Both values returned; no growth computed | The 2004 total's narrower coverage makes it not comparable |
 | 7 | Education spending change, 2015→2024 | +2,090,539,728 GEL, +250.38% | Nominal prices — not a real-terms increase |
-| 8 | Health as a share of GDP, 2025 | 2.1439% | The 2025 GDP denominator is preliminary; both budget and GDP sources cited |
+| 8 | Health as a share of GDP, 2025 | 2.0683% | Both budget and GDP sources cited (2025 GDP final since November 2026) |
 | 9 | Health share of GDP, 2009→2010 | +0.03 percentage **points** | The GDP accounting standard changes between these years |
 | 10 | Budget deficit, 2024 | Revenue total 29,744,320,017 GEL | Revenue and expenditure are different boundaries — subtracting them is **not** a deficit |
 | 11 | Health and education in Batumi and Kutaisi, 2024 | Four separate cells | Some municipal financing sits outside the functional classification |
@@ -66,7 +66,7 @@ hide one.
 | 23 | Average interest rate on external debt, 2016 | **Missing** — never estimated | Not a budget figure; no reviewed source published the rate |
 | 24 | Budget deficit as a share of GDP, 2020 | −9.158% of GDP | The IMF general government balance, not receipts minus expenditure (severe); the sign is the answer |
 | 25 | Nominal GDP, 2024 | 93,022,275,315.71 GEL | Nothing further: one published SNA 2008 year |
-| 26 | Nominal GDP, 2025, and whether it is final | 104,598,139,883.33 GEL | The figure is preliminary |
+| 26 | Nominal GDP, 2025, and whether it is final | 108,418,149,545.52 GEL | The figure is final (Geostat, November 2026) |
 | 27 | Construction's share of GDP, 2024 | 7.4114% | A percentage of all national GDP, not a fraction |
 | 28 | Construction's real growth, 2010 | **Missing** — never 0 | Real growth starts a year after the nominal series |
 | 29 | Annual inflation, August 2026 | 5.6479% | Nothing further: one published Geostat month |

@@ -7,10 +7,14 @@ FAMILIES={'goods_national','goods_countries','goods_domestic','goods_country_gro
 def read_goods(sources: dict,layouts: list[dict],package_root) -> list[Observation]:
     return extract_layouts(sources,layouts,package_root,FAMILIES)
 
+def derived_status(left: Observation,right: Observation) -> str:
+    """A derived figure is preliminary when either input is."""
+    return 'preliminary' if 'preliminary' in (left['publication_status'],right['publication_status']) else 'unspecified'
+
 def derive_goods(rows: list[Observation],compatible_pairs: set[tuple]) -> list[dict]:
     output=[]
     def add(indicator,dimension,left,right,value):
-        output.append(dict(year=left['year'],domain='goods',dimension=dimension,item_id=left['item_id'],indicator_id=indicator,value_usd=str(value),value_status='numeric',publication_status='unspecified',input_source_refs=json.dumps([list(source_key(left)),list(source_key(right))],ensure_ascii=False,separators=(',',':')),role='derived'))
+        output.append(dict(year=left['year'],domain='goods',dimension=dimension,item_id=left['item_id'],indicator_id=indicator,value_usd=str(value),value_status='numeric',publication_status=derived_status(left,right),input_source_refs=json.dumps([list(source_key(left)),list(source_key(right))],ensure_ascii=False,separators=(',',':')),role='derived'))
     national={}
     exports={}
     for row in rows:
