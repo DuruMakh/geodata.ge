@@ -7,7 +7,7 @@ import { expect, test, vi } from "vitest";
 import { loadMoneyBanksFactsFromMirror, moneyBanksMirrorCreateRows } from "../../../lib/db/mirrorRows";
 import { assertMoneyBanksParity, loadMoneyBanksFacts, toClientMoneyBanksFact } from "../../../lib/data/moneyBanks/importMoneyBanks";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { MONEY_BANKS_CSV_HEADERS, reviewedAtFor } from "../../../lib/data/moneyBanks/prepareMoneyBanks";
+import { MONEY_BANKS_CSV_HEADERS, prepareMoneyBanksData } from "../../../lib/data/moneyBanks/prepareMoneyBanks";
 import {
   MONEY_BANKS_INDICATORS, MONEY_BANKS_LOAN_AREAS, MONEY_BANKS_LOAN_INDUSTRIES, MONEY_BANKS_LOAN_PURPOSES, MONEY_BANKS_PUBLIC_SOURCES, MONEY_BANKS_SOURCES, loansRegionIndicator, moneyBanksSourceDocumentId, type MoneyBanksFact,
 } from "../../../lib/data/moneyBanks/types";
@@ -27,17 +27,13 @@ const setValue = (f: MoneyBanksFact, value: string) => {
   return Object.assign(f, { value, publishedValue: new Decimal(value).toDecimalPlaces(decimals, Decimal.ROUND_HALF_UP).toFixed(decimals) });
 };
 
-test("serves all 1547 reviewed values over the approved coverage", async () => {
+test("serves every reviewed value over the approved coverage", async () => {
   const facts = await loadFacts();
-  expect(facts).toHaveLength(1547);
-  expect(expectedMoneyBanksKeys().size).toBe(1547);
+  const lastYear = Math.max(...facts.map(f => f.year));
+  expect(facts).toHaveLength(expectedMoneyBanksKeys(lastYear).size);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(MONEY_BANKS_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(MONEY_BANKS_SOURCES));
-  expect(facts.filter(f => f.valueStatus === "calculated")).toHaveLength(328);
-  expect(facts.every(f => f.basis === "actual" && f.lastReviewedAt === reviewedAtFor(f.indicatorId))).toBe(true);
-  // The loan-detail rows were retrieved on 24 October; every earlier row keeps its 11 October review.
-  expect(new Set(facts.filter(f => /^(borrowers|households|loans_region)\./.test(f.indicatorId)).map(f => f.lastReviewedAt))).toEqual(new Set(["2026-10-24"]));
-  expect(new Set(facts.filter(f => !/^(borrowers|households|loans_region)\./.test(f.indicatorId)).map(f => f.lastReviewedAt))).toEqual(new Set(["2026-10-11"]));
+  expect(facts.every(f => f.basis === "actual" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt))).toBe(true);
   expect(find(facts, "money.m3", 2025).publishedValue).toBe("57680.2");
   expect(find(facts, "rates.policy", 2025).publishedValue).toBe("8.00");
   // Every NBG interest rate is printed to two decimals (cell format 0.00); FSI ratios and aggregates to one.
@@ -46,15 +42,52 @@ test("serves all 1547 reviewed values over the approved coverage", async () => {
   expect(["banks.roe", "money.m3", "deposits.fx_share"].map(moneyBanksDisplayDecimals)).toEqual([1, 1, 1]);
   expect(find(facts, "deposits.fx_share", 2025).publishedValue).toBe("48.6");
   expect(Math.min(...facts.filter(f => f.indicatorId === "rates.policy").map(f => f.year))).toBe(2008);
-  expect(Math.max(...facts.map(f => f.year))).toBe(2025);
+  // Every indicator ends on the same, last closed year.
+  expect(new Set(MONEY_BANKS_INDICATORS.map(id => Math.max(...facts.filter(f => f.indicatorId === id).map(f => f.year))))).toEqual(new Set([lastYear]));
+});
+
+/** The committed facts with every indicator's last year repeated as the next year: the identities still hold. */
+const withNextYear = (facts: readonly MoneyBanksFact[]) => {
+  const lastYear = Math.max(...facts.map(f => f.year));
+  return [...facts, ...facts.filter(f => f.year === lastYear).map(f => ({ ...f, year: lastYear + 1 }))];
+};
+
+test("validation accepts one more closed year for every indicator", async () => {
+  const facts = withNextYear(await loadFacts());
+  expect(() => validateMoneyBanksFacts(facts)).not.toThrow();
+});
+
+test("validation rejects a missing middle year, a moved first year and an indicator that stops early", async () => {
+  const facts = await loadFacts();
+  expect(() => validateMoneyBanksFacts(facts.filter(f => !(f.indicatorId === "money.m3" && f.year === 2010)))).toThrow(/Incomplete/);
+  expect(() => validateMoneyBanksFacts(facts.filter(f => !(f.indicatorId === "money.m3" && f.year === 1995)))).toThrow(/Incomplete/);
+  const next = withNextYear(facts);
+  const lastYear = Math.max(...next.map(f => f.year));
+  expect(() => validateMoneyBanksFacts(next.filter(f => !(f.indicatorId === "rates.policy" && f.year === lastYear)))).toThrow(/Incomplete/);
+});
+
+test("a re-run on unchanged files keeps every review date, so it writes the same bytes", async () => {
+  const copy = await fs.mkdtemp(path.join(os.tmpdir(), "money-banks-"));
+  await fs.cp(path.join(root, "docs/Raw Data/Money/nbg-money-banks-annual"), path.join(copy, "docs/Raw Data/Money/nbg-money-banks-annual"), { recursive: true });
+  await fs.mkdir(path.join(copy, "data/imports"), { recursive: true });
+  const committed = await fs.readFile(path.join(root, "data/imports/money-banks-annual.csv"));
+  await fs.writeFile(path.join(copy, "data/imports/money-banks-annual.csv"), committed);
+  vi.stubEnv("DATA_REVIEWED_AT", "2031-01-31");
+  try {
+    await prepareMoneyBanksData(copy, "write");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  expect((await fs.readFile(path.join(copy, "data/imports/money-banks-annual.csv"))).equals(committed)).toBe(true);
+  await fs.rm(copy, { recursive: true, force: true });
 });
 
 test("the loan detail series and their years", async () => {
   const facts = await loadFacts();
   const span = (indicatorId: string) => { const years = facts.filter(f => f.indicatorId === indicatorId).map(f => f.year); return [Math.min(...years), Math.max(...years)]; };
   expect(MONEY_BANKS_INDICATORS).toHaveLength(87);
-  expect(span("borrowers.total")).toEqual([2003, 2025]);
-  expect(span("borrowers.households")).toEqual([2015, 2025]);
+  expect(span("borrowers.total")[0]).toBe(2003);
+  expect(span("borrowers.households")[0]).toBe(2015);
   expect(find(facts, "loans_region.region_racha_lechkhumi_kvemo_svaneti.fx", 2025).publishedValue).toBe("0.3");
   expect(find(facts, "borrowers.total", 2025).publishedValue).toBe("69035.7");
   expect(find(facts, "borrowers.households", 2025).publishedValue).toBe("37355.4");
@@ -144,7 +177,7 @@ test("negative return on assets and equity are allowed", async () => {
   expect(() => validateMoneyBanksFacts(facts)).not.toThrow();
 });
 
-test("loading serves the same 1547 values as the canonical file", async () => {
+test("loading serves the same values as the canonical file", async () => {
   const facts = await loadMoneyBanksFacts();
   expect(facts).toEqual(await loadFacts());
 });

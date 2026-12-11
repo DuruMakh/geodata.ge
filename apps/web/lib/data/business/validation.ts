@@ -1,20 +1,17 @@
 import Decimal from "decimal.js";
 import {
-  BUSINESS_DEMOGRAPHY_REGIONS, BUSINESS_DEMOGRAPHY_SECTORS, BUSINESS_FIRM_COUNT_MEASURES, BUSINESS_INDICATORS, BUSINESS_REGIONS, BUSINESS_SECTOR_UNKNOWN,
-  BUSINESS_SIZES, BUSINESS_SOURCES, BUSINESS_SURVEY_MEASURES, BUSINESS_SURVEY_SECTORS, businessFactKey, type BusinessFact, type BusinessMeasure,
+  BUSINESS_DEMOGRAPHY_REGIONS, BUSINESS_DEMOGRAPHY_SECTORS, BUSINESS_FIRM_COUNT_MEASURES, BUSINESS_INDICATORS, BUSINESS_MEASURES, BUSINESS_REGIONS, BUSINESS_SECTOR_UNKNOWN,
+  BUSINESS_SIZES, BUSINESS_SOURCES, BUSINESS_RATE_MEASURES, BUSINESS_SURVEY_MEASURES, BUSINESS_SURVEY_SECTORS, businessFactKey, type BusinessFact, type BusinessMeasure,
 } from "./types";
 
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 /** The research package computes rates with 28 significant digits, round-half-even, before rounding them for display. */
 const CALC = Decimal.clone({ precision: 28, rounding: Decimal.ROUND_HALF_EVEN });
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
-const LAST_YEAR = 2025;
-/** Survey years per measure; region columns start in 2006 (Remark_eng.pdf, item 5); firms run 2014–2024. */
+/** First years per measure, pinned as the first-year check; region columns start in 2006 (Remark_eng.pdf, item 5). The last year of each measure is read from the facts. */
 const SURVEY_FIRST_YEAR: Record<(typeof BUSINESS_SURVEY_MEASURES)[number], number> = { turnover: 1999, employed: 1999, investment: 2006, profit: 2006, loss: 2006 };
 const REGION_FIRST_YEAR = 2006;
-const FIRM_YEARS = [2014, 2024] as const;
-/** The 2016 and 2019 activity sheets print no death-rate column, so section death rates are unavailable then. */
-const NO_SECTION_DEATH_RATE = [2016, 2019];
+const FIRM_FIRST_YEAR = 2014;
 const UNITS: Record<BusinessMeasure, BusinessFact["unit"]> = {
   turnover: "gel_million", employed: "persons", investment: "gel_million", profit: "gel_million", loss: "gel_million",
   active: "enterprises", births: "enterprises", deaths: "enterprises", birth_rate: "percent", death_rate: "percent",
@@ -60,32 +57,44 @@ const KNOWN_DIFFERENCES: Record<string, Record<number, string>> = {
     2018: "-0.2", 2019: "-8.3", 2020: "-59.3", 2021: "-1.3", 2022: "-4.2", 2023: "-9.0", 2025: "-1.0",
   },
 };
-/** What Geostat prints, as published. */
+/** What Geostat prints, as published: the first year of each survey measure, which Geostat has not revised. The firm figures carry no anchor; Geostat revises every year of them with each edition. */
 const ANCHORS: readonly (readonly [string, number, string])[] = [
-  ["business.turnover.total", 2025, "253725.5"], ["business.turnover.size_large", 2025, "173004.5"], ["business.turnover.region_tbilisi", 2025, "200837.9"],
-  ["business.employed.total", 2025, "899026"], ["business.investment.total", 2025, "8021.8"], ["business.profit.total", 2025, "27936.1"],
-  ["business.loss.total", 2025, "7152.9"], ["business.active.total", 2024, "249236"], ["business.births.total", 2024, "56259"],
-  ["business.deaths.total", 2024, "29634"], ["business.birth_rate.total", 2024, "22.6"],
+  ["business.turnover.total", 1999, "3111.3"], ["business.turnover.size_large", 1999, "766.7"], ["business.turnover.region_tbilisi", 2006, "9023.1"],
+  ["business.employed.total", 1999, "379360"], ["business.investment.total", 2006, "2054.7"], ["business.profit.total", 2006, "1431.5"],
+  ["business.loss.total", 2006, "352.3"],
 ];
 const RATES = { birth_rate: "births", death_rate: "deaths" } as const;
 const parts = (indicatorId: string) => indicatorId.split(".") as [string, BusinessMeasure, string];
 const isSurvey = (measure: BusinessMeasure) => (BUSINESS_SURVEY_MEASURES as readonly string[]).includes(measure);
 
-/** The years an indicator is served, as the research package's coverage.csv lists them (without unavailable years). */
-function servedYears(measure: BusinessMeasure, group: string): number[] {
-  if (isSurvey(measure)) {
-    const first = SURVEY_FIRST_YEAR[measure as keyof typeof SURVEY_FIRST_YEAR];
-    return range(group.startsWith("region_") ? Math.max(first, REGION_FIRST_YEAR) : first, LAST_YEAR);
+/** The last year each measure is served, as the files print it: the last year of each survey measure's series and of the firm series. */
+export type BusinessLastYears = Record<BusinessMeasure, number>;
+export function businessLastYears(facts: readonly BusinessFact[]): BusinessLastYears {
+  const last = new Map<string, number>();
+  for (const fact of facts) {
+    const measure = parts(fact.indicatorId)[1];
+    last.set(measure, Math.max(last.get(measure) ?? 0, fact.year));
   }
-  return range(...FIRM_YEARS).filter(year => !(measure === "death_rate" && group !== "total" && NO_SECTION_DEATH_RATE.includes(year)));
+  // The firm measures come from one workbook and end in the same year.
+  const firm = Math.max(...[...BUSINESS_FIRM_COUNT_MEASURES, ...BUSINESS_RATE_MEASURES].map(measure => last.get(measure) ?? 0));
+  return Object.fromEntries(BUSINESS_MEASURES.map(measure => [measure, isSurvey(measure) ? last.get(measure) ?? 0 : firm])) as BusinessLastYears;
 }
 
-/** Every key the serving package must contain, exactly once. */
-export function expectedBusinessKeys(): Set<string> {
+/** The years an indicator is served: from its first year to the last year of its measure. */
+function servedYears(measure: BusinessMeasure, group: string, lastYears: BusinessLastYears): number[] {
+  if (isSurvey(measure)) {
+    const first = SURVEY_FIRST_YEAR[measure as keyof typeof SURVEY_FIRST_YEAR];
+    return range(group.startsWith("region_") ? Math.max(first, REGION_FIRST_YEAR) : first, lastYears[measure]);
+  }
+  return range(FIRM_FIRST_YEAR, lastYears[measure]);
+}
+
+/** Every key the serving package must contain, exactly once, given the last year of each measure. */
+export function expectedBusinessKeys(lastYears: BusinessLastYears): Set<string> {
   const keys = new Set<string>();
   for (const indicatorId of BUSINESS_INDICATORS) {
     const [, measure, group] = parts(indicatorId);
-    for (const year of servedYears(measure, group)) keys.add(`${indicatorId}:${year}`);
+    for (const year of servedYears(measure, group, lastYears)) keys.add(`${indicatorId}:${year}`);
   }
   return keys;
 }
@@ -96,14 +105,14 @@ export function businessDisplayDecimals(indicatorId: string): 0 | 1 {
 }
 
 export function validateBusinessFacts(facts: readonly BusinessFact[]): void {
-  const expected = expectedBusinessKeys();
+  const lastYears = businessLastYears(facts);
+  const expected = expectedBusinessKeys(lastYears);
   const values = new Map<string, Decimal>();
   const shown = new Map<string, Decimal>();
   for (const fact of facts) {
     const key = businessFactKey(fact);
     if (!BUSINESS_INDICATORS.includes(fact.indicatorId)) throw new Error(`Invalid business identity: ${key}`);
     const [, measure, group] = parts(fact.indicatorId);
-    if (fact.year > LAST_YEAR) throw new Error(`Business observation after 2025: ${key}`);
     if (isSurvey(measure) && group.startsWith("region_") && fact.year < REGION_FIRST_YEAR) throw new Error(`Business survey region before 2006: ${key}`);
     if (!expected.has(key)) throw new Error(`Business observation outside the approved coverage: ${key}`);
     if (values.has(key)) throw new Error(`Duplicate business observation: ${key}`);
@@ -127,21 +136,22 @@ export function validateBusinessFacts(facts: readonly BusinessFact[]): void {
     const sum = (map: Map<string, Decimal>, year: number) => groups.reduce((total, group) => total.plus(map.get(`business.${measure}.${group}:${year}`)!), new D(0));
     for (const year of years) {
       const total = `business.${measure}.total:${year}`;
+      const difference = sum(values, year).minus(values.get(total)!);
       const failed = year in known
         ? sum(shown, year).minus(shown.get(total)!).toFixed(places) !== known[year]
-        : sum(values, year).minus(values.get(total)!).abs().gt(TOLERANCE[unit]);
+        : difference.abs().gt(TOLERANCE[unit]);
       if (failed) throw new Error(`The business ${measure} ${kind}s do not add up to the total in ${year} as recorded`);
     }
   };
   for (const measure of BUSINESS_SURVEY_MEASURES) {
-    const years = range(SURVEY_FIRST_YEAR[measure], LAST_YEAR);
+    const years = range(SURVEY_FIRST_YEAR[measure], lastYears[measure]);
     addsUp(measure, "size", BUSINESS_SIZES, years);
     addsUp(measure, "sector", BUSINESS_SURVEY_SECTORS, years);
-    addsUp(measure, "region", BUSINESS_REGIONS, range(REGION_FIRST_YEAR, LAST_YEAR));
+    addsUp(measure, "region", BUSINESS_REGIONS, range(REGION_FIRST_YEAR, lastYears[measure]));
   }
   for (const measure of BUSINESS_FIRM_COUNT_MEASURES) {
-    addsUp(measure, "region", BUSINESS_DEMOGRAPHY_REGIONS, range(...FIRM_YEARS));
-    addsUp(measure, "section", [...BUSINESS_DEMOGRAPHY_SECTORS, BUSINESS_SECTOR_UNKNOWN], range(...FIRM_YEARS));
+    addsUp(measure, "region", BUSINESS_DEMOGRAPHY_REGIONS, range(FIRM_FIRST_YEAR, lastYears[measure]));
+    addsUp(measure, "section", [...BUSINESS_DEMOGRAPHY_SECTORS, BUSINESS_SECTOR_UNKNOWN], range(FIRM_FIRST_YEAR, lastYears[measure]));
   }
   for (const [key, value] of values) {
     const [indicatorId, year] = key.split(":");

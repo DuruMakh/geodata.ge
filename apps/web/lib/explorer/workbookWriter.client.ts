@@ -104,10 +104,14 @@ function writeReadableRow(
       const basis = row.basisByYear[year];
       const isPlanned = basis === "planned";
       const markerKey = isPlanned ? "workbook.planned" : basis === "forecast" ? "workbook.forecast" : null;
-      cell.numFmt = row.numberFormatByYear?.[year] ?? row.numberFormat ?? numberFormat ?? readableNumberFormat(isPercentage, markerKey, locale, amountDecimals);
+      const explicitFormat = row.numberFormatByYear?.[year] ?? row.numberFormat ?? numberFormat;
+      cell.numFmt = explicitFormat ?? readableNumberFormat(isPercentage, markerKey, locale, amountDecimals);
       if (row.basisByYear[year] === "preliminary") {
         const marker = workbookMessage(locale, "workbook.preliminary");
-        cell.numFmt = isPercentage ? `0.0% "${marker}"` : `#,##0${amountDecimals ? `.${"0".repeat(amountDecimals)}` : ""} "${marker}"`;
+        // A row format with its own negative section (`#,##0.0;−#,##0.0`) keeps it, the mark after each section.
+        cell.numFmt = explicitFormat?.includes(";")
+          ? explicitFormat.split(";").map((section) => `${section} "${marker}"`).join(";")
+          : isPercentage ? `0.0% "${marker}"` : `#,##0${amountDecimals ? `.${"0".repeat(amountDecimals)}` : ""} "${marker}"`;
       }
       if (isPlanned) cell.fill = PLANNED_FILL;
     }

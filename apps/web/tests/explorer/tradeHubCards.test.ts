@@ -46,3 +46,22 @@ test("Services is the fifth live card, with independent services turnover and co
     expect(buildTradeHubCards(facts, presentation, { min: 1995, max: 2025, years: [1995, 2025] }, { min: 2020, max: 2025, years: [2020, 2025] }, facts)).toHaveLength(4);
   }
 });
+
+test("a card whose latest figure is in a year Geostat marks preliminary says so, and only then", async () => {
+  const { loadServedTradeOverviewData, toClientTradeOverviewFact } = await import("../../lib/data/tradeOverview/importTradeOverview");
+  const { loadServedTradePartnersData, toClientTradePartnersData } = await import("../../lib/data/tradePartners/importTradePartners");
+  const [national, partners] = await Promise.all([loadServedTradeOverviewData(), loadServedTradePartnersData()]);
+  const newest = Math.max(...national.facts.map(fact => fact.year));
+  const starred = <T extends { year: number }>(rows: readonly T[]) => rows.map(row => row.year === newest ? { ...row, publicationStatus: "preliminary" as const } : row);
+  const presentation = { locale: "ka" as const, englishLabels: {}, messages: await getMessages("ka", ["trade", "groups"]) };
+  const cardsOf = (overview: typeof national.facts, partnerFacts: typeof partners.facts) => {
+    const facts = overview.map(toClientTradeOverviewFact), data = toClientTradePartnersData({ ...partners, facts: partnerFacts }, overview);
+    const coverage = { min: 1995, max: newest, years: [1995, newest] };
+    return buildTradeHubCards(facts, presentation, coverage, undefined, undefined, undefined, undefined, data);
+  };
+  const marked = cardsOf(starred(national.facts), starred(partners.facts));
+  expect(marked[0].latest).toMatchObject({ period: String(newest), status: "preliminary" });
+  expect(marked[1].latest).toMatchObject({ period: String(newest), status: "preliminary" });
+  const plain = cardsOf(national.facts, partners.facts);
+  expect(plain.map(card => card.latest?.status)).toEqual([undefined, undefined]);
+}, 60_000);

@@ -27,7 +27,7 @@ for (const prefix of ["", "/en"]) for (const width of [390, 768, 1440]) {
     await page.evaluate(() => document.fonts.ready);
     await page.getByTestId("measure-share-toggle").click();
     await expect(panel).toHaveAttribute("data-unit", "gdp");
-    await expect(key.locator('[data-series-id="ca.balance"]')).toContainText(/[−-]2\.9/);
+    await expect(key.locator('[data-series-id="ca.balance"]')).toContainText(/[−-]2\.8/);
     await expect(page.getByTestId("source-label")).toContainText("2025");
     await page.getByTestId("current-account-tab-in").click();
     await expect(panel).toHaveAttribute("data-tab", "in");
@@ -95,7 +95,8 @@ test("Excel follows the tab and unit and links the untouched NBG workbook", asyn
     expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(source.sha256);
   }
   const dataset = JSON.parse(await page.getByTestId("explorer-dataset-json-ld").textContent() ?? "{}");
-  expect(dataset.temporalCoverage).toBe("2000/2025");
+  const served = parse(await readFile("../../data/imports/current-account-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
+  expect(dataset.temporalCoverage).toBe(`2000/${Math.max(...served.map(row => Number(row.year)))}`);
 });
 
 test("% of GDP names the GDP source in the source line", async ({ page }) => {

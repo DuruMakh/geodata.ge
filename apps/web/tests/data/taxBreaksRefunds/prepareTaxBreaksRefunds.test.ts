@@ -3,6 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import * as XLSX from "xlsx";
 import { prepareTaxBreaksRefunds, prepareTaxBreaksRefundsData } from "../../../lib/data/taxBreaksRefunds/prepareTaxBreaksRefunds";
 import { validateTaxBreaksRefundsFacts } from "../../../lib/data/taxBreaksRefunds/validation";
 
@@ -79,4 +81,40 @@ test("VAT parts that miss the VAT total by 1 million are refused", async () => {
   const { facts } = await prepareTaxBreaksRefunds(root);
   const broken = facts.map(f => f.indicatorId === "tax_breaks.vat.education" && f.year === 2020 ? { ...f, value: "401.83125430563177", publishedValue: "401.83" } : f);
   expect(() => validateTaxBreaksRefundsFacts(broken)).toThrow(/VAT parts do not add up: 2020/);
+});
+
+test("a Treasury chart with one more whole year serves it, and the year-to-date column never", async () => {
+  const xml = "treasury-newChart-2026-10-21.xml";
+  // The Treasury closes 2026: a 2026 bar joins before the new year-to-date column 03.2027.
+  const dir = await tampered(xml, bytes => Buffer.from(bytes.toString("utf8")
+    .replace('<row en="09.2026" ge="09.2026"></row>', '<row en="2026" ge="2026"></row>\n<row en="03.2027" ge="03.2027"></row>')
+    .replace("<row>2103.10</row>", "<row>2850.25</row>\n<row>700.5</row>")), true);
+  const { facts } = await prepareTaxBreaksRefunds(dir);
+  expect(find(facts, "tax_refunds.total", 2026)).toBe("2850.25");
+  expect(facts.some(f => f.value === "700.5" || f.year === 2027)).toBe(false);
+  // A year-to-date column that does not follow the last whole year is refused.
+  const stale = await tampered(xml, bytes => Buffer.from(bytes.toString("utf8").replace('<row en="09.2026" ge="09.2026"></row>', '<row en="09.2025" ge="09.2025"></row>')), true);
+  await expect(prepareTaxBreaksRefunds(stale)).rejects.toThrow(/Treasury refund categories changed/);
+});
+
+/** Adds a 2025 column after 2024 on every mapped Ministry sheet, copying 2024's cells. */
+function withMinistryYear(bytes: Buffer): Buffer {
+  const book = XLSX.read(bytes, { type: "buffer" });
+  const entries = unzipSync(bytes);
+  for (const [sheet, yearRow, firstColumn] of [["Figure 1", 4, "C"], ["Table 4", 7, "J"], ["Table 3 ", 8, "I"]] as const) {
+    const name = `xl/worksheets/sheet${book.SheetNames.indexOf(sheet) + 1}.xml`;
+    const from = XLSX.utils.encode_col(XLSX.utils.decode_col(firstColumn) + 6), to = XLSX.utils.encode_col(XLSX.utils.decode_col(firstColumn) + 7);
+    const xml = strFromU8(entries[name]).replace(new RegExp(`<c r="${from}(\\d+)"([^>]*?)(\\/>|>[\\s\\S]*?<\\/c>)`, "g"), (cell, row: string, attributes: string, rest: string) =>
+      `${cell}${Number(row) === yearRow ? `<c r="${to}${row}"><v>2025</v></c>` : `<c r="${to}${row}"${attributes}${rest}`}`);
+    entries[name] = strToU8(xml);
+  }
+  return Buffer.from(zipSync(entries));
+}
+
+test("a Ministry workbook with one more year serves it on every tax-break line", async () => {
+  const dir = await tampered("TER graphs GEO 2024.xlsx", withMinistryYear, true);
+  const { facts } = await prepareTaxBreaksRefunds(dir);
+  const breaks = facts.filter(f => f.indicatorId.startsWith("tax_breaks."));
+  expect(breaks).toHaveLength(120);
+  expect(find(facts, "tax_breaks.total", 2025)).toBe(find(facts, "tax_breaks.total", 2024));
 });

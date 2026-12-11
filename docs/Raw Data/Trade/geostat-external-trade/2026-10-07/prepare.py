@@ -1,13 +1,15 @@
 """Offline deterministic research preparation; source acceptance is a separate gate."""
 import argparse
-from collections import defaultdict
+from collections import Counter,defaultdict
 import csv
 import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import archive
+import layouts
 from model import ALL_FIELDS,COMMON,DIMENSIONS
 from read_goods import read_goods
 from read_products import read_products
@@ -73,6 +75,55 @@ def check_independent_evidence(evidence: dict,artifacts: dict[str,bytes]) -> Non
     if evidence.get('input_artifact_sha256')!=inputs:
         raise ValueError('artifact_mismatch: independent evidence is stale for these artifact inputs')
 
+def write_or_fail(path: Path,data: bytes,write: bool,stale: str) -> bool:
+    """Writes `data` to `path` when it differs and `write` is set; otherwise a difference stops with `stale`."""
+    if path.exists() and path.read_bytes()==data: return False
+    if not write: raise ValueError(stale)
+    path.write_bytes(data); return True
+
+def inventory_guard(previous: dict,current: dict,approved: set[tuple]=frozenset()) -> None:
+    """A new capture may add blocks, years and source cells; it may not lose any the reviewed inventory had, except one
+    cell a year for each row approved-removals.csv lists for the edition on disk."""
+    key=lambda b:tuple(b[f] for f in ('source_id','source_block','family','flow','year'))
+    now={key(b):b for b in current['blocks']}
+    removable=Counter(a[0] for a in approved)
+    # The per-block allowance is safe only because align enforces the exact approved removals: a cell a year may go missing here
+    # only if align has already matched it to a row approved-removals.csv lists.
+    for block in previous['blocks']:
+        found=now.get(key(block))
+        if found is None: raise ValueError(f'source_inventory: block {key(block)} is no longer in the files; no official row may be dropped')
+        if found['source_key_count']<block['source_key_count']-removable[block['source_id']]: raise ValueError(f'source_inventory: block {key(block)} has {found["source_key_count"]} source cells, reviewed {block["source_key_count"]}; no official row may be dropped')
+
+def refresh_inputs(package_root: Path,write: bool) -> None:
+    """Manifests from the source-archives rows, layouts from the workbooks and, when either changed, the observation
+    inventory from a fresh independent capture. With write unset, any difference stops the check."""
+    for name,data in archive.manifest_bytes(package_root,archive.manifest_records(package_root)).items():
+        write_or_fail(package_root/name,data,write,f'source_inventory: {name} differs from the source-archives rows; run prepare.py --write')
+    sources=archive.load_verified_sources(package_root)
+    reviewed=json.loads((package_root/'source-layouts.json').read_text(encoding='utf-8'))
+    write_or_fail(package_root/'source-layouts.json',layouts.layout_bytes(layouts.refresh_layouts(sources,reviewed,package_root)),write,'source_layout: source-layouts.json is stale for the workbooks on disk; run prepare.py --write')
+    path=package_root/'expected-observation-inventory.json'
+    previous=json.loads(path.read_text(encoding='utf-8'))
+    fingerprints={'full_manifest_sha256':'full-source-manifest.json','layout_sha256':'source-layouts.json'}
+    if write and any(previous[k]!=hashlib.sha256((package_root/n).read_bytes()).hexdigest() for k,n in fingerprints.items()):
+        import verify_independent
+        current=verify_independent.capture_inventory(package_root)
+        inventory_guard(previous,current,layouts.approved_removals(sources,package_root))
+        path.write_bytes((json.dumps(current,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
+
+def archive_text(package_root: Path,layout_tables: list[dict]) -> tuple[Path,str,str]:
+    """The source-archives register with each workbook row's year coverage rewritten from the years read."""
+    register,text,rows=archive.archive_rows(package_root)
+    years=defaultdict(set)
+    for table in layout_tables: years[table['source_id']].update(int(y) for y in table['year_columns'])
+    updated=text
+    for row in rows.values():
+        if row['source_id'] not in years: continue
+        coverage=f'{min(years[row["source_id"]])}-{max(years[row["source_id"]])}'
+        if row['year']!=coverage:
+            updated=re.sub(rf'^({re.escape(row["source_id"])},{re.escape(row["dataset_id"])},){re.escape(row["year"])},',rf'\g<1>{coverage},',updated,count=1,flags=re.M)
+    return register,text,updated
+
 def prepare_package(package_root: Path) -> tuple[list[dict],dict[str,bytes],dict]:
     sources=archive.load_verified_sources(package_root)
     layouts=archive.load_layouts(sources,package_root)
@@ -104,7 +155,7 @@ def prepare_package(package_root: Path) -> tuple[list[dict],dict[str,bytes],dict
     artifacts['prepared-reconciliation.csv']=csv_bytes(report['reconciliations'],RECONCILIATION_FIELDS)
     summary={k:v for k,v in report.items() if k not in ('reconciliations','derived')}
     summary['primary_observations']=len(primary)
-    summary['input_sha256']={name:hashlib.sha256((package_root/name).read_bytes()).hexdigest() for name in ('full-source-manifest.json','source-layouts.json','expected-observation-inventory.json','identity-review.csv','source-limitations.csv','source-comparison-exceptions.json','unresolved-source-issues.json')}
+    summary['input_sha256']={name:hashlib.sha256((package_root/name).read_bytes()).hexdigest() for name in ('full-source-manifest.json','source-layouts.json','expected-observation-inventory.json','identity-review.csv','source-limitations.csv','source-comparison-exceptions.json','unresolved-source-issues.json','approved-removals.csv')}
     artifacts['prepared-validation.json']=json_bytes(summary)
     evidence=package_root/'independent-verification.json'
     if evidence.exists(): artifacts['independent-verification.json']=evidence.read_bytes()
@@ -112,8 +163,13 @@ def prepare_package(package_root: Path) -> tuple[list[dict],dict[str,bytes],dict
     return rows,artifacts,summary
 
 def write_or_check(package_root: Path,write: bool) -> dict:
+    refresh_inputs(package_root,write)
     rows,artifacts,report=prepare_package(package_root)
     sync_artifacts(package_root,artifacts,write)
+    register,text,updated=archive_text(package_root,json.loads((package_root/'source-layouts.json').read_text(encoding='utf-8')))
+    if updated!=text:
+        if not write: raise ValueError(f'source_inventory: the year coverage in {register.name} is stale; run prepare.py --write')
+        register.write_bytes(b'\xef\xbb\xbf'+updated.encode('utf-8'))
     evidence=package_root/'independent-verification.json'
     if not write and evidence.exists():
         recorded=json.loads(evidence.read_text(encoding='utf-8'))
@@ -130,7 +186,8 @@ def main():
     report=write_or_check(ROOT,args.write)
     print(json.dumps({k:v for k,v in report.items() if k not in ('input_sha256','unresolved_source_issues')},indent=2))
     if report['unresolved_source_issues']:
-        print('Source acceptance is held: 2 UK country/type conflicts remain unresolved. Reproduction success is not source acceptance.')
+        issues='; '.join(f'{r["check"]} {r["flow"]} {r["year"]} {r["item_id"]}' for r in report['unresolved_source_issues'])
+        print(f'Source acceptance is held: {len(report["unresolved_source_issues"])} recorded publisher discrepancies remain unresolved ({issues}). Reproduction success is not source acceptance.')
     return 2 if args.acceptance and report['unresolved_source_issues'] else 0
 
 if __name__=='__main__':

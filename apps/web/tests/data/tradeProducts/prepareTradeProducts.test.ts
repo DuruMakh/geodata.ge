@@ -27,7 +27,7 @@ test("accepts every separate HS4 source identity without rounding or accepting s
   expect(bytes.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   const facts = parse(bytes, { columns: true, bom: true }) as Record<string, string>[];
   expect(facts).toHaveLength(69624);
-  expect(await readTradeProductsReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_products", productEntities: 4768, primaryObservations: 69624, controlObservations: 62, primaryValueStatusCounts: { numeric: 66627, blank: 0, not_applicable: 2997 }, outsideScopeHoldCount: 2 });
+  expect(await readTradeProductsReport(directory)).toMatchObject({ status: "passed", scope: "annual_goods_products", productEntities: 4768, primaryObservations: 69624, controlObservations: 62, primaryValueStatusCounts: { numeric: 66627, blank: 0, not_applicable: 2997 }, outsideScopeHoldCount: 18 });
   expect(new Set(facts.map(fact => fact.entity_id)).size).toBe(4768);
   expect(facts.filter(fact => fact.entity_id === "goods.total")).toEqual([]);
   expect(facts.find(fact => fact.entity_id === "goods.hs4.2000-2014.6703" && fact.year === "2010" && fact.indicator_id === "trade.exports")?.value_usd).toBe("0.0056028686687583999");

@@ -13,10 +13,10 @@ const gdp = gdpRows.filter(row => row.series_id === "nominal_usd").map(row => ({
 const initial: CurrentAccountState = { tab: "balance", unit: "usd", mode: "line", range: { kind: "all" }, selectedIds: ["ca.balance"] };
 const modules = async () => ({ ...await import("../../lib/explorer/currentAccount"), facts: toClientCurrentAccountFacts(await loadCurrentAccountFacts()) });
 
-test("the Balance tab reads net values for 2000–2025 and its parts add up to the balance", async () => {
+test("the Balance tab reads net values from 2000 to the last year and its parts add up to the balance", async () => {
   const { buildCurrentAccountModel: build, facts } = await modules();
   const model = build(facts, gdp, initial, presentation);
-  expect(model.years[0]).toBe(2000); expect(model.years.at(-1)).toBe(2025);
+  expect(model.years[0]).toBe(2000); expect(model.years.at(-1)).toBe(Math.max(...facts.map(f => f.year)));
   expect(model.series.map(s => s.label)).toEqual(Object.values(series));
   expect(model.unit.label).toBe("billion USD");
   expect(model.valuesById["ca.balance"][2025]).toBeCloseTo(-1123241112.31, 1);
@@ -38,8 +38,11 @@ test("% of GDP divides by nominal GDP in USD, names preliminary GDP years and le
   const { buildCurrentAccountModel: build, facts } = await modules();
   const model = build(facts, gdp, { ...initial, unit: "gdp" }, presentation);
   expect(model.unit).toMatchObject({ divisor: 1, label: "% of GDP" });
-  expect(Math.abs(model.valuesById["ca.balance"][2025]! - -2.944768734150)).toBeLessThan(1e-6);
-  expect(model.preliminaryGdpYears).toEqual([2025]);
+  expect(Math.abs(model.valuesById["ca.balance"][2025]! - -2.841012628143)).toBeLessThan(1e-6);
+  expect(model.preliminaryGdpYears).toEqual([]);
+  // A year Geostat still marks preliminary is named.
+  const marked = gdp.map(row => row.year === 2025 ? { ...row, preliminary: true } : row);
+  expect(build(facts, marked, { ...initial, unit: "gdp" }, presentation).preliminaryGdpYears).toEqual([2025]);
   expect(build(facts, gdp, { ...initial, unit: "gdp", range: { kind: "manual", start: 2000, end: 2024 } }, presentation).preliminaryGdpYears).toEqual([]);
   const withoutGdp = build(facts, gdp.filter(row => row.year !== 2010), { ...initial, unit: "gdp" }, presentation);
   expect(withoutGdp.valuesById["ca.goods"][2010]).toBeNull();

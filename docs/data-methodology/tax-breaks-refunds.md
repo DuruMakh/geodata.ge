@@ -45,7 +45,7 @@ Notes on the source figures:
 
 ## Share of GDP
 
-The page divides each amount by the same year's GDP from the site's national GDP file (`data/imports/national-gdp-annual-1996-2025.csv`), as the Revenue, Debt and Money pages do. This happens in the browser, so no share is stored. The Ministry printed 7.0% for total tax breaks in 2024 because it used GDP from before Geostat's revision. The site's figure is 6.9%. 2025 GDP is preliminary, and the page says so.
+The page divides each amount by the same year's GDP from the site's national GDP file (`data/imports/national-gdp-annual-1996-2025.csv`), as the Revenue, Debt and Money pages do. This happens in the browser, so no share is stored. The Ministry printed 7.0% for total tax breaks in 2024 because it used GDP from before Geostat's revision. The site's figure is 6.9%. When the newest GDP year is preliminary (Geostat marks it with an asterisk), the page says so.
 
 ## Checks (the preparation fails otherwise)
 
@@ -68,9 +68,13 @@ From `apps/web`, `npm run data:prepare-tax-breaks-refunds` writes both files. `n
 
 Refresh:
 
-- **Treasury:** the XML is rewritten every month, so save a new dated copy, update the manifest's file, hash, size and `fullYears`, and review the diff.
+- **Treasury:** the XML is rewritten every month, so save a new dated copy, update the manifest's file, hash and size, and review the diff (the years are read from the chart).
 - **Ministry:** when a new edition appears, replace all four report files and re-check every row label and column, because each edition revises earlier years.
 
 ## Serving
 
 The mirror table `TaxBreaksRefundsFact` holds the same 123 rows and is compared field by field inside the import transaction. The page's data is served through `query_indicators` and `/downloads/data/topics/<id>.csv`.
+
+## How this updates
+
+`npm run data:prepare-tax-breaks-refunds` takes the Ministry's years from the workbook header (from 2018) and the Treasury refund years from the chart: whole years, then the one year-to-date column of the next year. A new Treasury year therefore needs no code edit. Each year's Ministry report is a new PDF and Excel pair under a new name that a person picks, so the dataset stays `notify_only`: the checker reports it and a reviewed thread prepares it. Its row in `data/methodology/update-schedule.csv` gives the usual release, how the new file is found and the recipe; `docs/data-methodology/source-updates.md` explains the checker and the archive tool.

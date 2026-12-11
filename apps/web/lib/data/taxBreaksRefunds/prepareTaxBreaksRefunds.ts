@@ -7,13 +7,14 @@ import * as XLSX from "xlsx";
 import { serializeBomCsvRows } from "../csvEscape";
 import { assertGeneratedArtifactMatches } from "../generatedArtifacts";
 import { readVerifiedPackageFile } from "../sourcePackage";
+import { keepReviewDates, reviewDateToday } from "../reviewDates";
+import { assertNoOfficialRowRemoved } from "../recipeRows";
 import {
   TAX_BREAKS_REFUNDS_CSV_PATH, TAX_BREAKS_REFUNDS_INDICATORS, TAX_BREAKS_REFUNDS_PACKAGE, TAX_BREAKS_REFUNDS_REPORT_PATH,
   type TaxBreaksRefundsAcceptance, type TaxBreaksRefundsFact, type TaxBreaksRefundsIndicator,
 } from "./types";
 import { validateTaxBreaksRefundsFacts } from "./validation";
 
-export const REVIEWED_AT = "2026-10-21";
 export const TAX_BREAKS_REFUNDS_CSV_HEADERS = ["year", "indicator_id", "value", "published_value", "unit", "basis", "value_status", "source_id", "source_sheet", "source_cell", "last_reviewed_at"];
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 // Self-closing empty cells (`<c r="B5" s="3"/>`) must not take the next cell's value.
@@ -23,20 +24,24 @@ const NUMBER = /^[+-]?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?$/;
 type RowMapping = [row: number, label: string];
 type SheetMapping = { sheet: string; labelColumn: string; yearRow: number; firstYearColumn: string; rows: Record<string, RowMapping>; controlRows: Record<string, RowMapping> };
 type Manifest = {
-  reviewedAt: string; identityToleranceMillionGel: string;
+  identityToleranceMillionGel: string;
   files: { sourceId: string; role: string; file: string; sha256: string; bytes: number }[];
-  ministry: { sourceId: string; years: number[]; sheets: SheetMapping[] };
-  treasury: { sourceId: string; seriesLabelKa: string; fullYears: number[]; servedFromYear: number };
+  ministry: { sourceId: string; firstYear: number; sheets: SheetMapping[] };
+  treasury: { sourceId: string; seriesLabelKa: string; servedFromYear: number };
 };
 
 const fact = (indicatorId: string, year: number, value: string, sourceId: string, sourceSheet: string, sourceCell: string): TaxBreaksRefundsFact => ({
   year, indicatorId: indicatorId as TaxBreaksRefundsIndicator, value, publishedValue: new D(value).toSignificantDigits(15).toFixed(2),
-  unit: "gel_million", basis: "actual", valueStatus: "official", sourceId, sourceSheet, sourceCell, lastReviewedAt: REVIEWED_AT,
+  unit: "gel_million", basis: "actual", valueStatus: "official", sourceId, sourceSheet, sourceCell, lastReviewedAt: reviewDateToday(),
 });
 
-/** Every mapped row of the Ministry's Georgian workbook, read as the cell's stored number text; the control totals are checked, not served. */
+/**
+ * Every mapped row of the Ministry's Georgian workbook, read as the cell's stored number text; the control totals are checked, not served.
+ * The years are the consecutive year headers from each sheet's first year column, starting at the first year; every sheet must show the same years.
+ */
 function readMinistry(manifest: Manifest, bytes: Buffer): TaxBreaksRefundsFact[] {
-  const { sourceId, years, sheets } = manifest.ministry;
+  const { sourceId, firstYear, sheets } = manifest.ministry;
+  let years: number[] | undefined;
   const book = XLSX.read(bytes, { type: "buffer" });
   const entries = unzipSync(bytes);
   const facts: TaxBreaksRefundsFact[] = [];
@@ -54,7 +59,10 @@ function readMinistry(manifest: Manifest, bytes: Buffer): TaxBreaksRefundsFact[]
     }
     const first = XLSX.utils.decode_col(mapping.firstYearColumn);
     const at = (row: number, i: number) => `${XLSX.utils.encode_col(first + i)}${row}`;
-    years.forEach((year, i) => { if (sheet[at(mapping.yearRow, i)]?.v !== year) throw new Error(`Tax breaks year header mismatch: ${mapping.sheet} ${year}`); });
+    const own: number[] = [];
+    while (sheet[at(mapping.yearRow, own.length)]?.v === firstYear + own.length) own.push(firstYear + own.length);
+    if (!own.length || (years && years.join() !== own.join())) throw new Error(`Tax breaks year header mismatch: ${mapping.sheet} ${own.join(",")}`);
+    years = own;
     for (const [name, [row, label], isControl] of [
       ...Object.entries(mapping.rows).map(([n, r]) => [n, r, false] as const),
       ...Object.entries(mapping.controlRows).map(([n, r]) => [n, r, true] as const),
@@ -70,21 +78,25 @@ function readMinistry(manifest: Manifest, bytes: Buffer): TaxBreaksRefundsFact[]
   }
   // Table 4's and Table 3's grand totals must equal the Figure 1 rows the page serves.
   const tolerance = new D(manifest.identityToleranceMillionGel);
-  for (const year of years) for (const [name, id] of [["vatGrandTotal", "tax_breaks.vat.total"], ["incomeGrandTotal", "tax_breaks.income.total"]]) {
+  for (const year of years!) for (const [name, id] of [["vatGrandTotal", "tax_breaks.vat.total"], ["incomeGrandTotal", "tax_breaks.income.total"]]) {
     const served = facts.find(f => f.indicatorId === id && f.year === year)!;
     if (control.get(`${name}:${year}`)!.minus(served.value).abs().gt(tolerance)) throw new Error(`Tax breaks table total differs from Figure 1: ${id} ${year}`);
   }
   return facts;
 }
 
-/** The Treasury chart's one series: whole years only, from the first served year; the year-to-date column is checked, never read. */
+/**
+ * The Treasury chart's one series: whole years only, from the first served year. The categories are consecutive whole years
+ * and then one year-to-date column (MM.YYYY) of the following year, which is checked, never read.
+ */
 function readTreasury(manifest: Manifest, bytes: Buffer): TaxBreaksRefundsFact[] {
-  const { sourceId, seriesLabelKa, fullYears, servedFromYear } = manifest.treasury;
+  const { sourceId, seriesLabelKa, servedFromYear } = manifest.treasury;
   const xml = bytes.toString("utf8");
   const categories = [...(/<categories>([\s\S]*?)<\/categories>/.exec(xml)?.[1] ?? "").matchAll(/<row en="([^"]*)"/g)].map(m => m[1]);
   const series = [...xml.matchAll(/<item ge="([^"]*)"[^>]*>([\s\S]*?)<\/item>/g)];
-  const expectedYears = fullYears.map(String);
-  if (categories.length !== expectedYears.length + 1 || expectedYears.some((year, i) => categories[i] !== year) || !/^\d{2}\.\d{4}$/.test(categories.at(-1)!))
+  const fullYears = categories.slice(0, -1).map(Number);
+  if (fullYears.length < 2 || categories.slice(0, -1).some((category, i) => !/^\d{4}$/.test(category) || fullYears[i] !== fullYears[0] + i)
+    || !fullYears.includes(servedFromYear) || categories.at(-1) !== `${categories.at(-1)!.slice(0, 2)}.${fullYears.at(-1)! + 1}` || !/^\d{2}\.\d{4}$/.test(categories.at(-1)!))
     throw new Error("Treasury refund categories changed");
   if (series.length !== 1 || series[0][1] !== seriesLabelKa) throw new Error("Treasury refund series changed");
   const values = [...series[0][2].matchAll(/<row>([^<]*)<\/row>/g)].map(m => m[1].trim());
@@ -110,11 +122,16 @@ export async function prepareTaxBreaksRefunds(repositoryRoot: string): Promise<{
 /** Writes, or in check mode compares, the canonical CSV and its acceptance report. */
 export async function prepareTaxBreaksRefundsData(repositoryRoot: string, mode: "write" | "check"): Promise<void> {
   const { facts } = await prepareTaxBreaksRefunds(repositoryRoot);
-  const csv = serializeBomCsvRows([TAX_BREAKS_REFUNDS_CSV_HEADERS, ...facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt])]);
+  // A row keeps its previous review date unless its data changed, so a re-run on the same files writes the same bytes.
+  const previous = await fs.readFile(path.join(repositoryRoot, TAX_BREAKS_REFUNDS_CSV_PATH), "utf8").catch(() => null);
+  const values = facts.map(f => [f.year, f.indicatorId, f.value, f.publishedValue, f.unit, f.basis, f.valueStatus, f.sourceId, f.sourceSheet, f.sourceCell, f.lastReviewedAt]);
+  assertNoOfficialRowRemoved(previous, TAX_BREAKS_REFUNDS_CSV_HEADERS, values, ["year", "indicator_id"], "Tax breaks and refunds");
+  const kept = keepReviewDates(previous, TAX_BREAKS_REFUNDS_CSV_HEADERS, values, { keyColumns: ["year", "indicator_id"] });
+  const csv = serializeBomCsvRows([TAX_BREAKS_REFUNDS_CSV_HEADERS, ...kept]);
   const years = facts.map(f => f.year);
   const acceptance: TaxBreaksRefundsAcceptance = {
     status: "passed", years: { min: Math.min(...years), max: Math.max(...years) }, observations: facts.length,
-    canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: REVIEWED_AT,
+    canonicalSha256: createHash("sha256").update(csv).digest("hex"), reviewedAt: kept.map(row => String(row[10])).sort().at(-1)!,
   };
   for (const [relative, content] of [[TAX_BREAKS_REFUNDS_CSV_PATH, csv], [TAX_BREAKS_REFUNDS_REPORT_PATH, `${JSON.stringify(acceptance, null, 2)}\n`]]) {
     const target = path.join(repositoryRoot, relative);

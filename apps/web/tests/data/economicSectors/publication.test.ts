@@ -14,7 +14,7 @@ test("sector publications retain exact decimals and explicit missing growth cell
   expect(csv.rowCount).toBe(987);
   expect(csv.bytes.subarray(0,3)).toEqual(Buffer.from([239,187,191]));
   const rows = parse(csv.bytes, { columns: true, bom: true }) as Record<string, string>[];
-  expect(rows.find(row => row.series_id === "sector.a" && row.year === "2025" && row.measure === "nominal")?.value).toBe("5419971597.4820028");
+  expect(rows.find(row => row.series_id === "sector.a" && row.year === "2025" && row.measure === "nominal")?.value).toBe("5415155953.9794571");
   const files=buildAllPublications(snapshot);
   const json=JSON.parse(files.find(f=>f.fileName==="economic-sectors.json")!.bytes.toString());
   expect(json.observations).toHaveLength(1008);

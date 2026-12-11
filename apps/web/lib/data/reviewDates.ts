@@ -12,7 +12,7 @@ const REVIEW_COLUMN = "last_reviewed_at";
 /** Where a value was read, not what it is: a new year column can move every cell while no figure changes. */
 const PROVENANCE = new Set([
   REVIEW_COLUMN, "source_id", "source_sheet", "source_cell", "source_cells", "source_locator", "source_refs",
-  "source_number_format", "source_block", "source_workbook", "source_vintage",
+  "source_number_format", "source_block", "source_workbook", "source_vintage", "vintage",
 ]);
 /** Words and states that describe a row rather than name it. */
 const DESCRIPTIVE = /(^|_)(label|labels|name|names|note|notes|reason|aliases|status|confidence)(_|$)|_(ka|en)$/;

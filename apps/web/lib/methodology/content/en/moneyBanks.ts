@@ -144,7 +144,7 @@ export const MONEY_BANKS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "Twenty-three NBG originals are available: the ten workbooks retrieved on 11 October 2026, the three detailed loan workbooks (retrieved on 24 October 2026), NBG’s four methodology notes on monetary statistics, loans, deposits and interest rates, the five file lists from NBG’s statistics service that the workbook links came from, and the statistics page. The HTML page downloads as a text file. Excel follows the chosen view, series and years, and lists the workbooks behind them; on % of GDP it also lists Geostat’s GDP files."
+        "Twenty-three NBG originals are available: the ten workbooks, the three detailed loan workbooks, NBG’s four methodology notes on monetary statistics, loans, deposits and interest rates, the five file lists from NBG’s statistics service that the workbook links came from, and the statistics page. The HTML page downloads as a text file. Excel follows the chosen view, series and years, and lists the workbooks behind them; on % of GDP it also lists Geostat’s GDP files."
       ]
     }
   ],

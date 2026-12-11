@@ -79,10 +79,10 @@ export const EXTERNAL_FLOWS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "limitations",
       "title": "Vintages and revisions",
       "paragraphs": [
-        "The money-transfer table is the 15 September 2026 release and the balance of payments the 30 September 2026 release. NBG revises past years regularly, so figures quoted from earlier releases can differ.",
-        "Geostat's annual FDI tables are the 17 August 2026 release and the quarterly totals the 8 September 2026 release. Geostat's annual release may adjust the previous five years.",
-        "NBG revises the balance of payments every year on 30 September, when preliminary quarterly figures are replaced with annual ones. Current account uses the 30 September 2026 release.",
-        "The foreign debt and reserves files were retrieved on 15 October 2026. NBG's file list shows the gross external debt file as updated on 30 September 2026 and the official reserve assets file as updated on 7 October 2026, with the next updates listed for 30 December 2026 and 6 November 2026."
+        "Money transfers and the balance of payments come from NBG's current files; each file's download date is in the source list on this page. NBG revises past years regularly, so figures quoted from earlier releases can differ.",
+        "Geostat's foreign direct investment tables come from its current annual and quarterly files. Geostat's annual release may adjust the previous five years.",
+        "NBG revises the balance of payments every year on 30 September, when preliminary quarterly figures are replaced with annual ones.",
+        "NBG updates the gross external debt file every quarter and the official reserve assets file every month. The site takes the latest file each time, and its download date is in the source list."
       ]
     },
     {
@@ -164,10 +164,10 @@ export const EXTERNAL_FLOWS_METHODOLOGY_CONTENT: MethodologyContent = {
     {
       "id": "position-latest",
       "kind": "limitations",
-      "title": "What does 2026 mean on these pages?",
+      "title": "What does the last year mean on these pages?",
       "paragraphs": [
-        "Foreign debt and Reserves each end with one 2026 value: the latest amount NBG has published. For foreign debt it is the amount on 30 June 2026 (USD 28,166.2 million) and for reserves the amount on 30 September 2026 (USD 8,166.9 million). It is an amount on a date, not a full year, and not a sum or average of months. It is drawn as a hollow point with its month. Every other year is the amount on 31 December.",
-        "% of GDP divides each amount by Geostat's nominal GDP in US dollars, the series Current account uses, so it has no value for 2026, which has no GDP yet, and none for 1995 on Reserves. Preliminary GDP years are named in the source line."
+        "Foreign debt and Reserves can end with one value that is not a 31 December amount: the latest amount NBG has published, at the end of the last published quarter for foreign debt and of the last published month for reserves. It is an amount on a date, not a full year, and not a sum or average of months. It is drawn as a hollow point with its month. Every other year is the amount on 31 December.",
+        "% of GDP divides each amount by Geostat's nominal GDP in US dollars, the series Current account uses, so the latest point, which is not a full year, has no value, and Reserves has none for 1995. Preliminary GDP years are named in the source line."
       ]
     },
     {
@@ -175,8 +175,8 @@ export const EXTERNAL_FLOWS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "Three unedited NBG files retrieved on 10 October 2026 are available: money transfers by country, the balance of payments (BPM6), which is the source of Current account, and the external-sector statistics methodology. Five Geostat files retrieved the same day cover foreign direct investment: the quarterly totals, the country, sector and region tables and Geostat's metadata. Excel follows the chosen direction or breakdown, years and all selected series.",
-        "Two further unedited NBG files retrieved on 15 October 2026 are available: gross external debt by sector (ED-6, BPM6) and official reserve assets (OIR), together with NBG's file list for the external sector. Their Excel files follow the chosen measure, years and series, in million USD or % of GDP."
+        "Three unedited NBG files are available: money transfers by country, the balance of payments (BPM6), which is the source of Current account, and the external-sector statistics methodology. Five Geostat files cover foreign direct investment: the quarterly totals, the country, sector and region tables and Geostat's metadata. Excel follows the chosen direction or breakdown, years and all selected series.",
+        "Two further unedited NBG files are available: gross external debt by sector (ED-6, BPM6) and official reserve assets (OIR), together with NBG's file list for the external sector. Their Excel files follow the chosen measure, years and series, in million USD or % of GDP."
       ]
     }
   ],

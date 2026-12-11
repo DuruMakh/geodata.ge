@@ -32,7 +32,7 @@ test("offers amounts and share of GDP only; the share view keeps the total and h
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-measure", "share_of_gdp");
   await expect(page.locator(row("spending_type.total"))).toHaveAttribute("aria-pressed", "true");
   const headline = page.getByTestId("sectors-headline");
-  await expect(headline).toHaveText("Spending · 2025: 28.4% · Preliminary");
+  await expect(headline).toHaveText("Spending · 2025: 27.4%");
   expect(await headline.evaluate((line) => line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight))).toBeLessThanOrEqual(1.1);
 });
 

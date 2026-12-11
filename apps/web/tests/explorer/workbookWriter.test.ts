@@ -77,6 +77,21 @@ it("honors optional readable precision for small nominal and preliminary amounts
   expect(workbook.worksheets[0].getCell("B4").numFmt).toContain("#,##0.00");
 });
 
+it("keeps a row format's negative section on a preliminary value and leaves other cells' formats as they were", async () => {
+  const model = structuredClone(approvedModelFixture);
+  model.readable.numberFormat = "#,##0.0;−#,##0.0";
+  model.readable.rows[1].basisByYear[2021] = "preliminary";
+  const sheet = (await loadWorkbook(model)).worksheets[0];
+  // The trade balance's -120 still prints with the true minus sign, and the mark follows both signs.
+  expect(sheet.getCell("C5").value).toBe(-120);
+  expect(sheet.getCell("C5").numFmt).toBe('#,##0.0 "წინასწარი";−#,##0.0 "წინასწარი"');
+  expect(sheet.getCell("B5").numFmt).toBe("#,##0.0;−#,##0.0");
+  // A row without an explicit two-section format keeps today's preliminary format.
+  const plain = structuredClone(approvedModelFixture);
+  plain.readable.rows[0].basisByYear[2022] = "preliminary";
+  expect((await loadWorkbook(plain)).worksheets[0].getCell("D4").numFmt).toBe('#,##0.0 "წინასწარი"');
+});
+
 function modelWithYears(years: number[]): WorkbookExportModel {
   return {
     ...approvedModelFixture,

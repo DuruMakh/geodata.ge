@@ -30,7 +30,7 @@ test.each(["en", "ka"] as const)("country %s workbooks cite the published countr
     model.analysis.rows.forEach((row, index) => expect(excel.worksheets[1].getCell(index + 2, 4).value).toBe(row[3]));
     if (measure === "trade.imports") {
       const uk2024 = model.analysis.rows.find(row => row.includes(2024) && row.includes(locale === "en" ? "United Kingdom" : data.countries.entities.find(e => e.id === "partner.2020-2024.826")!.labelKa))!;
-      expect(uk2024[3]).toBeCloseTo(96175488.549999951, 6);
+      expect(uk2024[3]).toBeCloseTo(96555372.419999971, 6);
     }
     if (measure !== "trade.exports") {
       const mongolia2020 = model.analysis.rows.find(row => row.includes(2020) && row.includes(locale === "en" ? "Mongolia" : data.countries.entities.find(e => e.id === "partner.2020-2024.496")!.labelKa))!;

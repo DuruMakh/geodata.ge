@@ -36,7 +36,8 @@ test("four national highlights ignore chart selection and measure and explain mi
   await expect(highlights).toBeVisible();
   await expect(highlights.locator('[data-testid^="sector-highlight-"]')).toHaveCount(4);
   await expect(highlights).toContainText("2025");
-  await expect(highlights).toContainText("Preliminary");
+  // Geostat's November 2026 revision made 2025 final: no year is marked preliminary.
+  await expect(highlights).not.toContainText("Preliminary");
   await expect(page.getByTestId("sector-highlight-largest")).toContainText("Wholesale and retail trade");
   const before = await highlights.innerText();
   await page.getByTestId("series-toggle-all").click();
@@ -190,9 +191,10 @@ for(const [locale,measure] of [["en","nominal"],["en","share_of_gdp"],["en","rea
     expect(book.worksheets.map(s=>s.name)).toEqual(locale==="en"?["Summary","Data","Sources"]:["მარტივი ცხრილი","მონაცემები","წყაროები"]);
     const cell=book.worksheets[0].getCell("B4");
     expect(typeof cell.value).toBe("number");
-    if(measure==="nominal") {expect(cell.value).toBeCloseTo(0.08635408557338411,12);expect(cell.numFmt).toContain("0.00");}
-    else {expect(cell.numFmt).toContain("%");if(measure==="real_growth") expect(cell.value).toBeCloseTo(-0.1301754817479356,12);}
-    expect(cell.numFmt).toContain(locale==="en"?"Preliminary":"წინასწარი");
+    if(measure==="nominal") {expect(cell.value).toBeCloseTo(0.08569326020894911,12);expect(cell.numFmt).toContain("0.00");}
+    else {expect(cell.numFmt).toContain("%");if(measure==="real_growth") expect(cell.value).toBeCloseTo(-0.13677654807231093,12);}
+    // Geostat's November 2026 revision made 2025 final: the cell carries no preliminary marker.
+    expect(cell.numFmt).not.toContain(locale==="en"?"Preliminary":"წინასწარი");
     expect(JSON.stringify(book.worksheets[2].model)).toContain("/downloads/methodology/economic-sectors/files/");
   });
 }
@@ -204,7 +206,7 @@ test("sector source notes and metadata name the correct dataset",async({page})=>
   await expect(page.getByTestId("source-label")).not.toContainText("World Bank");
   await page.getByTestId("chart-mode-table").click();
   await expect(page.getByTestId("explorer-table").locator("caption")).toContainText("bn GEL");
-  await expect(page.getByTestId("explorer-table")).toContainText("Preliminary");
+  await expect(page.getByTestId("explorer-table")).not.toContainText("Preliminary");
 });
 
 test("range drags and arrow keys replace history; only measure and view add entries", async ({ page }) => {

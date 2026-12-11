@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { updatedDate } from "../../lib/explorer/coverageLabel";
 import { type ClientTradeOverviewFact, type TradeChartIndicator } from "../../lib/data/tradeOverview/types";
-import { buildTradeOverviewModel, TRADE_OVERVIEW_COLORS } from "../../lib/explorer/tradeOverview";
+import { buildTradeOverviewModel, TRADE_OVERVIEW_COLORS, tradePreliminary, tradePreliminaryYearsShown } from "../../lib/explorer/tradeOverview";
 import { parseTradeOverviewHash, serializeTradeOverviewHash, tradeOverviewCoverage, tradeOverviewCrawlStates, tradeOverviewIndicators, type TradeOverviewState } from "../../lib/explorer/tradeOverviewState";
 import { buildTradeOverviewWorkbookExportModel } from "../../lib/explorer/tradeOverviewWorkbook";
 import { formatInUnit } from "../../lib/explorer/format";
@@ -12,6 +12,7 @@ import type { WorkbookExportModel, WorkbookPublicSource } from "../../lib/explor
 import { useI18n } from "../../lib/i18n/provider";
 import type { Presentation } from "../../lib/i18n/types";
 import { message } from "../../lib/i18n/messages";
+import { workbookMessage } from "../../lib/i18n/workbook";
 import { pageHref } from "../../lib/i18n/routes";
 import { matchesLabelQuery } from "../../lib/i18n/search";
 import { ModeTabs } from "../explorer-shell/mode-tabs";
@@ -56,7 +57,9 @@ export function TradeOverview({ facts, sources, lastReviewedAt, siteOrigin, data
   const label = (id: TradeChartIndicator) => t(services ? `services.indicator.${id}` : domestic && id === "trade.exports" ? "domestic.totalExports" : `indicator.${id}`);
   const matches = (id: TradeChartIndicator) => matchesLabelQuery(query, [label(id)]);
   const valueLabel = (value: number | null | undefined) => value == null ? "—" : `${formatInUnit(value, model.unit)} ${model.unit.label}`;
-  const rows = model.selectedIds.map(id => ({ itemId: id, kaLabel: label(id), color: TRADE_OVERVIEW_COLORS[id], valuesByYear: model.valuesByIndicator[id] }));
+  // A preliminary year (Geostat stars it) is marked in the table and named in the source note, as on Economic sectors.
+  const preliminary = tradePreliminary({ nationalFacts: facts }), preliminaryYears = tradePreliminaryYearsShown(model.years, model.selectedIds, preliminary), preliminaryLabel = workbookMessage(locale, "workbook.preliminary");
+  const rows = model.selectedIds.map(id => ({ itemId: id, kaLabel: label(id), color: TRADE_OVERVIEW_COLORS[id], valuesByYear: model.valuesByIndicator[id], preliminaryByYear: Object.fromEntries(model.years.map(year => [year, preliminary(id, year)])) }));
   const total = rows.find(row => row.itemId === totalId) ?? null;
   const downloadAction = <ExcelDownloadButton testId="trade-excel-download" disabled={!model.selectedIds.length} onDownload={async () => {
     const { downloadWorkbook } = await import("../../lib/explorer/workbookWriter.client");
@@ -77,11 +80,11 @@ export function TradeOverview({ facts, sources, lastReviewedAt, siteOrigin, data
           </div>
           {!model.selectedIds.length ? <div className="mt-5"><Callout testId="no-selection-callout">{t(domestic ? "domestic.emptySelection" : "emptySelection")}</Callout></div>
             : state.mode === "line" ? <div className="mt-5">{chart}</div>
-            : <ExplorerTable caption={`${title} · ${model.unit.label} · ${model.range.start}–${model.range.end}`} rows={rows.filter(row => row.itemId !== totalId)} totalRow={total} showTotal={Boolean(total)} totalFirst wrapRowLabels rowLabelsLocalized years={model.years} firstColumnLabel={t("series")} unit={model.unit} share={false} showChangeColumn={false} shareValueForYear={() => null} />}
+            : <ExplorerTable caption={`${title} · ${model.unit.label} · ${model.range.start}–${model.range.end}`} rows={rows.filter(row => row.itemId !== totalId)} totalRow={total} showTotal={Boolean(total)} totalFirst wrapRowLabels rowLabelsLocalized years={model.years} firstColumnLabel={t("series")} unit={model.unit} share={false} showChangeColumn={false} preliminaryLabel={preliminaryLabel} shareValueForYear={() => null} />}
           <ChartSelectionAids series={lineSeries} chartShown={state.mode === "line"} share={false} unit={model.unit} formatValue={valueLabel} />
           <RangeStrip years={tradeOverviewCoverage(facts).years} range={model.range} onChange={patch => update(s => ({ ...s, range: rangeFromPatch(buildTradeOverviewModel(facts, s, presentation).range, patch) }))} />
         </section>
-        <div className="mt-[18px]"><SourceNote testId="source-label" action={shareAction}>{t(services ? "services.sourceNote" : "sourceNote")} · {model.range.start}–{model.range.end} · <span className="whitespace-nowrap">{updatedDate(lastReviewedAt, locale)}</span>
+        <div className="mt-[18px]"><SourceNote testId="source-label" action={shareAction}>{t(services ? "services.sourceNote" : "sourceNote")} · {model.range.start}–{model.range.end}{preliminaryYears.length ? ` · ${preliminaryLabel}: ${preliminaryYears.join(", ")}` : null} · <span className="whitespace-nowrap">{updatedDate(lastReviewedAt, locale)}</span>
           <Link href={pageHref("/methodology/trade", locale)} prefetch={false} className="ml-2 text-[var(--accent)] underline underline-offset-4">{t("methodology")}</Link>
         </SourceNote>{domestic ? <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">{t("domestic.definitions")}</p> : null}</div>
       </div>

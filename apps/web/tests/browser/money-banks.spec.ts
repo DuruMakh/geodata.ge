@@ -201,7 +201,8 @@ test("bank health has one list, a dash for capital before 2014 and the 2008 loss
 test("who borrows shows all loans alone, three headings and search", async ({ page }) => {
   await page.goto("/en/explorer/money/borrowers");
   await expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
-  await expect(page.getByTestId("money-latest")).toHaveText(/^2025: all loans 69\.0 bn GEL$/);
+  const year = csv.latestYear("borrowers.total");
+  await expect(page.getByTestId("money-latest")).toHaveText(`${year}: all loans ${csv.billions("borrowers.total", year)} bn GEL`);
   await expect(page.getByTestId("series-heading")).toHaveCount(3);
   await expect(page.getByTestId("series-heading")).toHaveText(["Who borrows", "Businesses by industry", "What households borrow for"]);
   await expect(page.getByTestId("series-status")).toContainText("Series 1 / 23");
@@ -226,14 +227,15 @@ test("households before 2015 are dashes in the table", async ({ page }) => {
 test("the regions index names the largest region and each area page names its own all loans", async ({ page }) => {
   await page.goto("/en/explorer/money/regions");
   await expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
-  await expect(page.getByTestId("money-latest")).toHaveText(/^2025: Tbilisi 52\.4 bn GEL$/);
+  const year = csv.latestYear("loans_region.region_tbilisi.total"), imereti = csv.billions("loans_region.region_imereti.total", year);
+  await expect(page.getByTestId("money-latest")).toHaveText(`${year}: Tbilisi ${csv.billions("loans_region.region_tbilisi.total", year)} bn GEL`);
   await expect(page.getByTestId("money-region-map").getByTestId("regional-map-path")).toHaveCount(11);
   await page.goto("/en/explorer/money/regions/imereti");
-  await expect(page.getByTestId("money-latest")).toHaveText(/^2025: all loans 4\.0 bn GEL$/);
+  await expect(page.getByTestId("money-latest")).toHaveText(`${year}: all loans ${imereti} bn GEL`);
   await page.goto("/en/explorer/money/regions/racha_lechkhumi_kvemo_svaneti");
-  await expect(page.getByTestId("money-latest")).toHaveText(/^2025: all loans 60\.5 mln GEL$/);
+  await expect(page.getByTestId("money-latest")).toHaveText(`${year}: all loans ${csv.published("loans_region.region_racha_lechkhumi_kvemo_svaneti.total", year).toFixed(1)} mln GEL`);
   await page.goto("/explorer/money/regions/imereti");
-  await expect(page.getByTestId("money-latest")).toHaveText(/^2025: ყველა სესხი 4\.0 მლრდ ₾$/);
+  await expect(page.getByTestId("money-latest")).toHaveText(`${year}: ყველა სესხი ${imereti} მლრდ ₾`);
 });
 
 test("the regions map opens Imereti and the language switch keeps the selection", async ({ page }) => {

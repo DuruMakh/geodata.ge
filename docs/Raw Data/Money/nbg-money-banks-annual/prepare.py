@@ -29,39 +29,41 @@ _shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared)
 clean, csv_bytes, read_sheet = _shared.clean, _shared.csv_bytes, _shared.read_sheet
 
-RETRIEVED_DATE = '2026-10-11'
 PAGE = 'https://nbg.gov.ge/en/statistics/statistics-data'
 API = 'https://nbg.gov.ge/gw/api/ct/statistics/categories/{}/data'
 FILES = ('https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/')
 PUBLISHER = 'National Bank of Georgia (NBG)'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-# (source_id, title, URL, local file, content type, retrieval time in UTC). The time is the download's completion time.
+# (source_id, title, URL, local file, content type). The retrieval time (the download's completion time, UTC) is the archive's
+# record in source-manifest.json, which the archive refresh updates together with the file.
 SOURCES = [
-    ('nbg_money_aggregates', 'M2.1 Money Aggregates and Monetary Ratios', FILES + 'monetary_statistics/eng/money-aggregates-and-monetary-ratioseng.xlsx', 'official/money-aggregates-and-monetary-ratioseng.xlsx', XLSX, '2026-10-11T05:38:45Z'),
-    ('nbg_loans_l3_5', 'L3.5 Loans, Granted by Banks (excluding interbank loans; stocks)', FILES + 'loans/eng/loans-to-the-economy-l3-5eng.xlsx', 'official/loans-to-the-economy-l3-5eng.xlsx', XLSX, '2026-10-11T05:38:47Z'),
-    ('nbg_deposits_d3_17', 'D3.17 Deposits by Types (stocks)', FILES + 'deposits/eng/depositsinterest-rates-d3-17eng.xlsx', 'official/depositsinterest-rates-d3-17eng.xlsx', XLSX, '2026-10-11T05:38:49Z'),
-    ('nbg_deposits_individuals_d3_23', 'D3.23 Deposits of individuals (stocks)', FILES + 'deposits/eng/deposits-of-individuals-d3-23eng.xlsx', 'official/deposits-of-individuals-d3-23eng.xlsx', XLSX, '2026-10-11T05:38:50Z'),
-    ('nbg_deposits_legal_d3_27', 'D3.27 Deposits of Legal Entities (stocks)', FILES + 'deposits/eng/deposits-of-legal-entities-d3-27eng.xlsx', 'official/deposits-of-legal-entities-d3-27eng.xlsx', XLSX, '2026-10-11T05:38:52Z'),
-    ('nbg_policy_rate', 'MPR Monetary Policy Rate', FILES + 'financial_markets/eng/mpireng.xlsx', 'official/mpireng.xlsx', XLSX, '2026-10-11T05:38:53Z'),
-    ('nbg_loan_rates_lwir', 'LWIR Interest Rates on Loans, by Quarters and Years', FILES + 'loans/eng/annual-weighted-loans-interest-rates-lwireng.xlsx', 'official/annual-weighted-loans-interest-rates-lwireng.xlsx', XLSX, '2026-10-11T05:38:54Z'),
-    ('nbg_deposit_rates_dwir', 'DWIR Interest Rates on Deposits, by Quarters and Years', FILES + 'deposits/eng/annual-weighted-deposit-interest-rates-dwireng.xlsx', 'official/annual-weighted-deposit-interest-rates-dwireng.xlsx', XLSX, '2026-10-11T05:38:56Z'),
-    ('nbg_fsi_archive', 'FSI Financial Soundness Indicators (archive, to 2023 Q2)', FILES + 'archive/fsi/fsieng-archive.xlsx', 'official/fsieng-archive.xlsx', XLSX, '2026-10-11T05:38:57Z'),
-    ('nbg_fsi', 'FSI Financial Soundness Indicators (current, monthly from 2022)', FILES + 'monetary_statistics/eng/fsieng.xlsx', 'official/fsieng.xlsx', XLSX, '2026-10-11T05:39:00Z'),
-    ('nbg_meth_monetary_statistics', 'Methodology: monetary statistics', FILES + 'monetary_statistics/eng/monetary-statistics-meth-eng.pdf', 'official/monetary-statistics-meth-eng.pdf', 'application/pdf', '2026-10-11T05:39:01Z'),
-    ('nbg_meth_loans', 'Methodology: loans', FILES + 'loans/eng/loans-meth-noteseng.pdf', 'official/loans-meth-noteseng.pdf', 'application/pdf', '2026-10-11T05:39:03Z'),
-    ('nbg_meth_deposits', 'Methodology: deposits', FILES + 'deposits/eng/deposits-meth-noteseng.pdf', 'official/deposits-meth-noteseng.pdf', 'application/pdf', '2026-10-11T05:39:04Z'),
-    ('nbg_meth_interest_rates', 'Methodology: interest rates', FILES + 'financial_markets/eng/interest-rates-methodology-eng.pdf', 'official/interest-rates-methodology-eng.pdf', 'application/pdf', '2026-10-11T05:39:06Z'),
-    ('nbg_loans_structure_l3_10_1', 'L3.10.1 Loans to the National Economy (stocks), by borrower and type of activity', FILES + 'loans/eng/loans-structure-l3-10-1eng.xlsx', 'official/loans-structure-l3-10-1eng.xlsx', XLSX, '2026-10-24T15:37:01Z'),
-    ('nbg_loans_purpose_lop', 'LPR Loans by Purpose (stocks), households sheet', FILES + 'loans/eng/loans-by-lopeng.xlsx', 'official/loans-by-lopeng.xlsx', XLSX, '2026-10-24T15:37:03Z'),
-    ('nbg_loans_regions_lreg', 'LREG Loans by Regions (stocks), lari and foreign-currency sheets', FILES + 'loans/eng/loans-by-regions-lregeng.xlsx', 'official/loans-by-regions-lregeng.xlsx', XLSX, '2026-10-24T15:37:04Z'),
-    ('nbg_api_category_15', 'NBG file list, category 15 (monetary statistics)', API.format(15), 'official/api-category-15.json', 'application/json', '2026-10-11T05:39:07Z'),
-    ('nbg_api_category_16', 'NBG file list, category 16 (deposits)', API.format(16), 'official/api-category-16.json', 'application/json', '2026-10-11T05:39:07Z'),
-    ('nbg_api_category_17', 'NBG file list, category 17 (loans)', API.format(17), 'official/api-category-17.json', 'application/json', '2026-10-11T05:39:09Z'),
-    ('nbg_api_category_19', 'NBG file list, category 19 (financial markets)', API.format(19), 'official/api-category-19.json', 'application/json', '2026-10-11T05:39:10Z'),
-    ('nbg_api_category_27', 'NBG file list, category 27 (archive)', API.format(27), 'official/api-category-27.json', 'application/json', '2026-10-11T05:39:11Z'),
-    ('nbg_statistics_page', 'NBG statistics page (English)', PAGE, 'official/nbg-statistics-page-2026-10-11.html', 'text/html; charset=utf-8', '2026-10-11T05:39:12Z'),
+    ('nbg_money_aggregates', 'M2.1 Money Aggregates and Monetary Ratios', FILES + 'monetary_statistics/eng/money-aggregates-and-monetary-ratioseng.xlsx', 'official/money-aggregates-and-monetary-ratioseng.xlsx', XLSX),
+    ('nbg_loans_l3_5', 'L3.5 Loans, Granted by Banks (excluding interbank loans; stocks)', FILES + 'loans/eng/loans-to-the-economy-l3-5eng.xlsx', 'official/loans-to-the-economy-l3-5eng.xlsx', XLSX),
+    ('nbg_deposits_d3_17', 'D3.17 Deposits by Types (stocks)', FILES + 'deposits/eng/depositsinterest-rates-d3-17eng.xlsx', 'official/depositsinterest-rates-d3-17eng.xlsx', XLSX),
+    ('nbg_deposits_individuals_d3_23', 'D3.23 Deposits of individuals (stocks)', FILES + 'deposits/eng/deposits-of-individuals-d3-23eng.xlsx', 'official/deposits-of-individuals-d3-23eng.xlsx', XLSX),
+    ('nbg_deposits_legal_d3_27', 'D3.27 Deposits of Legal Entities (stocks)', FILES + 'deposits/eng/deposits-of-legal-entities-d3-27eng.xlsx', 'official/deposits-of-legal-entities-d3-27eng.xlsx', XLSX),
+    ('nbg_policy_rate', 'MPR Monetary Policy Rate', FILES + 'financial_markets/eng/mpireng.xlsx', 'official/mpireng.xlsx', XLSX),
+    ('nbg_loan_rates_lwir', 'LWIR Interest Rates on Loans, by Quarters and Years', FILES + 'loans/eng/annual-weighted-loans-interest-rates-lwireng.xlsx', 'official/annual-weighted-loans-interest-rates-lwireng.xlsx', XLSX),
+    ('nbg_deposit_rates_dwir', 'DWIR Interest Rates on Deposits, by Quarters and Years', FILES + 'deposits/eng/annual-weighted-deposit-interest-rates-dwireng.xlsx', 'official/annual-weighted-deposit-interest-rates-dwireng.xlsx', XLSX),
+    ('nbg_fsi_archive', 'FSI Financial Soundness Indicators (archive, to 2023 Q2)', FILES + 'archive/fsi/fsieng-archive.xlsx', 'official/fsieng-archive.xlsx', XLSX),
+    ('nbg_fsi', 'FSI Financial Soundness Indicators (current, monthly from 2022)', FILES + 'monetary_statistics/eng/fsieng.xlsx', 'official/fsieng.xlsx', XLSX),
+    ('nbg_meth_monetary_statistics', 'Methodology: monetary statistics', FILES + 'monetary_statistics/eng/monetary-statistics-meth-eng.pdf', 'official/monetary-statistics-meth-eng.pdf', 'application/pdf'),
+    ('nbg_meth_loans', 'Methodology: loans', FILES + 'loans/eng/loans-meth-noteseng.pdf', 'official/loans-meth-noteseng.pdf', 'application/pdf'),
+    ('nbg_meth_deposits', 'Methodology: deposits', FILES + 'deposits/eng/deposits-meth-noteseng.pdf', 'official/deposits-meth-noteseng.pdf', 'application/pdf'),
+    ('nbg_meth_interest_rates', 'Methodology: interest rates', FILES + 'financial_markets/eng/interest-rates-methodology-eng.pdf', 'official/interest-rates-methodology-eng.pdf', 'application/pdf'),
+    ('nbg_loans_structure_l3_10_1', 'L3.10.1 Loans to the National Economy (stocks), by borrower and type of activity', FILES + 'loans/eng/loans-structure-l3-10-1eng.xlsx', 'official/loans-structure-l3-10-1eng.xlsx', XLSX),
+    ('nbg_loans_purpose_lop', 'LPR Loans by Purpose (stocks), households sheet', FILES + 'loans/eng/loans-by-lopeng.xlsx', 'official/loans-by-lopeng.xlsx', XLSX),
+    ('nbg_loans_regions_lreg', 'LREG Loans by Regions (stocks), lari and foreign-currency sheets', FILES + 'loans/eng/loans-by-regions-lregeng.xlsx', 'official/loans-by-regions-lregeng.xlsx', XLSX),
+    ('nbg_api_category_15', 'NBG file list, category 15 (monetary statistics)', API.format(15), 'official/api-category-15.json', 'application/json'),
+    ('nbg_api_category_16', 'NBG file list, category 16 (deposits)', API.format(16), 'official/api-category-16.json', 'application/json'),
+    ('nbg_api_category_17', 'NBG file list, category 17 (loans)', API.format(17), 'official/api-category-17.json', 'application/json'),
+    ('nbg_api_category_19', 'NBG file list, category 19 (financial markets)', API.format(19), 'official/api-category-19.json', 'application/json'),
+    ('nbg_api_category_27', 'NBG file list, category 27 (archive)', API.format(27), 'official/api-category-27.json', 'application/json'),
+    ('nbg_statistics_page', 'NBG statistics page (English)', PAGE, 'official/nbg-statistics-page-2026-10-11.html', 'text/html; charset=utf-8'),
 ]
-FILE = {source_id: local for source_id, _, _, local, _, _ in SOURCES}
+LOAN_DETAIL_WORKBOOKS = ('nbg_loans_structure_l3_10_1', 'nbg_loans_purpose_lop', 'nbg_loans_regions_lreg')
+BASE_WORKBOOKS = tuple(source_id for source_id, *_ in SOURCES if source_id not in LOAN_DETAIL_WORKBOOKS)
+FILE = {source_id: local for source_id, _, _, local, _ in SOURCES}
 FIELDS = ['year', 'indicator_id', 'value', 'published_value', 'unit', 'basis', 'value_status', 'source_id', 'source_sheet', 'source_cell']
 BREAK_FIELDS = ['break_id', 'applies_to', 'reference_date', 'reason', 'source_note']
 # Decimals shown: NBG prints every interest rate to two decimals (cell format 0.00); every other value is rounded to one.
@@ -86,7 +88,7 @@ ARCHIVE_ROWS = {
 CURRENT_ROWS = {
     'banks.npl_ratio': 'Nonperforming loans to total gross loans', 'banks.roa': 'Return on assets', 'banks.roe': 'Return on equity',
     'banks.capital_ratio': 'Regulatory capital to risk-weighted assets', 'banks.tier1_ratio': 'Tier 1 capital to risk-weighted assets'}
-CURRENT_YEARS = (2022, 2025)
+FIRST_CURRENT_FSI_YEAR = 2022
 # Printed headings of L3.10.1 row 4 (a heading is matched by its start, since NBG prints "Transactions in Real Estates, Researches").
 INDUSTRY_LABELS = {
     'agriculture': 'Agriculture, Forestry, Fishing', 'industry': 'Industry', 'construction': 'Construction', 'trade': 'Trade',
@@ -109,19 +111,20 @@ BORROWERS = ['borrowers.total', 'borrowers.businesses', 'borrowers.households', 
 INDUSTRIES = [f'borrowers.industry.{industry}' for industry in INDUSTRY_LABELS]
 PURPOSES = [f'households.purpose.{purpose}' for purpose in PURPOSE_LABELS]
 REGIONAL = [f'loans_region.{area}.{part}' for area in AREAS for part in ('total', 'gel', 'fx')]
-COVERAGE = {
-    **{indicator: (1995, 2025) for indicator in MONEY}, **{indicator: (1996, 2025) for indicator in MONETIZATION},
-    'loans.total': (2002, 2025), 'loans.gel': (2002, 2025), 'loans.fx': (2002, 2025), 'loans.fx_share': (2002, 2025),
-    'deposits.gel': (1996, 2025), 'deposits.fx': (1996, 2025), 'deposits.total': (1996, 2025), 'deposits.fx_share': (1996, 2025),
-    'deposits.individuals': (2002, 2025), 'deposits.legal_entities': (2015, 2025),
-    'rates.policy': (2008, 2025),
-    **{f'rates.loans_{part}': (1996, 2025) for part in RATE_GROUPS.values()},
-    **{f'rates.deposits_{part}': (1996, 2025) for part in RATE_GROUPS.values()},
-    'banks.npl_ratio': (2003, 2025), 'banks.roa': (2001, 2025), 'banks.roe': (2001, 2025),
-    'banks.capital_ratio': (2014, 2025), 'banks.tier1_ratio': (2014, 2025),
+# The first year of each indicator, as NBG first publishes it. The last year is read from the workbooks (last_year()).
+FIRST_YEARS = {
+    **{indicator: 1995 for indicator in MONEY}, **{indicator: 1996 for indicator in MONETIZATION},
+    'loans.total': 2002, 'loans.gel': 2002, 'loans.fx': 2002, 'loans.fx_share': 2002,
+    'deposits.gel': 1996, 'deposits.fx': 1996, 'deposits.total': 1996, 'deposits.fx_share': 1996,
+    'deposits.individuals': 2002, 'deposits.legal_entities': 2015,
+    'rates.policy': 2008,
+    **{f'rates.loans_{part}': 1996 for part in RATE_GROUPS.values()},
+    **{f'rates.deposits_{part}': 1996 for part in RATE_GROUPS.values()},
+    'banks.npl_ratio': 2003, 'banks.roa': 2001, 'banks.roe': 2001,
+    'banks.capital_ratio': 2014, 'banks.tier1_ratio': 2014,
     # Households and individual entrepreneurs are published only from December 2015; the purpose and region tables start then too.
-    **{indicator: (2003, 2025) for indicator in ('borrowers.total', 'borrowers.businesses', 'borrowers.people', *INDUSTRIES)},
-    **{indicator: (2015, 2025) for indicator in ('borrowers.households', 'borrowers.individual_entrepreneurs', *PURPOSES, *REGIONAL)}}
+    **{indicator: 2003 for indicator in ('borrowers.total', 'borrowers.businesses', 'borrowers.people', *INDUSTRIES)},
+    **{indicator: 2015 for indicator in ('borrowers.households', 'borrowers.individual_entrepreneurs', *PURPOSES, *REGIONAL)}}
 CALCULATED = ('deposits.total', 'deposits.individuals', 'deposits.legal_entities', 'loans.fx_share', 'deposits.fx_share',
               *PURPOSES, *(f'loans_region.{area}.total' for area in AREAS))
 UNITS_PERCENT_UNBOUNDED = ('banks.roa', 'banks.roe')  # May be negative, as they were in 2008.
@@ -185,6 +188,23 @@ BREAKS = [
                'before. This is a coverage change inside the series and is not adjusted. No change may be computed across this point.',
      'source_note': 'L3.10.1 Total!B286: "The data have been updated to include microbanks from January 2025." '
                     'LPR HH!A29 and LREG NC!A21 and FC!A21 carry the same sentence.'}]
+
+NOTE_FILES = {'L3.10.1': 'nbg_loans_structure_l3_10_1', 'LPR': 'nbg_loans_purpose_lop', 'LREG': 'nbg_loans_regions_lreg'}
+
+
+def cited_breaks():
+    """BREAKS with each quoted note cell at the row where the note sits in the archived file.
+
+    NBG adds a month row to L3.10.1 Total every month, so the notes under the table move down; a quote is found by its
+    text in its column, and a quote that is missing or appears twice stops the build."""
+    def cite(match):
+        code, name, column, quote = match.group(1), match.group(2), match.group(3), match.group(5)
+        rows = [n for n, cells in sheet(NOTE_FILES[code], name).items() if text(cells.get(column)) == quote]
+        if len(rows) != 1:
+            raise ValueError(f'{code} {name}: the note "{quote[:40]}…" is in {len(rows)} rows of column {column}')
+        return f'{code} {name}!{column}{rows[0]}: "{quote}"'
+    pattern = re.compile(r'(L3\.10\.1|LPR|LREG) (\w+)!([A-Z]+)(\d+): "([^"]*)"')
+    return [{**entry, 'source_note': pattern.sub(cite, entry['source_note'])} for entry in BREAKS]
 
 
 DISPLAY = Context(prec=15, rounding=ROUND_HALF_UP)  # Excel shows a stored double to 15 significant digits.
@@ -272,6 +292,45 @@ def row_by_label(sheet_rows, label, after=None, before=None):
     return found[0]
 
 
+# Month-end sheets (dates in column A), transposed sheets (dates in row 3) and year-row sheets: every workbook a year is read from.
+ROW_SHEETS = (('nbg_money_aggregates', 'Monetary Ratios-eng'), ('nbg_loans_l3_5', 'Eng'),
+              ('nbg_deposits_d3_17', 'NC Dep.volume&Int.rates-eng'), ('nbg_deposits_d3_17', 'FC Dep.volume&Int.rates-eng'),
+              ('nbg_deposits_individuals_d3_23', 'NC Dep.of Individuals-eng'), ('nbg_deposits_individuals_d3_23', 'FC Dep.of Individuals-eng'),
+              ('nbg_deposits_legal_d3_27', 'NC'), ('nbg_deposits_legal_d3_27', 'FC'), ('nbg_loans_structure_l3_10_1', 'Total'))
+COLUMN_SHEETS = (('nbg_loans_purpose_lop', 'HH'), ('nbg_loans_regions_lreg', 'NC'), ('nbg_loans_regions_lreg', 'FC'))
+YEAR_ROW_SHEETS = (('nbg_loan_rates_lwir', 'loans % Annual'), ('nbg_deposit_rates_dwir', 'Dep %-Annual'))
+
+
+def year_rows(sheet_rows):
+    """Row number of each plain-year row (column A reads e.g. 2025) of an annual interest-rate sheet."""
+    return {int(text(cells['A'])): number for number, cells in sheet_rows.items()
+            if 'A' in cells and re.fullmatch(r'\d{4}', text(cells['A']))}
+
+
+def fsi_december_columns(sheet_rows):
+    return {to_date(cell).year: column for column, cell in sheet_rows[3].items()
+            if to_date(cell) and to_date(cell).month == 12 and to_date(cell).day == 31}
+
+
+@functools.lru_cache(maxsize=None)
+def last_year():
+    """The latest year every NBG workbook has closed: a 31 December month-end (or annual row) in each of them.
+
+    NBG updates its files on different days, so a year enters the package only once all of them hold its December;
+    the policy rate in force on that 31 December follows. The archive FSI file ends in 2023 and is not consulted.
+    """
+    latest = {f'{source_id}:{name}': max(december_rows(sheet(source_id, name))) for source_id, name in ROW_SHEETS}
+    latest.update({f'{source_id}:{name}': max(december_columns(sheet(source_id, name), 3)) for source_id, name in COLUMN_SHEETS})
+    latest.update({f'{source_id}:{name}': max(year_rows(sheet(source_id, name))) for source_id, name in YEAR_ROW_SHEETS})
+    latest['nbg_fsi:FSD'] = max(fsi_december_columns(sheet('nbg_fsi', 'FSD')))
+    return min(latest.values())
+
+
+def coverage(indicator_id):
+    """(first year, last year) of an indicator: NBG's fixed first year and the package's last closed year."""
+    return FIRST_YEARS[indicator_id], last_year()
+
+
 def number_at(sheet_rows, row, column, what):
     cell = sheet_rows.get(row, {}).get(column)
     if cell is None or cell['kind'] != 'n':
@@ -290,7 +349,7 @@ def stock_series(indicator_id, source_id, sheet_name, column_of):
     """December observations of one column of a month-end sheet, over the indicator's coverage."""
     rows = sheet(source_id, sheet_name)
     column, december = column_of(rows), december_rows(rows)
-    first, last = COVERAGE[indicator_id]
+    first, last = coverage(indicator_id)
     return [observation(indicator_id, year, number_at(rows, december[year], column, f'{indicator_id}:{year}'),
                         source_id, sheet_name, 'gel_million') for year in range(first, last + 1)]
 
@@ -340,7 +399,7 @@ def extract_money():
     for indicator_id, label in {**MONEY, **MONETIZATION}.items():
         unit = 'percent' if indicator_id in MONETIZATION else 'gel_million'
         column, december = locate(sheet_rows, 3, label), december_rows(sheet_rows)
-        first, last = COVERAGE[indicator_id]
+        first, last = coverage(indicator_id)
         rows += [observation(indicator_id, year, number_at(sheet_rows, december[year], column, f'{indicator_id}:{year}'),
                              source_id, name, unit) for year in range(first, last + 1)]
     return rows
@@ -398,7 +457,7 @@ def extract_policy_rate():
     if [number for _, number in decisions] != sorted(number for _, number in decisions):
         raise ValueError('Policy rate rows are not in date order')
     rows = []
-    for year in range(COVERAGE['rates.policy'][0], COVERAGE['rates.policy'][1] + 1):
+    for year in range(coverage('rates.policy')[0], coverage('rates.policy')[1] + 1):
         in_force = [number for day, number in decisions if day <= date(year, 12, 31)]
         rows.append(observation('rates.policy', year, number_at(sheet_rows, in_force[-1], 'C', f'policy rate {year}'),
                                 source_id, name, 'percent'))
@@ -409,14 +468,13 @@ def extract_interest_rates():
     rows = []
     for prefix, source_id, name in (('loans', 'nbg_loan_rates_lwir', 'loans % Annual'), ('deposits', 'nbg_deposit_rates_dwir', 'Dep %-Annual')):
         sheet_rows = sheet(source_id, name)
-        years = {int(text(cells['A'])): number for number, cells in sheet_rows.items()
-                 if 'A' in cells and re.fullmatch(r'\d{4}', text(cells['A']))}
+        years = year_rows(sheet_rows)
         for label, part in RATE_GROUPS.items():
             column = locate(sheet_rows, 3, label)
             if text(sheet_rows[4][column]).casefold() != 'total':
                 raise ValueError(f'No "total" sub-heading under {label!r}')
             indicator_id = f'rates.{prefix}_{part}'
-            first, last = COVERAGE[indicator_id]
+            first, last = coverage(indicator_id)
             rows += [observation(indicator_id, year, number_at(sheet_rows, years[year], column, f'{indicator_id}:{year}'),
                                  source_id, name, 'percent') for year in range(first, last + 1)]
     return rows
@@ -452,14 +510,13 @@ def extract_banks():
         rows += [observation(indicator_id, year, number_at(sheet_rows, number, columns[year], f'archive {indicator_id}:{year}'),
                              'nbg_fsi_archive', ARCHIVE_SHEET, 'percent') for year in range(first, last + 1)]
     sheet_rows = sheet('nbg_fsi', 'FSD')
-    december = {to_date(cell).year: column for column, cell in sheet_rows[3].items()
-                if to_date(cell) and to_date(cell).month == 12 and to_date(cell).day == 31}
+    december = fsi_december_columns(sheet_rows)
     for indicator_id, label in CURRENT_ROWS.items():
         found = [number for number, cells in sheet_rows.items() if text(cells.get('B')) == label and text(cells.get('C')) == 'Percent']
         if len(found) != 1:
             raise ValueError(f'Expected one current row for {indicator_id}, found {len(found)}')
         rows += [observation(indicator_id, year, number_at(sheet_rows, found[0], december[year], f'current {indicator_id}:{year}'),
-                             'nbg_fsi', 'FSD', 'percent') for year in range(CURRENT_YEARS[0], CURRENT_YEARS[1] + 1)]
+                             'nbg_fsi', 'FSD', 'percent') for year in range(FIRST_CURRENT_FSI_YEAR, last_year() + 1)]
     return rows
 
 
@@ -500,7 +557,7 @@ def extract_borrowers():
             raise ValueError(f'{indicator_id} is not under the Households heading')
     december, rows = december_rows(sheet_rows), []
     for indicator_id, column in columns.items():
-        first, last = COVERAGE[indicator_id]
+        first, last = coverage(indicator_id)
         rows += [observation(indicator_id, year, number_at(sheet_rows, december[year], column, f'{indicator_id}:{year}'),
                              source_id, name, 'gel_million') for year in range(first, last + 1)]
     return rows
@@ -519,7 +576,7 @@ def extract_purposes():
     rows = []
     for purpose, label in PURPOSE_LABELS.items():
         indicator_id = f'households.purpose.{purpose}'
-        first, last = COVERAGE[indicator_id]
+        first, last = coverage(indicator_id)
         parts = [[observation(indicator_id, year, number_at(sheet_rows, row, columns[year], f'{indicator_id}:{year}'),
                               source_id, name, 'gel_million') for year in range(first, last + 1)]
                  for row in (row_by_label(sheet_rows, label, after=lari_heading, before=foreign_heading),
@@ -545,7 +602,7 @@ def extract_regions():
             if len(found[label]) != 1:
                 raise ValueError(f'Expected one {label!r} row in {name}, found {len(found[label])}')
             indicator_id = f'loans_region.{area}.{part}'
-            first, last = COVERAGE[indicator_id]
+            first, last = coverage(indicator_id)
             by_area.setdefault(area, {})[part] = [
                 observation(indicator_id, year, number_at(sheet_rows, found[label][0], columns[year], f'{indicator_id}:{year}'),
                             source_id, name, 'gel_million') for year in range(first, last + 1)]
@@ -583,32 +640,33 @@ def validate(rows):
         if row['unit'] == 'gel_million' and value < 0:
             raise ValueError(f'Value outside its range: {key}')
         by_key[key] = value
-    expected = {(indicator, year) for indicator, (first, last) in COVERAGE.items() for year in range(first, last + 1)}
+    last = last_year()
+    expected = {(indicator, year) for indicator, first in FIRST_YEARS.items() for year in range(first, last + 1)}
     if keys != expected:
         raise ValueError(f'Coverage mismatch: {len(expected - keys)} missing, {len(keys - expected)} extra')
     v = lambda indicator, year: by_key[(indicator, year)]  # noqa: E731
-    for year in range(COVERAGE['deposits.total'][0], COVERAGE['deposits.total'][1] + 1):
+    for year in range(FIRST_YEARS['deposits.total'], last + 1):
         if CALC.add(v('deposits.gel', year), v('deposits.fx', year)) != v('deposits.total', year):
             raise ValueError(f'The calculated deposit total is not lari plus foreign currency: {year}')
-    for prefix, first in (('loans', 2002), ('deposits', 1996)):
-        for year in range(first, 2026):
+    for prefix in ('loans', 'deposits'):
+        for year in range(FIRST_YEARS[f'{prefix}.total'], last + 1):
             if CALC.divide(CALC.multiply(v(f'{prefix}.fx', year), Decimal(100)), v(f'{prefix}.total', year)) != v(f'{prefix}.fx_share', year):
                 raise ValueError(f'The calculated {prefix} share is not foreign currency over total: {year}')
             if abs(v(f'{prefix}.gel', year) + v(f'{prefix}.fx', year) - v(f'{prefix}.total', year)) > TOLERANCE:
                 raise ValueError(f'{prefix} lari plus foreign currency differs from the total: {year}')
-    for year in range(2015, 2026):
+    for year in range(FIRST_YEARS['deposits.legal_entities'], last + 1):
         if abs(v('deposits.individuals', year) + v('deposits.legal_entities', year) - v('deposits.total', year)) > TOLERANCE:
             raise ValueError(f'Deposits of people plus companies differ from all deposits: {year}')
-    for year in range(1995, 2026):
+    for year in range(FIRST_YEARS['money.m3'], last + 1):
         if not v('money.m0', year) <= v('money.m1', year) <= v('money.m2', year) <= v('money.m3', year):
             raise ValueError(f'Money aggregates out of order (M0 <= M1 <= M2 <= M3): {year}')
-    for year in range(2003, 2026):
+    for year in range(FIRST_YEARS['borrowers.total'], last + 1):
         first_part = 'borrowers.people' if year <= 2014 else 'borrowers.households'
         if abs(v('borrowers.businesses', year) + v(first_part, year) - v('borrowers.total', year)) > ROUNDING:
             raise ValueError(f'Businesses plus {first_part.split(".")[1]} differ from all loans: {year}')
         if abs(sum((v(i, year) for i in INDUSTRIES), Decimal(0)) - v('borrowers.businesses', year)) > ROUNDING:
             raise ValueError(f'The industries do not add up to businesses: {year}')
-    for year in range(2015, 2026):
+    for year in range(FIRST_YEARS['borrowers.households'], last + 1):
         if abs(v('borrowers.people', year) + v('borrowers.individual_entrepreneurs', year) - v('borrowers.households', year)) > ROUNDING:
             raise ValueError(f'Households differ from people plus individual entrepreneurs: {year}')
         for area in AREAS:
@@ -628,9 +686,18 @@ def validate(rows):
             raise ValueError(f'The anchor value does not match NBG: {indicator_id} {year}')
 
 
+def archived_retrievals():
+    """Retrieval time of each source, as the archive records it (source-manifest.json, updated with the file)."""
+    records = json.loads((ROOT / 'source-manifest.json').read_text(encoding='utf-8'))
+    return {record['source_id']: record['retrieved_at'] for record in records}
+
+
 def manifest():
-    records = []
-    for source_id, title, url, local_file, content_type, retrieved_at in SOURCES:
+    records, retrieved = [], archived_retrievals()
+    for source_id, title, url, local_file, content_type in SOURCES:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', retrieved.get(source_id, '')):
+            raise ValueError(f'No archived retrieval time for {source_id}')
+        retrieved_at = retrieved[source_id]
         data = (ROOT / local_file).read_bytes()
         records.append({'source_id': source_id, 'dataset_title': title, 'publisher': PUBLISHER, 'source_page_url': PAGE,
                         'retrieved_file_url': url, 'resolved_file_url': url, 'retrieved_at': retrieved_at,
@@ -651,19 +718,19 @@ def build(check=False):
     coverage_rows = [{'indicator_id': i, 'first_year': min(y), 'last_year': max(y), 'observations': len(y)}
                      for i, y in sorted(coverage.items())]
     report = {
-        'status': 'passed', 'retrieved_at': RETRIEVED_DATE,
+        'status': 'passed', 'retrieved_at': max(s['retrieved_at'] for s in sources if s['source_id'] in BASE_WORKBOOKS)[:10],
         'scope': 'Annual research only: money aggregates, bank loans (also by borrower, industry, household purpose and region) and deposits, '
                  'interest rates and bank-health measures; no exchange rates, monthly or quarterly values, serving or published figures '
                  'beyond the reviewed cells',
-        'loan_detail_workbooks_retrieved_at': '2026-10-24',
+        'loan_detail_workbooks_retrieved_at': max(s['retrieved_at'] for s in sources if s['source_id'] in LOAN_DETAIL_WORKBOOKS)[:10],
         'primary_observation_count': len(rows), 'observations_by_source': dict(sorted(counts.items())),
         'imputed_values': 0, 'calculated_values': sum(r['value_status'] == 'calculated' for r in rows),
         'reconciliation_failed_count': 0,
         'checks': {
             'coverage_matches_year_ranges': True, 'published_values_are_rounded_stored_values': True,
-            'lari_plus_foreign_equals_total': True, 'people_plus_companies_equals_all_deposits_2015_2025': True,
+            'lari_plus_foreign_equals_total': True, 'people_plus_companies_equals_all_deposits_from_2015': True,
             'money_aggregates_in_order': True, 'percentages_within_0_100_except_roa_roe': True,
-            'businesses_plus_people_or_households_equals_all_loans': True, 'people_plus_entrepreneurs_equals_households_2015_2025': True,
+            'businesses_plus_people_or_households_equals_all_loans': True, 'people_plus_entrepreneurs_equals_households_from_2015': True,
             'industries_add_up_to_businesses': True, 'region_lari_plus_foreign_equals_total': True,
             'regions_add_up_to_georgia_in_lari_and_foreign_currency': True,
             'fsi_2022_overlap': {i: {'archive_2022q4': published(o['value'], 1), 'archive_cell': o['cell']} for i, o in fsi_overlap().items()},
@@ -674,7 +741,7 @@ def build(check=False):
         'source-manifest.csv': csv_bytes(sources, list(sources[0])),
         'source-manifest.json': (json.dumps(sources, indent=2, ensure_ascii=False) + '\n').encode('utf-8'),
         'money-banks-annual.csv': csv_bytes(rows, FIELDS),
-        'money-banks-series-breaks.csv': csv_bytes(BREAKS, BREAK_FIELDS),
+        'money-banks-series-breaks.csv': csv_bytes(cited_breaks(), BREAK_FIELDS),
         'coverage.csv': csv_bytes(coverage_rows, list(coverage_rows[0])),
         'validation-report.json': (json.dumps(report, indent=2) + '\n').encode('utf-8'),
     }

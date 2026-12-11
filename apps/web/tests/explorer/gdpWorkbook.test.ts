@@ -1,13 +1,14 @@
 import { expect, it } from "vitest";
 import { prepareGdpOverview } from "../../lib/data/gdpOverview/prepareGdpOverview";
 import { sourceIdRangesBySeries } from "../../lib/explorer/clientData";
+import { markNewestGdpYearPreliminary } from "../helpers/factQuerySnapshot";
 import { DEFAULT_GDP_STATE } from "../../lib/explorer/gdpOverview";
 import { buildGdpWorkbookExportModel, gdpDisplay } from "../../lib/explorer/gdpWorkbook";
 import { getMessages } from "../../lib/i18n/messages.server";
 import { createWorkbookBuffer } from "../../lib/explorer/workbookWriter.client";
 import ExcelJS from "exceljs";
 it("keeps USD and percentage units distinct and excludes cumulative change", async () => {
-  const facts = (await prepareGdpOverview()).facts.map((f) => ({
+  const facts = markNewestGdpYearPreliminary((await prepareGdpOverview()).facts).map((f) => ({
     ...f,
     value: Number(f.value),
   }));
@@ -39,7 +40,7 @@ it("keeps USD and percentage units distinct and excludes cumulative change", asy
   expect(growth.analysis.rows.at(-1)?.[1]).toBeCloseTo(0.0746161504152039);
 });
 it("writes readable values, preliminary status and percentage cells in both languages", async () => {
-  const facts = (await prepareGdpOverview()).facts.map((f) => ({
+  const facts = markNewestGdpYearPreliminary((await prepareGdpOverview()).facts).map((f) => ({
     ...f,
     value: Number(f.value),
   }));
@@ -84,7 +85,7 @@ it("writes readable values, preliminary status and percentage cells in both lang
     }
 });
 it("names the workbook per reader language and links only the sources in range", async () => {
-  const facts = (await prepareGdpOverview()).facts.map((f) => ({
+  const facts = markNewestGdpYearPreliminary((await prepareGdpOverview()).facts).map((f) => ({
     ...f,
     value: Number(f.value),
   }));

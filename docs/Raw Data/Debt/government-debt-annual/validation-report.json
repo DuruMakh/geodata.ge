@@ -967,11 +967,11 @@
     {
       "year": 2025,
       "debt_total_million_gel": 35934.4,
-      "gdp_million_gel": 104598.1,
-      "calculated_share_percent": 34.354734933043716,
+      "gdp_million_gel": 108418.1,
+      "calculated_share_percent": 33.14428125931002,
       "published_share_percent": 34.4,
-      "difference_percentage_points": -0.04526506695628285,
-      "comparison_status": "rounding_match"
+      "difference_percentage_points": -1.2557187406899786,
+      "comparison_status": "possible_gdp_vintage_difference"
     }
   ],
   "controlComparisons": [

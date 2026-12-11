@@ -22947,16 +22947,12 @@
     "text": "Algeria",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.020": {
-    "text": "Andorra",
-    "reviewedAt": "2026-10-14"
+  "partner.2020-2024.016": {
+    "text": "American Samoa",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.024": {
     "text": "Angola",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.028": {
-    "text": "Antigua and Barbuda",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.031": {
@@ -22973,10 +22969,6 @@
   },
   "partner.2020-2024.040": {
     "text": "Austria",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.044": {
-    "text": "Bahamas",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.048": {
@@ -22999,24 +22991,8 @@
     "text": "Belgium",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.060": {
-    "text": "Bermuda",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.064": {
-    "text": "Bhutan",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.068": {
-    "text": "Bolivia",
-    "reviewedAt": "2026-10-14"
-  },
   "partner.2020-2024.070": {
     "text": "Bosnia and Herzegovina",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.072": {
-    "text": "Botswana",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.076": {
@@ -23043,10 +23019,6 @@
     "text": "Belarus",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.116": {
-    "text": "Cambodia",
-    "reviewedAt": "2026-10-14"
-  },
   "partner.2020-2024.120": {
     "text": "Cameroon",
     "reviewedAt": "2026-10-14"
@@ -23063,10 +23035,6 @@
     "text": "Sri Lanka",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.148": {
-    "text": "Chad",
-    "reviewedAt": "2026-10-14"
-  },
   "partner.2020-2024.152": {
     "text": "Chile",
     "reviewedAt": "2026-10-14"
@@ -23081,10 +23049,6 @@
   },
   "partner.2020-2024.170": {
     "text": "Colombia",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.174": {
-    "text": "Comoros",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.188": {
@@ -23115,10 +23079,6 @@
     "text": "Dominica",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.214": {
-    "text": "Dominican Republic",
-    "reviewedAt": "2026-10-14"
-  },
   "partner.2020-2024.218": {
     "text": "Ecuador",
     "reviewedAt": "2026-10-14"
@@ -23129,10 +23089,6 @@
   },
   "partner.2020-2024.231": {
     "text": "Ethiopia",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.232": {
-    "text": "Eritrea",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.233": {
@@ -23151,9 +23107,17 @@
     "text": "Gabon",
     "reviewedAt": "2026-10-14"
   },
+  "partner.2020-2024.275": {
+    "text": "State of Palestine",
+    "reviewedAt": "2026-12-10"
+  },
   "partner.2020-2024.276": {
     "text": "Germany",
     "reviewedAt": "2026-10-14"
+  },
+  "partner.2020-2024.288": {
+    "text": "Ghana",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.292": {
     "text": "Gibraltar",
@@ -23162,6 +23126,10 @@
   "partner.2020-2024.300": {
     "text": "Greece",
     "reviewedAt": "2026-10-14"
+  },
+  "partner.2020-2024.308": {
+    "text": "Grenada",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.336": {
     "text": "Holy See (Vatican City State)",
@@ -23205,10 +23173,6 @@
   },
   "partner.2020-2024.380": {
     "text": "Italy",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.384": {
-    "text": "Cote d'ivoire",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.392": {
@@ -23327,9 +23291,9 @@
     "text": "Netherlands",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.533": {
-    "text": "Aruba",
-    "reviewedAt": "2026-10-14"
+  "partner.2020-2024.531": {
+    "text": "Curacao",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.554": {
     "text": "New Zealand",
@@ -23387,16 +23351,24 @@
     "text": "Russia",
     "reviewedAt": "2026-10-14"
   },
-  "partner.2020-2024.659": {
-    "text": "Saint Kitts and Nevis",
-    "reviewedAt": "2026-10-14"
+  "partner.2020-2024.646": {
+    "text": "Rwanda",
+    "reviewedAt": "2026-12-10"
+  },
+  "partner.2020-2024.662": {
+    "text": "Saint Lucia",
+    "reviewedAt": "2026-12-10"
+  },
+  "partner.2020-2024.670": {
+    "text": "Saint Vincent and the Grenadines",
+    "reviewedAt": "2026-12-10"
+  },
+  "partner.2020-2024.674": {
+    "text": "San Marino",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.682": {
     "text": "Saudi Arabia",
-    "reviewedAt": "2026-10-14"
-  },
-  "partner.2020-2024.686": {
-    "text": "Senegal",
     "reviewedAt": "2026-10-14"
   },
   "partner.2020-2024.688": {
@@ -23442,6 +23414,10 @@
   "partner.2020-2024.729": {
     "text": "Sudan",
     "reviewedAt": "2026-10-14"
+  },
+  "partner.2020-2024.732": {
+    "text": "Western Sahara",
+    "reviewedAt": "2026-12-10"
   },
   "partner.2020-2024.752": {
     "text": "Sweden",
@@ -23499,6 +23475,10 @@
     "text": "United Kingdom",
     "reviewedAt": "2026-10-14"
   },
+  "partner.2020-2024.832": {
+    "text": "Jersey",
+    "reviewedAt": "2026-12-10"
+  },
   "partner.2020-2024.833": {
     "text": "Isle of Man",
     "reviewedAt": "2026-10-14"
@@ -23530,6 +23510,10 @@
   "partner.2020-2024.887": {
     "text": "Yemen",
     "reviewedAt": "2026-10-14"
+  },
+  "partner.2020-2024.891": {
+    "text": "Serbia and  Montenegro",
+    "reviewedAt": "2026-12-10"
   },
   "services.other_countries": {
     "text": "Other countries",

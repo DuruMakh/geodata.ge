@@ -136,7 +136,7 @@ Debt-to-GDP review uses the existing national GDP dataset at `data/imports/natio
 calculated share = total Government Debt (million GEL) / same-year GDP (million GEL) * 100
 ```
 
-The normalized stock CSV does not duplicate GDP or a GDP-share column. `validation-report.json` stores the full-precision comparison, and the `Stock` worksheet displays review-only GDP inputs and formula results. Every 2013-2025 calculated total share is within 0.1 percentage point of the Ministry's published one-decimal Government-Debt-to-GDP ratio. A larger future difference must be reported as a possible GDP-vintage difference; neither source is silently changed.
+The normalized stock CSV does not duplicate GDP or a GDP-share column. `validation-report.json` stores the full-precision comparison, and the `Stock` worksheet displays review-only GDP inputs and formula results. Every 2013-2024 calculated total share is within 0.1 percentage point of the Ministry's published one-decimal Government-Debt-to-GDP ratio. 2025 is recorded as `possible_gdp_vintage_difference`: Geostat's November 2026 edition made 2025 GDP final at 108,418.1 million GEL (preliminary 104,598.1), so the calculated share is 33.1% against the Ministry's 34.4%, which was computed on the preliminary GDP. A larger difference is reported this way; neither source is silently changed.
 
 ## 2019 and 2022 control workbook
 
@@ -176,3 +176,7 @@ npm run data:validate
 ```
 
 `data:prepare-government-debt` reads only the preserved local captures, the approved manifest/notes and the existing national GDP CSV. It rewrites the four normalized CSVs, `validation-report.json`, and the 126-row serving projection at `data/imports/government-debt-facts-2013-2030.csv`. `data:check-government-debt` performs the same build in memory and fails on any byte-level difference in those outputs, including the serving CSV; it is part of the repository-wide `data:validate` gate. Neither command performs a network request, edits GDP, imports a database, changes UI, or rewrites the review workbook.
+
+## How this updates
+
+Debt comes from the Ministry's PDF bulletins and budget documents, and automated extraction from documents is not allowed in production, so this dataset is `notify_only`: the source checker reports a new bulletin, and a reviewed thread prepares it with `npm run data:prepare-government-debt`. Its row in `data/methodology/update-schedule.csv` gives the usual release, how the new file is found and the recipe; `docs/data-methodology/source-updates.md` explains the checker and the archive tool.

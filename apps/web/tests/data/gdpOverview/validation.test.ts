@@ -23,9 +23,11 @@ describe("GDP observation invariants", () => {
   });
 
   it("rejects Geostat series that disagree about which years are preliminary", () => {
+    // The newest Geostat year is preliminary in all four series but one.
+    const newest = Math.max(...facts.filter((fact) => fact.seriesId === "nominal_gel").map((fact) => fact.year));
     const rows = edit(
-      (fact) => fact.seriesId === "nominal_usd" && fact.year === 2025,
-      { status: "published" },
+      (fact) => !fact.seriesId.startsWith("real_") && fact.year === newest && fact.seriesId !== "nominal_usd",
+      { status: "preliminary" },
     );
     expect(() => validateGdpObservations(rows)).toThrow(/preliminary years differ/i);
   });

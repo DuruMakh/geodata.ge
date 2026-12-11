@@ -1,6 +1,5 @@
 {
   "capturedOn": "2026-10-21",
-  "reviewedAt": "2026-10-21",
   "identityToleranceMillionGel": "0.01",
   "files": [
     {
@@ -51,7 +50,7 @@
   ],
   "ministry": {
     "sourceId": "mof_tax_expenditure_report_2024_xlsx_ka",
-    "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    "firstYear": 2018,
     "sheets": [
       {
         "sheet": "Figure 1",
@@ -104,7 +103,6 @@
   "treasury": {
     "sourceId": "treasury_tax_refunds_chart",
     "seriesLabelKa": "საგადასახადო ზედმეტობების დაბრუნება",
-    "fullYears": [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
     "servedFromYear": 2008
   }
 }

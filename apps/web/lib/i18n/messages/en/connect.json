@@ -6,7 +6,7 @@
   "connect.inflationCitiesMetadata": "Cities metadata",
   "connect.inflationMethodology": "Inflation methodology",
   "connect.sectorCoverage": "Economic sectors, {count} national activities plus Total GDP — nominal GEL {nominalRange}; GDP shares {shareRange}; annual real growth {growthRange}.",
-  "connect.sectorQuery": "Use query_economic_sectors for selected national activities, years and one measure: amount_gel, share_of_gdp_pct or real_growth_pct. Sector rankings and cumulative comparisons are not supported. 2025 is preliminary; 2010 growth is missing. Percent values use 7.5 for 7.5%; growth rates must not be summed.",
+  "connect.sectorQuery": "Use query_economic_sectors for selected national activities, years and one measure: amount_gel, share_of_gdp_pct or real_growth_pct. Sector rankings and cumulative comparisons are not supported. The newest year is preliminary while Geostat marks it so; 2010 growth is missing. Percent values use 7.5 for 7.5%; growth rates must not be summed.",
   "connect.regionalCoverage": "Regional economies, {count} regions — total GDP and 20 activities, current-price GEL and share of regional GDP, {range}.",
   "connect.regionalQuery": "Use query_regional_economies for selected regions, activities, years and one measure. It does not serve 2025, real growth, per-capita values or a region's share of Georgia's GDP.",
   "connect.regionalMethodology": "Regional economy methodology",

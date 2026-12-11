@@ -9,7 +9,8 @@ import {
   type RegionalEconomyValidationReport,
 } from "./types";
 
-const YEARS = Array.from({ length: 15 }, (_, index) => 2010 + index);
+// The first year is the pinned "first year unchanged" check; the last is the newest year the rows carry.
+const FIRST_YEAR = 2010;
 const MEASURES: RegionalEconomyMeasure[] = ["nominal", "share_of_region_gdp"];
 const DECIMAL_TEXT = /^-?(0|[1-9]\d*)(?:\.\d+)?$/;
 
@@ -47,6 +48,8 @@ export function validateRegionalEconomyObservations(
   const seriesIds = [REGIONAL_GDP_TOTAL, ...sectors.map((sector) => sector.id)];
   const allowedSeriesIds = new Set(seriesIds);
   const observed = new Map<string, RegionalEconomyObservation>();
+  const lastYear = Math.max(FIRST_YEAR, ...rows.map((row) => row.year));
+  const YEARS = Array.from({ length: lastYear - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index);
 
   for (const row of rows) {
     const rowKey = key(row);

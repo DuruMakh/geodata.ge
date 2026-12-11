@@ -15,7 +15,7 @@ export const REVENUE_METHODOLOGY_CONTENT: MethodologyContent = {
   "canonicalDocuments": [
     "docs/data-methodology/revenue-methodology.md"
   ],
-  "disclosure": "All 11 public categories are available for 2005–2025. The 2004 annual report contains ten official categories; a comparable increase in liabilities is unavailable and is excluded from the 2004 total. Fiscal.ge’s transformations are limited to aligning code periods, excluding internal flows and making documented aggregations. Shares in the multi-year chart use Geostat’s nominal GDP for the same year, at current prices. SNA 1993 is used for 1996–2009, and SNA 2008 from 2010 onward. GDP for 2025 is preliminary.",
+  "disclosure": "All 11 public categories are available for 2005–2025. The 2004 annual report contains ten official categories; a comparable increase in liabilities is unavailable and is excluded from the 2004 total. Fiscal.ge’s transformations are limited to aligning code periods, excluding internal flows and making documented aggregations. Shares in the multi-year chart use Geostat’s nominal GDP for the same year, at current prices. SNA 1993 is used for 1996–2009, and SNA 2008 from 2010 onward. GDP for the newest year is preliminary while Geostat marks it with an asterisk.",
   "keyFacts": [
     {
       "label": "Period",

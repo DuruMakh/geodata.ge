@@ -4,6 +4,7 @@ import { parse } from "csv-parse/sync";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serializeBomCsvRows } from "../../../lib/data/csvEscape";
 import { buildTradeDomesticData } from "../../../lib/data/tradeDomestic/prepareTradeDomestic";
+import { toClientTradeDomesticData, validateTradeDomesticData } from "../../../lib/data/tradeDomestic/importTradeDomestic";
 
 describe("reviewed domestic exports", () => {
   let result: Awaited<ReturnType<typeof buildTradeDomesticData>>;
@@ -44,8 +45,24 @@ describe("reviewed domestic exports", () => {
   it("accepts only this goods subset while preserving the unrelated services holds", () => {
     expect(result.report.status).toBe("passed");
     expect(result.report.scope).toBe("annual_domestic_exports");
-    expect(result.report.outsideScopeHoldCount).toBe(2);
+    expect(result.report.outsideScopeHoldCount).toBe(18);
     expect(result.report.researchPackageStatus).toBe("requires_source_resolution");
+  });
+
+  it("serves a product year after the block's first reviewed last year under the same block identity, and no year outside the block", () => {
+    // Geostat's January edition: every product's 2026 figure (a copy of 2025's) in the latest product block, still named 2020-2025.
+    const products = new Set(result.data.entities.filter(entity => entity.kind === "product").map(entity => entity.id));
+    const added = result.data.facts.filter(fact => products.has(fact.entityId) && fact.year === 2025).map(fact => ({ ...fact, year: 2026 }));
+    const data = { ...result.data, facts: [...result.data.facts, ...added] };
+    const report = { ...result.report, years: [...result.report.years, 2026], productYears: [...result.report.productYears, 2026], primaryObservations: result.report.primaryObservations + added.length };
+    expect(() => validateTradeDomesticData(data, report)).not.toThrow();
+    const client = toClientTradeDomesticData(data, []).products;
+    expect(client.years.at(-1)).toBe(2026);
+    expect(client.sourceBlock).toBe("2020-2025");
+    expect(new Set(client.entities.map(entity => entity.sourceBlock))).toEqual(new Set(["2020-2025"]));
+    // A product year the block does not hold (it starts in 2020) is out of scope, even when the report lists it.
+    const early = { ...data, facts: data.facts.map(fact => fact === added[0] ? { ...fact, year: 2019 } : fact) };
+    expect(() => validateTradeDomesticData(early, { ...report, years: [2019, ...report.years], productYears: [2019, ...report.productYears] })).toThrow(/product scope/i);
   });
 
   it("rejects a coherent replacement amount that differs from the original source cell", async () => {

@@ -5,7 +5,8 @@ import { AGGREGATE_ONLY_MUNICIPAL_CODES, type FactQuerySnapshot } from "../../li
 import { loadTaxonomyFiles } from "../../lib/data/taxonomy";
 import { loadSourceDocuments } from "../../lib/data/sources";
 import { CRIME_PUBLIC_SOURCES, crimeSourceDocumentId } from "../../lib/data/crime/types";
-import { ENERGY_FOOD_PUBLIC_SOURCES, energyFoodSourceDocumentId } from "../../lib/data/energyFood/types";
+import { energyFoodBalanceYears, energyFoodPublicSources, energyFoodSourceDocumentId } from "../../lib/data/energyFood/types";
+import { loadEnergyFoodFacts } from "../../lib/data/energyFood/importEnergyFood";
 import { ENVIRONMENT_PUBLIC_SOURCES, environmentSourceDocumentId } from "../../lib/data/environment/types";
 import { HEALTH_PUBLIC_SOURCES, healthSourceDocumentId } from "../../lib/data/health/types";
 import { MONEY_BANKS_PUBLIC_SOURCES, moneyBanksSourceDocumentId } from "../../lib/data/moneyBanks/types";
@@ -31,10 +32,10 @@ describe("buildFactQuerySnapshot", () => {
     const sources = await loadSourceDocuments("../../data/sources/source-documents.csv");
     // The nineteen demography canonical inputs (eighteen annual tables, six of them for marriages and divorces, and the census snapshot) supply new fact sources; the
     // package's validation inputs and definitions remain evidence.
-    // The seven Wages workbooks, the seven Poverty documents, the 21 Household income and spending documents, the 55 Energy and food sources, the twenty-three Money and banks documents, the 26 Business documents, the 21 Housing archived sources, the 36 Health archived sources, the 22 Crime and justice archived sources, the 14 Labour detail archived sources, the 46 Education documents, the 46 Environment and climate archived sources, the 33 Science and culture archived sources, the 25 Social Service Agency sources, the six Pension Fund sources, the 25 Transport archived sources, the 36 Internet and technology archived sources, the three Tax breaks and refunds originals the page does not read (the English workbook and both reports; the Georgian workbook and the Treasury chart are topic sources), the four Services trade workbooks, the four Trade composition originals and the NBG file listing that located the Foreign debt and Reserves workbooks (source.nbg_api_category_24; the workbooks themselves are topic sources) are registered sources of human explorers only.
+    // The seven Wages workbooks, the seven Poverty documents, the 21 Household income and spending documents, the 58 Energy and food sources, the twenty-three Money and banks documents, the 26 Business documents, the 21 Housing archived sources, the 36 Health archived sources, the 22 Crime and justice archived sources, the 14 Labour detail archived sources, the 46 Education documents, the 46 Environment and climate archived sources, the 33 Science and culture archived sources, the 25 Social Service Agency sources, the six Pension Fund sources, the 25 Transport archived sources, the 36 Internet and technology archived sources, the three Tax breaks and refunds originals the page does not read (the English workbook and both reports; the Georgian workbook and the Treasury chart are topic sources), the four Services trade workbooks, the four Trade composition originals and the NBG file listing that located the Foreign debt and Reserves workbooks (source.nbg_api_category_24; the workbooks themselves are topic sources) are registered sources of human explorers only.
     // The 2026 State Budget law (source.mof_2026_budget_law_planned) is the one planned-basis source behind the 2026 Spending plan.
     // ESCO's fifteen electricity balance documents (seven Georgian balances, which are topic sources, their English editions and the page capture) join them.
-    expect(sources).toHaveLength(664);
+    expect(sources).toHaveLength(667);
     expect(sources.filter(source => source.sourceId.startsWith("source.geostat_services_")).map(source => source.sourceId).sort()).toEqual([
       "source.geostat_services_georgian_exports_of_services_by_countries",
       "source.geostat_services_georgian_exports_of_services_by_types",
@@ -69,7 +70,8 @@ describe("buildFactQuerySnapshot", () => {
     expect(snapshot.sources.filter(source => CRIME_PUBLIC_SOURCES.map(crimeSourceDocumentId).includes(source.sourceId)).map(source => source.sourceId)).toEqual(snapshot.topics.sourceIds.filter(id => CRIME_PUBLIC_SOURCES.map(crimeSourceDocumentId).includes(id)));
     // Only the Environment and climate and the Energy and food workbooks a topic page's facts cite reach the snapshot.
     expect(snapshot.sources.filter(source => ENVIRONMENT_PUBLIC_SOURCES.map(environmentSourceDocumentId).includes(source.sourceId)).map(source => source.sourceId)).toEqual(snapshot.topics.sourceIds.filter(id => ENVIRONMENT_PUBLIC_SOURCES.map(environmentSourceDocumentId).includes(id)));
-    expect(snapshot.sources.filter(source => ENERGY_FOOD_PUBLIC_SOURCES.map(energyFoodSourceDocumentId).includes(source.sourceId)).map(source => source.sourceId)).toEqual(snapshot.topics.sourceIds.filter(id => ENERGY_FOOD_PUBLIC_SOURCES.map(energyFoodSourceDocumentId).includes(id)));
+    const energyFoodIds = energyFoodPublicSources(energyFoodBalanceYears(await loadEnergyFoodFacts())).map(energyFoodSourceDocumentId);
+    expect(snapshot.sources.filter(source => energyFoodIds.includes(source.sourceId)).map(source => source.sourceId)).toEqual(snapshot.topics.sourceIds.filter(id => energyFoodIds.includes(id)));
     // Only the Foreign debt and Reserves workbooks those pages' facts cite reach the snapshot (not the NBG file listing).
     expect(snapshot.sources.filter(source => EXTERNAL_POSITION_PUBLIC_SOURCES.map(externalPositionSourceDocumentId).includes(source.sourceId)).map(source => source.sourceId)).toEqual(["source.nbg_gross_external_debt_bpm6", "source.nbg_official_reserve_assets"]);
     // GDP by expenditure, Spending by type and Tax breaks and refunds cite these, and they reach the snapshot as topic sources

@@ -10,7 +10,7 @@ import { expect, test } from "vitest";
 const root = path.resolve(process.cwd(), "../..");
 const D = Decimal.clone({ precision: 50 });
 
-test("archived sector originals support exactly the reviewed annual coverage", async () => {
+test("archived sector originals support the annual coverage the files themselves declare", async () => {
   const manifest = JSON.parse(await fs.readFile(path.join(root,
     "docs/Raw Data/Economy/economic-sectors/source-manifest.json"), "utf8"));
   const xml = new Map<string, string>();
@@ -33,12 +33,13 @@ test("archived sector originals support exactly the reviewed annual coverage", a
       }
     });
     annual.set(entry.role, columns);
-    expect([...columns.keys()]).toEqual(entry.annualYears);
-    expect(XLSX.utils.encode_col(columns.values().next().value!)).toBe(entry.firstAnnualColumn);
-    expect(XLSX.utils.encode_col([...columns.values()].at(-1)!)).toBe(entry.lastAnnualColumn);
+    // Every file starts at its reviewed first year and runs to the same last year without a gap.
+    const firstYear = entry.role === "growth" ? 2011 : 2010;
+    const lastYear = [...columns.keys()].at(-1)!;
+    expect([...columns.keys()]).toEqual(Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index));
+    expect(rows.flat().filter(cell => /^Last update: \d{2}\.\d{2}\.\d{4}$/.test(String(cell).trim()))).toHaveLength(1);
     expect(rows.slice(2, 22).map(row => row[0])).toEqual("ABCDEFGHIJKLMNOPQRST".split(""));
     expect(rows[25][1]).toBe("(=) GDP at market prices");
-    expect(rows.flat()).toContain("* Revised data will be published on November 16, 2026.");
     for (const column of columns.values()) {
       for (const row of [...Array.from({ length: 20 }, (_, index) => index + 2), 25]) {
         expect(typeof rows[row][column]).toBe("number");
@@ -84,8 +85,8 @@ test("archived sector originals support exactly the reviewed annual coverage", a
       checked++;
     }
   }
-  expect(checked).toBe(315);
+  expect(checked).toBe(21 * annual.get("growth")!.size);
   expect(annual.get("growth")!.has(2010)).toBe(false);
   expect(annual.get("growth_validation")!.has(2009)).toBe(false);
-  expect(cell("growth", 2025, 26).minus(100).toFixed()).toBe("7.46161492416432");
+  expect(cell("growth", 2025, 26).minus(100).toFixed()).toBe("8.43936448426629");
 });

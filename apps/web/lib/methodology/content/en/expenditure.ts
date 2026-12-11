@@ -18,7 +18,7 @@ export const EXPENDITURE_METHODOLOGY_CONTENT: MethodologyContent = {
     "docs/data-methodology/ministries-drilldown-programs-methodology.md",
     "docs/data-methodology/2026-budget-plan-methodology.md"
   ],
-  "disclosure": "Annual amounts and total payments come from official sources. The public functions, consolidation of historical institutions and continuity of programmes follow Fiscal.ge’s reviewed classification. Shares in the multi-year chart use Geostat’s nominal GDP for the same year, at current prices. SNA 1993 is used for 1996–2009, and SNA 2008 from 2010 onward. GDP for 2025 is preliminary.",
+  "disclosure": "Annual amounts and total payments come from official sources. The public functions, consolidation of historical institutions and continuity of programmes follow Fiscal.ge’s reviewed classification. Shares in the multi-year chart use Geostat’s nominal GDP for the same year, at current prices. SNA 1993 is used for 1996–2009, and SNA 2008 from 2010 onward. GDP for the newest year is preliminary while Geostat marks it with an asterisk.",
   "keyFacts": [
     {
       "label": "Period",

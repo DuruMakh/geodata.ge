@@ -25,28 +25,39 @@ export const ENERGY_FOOD_INDICATORS = [
   "farming.price.hazelnuts", "farming.price.beef", "farming.price.pork", "farming.price.poultry_meat", "farming.price.milk", "farming.price.eggs",
 ] as const;
 export type EnergyFoodIndicator = (typeof ENERGY_FOOD_INDICATORS)[number];
-const BALANCE_YEARS = Array.from({ length: 12 }, (_, i) => 2013 + i);
 /** Geostat's Agriculture workbooks, one per farming list heading except the two crop tables. */
 const FARMING_WORKBOOKS = ["general", "annual_crops", "permanent_crops", "livestock_numbers", "livestock_products", "prices"] as const;
-/** The workbooks the reviewed values are read from, plus the efficiency workbook used only to cross-check totals. */
-export const ENERGY_FOOD_SOURCES = [
-  ...BALANCE_YEARS.map(year => `geostat_energy_balance_${year}_aggregated`),
-  ...BALANCE_YEARS.map(year => `geostat_energy_balance_${year}_electricity`),
-  "geostat_energy_efficiency",
-  "geostat_food_balance_sheets",
-  ...FARMING_WORKBOOKS.map(key => `geostat_farming_${key}`),
-];
+/**
+ * The workbooks the reviewed values are read from, plus the efficiency workbook used only to cross-check totals. The energy balance is
+ * one pair of workbooks for each of its years, and its years are the rows of the research package's balance-years.csv (a new year is
+ * one row there), so they are an argument: `balanceYears` are the years the package lists or the served facts carry.
+ */
+export function energyFoodSources(balanceYears: readonly number[]): string[] {
+  return [
+    ...balanceYears.map(year => `geostat_energy_balance_${year}_aggregated`),
+    ...balanceYears.map(year => `geostat_energy_balance_${year}_electricity`),
+    "geostat_energy_efficiency",
+    "geostat_food_balance_sheets",
+    ...FARMING_WORKBOOKS.map(key => `geostat_farming_${key}`),
+  ];
+}
 /** Every archived source, including the Georgian-language workbooks and the page captures. */
-export const ENERGY_FOOD_PUBLIC_SOURCES = [
-  ...ENERGY_FOOD_SOURCES,
-  "geostat_energy_balance_2024_aggregated_ka",
-  "geostat_food_balance_sheets_ka",
-  ...BALANCE_YEARS.map(year => `geostat_energy_balance_page_${year}`),
-  "geostat_energy_balance_index_page",
-  "geostat_food_security_page",
-  ...FARMING_WORKBOOKS.map(key => `geostat_farming_${key}_ka`),
-  "geostat_agriculture_page",
-];
+export function energyFoodPublicSources(balanceYears: readonly number[]): string[] {
+  return [
+    ...energyFoodSources(balanceYears),
+    "geostat_energy_balance_2024_aggregated_ka",
+    "geostat_food_balance_sheets_ka",
+    ...balanceYears.map(year => `geostat_energy_balance_page_${year}`),
+    "geostat_energy_balance_index_page",
+    "geostat_food_security_page",
+    ...FARMING_WORKBOOKS.map(key => `geostat_farming_${key}_ka`),
+    "geostat_agriculture_page",
+  ];
+}
+/** The years of the energy balance the facts carry. */
+export function energyFoodBalanceYears(facts: readonly Pick<EnergyFoodFact, "indicatorId" | "year">[]): number[] {
+  return [...new Set(facts.filter(f => f.indicatorId.startsWith("energy.")).map(f => f.year))].sort((a, b) => a - b);
+}
 export type EnergyFoodFact = {
   year: number;
   indicatorId: EnergyFoodIndicator;
@@ -56,7 +67,7 @@ export type EnergyFoodFact = {
   publishedValue: string;
   unit: "ktoe" | "gwh" | "percent" | FarmingUnit;
   basis: "actual";
-  /** `no_flow` is an energy dash (served as 0); `preliminary` is a farming value under a starred year heading. */
+  /** `no_flow` is an energy dash (served as 0); `preliminary` is a value of a year the file marks as preliminary (a starred year heading, or a note in a balance workbook). */
   valueStatus: "published" | "no_flow" | "preliminary";
   sourceId: string;
   sourceSheet: string;

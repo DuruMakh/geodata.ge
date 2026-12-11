@@ -3,7 +3,7 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { afterAll, expect, test } from "vitest";
 import { serializeBomCsvRows } from "../../../lib/data/csvEscape";
-import { cleanupMoneyTransfersFixtures, createMoneyTransfersPackageFixture, EXTERNAL_RESEARCH, readMoneyTransfersReport } from "./fixtures";
+import { cleanupMoneyTransfersFixtures, createMoneyTransfersPackageFixture, editResearchCsvs, EXTERNAL_RESEARCH, readMoneyTransfersReport, withYearAfter, withoutYear } from "./fixtures";
 
 const modulePath = "../../../lib/data/externalFlows/prepareMoneyTransfers";
 const prepare = async () => (await import(modulePath)).prepareMoneyTransfersData as (root: string, mode: "write" | "check") => Promise<void>;
@@ -50,6 +50,28 @@ test.each([
   await mutateResearchCsv(directory, "money-transfers-annual.csv", mutate);
   await expect(run(directory, "write")).rejects.toThrow(/hash|mismatch|artifact/i);
 }, 30_000);
+
+test("serves the next year once both NBG tables have it, and refuses a year missing in the middle", async () => {
+  const run = await prepare(), directory = await createMoneyTransfersPackageFixture();
+  await editResearchCsvs(directory, { "bop-annual.csv": withYearAfter(2025) });
+  await run(directory, "write");
+  expect((await readMoneyTransfersReport(directory)).years.at(-1)).toBe(2025);
+  await editResearchCsvs(directory, { "money-transfers-annual.csv": withYearAfter(2025), "prepared-reconciliation.csv": withYearAfter(2025) });
+  await run(directory, "write");
+  const report = await readMoneyTransfersReport(directory);
+  expect(report.years.at(-1)).toBe(2026);
+  expect(report.estimateObservations).toBe(54);
+  const gap = await createMoneyTransfersPackageFixture();
+  await editResearchCsvs(gap, { "money-transfers-annual.csv": withoutYear(2010) });
+  await expect(run(gap, "write")).rejects.toThrow(/coverage/);
+}, 90_000);
+
+test("refuses a file that has lost the last year the site already serves", async () => {
+  const run = await prepare(), directory = await createMoneyTransfersPackageFixture();
+  await run(directory, "write"); // the CSV the site serves, to 2025
+  await editResearchCsvs(directory, { "money-transfers-annual.csv": withoutYear(2025), "prepared-reconciliation.csv": withoutYear(2025) });
+  await expect(run(directory, "write")).rejects.toThrow(/Money transfers no longer carry \d+ published observation/);
+}, 90_000);
 
 test("rejects failing independent evidence, an unreviewed identity and a missing English label", async () => {
   const run = await prepare();

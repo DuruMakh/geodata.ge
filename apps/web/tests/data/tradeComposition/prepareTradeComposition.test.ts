@@ -18,7 +18,7 @@ describe("accepted annual goods composition", () => {
     await fs.mkdir(path.join(root, ".tmp"), { recursive: true });
     const directory = await fs.mkdtemp(path.join(root, ".tmp/composition-fixture-")); fixtures.push(directory);
     const sources = JSON.parse(await fs.readFile(path.join(root, research, "full-source-manifest.json"), "utf8")) as { source_id: string; local_file: string }[];
-    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-composition.json", "data/localization/en/labels.json", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
+    const names = [...Object.keys(result.report.inputSha256), "data/taxonomy/trade-composition.json", "data/localization/en/labels.json", "data/imports/trade-composition-annual.csv", ...sources.filter(source => source.source_id in result.report.sourceSha256).map(source => `${research}/${source.local_file}`)];
     for (const name of names) { await fs.mkdir(path.dirname(path.join(directory, name)), { recursive: true }); await fs.copyFile(path.join(root, name), path.join(directory, name)); }
     return directory;
   }
@@ -42,7 +42,7 @@ describe("accepted annual goods composition", () => {
     expect(result.data.facts.filter(f => f.entityId.startsWith("trade.sitc1."))).toHaveLength(520);
     expect(result.data.facts.filter(f => f.entityId.startsWith("trade.bec1."))).toHaveLength(364);
     expect(result.data.entities.find(e => e.id === "trade.sitc1.0")?.sourceCode).toBe("0");
-    expect(result.report.controlObservations).toBe(104); expect(result.report.outsideScopeHoldCount).toBe(2);
+    expect(result.report.controlObservations).toBe(104); expect(result.report.outsideScopeHoldCount).toBe(18);
     expect(result.report.researchPackageStatus).toBe("requires_source_resolution");
     expect(result.data.facts.find(f => f.entityId === "trade.sitc1.0" && f.year === 2000 && f.indicatorId === "trade.exports")?.valueUsd).toBe("38221445.540000132");
     expect(result.data.facts.every(f => f.role === "detail" && f.valueStatus === "numeric")).toBe(true);
@@ -89,7 +89,7 @@ describe("accepted annual goods composition", () => {
     } else await mutateRows(directory, "prepared-reconciliation.csv", rows => { rows.find(r => r.source_refs.includes("geostat_trade_export-sitc") && r.check === (mutation === "sum evidence" ? "published_detail_sum" : "published_total_matches_anchor"))!.actual_usd = "323938270"; });
     await expect(buildTradeCompositionData(directory)).rejects.toThrow(/hash|inventory|source|reconciliation/i);
   }, 60_000);
-  it.each(["unresolved-source-issues.json", "prepared-validation.json"]) ("rejects a goods hold in %s while the original UK holds pass", async name => {
+  it.each(["unresolved-source-issues.json", "prepared-validation.json"]) ("rejects a goods hold in %s while the recorded services holds pass", async name => {
     const directory = await fixture(), filename = path.join(directory, research, name), document = JSON.parse(await fs.readFile(filename, "utf8"));
     (name === "prepared-validation.json" ? document.unresolved_source_issues : document.issues).push({ family: "goods_products", source_id: "geostat_trade_export-sitc-2000-2026", status: "fail" });
     await fs.writeFile(filename, JSON.stringify(document)); await refresh(directory, name, name !== "prepared-validation.json");
@@ -105,5 +105,16 @@ describe("accepted annual goods composition", () => {
     else if (mutation === "catalogue") { const target = path.join(directory, "data/taxonomy/trade-composition.json"), catalogue = JSON.parse(await fs.readFile(target, "utf8")); catalogue[0].labelKa = "შეცვლილი"; await fs.writeFile(target, JSON.stringify(catalogue)); }
     else { const target = path.join(directory, "data/localization/en/labels.json"), labels = JSON.parse(await fs.readFile(target, "utf8")); labels["trade.sitc1.0"].text = "Wrong category"; await fs.writeFile(target, JSON.stringify(labels)); }
     await expect(prepareTradeCompositionData(directory, "check")).rejects.toThrow(/stale|label|catalogue|fingerprint/i);
+  }, 60_000);
+  it("names each table's block and years when the four composition tables disagree", async () => {
+    const directory = await fixture(), file = path.join(directory, research, "source-layouts.json"), inventoryFile = path.join(directory, research, "expected-observation-inventory.json");
+    const layouts = JSON.parse(await fs.readFile(file, "utf8")) as { source_id: string; year_columns: Record<string, string> }[];
+    const table = layouts.find(layout => layout.source_id === "geostat_trade_export-sitc-2000-2026")!;
+    delete table.year_columns["2010"];
+    await fs.writeFile(file, JSON.stringify(layouts)); await refresh(directory, "source-layouts.json", true);
+    const inventory = JSON.parse(await fs.readFile(inventoryFile, "utf8"));
+    inventory.layout_sha256 = hash(await fs.readFile(file));
+    await fs.writeFile(inventoryFile, JSON.stringify(inventory)); await refresh(directory, "expected-observation-inventory.json", true);
+    await expect(buildTradeCompositionData(directory)).rejects.toThrow(/Composition source layout inventory mismatch.*geostat_trade_export-sitc-2000-2026 2000-\d{4} 2000–2009, 2011–\d{4}/);
   }, 60_000);
 });

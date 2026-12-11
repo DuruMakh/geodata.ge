@@ -69,6 +69,26 @@ changed, so Geostat re-saving a file with the same figures does not re-date a pa
 Pensions and social help) is refused unless that topic is named too, so no recipe is left reading a file it was not
 re-run on. Neither the tool nor the recipes write the source-archives `year` coverage column: whoever loads a file updates that row's `year` by hand to the years the new file prints, and the methodology page shows it. Run the named topics' recipes next.
 
+## Recipes that read their years from the file
+
+A recipe listed here takes its years, counts and latest point from the official files, so a new year or a new month
+needs no code edit, and a re-run with no new data writes identical files. Each topic's methodology doc has a "How
+this updates" section.
+
+- NBG and Ministry of Finance (Phase 4 group c, design `docs/superpowers/specs/2026-12-10-phase4-nbg-mof-recipes-design.md`):
+  money, external-flows (current account, foreign investment, money transfers, foreign debt and reserves),
+  expenditure-types and tax-breaks-refunds. Debt stays `notify_only` because its inputs are PDF bulletins.
+- Geostat society (Phase 4 group a, design `docs/superpowers/specs/2026-12-10-society-recipes-update-design.md`):
+  crime, health, social protection, education, science and culture, environment, transport, demography,
+  unemployment and labour detail, wages, poverty, household income and internet. Health and demography are
+  `notify_only` while the owner holds Geostat's December 2026 population revision. Social protection's Social
+  Service Agency workbooks still need a device to download.
+
+
+## Year-agnostic Geostat economy recipes
+
+The recipes for GDP, Economy by sector, GDP by expenditure, Regional economies, Business, Housing and construction, Energy and food, and Trade (overview, partners, products, domestic exports, services, composition) read their years, preliminary status and review dates from the files, not from code. A new year in a refreshed file flows through with `npm run data:apply-source-updates` and the topic's `data:prepare-*` commands, with no code edit; each topic's methodology page has a `How this updates` section. One exception is Trade services by country: the 2025 edition is held until the owner decides how to treat countries Geostat dropped from it. The `year` coverage column of the source-archives rows is not rewritten by these recipes; check it when a refresh adds a year. The plan is `docs/superpowers/plans/2026-12-10-phase4b-geostat-economy-recipes.md`.
+
 ## The change report
 
 `cd apps/web && npm run data:change-report -- --base <git ref> [--out <file>]` compares every

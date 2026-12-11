@@ -35,7 +35,7 @@
   "energyFood.series.electricity.production.total": "Production",
   "energyFood.series.electricity.production.hydro": "Hydro plants",
   "energyFood.series.electricity.production.thermal": "Thermal plants",
-  "energyFood.series.electricity.production.wind": "Wind plants",
+  "energyFood.series.electricity.production.wind": "Wind and solar plants",
   "energyFood.series.electricity.imports": "Imports",
   "energyFood.series.electricity.exports": "Exports",
   "energyFood.series.electricity.final.total": "Final consumption",

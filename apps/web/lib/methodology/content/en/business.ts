@@ -6,7 +6,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
   "title": "Business",
   "summary": "Georgian firms’ sales, jobs, investment, profit and loss by industry, size and region, and the number of firms opened and closed, year by year, from Geostat data.",
   "metaDescription": "Georgian firms’ sales, jobs, investment, profit and loss, and the firms opened and closed, year by year, from Geostat’s annual data.",
-  "reviewedAt": "2026-10-15",
+  "reviewedAt": "2026-12-10",
   "archiveManifestId": "business",
   "coverageSource": {
     "kind": "archive"
@@ -42,7 +42,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "scope",
       "title": "What do the pages cover?",
       "paragraphs": [
-        "Annual figures from Geostat on Georgia’s business sector, on five pages. Sales and Jobs: firms’ turnover and the number of persons employed since 1999. Investment and profit: investment in fixed assets, profit and loss since 2006. Each is shown in total, for large, medium and small firms and for 14 industries. Regions: sales, jobs, investment, profit and loss for the 11 regions since 2006, and a page for Georgia and for each region. Firms opened and closed: active, new and closed firms in total, by section of economic activity and by region, and the rates of new and closed firms, 2014–2024. Quarterly figures, 2026, ownership and legal form, industries within a region and the survey’s other tables (production value, value added, earnings, costs and others) are not shown."
+        "Annual figures from Geostat on Georgia’s business sector, on five pages. Sales and Jobs: firms’ turnover and the number of persons employed since 1999. Investment and profit: investment in fixed assets, profit and loss since 2006. Each is shown in total, for large, medium and small firms and for 14 industries. Regions: sales, jobs, investment, profit and loss for the 11 regions since 2006, and a page for Georgia and for each region. Firms opened and closed: active, new and closed firms in total, by section of economic activity and by region, and the rates of new and closed firms, 2014–2025. Quarterly figures, 2026, ownership and legal form, industries within a region and the survey’s other tables (production value, value added, earnings, costs and others) are not shown."
       ]
     },
     {
@@ -81,7 +81,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "title": "Firms opened and closed",
       "paragraphs": [
         "A new firm is what Geostat calls an enterprise birth, and a closed firm an enterprise death. Geostat’s footnotes: “A birth amounts to the creation of a combination of production factors with the restriction that no other enterprises are involved in the event. Births do not include entries into the population due to mergers, break-ups, split off or restructuring of a set of enterprises. It does not include entries into a subpopulation resulting only from a change of activity.” “A death amounts to the dissolution of a combination of production factors with the restriction that no other enterprises are involved in the event. Deaths do not include exits from the population due to mergers, take-overs, break-ups or restructuring of a set of enterprises. It does not include exits from a sub-population resulting only from a change of activity.” Geostat’s metadata defines a birth as “a business demographic event, when the new production factors or reactivation of the enterprise are gathered after it has suspended economic activity for more than 2 years” and a death as a “business demographic event when existing combination of production factors is disassembled”. It adds that a death is confirmed only after two years of inactivity, and that a firm that resumes activity after more than two years counts as a birth.",
-        "The rates are Geostat’s birth and death rates: new or closed firms as a percentage of active firms. Fiscal.ge does not calculate them. Geostat’s 2016 and 2019 tables by activity have no death-rate column, so the death rates of the sections are gaps in those two years; the death rate of all firms is published for every year. Geostat’s metadata says these figures are published on 15 November of the following year, and the latest year published is 2024.",
+        "The rates are Geostat’s birth and death rates: new or closed firms as a percentage of active firms. Fiscal.ge does not calculate them. Geostat’s earlier editions had no death rates of the sections for 2016 and 2019; its December 2026 edition prints them, so every rate is now published for every year. Geostat’s metadata says these figures are published on 15 November of the following year, and the latest year published is 2025.",
         "The sections follow Geostat’s business demography: its 18 sections of economic activity, in which mining, manufacturing, energy and water are separate and financial and insurance activities are included. They differ from the survey’s 14 industries, where Industry is one group."
       ]
     },
@@ -90,7 +90,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "classification",
       "title": "Activity not known",
       "paragraphs": [
-        "Each of Geostat’s tables by activity has a row it labels “activity unknown”: firms that are part of the total but of no section. The pages show it as “Activity not known”, last under active, new and closed firms, so that the sections and this row add up to the total. In 2024 it held 22,681 of 249,236 active firms and 21,615 of 56,259 new firms.",
+        "Each of Geostat’s tables by activity has a row it labels “activity unknown”: firms that are part of the total but of no section. The pages show it as “Activity not known”, last under active, new and closed firms, so that the sections and this row add up to the total. In 2025 it held 37,654 of 254,978 active firms and 28,627 of 51,276 new firms.",
         "Geostat also prints birth and death rates for this row, but the pages do not show them: they exceed 100% in some years (the death rate is 628.2% in 2020), so they cannot be read as a share of the row’s active firms, and the workbook does not explain them. The counts are shown."
       ]
     },
@@ -132,7 +132,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "validation",
       "title": "How are the figures checked?",
       "paragraphs": [
-        "4,643 values are served. Each is re-read from its cell in Geostat’s original workbook by two independent programs, and the original files are checked against their recorded fingerprints. The checks require the firm sizes and, from 2006, the industries to add up to the total within rounding; the sections with “Activity not known” and the regions of the firms data to add up exactly to the total; every published birth and death rate to equal new or closed firms divided by active firms; and the values to match what Geostat shows, for example for 2025: sales of 253,725.5 million GEL, 899,026 persons employed, investment of 8,021.8 million GEL, profit of 27,936.1 million GEL and loss of 7,152.9 million GEL, and for 2024: 249,236 active firms, 56,259 new firms and 29,634 closed firms. Where Geostat’s printed parts differ from its total, the difference is recorded exactly as published: the industries before 2006 and the regions, as described above, and rounding differences of up to 0.2 million GEL in a few years."
+        "4,820 values are served. Each is re-read from its cell in Geostat’s original workbook by two independent programs, and the original files are checked against their recorded fingerprints. The checks require the firm sizes and, from 2006, the industries to add up to the total within rounding; the sections with “Activity not known” and the regions of the firms data to add up exactly to the total; every published birth and death rate to equal new or closed firms divided by active firms; and the values to match what Geostat shows, for example for 2025: sales of 253,725.5 million GEL, 899,026 persons employed, investment of 8,021.8 million GEL, profit of 27,936.1 million GEL and loss of 7,152.9 million GEL, and, for the firms, for 2025: 254,978 active firms, 51,276 new firms and 36,748 closed firms. Where Geostat’s printed parts differ from its total, the difference is recorded exactly as published: the industries before 2006 and the regions, as described above, and rounding differences of up to 0.2 million GEL in a few years."
       ]
     },
     {
@@ -140,7 +140,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "kind": "archive",
       "title": "Original sources",
       "paragraphs": [
-        "26 Geostat originals retrieved on 15 October 2026 are available: the four survey workbooks and the business demography workbook behind the pages, the survey’s eleven other tables and three other business demography workbooks, which the pages do not show, Geostat’s remarks on the survey, its two metadata documents in English and in Georgian, and the two Geostat pages the files are linked from. HTML pages download as text files. Excel follows the chosen page, measure, series and years and lists the Geostat workbooks behind them."
+        "26 Geostat originals retrieved on 15 October and 10 December 2026 are available: the four survey workbooks and the business demography workbook behind the pages, the survey’s eleven other tables and three other business demography workbooks, which the pages do not show, Geostat’s remarks on the survey, its two metadata documents in English and in Georgian, and the two Geostat pages the files are linked from. HTML pages download as text files. Excel follows the chosen page, measure, series and years and lists the Geostat workbooks behind them."
       ]
     }
   ],
@@ -150,7 +150,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "business",
       "title": "What do the pages cover?",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "Annual figures from Geostat on Georgia’s business sector, on five pages. Sales and Jobs: firms’ turnover and the number of persons employed since 1999. Investment and profit: investment in fixed assets, profit and loss since 2006. Each is shown in total, for large, medium and small firms and for 14 industries. Regions: sales, jobs, investment, profit and loss for the 11 regions since 2006, and a page for Georgia and for each region. Firms opened and closed: active, new and closed firms in total, by section of economic activity and by region, and the rates of new and closed firms, 2014–2024. Quarterly figures, 2026, ownership and legal form, industries within a region and the survey’s other tables (production value, value added, earnings, costs and others) are not shown.",
+      "summary": "Annual figures from Geostat on Georgia’s business sector, on five pages. Sales and Jobs: firms’ turnover and the number of persons employed since 1999. Investment and profit: investment in fixed assets, profit and loss since 2006. Each is shown in total, for large, medium and small firms and for 14 industries. Regions: sales, jobs, investment, profit and loss for the 11 regions since 2006, and a page for Georgia and for each region. Firms opened and closed: active, new and closed firms in total, by section of economic activity and by region, and the rates of new and closed firms, 2014–2025. Quarterly figures, 2026, ownership and legal form, industries within a region and the survey’s other tables (production value, value added, earnings, costs and others) are not shown.",
       "detail": [],
       "canonicalDecisionIds": [
         "business.scope"
@@ -183,7 +183,7 @@ export const BUSINESS_METHODOLOGY_CONTENT: MethodologyContent = {
       "group": "business",
       "title": "Activity not known",
       "statusLabel": "Fiscal.ge decision",
-      "summary": "Each of Geostat’s tables by activity has a row it labels “activity unknown”: firms that are part of the total but of no section. The pages show it as “Activity not known”, last under active, new and closed firms, so that the sections and this row add up to the total. In 2024 it held 22,681 of 249,236 active firms and 21,615 of 56,259 new firms. Geostat also prints birth and death rates for this row, but the pages do not show them: they exceed 100% in some years (the death rate is 628.2% in 2020), so they cannot be read as a share of the row’s active firms, and the workbook does not explain them. The counts are shown.",
+      "summary": "Each of Geostat’s tables by activity has a row it labels “activity unknown”: firms that are part of the total but of no section. The pages show it as “Activity not known”, last under active, new and closed firms, so that the sections and this row add up to the total. In 2025 it held 37,654 of 254,978 active firms and 28,627 of 51,276 new firms. Geostat also prints birth and death rates for this row, but the pages do not show them: they exceed 100% in some years (the death rate is 628.2% in 2020), so they cannot be read as a share of the row’s active firms, and the workbook does not explain them. The counts are shown.",
       "detail": [],
       "canonicalDecisionIds": [
         "business.activity_unknown"

@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadServedEnergyFoodData } from "../../../lib/data/energyFood/importEnergyFood";
 import { loadServedElectricityBuyersData, toClientElectricityBuyersData } from "../../../lib/data/electricityBuyers/importElectricityBuyers";
 import { ELECTRICITY_BUYERS_TOTAL_ID, type ClientElectricityBuyersData } from "../../../lib/data/electricityBuyers/types";
-import { ENERGY_FOOD_INDICATORS, ENERGY_FOOD_SOURCES, type EnergyFoodFact } from "../../../lib/data/energyFood/types";
+import { ENERGY_FOOD_INDICATORS, energyFoodBalanceYears, energyFoodSources, type EnergyFoodFact } from "../../../lib/data/energyFood/types";
 import { GEORGIA_PLACE_ID } from "../../../lib/explorer/demographyAreas";
 import { ENERGY_FOOD_SECTIONS, energyFoodCrawlStates, energyFoodDisplayLabels, energyFoodSeries, type EnergyFoodSectionId } from "../../../lib/explorer/energyFood";
 import { energyFoodLabels, energyFoodPageFacts } from "../../../lib/explorer/energyFoodPageData";
@@ -141,11 +141,12 @@ describe("compare and sources on the energy-food datasets", () => {
     expect(supply.absoluteChange).toBeCloseTo(published("energy.supply.total", 2024) - published("energy.supply.total", 2013), 9);
   });
 
-  it("cites exactly the 31 Geostat workbooks the values are read from, resolved through get_sources", () => {
+  it("cites exactly the Geostat workbooks the values are read from, resolved through get_sources", () => {
+    const geostat = energyFoodSources(energyFoodBalanceYears(served));
     const cited = [...new Set(snapshot.topics.datasets.filter((entry) => entry.page.family === "energy-food").flatMap((entry) => entry.columns.sources.flat()))].map((index) => snapshot.topics.sourceIds[index]!).sort();
     // The efficiency workbook only cross-checks the balances' totals.
     const esco = [2019, 2020, 2021, 2022, 2023, 2024, 2025].map((year) => `esco_balance_${year}_ka`);
-    expect(cited).toEqual([...ENERGY_FOOD_SOURCES.filter((id) => id !== "geostat_energy_efficiency"), ...esco].map((id) => `source.${id}`).sort());
+    expect(cited).toEqual([...geostat.filter((id) => id !== "geostat_energy_efficiency"), ...esco].map((id) => `source.${id}`).sort());
     const farming = snapshot.topics.datasets.find((entry) => entry.page.datasetId === "energy-food-farming")!;
     const own = [...new Set(farming.columns.sources.flat())].map((index) => snapshot.topics.sourceIds[index]!).sort();
     const response = getSources(snapshot, { sourceIds: own, datasetId: "energy-food-farming", years: [farming.lastYear] });
@@ -164,7 +165,7 @@ type Reader = (row: WorkbookReadableRow) => ParityTarget | null;
 async function sectionModels(locale: Locale, section: EnergyFoodSectionId) {
   const [presentation, sources] = await Promise.all([
     getPresentation(locale, ["energyFood", "format", "main", "workbook"], []),
-    loadSourcedWorkbookSources("energy-food", locale, (row) => ENERGY_FOOD_SOURCES.includes(row.source_id)),
+    loadSourcedWorkbookSources("energy-food", locale, (row) => energyFoodSources(energyFoodBalanceYears(served)).includes(row.source_id)),
   ]);
   const facts = energyFoodPageFacts(served, section), labels = energyFoodLabels(presentation, section), title = message(presentation.messages, `energyFood.page.${section}.title`);
   const shown = energyFoodDisplayLabels(section, labels);

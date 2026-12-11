@@ -2,7 +2,7 @@
 from collections import defaultdict
 from decimal import Decimal
 import re
-from sources import EMPTY, stored_precision_usd, LAST_COMPLETE_YEAR, VINTAGE, annual_year, col, excel_date, geostat_vintage, max_col, max_row, sheet, slug, text, value_fields
+from sources import EMPTY, stored_precision_usd, annual_year, col, excel_date, geostat_vintage, max_col, max_row, nbg_vintage, sheet, sheet_names, slug, text, value_fields
 
 FIELDS = ('family', 'dimension', 'item_id', 'code', 'label_en', 'parent_id', 'role', 'year', 'flow',
           'value_usd', 'source_value', 'source_unit', 'value_status', 'months_reported', 'vintage',
@@ -33,9 +33,13 @@ def header_years(cells, row: int, first_col: int) -> dict[int, str]:
         if year is not None:
             if year in years: raise ValueError(f'source_layout: repeated year header {year}')
             years[year] = col(index)
-    if not years or sorted(years) != list(range(min(years), max(years) + 1)) or max(years) != LAST_COMPLETE_YEAR:
-        raise ValueError('source_layout: annual header years are not one complete run ending in 2025')
+    if not years or sorted(years) != list(range(min(years), max(years) + 1)):
+        raise ValueError('source_layout: annual header years are not one complete run')
     return years
+
+def up_to(years: dict, last: int) -> dict:
+    """The years of a table up to the last year all tables of its family share."""
+    return {year: where for year, where in years.items() if year <= last}
 
 def fdi_code(cells, ref: str) -> str:
     cell = cells.get(ref, EMPTY)
@@ -98,18 +102,13 @@ def nace_codes(root, sources) -> dict[str, str]:
     return codes
 
 def read_fdi_flows(root, sources) -> list[dict]:
+    """Every FDI flow table up to the last plain year they all publish (Geostat marks a preliminary year with '*')."""
     out = []
-    # Annual totals, 1996-2025, from the by-quarters workbook (rows are years).
-    name = 'FDI_Eng_by_Quarters.xlsx'; cells = sheet(root, sources, name, 'FDI'); vintage = geostat_vintage(cells, name)
-    if [text(cells, f'{c}4') for c in 'ABCDEF'] != ['Year', 'Total', 'Q I', 'Q II', 'Q III', 'Q IV']:
+    # Annual totals from the by-quarters workbook (rows are years).
+    name = 'FDI_Eng_by_Quarters.xlsx'; quarters = sheet(root, sources, name, 'FDI'); quarters_vintage = geostat_vintage(quarters, name)
+    if [text(quarters, f'{c}4') for c in 'ABCDEF'] != ['Year', 'Total', 'Q I', 'Q II', 'Q III', 'Q IV']:
         raise ValueError('source_layout: quarterly FDI header changed')
-    for index in range(5, max_row(cells) + 1):
-        year = annual_year(cells.get(f'A{index}', EMPTY))
-        if year is None: continue
-        out.append(observation(cells, f'B{index}', 'million_usd', family='fdi_flows', dimension='total', item_id='total', label_en='Total',
-                               role='total', year=year, flow='inflow', vintage=vintage, source_file=name, source_sheet='FDI'))
-    if sorted(int(r['year']) for r in out) != list(range(1996, LAST_COMPLETE_YEAR + 1)):
-        raise ValueError('coverage: FDI annual totals are not 1996-2025')
+    total_years = {year: index for index in range(5, max_row(quarters) + 1) if (year := annual_year(quarters.get(f'A{index}', EMPTY))) is not None}
     codes = nace_codes(root, sources)
     tables = [
         ('FDI_Eng-countries.xlsx', 'FDI (annual)', 'country', 'C', lambda c: fdi_country_tree(c, 5, 88)),
@@ -117,24 +116,31 @@ def read_fdi_flows(root, sources) -> list[dict]:
         ('FDI_Eng-components.xlsx', 'Components (annual)', 'component', 'B', lambda c: labelled_rows(c, 5, 9, 'A', ids=COMPONENTS)),
         ('FDI_Eng_regions.xlsx', 'ENG (annual)', 'region', 'B', region_rows),
     ]
-    for name, sheet_name, dimension, first_col, structure in tables:
-        cells = sheet(root, sources, name, sheet_name)
-        if text(cells, 'A3') != 'Thsd. USD': raise ValueError(f'source_layout: unit changed in {name}')
-        years = header_years(cells, 4, ord(first_col) - 64)
-        out += table_rows(cells, structure(cells), years, 'thousand_usd', 'fdi_flows', dimension, name, sheet_name, geostat_vintage(cells, name))
+    read = []
+    for name_, sheet_name, dimension, first_col, structure in tables:
+        cells = sheet(root, sources, name_, sheet_name)
+        if text(cells, 'A3') != 'Thsd. USD': raise ValueError(f'source_layout: unit changed in {name_}')
+        read.append((name_, sheet_name, dimension, cells, structure, header_years(cells, 4, ord(first_col) - 64)))
     # Geostat's BPM6 presentation (compiled by NBG): balance, assets and liabilities.
-    name = 'FDI_Eng_bpm6.xlsx'; cells = sheet(root, sources, name, 'Sheet1'); vintage = geostat_vintage(cells, name)
-    if [text(cells, f'{c}3') for c in 'BCD'] != ['Balance1', 'Assets', 'Liabilities'] or text(cells, 'A2') != 'Million USD':
+    bpm6 = sheet(root, sources, 'FDI_Eng_bpm6.xlsx', 'Sheet1')
+    if [text(bpm6, f'{c}3') for c in 'BCD'] != ['Balance1', 'Assets', 'Liabilities'] or text(bpm6, 'A2') != 'Million USD':
         raise ValueError('source_layout: BPM6 FDI header changed')
-    years = 0
-    for index in range(4, max_row(cells) + 1):
-        year = annual_year(cells.get(f'A{index}', EMPTY))
-        if year is None: continue
-        years += 1
+    bpm6_years = {year: index for index in range(4, max_row(bpm6) + 1) if (year := annual_year(bpm6.get(f'A{index}', EMPTY))) is not None}
+    last = min(max(total_years), max(bpm6_years), *(max(years) for *_, years in read))
+    if sorted(up_to(total_years, last)) != list(range(1996, last + 1)):
+        raise ValueError(f'coverage: FDI annual totals are not 1996-{last}')
+    if sorted(up_to(bpm6_years, last)) != list(range(2000, last + 1)):
+        raise ValueError(f'coverage: BPM6 FDI years are not 2000-{last}')
+    for year, index in up_to(total_years, last).items():
+        out.append(observation(quarters, f'B{index}', 'million_usd', family='fdi_flows', dimension='total', item_id='total', label_en='Total',
+                               role='total', year=year, flow='inflow', vintage=quarters_vintage, source_file=name, source_sheet='FDI'))
+    for name_, sheet_name, dimension, cells, structure, years in read:
+        out += table_rows(cells, structure(cells), up_to(years, last), 'thousand_usd', 'fdi_flows', dimension, name_, sheet_name, geostat_vintage(cells, name_))
+    vintage = geostat_vintage(bpm6, 'FDI_Eng_bpm6.xlsx')
+    for year, index in up_to(bpm6_years, last).items():
         for column, item in (('B', 'balance'), ('C', 'assets'), ('D', 'liabilities')):
-            out.append(observation(cells, f'{column}{index}', 'million_usd', family='fdi_flows', dimension='bpm6', item_id=item,
-                                   label_en=text(cells, f'{column}3'), role='bpm6_line', year=year, flow='net', vintage=vintage, source_file=name, source_sheet='Sheet1'))
-    if years != LAST_COMPLETE_YEAR - 2000 + 1: raise ValueError('coverage: BPM6 FDI years are not 2000-2025')
+            out.append(observation(bpm6, f'{column}{index}', 'million_usd', family='fdi_flows', dimension='bpm6', item_id=item,
+                                   label_en=text(bpm6, f'{column}3'), role='bpm6_line', year=year, flow='net', vintage=vintage, source_file='FDI_Eng_bpm6.xlsx', source_sheet='Sheet1'))
     return out
 
 def region_rows(cells) -> list[dict]:
@@ -154,24 +160,28 @@ def region_rows(cells) -> list[dict]:
     return rows
 
 def read_fdi_positions(root, sources) -> list[dict]:
-    out = []
+    """Year-end positions from 2015 to the last 31 December both position tables publish (preliminary dates carry '*')."""
+    out, read = [], []
     for name, sheet_name, dimension in (('FDI_Eng_stocks-countries.xlsx', 'countries-ENG', 'country'), ('FDI_Eng_stocks-sectors.xlsx', 'FDI Sectors', 'sector')):
-        cells = sheet(root, sources, name, sheet_name); vintage = geostat_vintage(cells, name)
+        cells = sheet(root, sources, name, sheet_name)
         if text(cells, 'A3') != 'Thsd. USD': raise ValueError(f'source_layout: unit changed in {name}')
         years = {}
         for index in range(3, max_col(cells) + 1):
             when = excel_date(cells.get(f'{col(index)}4', EMPTY))
-            if when and when.month == 12 and when.day == 31 and when.year <= LAST_COMPLETE_YEAR:
+            if when and when.month == 12 and when.day == 31:
                 years[when.year] = col(index)
-        if sorted(years) != list(range(2015, LAST_COMPLETE_YEAR + 1)):
-            raise ValueError(f'coverage: year-end positions in {name} are not 2015-2025')
+        read.append((name, sheet_name, dimension, cells, years))
+    last = min(max(years) for *_, years in read)
+    for name, sheet_name, dimension, cells, years in read:
+        if sorted(up_to(years, last)) != list(range(2015, last + 1)):
+            raise ValueError(f'coverage: year-end positions in {name} are not 2015-{last}')
         if dimension == 'country':
             structure = fdi_country_tree(cells, 6, 89)
         else:
             structure = [dict(row=6, item_id='total', code='', label='Total', parent='', role='total')] + [
                 dict(row=r, item_id=f'nace_{text(cells, f"A{r}").lower()}', code=text(cells, f'A{r}'), label=text(cells, f'B{r}'), parent='total', role='component')
                 for r in range(8, 26)]
-        rows = table_rows(cells, structure, years, 'thousand_usd', 'fdi_position', dimension, name, sheet_name, vintage)
+        rows = table_rows(cells, structure, up_to(years, last), 'thousand_usd', 'fdi_position', dimension, name, sheet_name, geostat_vintage(cells, name))
         for row in rows: row['flow'] = 'position_end_of_year'
         out += rows
     return out
@@ -210,11 +220,16 @@ BOP_SHORT_LABELS = {4: 'Current account', 7: 'Goods and services', 10: 'Goods', 
                     33: 'Financial derivatives and employee stock options', 36: 'Other investment', 39: 'Reserve assets', 40: 'Net errors and omissions'}
 
 def read_bop(root, sources) -> list[dict]:
-    name = 'BOP-6_bopbpm6eng.xlsx'; out = []
-    for sheet_name, layout, first in (('BOP–BPM6(short)', BOP_SHORT, 4), ('BOP–BPM6', BOP_DETAIL, 4)):
+    """Both BoP presentations up to the last plain year they share (NBG labels quarters '2026Q1', a closed year '2026')."""
+    name = 'BOP-6_bopbpm6eng.xlsx'; out = []; vintage = nbg_vintage(root, sources, name)
+    read = []
+    for sheet_name, layout in (('BOP–BPM6(short)', BOP_SHORT), ('BOP–BPM6', BOP_DETAIL)):
         cells = sheet(root, sources, name, sheet_name)
         if text(cells, 'A2') != '(Million of USD)': raise ValueError('source_layout: BoP unit changed')
-        years = header_years(cells, 3, 2)
+        read.append((sheet_name, layout, cells, header_years(cells, 3, 2)))
+    last = min(max(years) for *_, years in read)
+    for sheet_name, layout, cells, years in read:
+        years = up_to(years, last)
         for index, spec in layout.items():
             label = text(cells, f'A{index}')
             expected = spec[2] if len(spec) == 3 else BOP_SHORT_LABELS.get(index)
@@ -224,17 +239,24 @@ def read_bop(root, sources) -> list[dict]:
             for year, column in years.items():
                 out.append(observation(cells, f'{column}{index}', 'million_usd', family='bop', dimension='bop_bpm6', item_id=spec[0],
                                        label_en=label, role='presentation' if sheet_name.endswith('(short)') else 'detail',
-                                       year=year, flow=spec[1], vintage=VINTAGE[name], source_file=name, source_sheet=sheet_name))
+                                       year=year, flow=spec[1], vintage=vintage, source_file=name, source_sheet=sheet_name))
     return out
 
 # NBG money transfers: monthly by country; annual values are sums of the twelve published months.
-REMC_SHEETS = {'2000-2007(eng)': (2000, 2007), '2008-2009(eng)': (2008, 2009), '2010-2011 (eng)': (2010, 2011), '2012-2026 (eng) ': (2012, 2025)}
+def remc_sheets(names: list[str]) -> dict[str, int]:
+    """The yearly blocks of REMC, oldest first: sheet name -> first year, read from the name ('2012-2026 (eng) ' -> 2012)."""
+    blocks = {name: int(m[1]) for name in names if (m := re.match(r'(\d{4})-(\d{4})', name))}
+    return dict(sorted(blocks.items(), key=lambda item: item[1]))
 
 def read_money_transfers(root, sources, identity_rows: list[dict]) -> list[dict]:
-    name = 'REMC_money-transfers-by-countries-eng.xlsx'; out = []
-    identities = {(r['source_sheet'], r['source_label']): r for r in identity_rows}
+    name = 'REMC_money-transfers-by-countries-eng.xlsx'; out = []; vintage = nbg_vintage(root, sources, name)
+    # Reviewed labels are keyed by their block's first year, so a block renamed when a year closes is still matched.
+    block = lambda sheet_name: int(re.match(r'(\d{4})-', sheet_name)[1])
+    identities = {(block(r['source_sheet']), r['source_label']): r for r in identity_rows}
     if len(identities) != len(identity_rows): raise ValueError('identity: duplicate reviewed money-transfer label')
-    for sheet_name, (first_year, last_year) in REMC_SHEETS.items():
+    sheets = remc_sheets(sheet_names(root, sources, name))
+    next_year = None
+    for position, (sheet_name, first_year) in enumerate(sheets.items()):
         cells = sheet(root, sources, name, sheet_name)
         if 'thousand USD' not in text(cells, 'A1') or text(cells, 'A3') != 'Country': raise ValueError('source_layout: REMC header changed')
         months = defaultdict(dict)
@@ -245,9 +267,15 @@ def read_money_transfers(root, sources, identity_rows: list[dict]) -> list[dict]
                 raise ValueError('source_layout: REMC inflow/outflow pair changed')
             if when.month in months[when.year]: raise ValueError('source_layout: repeated REMC month')
             months[when.year][when.month] = (col(index), col(index + 1))
-        complete = [y for y in sorted(months) if y <= LAST_COMPLETE_YEAR]
-        if complete != list(range(first_year, last_year + 1)) or any(sorted(months[y]) != list(range(1, 13)) for y in complete):
-            raise ValueError(f'coverage: REMC sheet {sheet_name!r} does not hold twelve months for {first_year}-{last_year}')
+        # Whole years only; only the newest block may end in a year still running (its months so far, from January).
+        complete = [y for y in sorted(months) if sorted(months[y]) == list(range(1, 13))]
+        running = [y for y in sorted(months) if y not in complete]
+        newest = position == len(sheets) - 1
+        if (not complete or complete != list(range(first_year, complete[-1] + 1)) or (next_year is not None and first_year != next_year)
+                or running not in ([], [complete[-1] + 1] if newest else [])
+                or (running and sorted(months[running[0]]) != list(range(1, len(months[running[0]]) + 1)))):
+            raise ValueError(f'coverage: REMC sheet {sheet_name!r} does not hold twelve months for each of its years')
+        next_year = complete[-1] + 1
         index = 5
         while not text(cells, f'A{index}').startswith('Source'):
             label = text(cells, f'A{index}')
@@ -256,7 +284,7 @@ def read_money_transfers(root, sources, identity_rows: list[dict]) -> list[dict]
                     if label != 'Money transfers, total': raise ValueError('source_layout: REMC total row moved')
                     item, role = 'total', 'total'
                 else:
-                    identity = identities.pop((sheet_name.strip(), label), None)
+                    identity = identities.pop((first_year, label), None)
                     if identity is None: raise ValueError(f'identity: unreviewed money-transfer label {label!r} in {sheet_name!r}')
                     item = identity['country_id']
                     role = 'remainder' if identity['basis'] == 'remainder_kept_separate' else 'country'
@@ -265,7 +293,7 @@ def read_money_transfers(root, sources, identity_rows: list[dict]) -> list[dict]
                         refs = [f'{months[year][m][position]}{index}' for m in range(1, 13)]
                         out.append(month_sum(cells, refs, family='money_transfers', dimension='country' if role != 'total' else 'total',
                                              item_id=item, label_en=label, parent_id='' if role == 'total' else 'total', role=role,
-                                             year=year, flow=flow, vintage=VINTAGE[name], source_file=name, source_sheet=sheet_name))
+                                             year=year, flow=flow, vintage=vintage, source_file=name, source_sheet=sheet_name))
             index += 1
             if index > 400: raise ValueError('source_layout: REMC source footer missing')
     if identities: raise ValueError(f'identity: reviewed labels absent from the source {sorted(identities)[:3]}')
@@ -288,13 +316,16 @@ def month_sum(cells, refs, **values) -> dict:
 
 def read_remm_totals(root, sources) -> dict[tuple[int, str], tuple[Decimal | None, str, Decimal]]:
     """NBG's published annual totals (REMM row 5), used only to check the REMC monthly sums."""
-    name = 'REMM_money-transfers-by-months-eng.xlsx'; cells = sheet(root, sources, name, '1999-2026 E')
+    name = 'REMM_money-transfers-by-months-eng.xlsx'
+    names = [n for n in sheet_names(root, sources, name) if re.match(r'\d{4}-\d{4}', n)]
+    if len(names) != 1: raise ValueError(f'source_layout: REMM yearly sheet not found: {names}')
+    cells = sheet(root, sources, name, names[0])
     if text(cells, 'A5') != 'Money transfers, total' or 'thousand USD' not in text(cells, 'A1'):
         raise ValueError('source_layout: REMM total row moved')
     totals = {}
     for index in range(2, max_col(cells) + 1):
         header = text(cells, f'{col(index)}3').rstrip('*')
-        if re.fullmatch(r'\d{4}', header) and int(header) <= LAST_COMPLETE_YEAR:
+        if re.fullmatch(r'\d{4}', header):
             for offset, flow in ((0, 'inflow'), (1, 'outflow')):
                 ref = f'{col(index + offset)}5'
                 fields = value_fields(cells.get(ref, EMPTY), 'thousand_usd')

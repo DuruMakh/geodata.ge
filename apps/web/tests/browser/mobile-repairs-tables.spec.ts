@@ -122,7 +122,7 @@ const rowCases = [
   { name: "Batumi", path: "/explorer/municipalities/batumi#m=table", summary: "ცვლილება" },
   { name: "English Batumi", path: "/en/explorer/municipalities/batumi#m=table", summary: "Change" },
   { name: "GDP", path: "/explorer/economy/gdp" },
-  { name: "economic sectors", path: "/explorer/economy/sectors", mark: "წინასწარი" },
+  { name: "economic sectors", path: "/explorer/economy/sectors" },
   // A long sector name wraps in its column header and the value under it stays readable.
   { name: "economic sectors, a long sector name", path: "/explorer/economy/sectors#sel=sector.g", hitTest: true },
   { name: "English economic sectors, a long sector name", path: "/en/explorer/economy/sectors#sel=sector.g", hitTest: true },

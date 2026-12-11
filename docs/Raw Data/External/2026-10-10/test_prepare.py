@@ -2,10 +2,12 @@
 import csv
 from decimal import Decimal
 import io
+import re
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import prepare
@@ -38,12 +40,29 @@ class SourceIntegrity(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'source_fingerprint'):
                 sources.load_verified_sources(Path(tmp))
 
-    def test_changed_vintage_is_rejected(self):
+    def test_geostat_vintage_read_from_footer(self):
         def change(cells):
             ref = next(r for r, c in cells.items() if c.value == '17.08.2026')
             cells[ref] = Cell('01.09.2026', '', 's', 'General')
+        with corrupt('FDI_Eng-components.xlsx', 'Components (annual)', change):
+            rows = readers.read_fdi_flows(ROOT, sources.load_verified_sources())
+        self.assertEqual({r['vintage'] for r in rows if r['dimension'] == 'component'}, {'2026-09-01'})
+        self.assertEqual({r['vintage'] for r in rows if r['dimension'] == 'country'}, {'2026-08-17'})
+
+    def test_missing_geostat_footer_is_rejected(self):
+        def change(cells):
+            ref = next(r for r, c in cells.items() if c.value == 'Last update:')
+            cells[ref] = Cell('Updated', '', 's', 'General')
         with corrupt('FDI_Eng-components.xlsx', 'Components (annual)', change), self.assertRaisesRegex(ValueError, 'vintage'):
             prepare.prepare()
+
+    def test_nbg_vintage_is_the_workbook_save_date(self):
+        # Read independently of prepare: the date part of docProps/core.xml dcterms:modified (UTC).
+        def saved(name):
+            with zipfile.ZipFile(Path(__file__).parent / 'official' / 'nbg' / name) as book:
+                return re.search(r'<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})T', book.read('docProps/core.xml').decode()).group(1)
+        self.assertEqual({r['vintage'] for r in rows_of('bop-annual.csv')}, {saved('BOP-6_bopbpm6eng.xlsx')})
+        self.assertEqual({r['vintage'] for r in rows_of('money-transfers-annual.csv')}, {saved('REMC_money-transfers-by-countries-eng.xlsx')})
 
 class Coverage(unittest.TestCase):
     def test_omitted_year_is_rejected(self):
@@ -69,6 +88,47 @@ class Coverage(unittest.TestCase):
     def test_no_2026_or_partial_year_enters_annual_files(self):
         for name in prepare.FAMILY_FILES.values():
             self.assertLessEqual(max(int(r['year']) for r in rows_of(name)), 2025, name)
+
+    def test_extra_plain_year_header_is_read(self):
+        """NBG closes 2026: a plain 2026 column follows 2026Q4 in both BoP sheets."""
+        def change(cells):
+            for ref, cell in list(cells.items()):
+                if ref.startswith('EA') and ref[2:].isdigit():
+                    cells[f'EF{ref[2:]}'] = Cell(Decimal('2026'), '2026', 'n', 'General') if ref == 'EA3' else cell
+        with corrupt('BOP-6_bopbpm6eng.xlsx', 'BOP–BPM6(short)', change), corrupt('BOP-6_bopbpm6eng.xlsx', 'BOP–BPM6', change):
+            rows = readers.read_bop(ROOT, sources.load_verified_sources())
+        added = [r for r in rows if r['year'] == '2026']
+        self.assertEqual(len(added), len([r for r in rows if r['year'] == '2025']))
+        self.assertTrue(all(r['source_cells'].startswith('EF') for r in added))
+
+    def test_a_lagging_bop_sheet_holds_the_year_back(self):
+        def change(cells):
+            cells['EF3'] = Cell(Decimal('2026'), '2026', 'n', 'General')
+        with corrupt('BOP-6_bopbpm6eng.xlsx', 'BOP–BPM6(short)', change):
+            rows = readers.read_bop(ROOT, sources.load_verified_sources())
+        self.assertEqual(max(int(r['year']) for r in rows), 2025)
+
+    def test_renamed_remc_sheet_is_found(self):
+        """NBG renames '2012-2026 (eng) ' when 2026 closes; rows are found through the sheet's first year."""
+        srcs = sources.load_verified_sources()
+        identities = prepare.read_csv(ROOT / 'money-transfer-country-identities.csv')
+        before = readers.read_money_transfers(ROOT, srcs, identities)
+        original_names, original_sheet = readers.sheet_names, readers.sheet
+        renamed = lambda root, s, name: [n.replace('2012-2026', '2012-2027') for n in original_names(root, s, name)]
+        back = lambda root, s, name, sheet_name: original_sheet(root, s, name, sheet_name.replace('2012-2027', '2012-2026'))
+        with patch.object(readers, 'sheet_names', renamed), patch.object(readers, 'sheet', back):
+            after = readers.read_money_transfers(ROOT, srcs, identities)
+        key = lambda r: (r['item_id'], r['year'], r['flow'], r['value_usd'], r['source_cells'])
+        self.assertEqual([key(r) for r in after], [key(r) for r in before])
+        self.assertIn('2012-2027 (eng) ', {r['source_sheet'] for r in after})
+
+    def test_a_year_missing_from_the_fdi_quarters_holds_fdi_back(self):
+        def change(cells):
+            ref = next(r for r, c in cells.items() if r.startswith('A') and c.value == Decimal('2025'))
+            cells[ref] = Cell('2025*', '', 's', 'General')
+        with corrupt('FDI_Eng_by_Quarters.xlsx', 'FDI', change):
+            rows = readers.read_fdi_flows(ROOT, sources.load_verified_sources())
+        self.assertEqual(max(int(r['year']) for r in rows), 2024)
 
 class Values(unittest.TestCase):
     def test_altered_value_fails_reconciliation(self):
