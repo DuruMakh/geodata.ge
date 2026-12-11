@@ -1,6 +1,6 @@
 // Independent Excel-cell comparison for the NBG external debt and reserves research package.
 // Reads the preserved workbooks with SheetJS (the web app's own dependency), not the Python XML reader, and
-// recomputes every one of the 254 values from its cell: stored value (reserves: thousand USD to million USD), rounding,
+// recomputes every value from its cell: stored value (reserves: thousand USD to million USD), rounding,
 // the date of the row or column, the printed row label or column heading, and the period-end rule.
 // The label tables below are written separately from prepare.py. Writes independent-validation.json on every run.
 import { createRequire } from 'node:module';
@@ -19,8 +19,9 @@ const FILES = {
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
 
-// Years served per indicator and the period end of the latest point, written from the approved spec rather than from prepare.py.
-const DEBT_RANGE = [2006, 2025], RESERVES_RANGE = [1995, 2025], LATEST_YEAR = 2026;
+// First year served per family, from the approved spec rather than from prepare.py. The last year is read from the
+// workbook: every year up to the last 31 December, plus one latest point filed under the next year when the file runs past it.
+const FIRST = { ext_debt: 2006, reserves: 1995 };
 const DEBT = {
   'ext_debt.total': 'Gross External Debt Position', 'ext_debt.government': 'General Government', 'ext_debt.central_bank': 'Central Bank',
   'ext_debt.banks': 'Deposit-Taking Corporations, except the Central Bank', 'ext_debt.companies': 'Other Sectors',
@@ -28,8 +29,6 @@ const DEBT = {
 };
 const RESERVES = { 'reserves.total': [3, 'Official Reserve Assets'], 'reserves.fx': [4, 'Foreign Currency Reserves'], 'reserves.sdr': [4, 'SDRs'], 'reserves.gold': [4, 'Gold'] };
 const DEBT_SHEET = 'ED-GEO-Tb1', RESERVES_SHEET = 'GIR (eng) ';
-const LATEST = { ext_debt: '2026-06-30', reserves: '2026-09-30' };
-const EXPECTED_TOTAL = 6 * 21 + 4 * 32;
 
 function parseCsv(text) {
   const [header, ...lines] = text.replace(/^﻿/, '').trim().split('\n');
@@ -78,20 +77,29 @@ function roundHalfUp(token, places) {
   return (negative && Number(text) !== 0 ? '-' : '') + text;
 }
 
-/** The latest date in a list of serials. */
-const latestOf = serials => dateOf(Math.max(...serials));
+/** The years a family serves from its dated cells: first year to the last 31 December, then the later latest date, if any. */
+function span(family, serials) {
+  const days = serials.map(dateOf).sort();
+  const latest = days.at(-1);
+  const decembers = days.filter(day => day.endsWith('-12-31'));
+  const last = Number(decembers.at(-1).slice(0, 4));
+  const point = latest > `${last}-12-31` ? last + 1 : null;
+  if (point !== null && Number(latest.slice(0, 4)) !== point) throw new Error(`${family}: latest date ${latest} is more than a year after the last 31 December`);
+  const years = Array.from({ length: last - FIRST[family] + 1 }, (_, i) => FIRST[family] + i);
+  return { latest, last, point, years: point === null ? years : [...years, point] };
+}
 
 function debtContext() {
   const sheet = sheetOf('nbg_gross_external_debt_bpm6', DEBT_SHEET);
   const headers = Object.keys(sheet).filter(key => /^[A-Z]+3$/.test(key) && sheet[key].t === 'n' && key !== 'A3');
   const memorandum = Object.keys(sheet).filter(key => /^A\d+$/.test(key) && clean(sheet[key].v).startsWith('Memorandum Items')).map(key => split(key).row);
-  return { sheet, latest: latestOf(headers.map(key => sheet[key].v)), memorandum: memorandum[0] };
+  return { sheet, ...span('ext_debt', headers.map(key => sheet[key].v)), memorandum: memorandum[0] };
 }
 
 function reservesContext() {
   const sheet = sheetOf('nbg_official_reserve_assets', RESERVES_SHEET);
   const dated = Object.keys(sheet).filter(key => /^A\d+$/.test(key) && split(key).row >= 5 && sheet[key].t === 'n');
-  return { sheet, latest: latestOf(dated.map(key => sheet[key].v)) };
+  return { sheet, ...span('reserves', dated.map(key => sheet[key].v)) };
 }
 
 const debt = debtContext(), reserves = reservesContext();
@@ -100,7 +108,6 @@ const debt = debtContext(), reserves = reservesContext();
 function readCell(row, failures, where) {
   const indicator = row.indicator_id, year = Number(row.year);
   const isDebt = indicator in DEBT;
-  const family = isDebt ? 'ext_debt' : 'reserves';
   const expectedSource = isDebt ? 'nbg_gross_external_debt_bpm6' : 'nbg_official_reserve_assets';
   const expectedSheet = isDebt ? DEBT_SHEET : RESERVES_SHEET;
   if (row.source_id !== expectedSource) failures.push(`${where}: source ${row.source_id}`);
@@ -125,11 +132,10 @@ function readCell(row, failures, where) {
     if (number < 5) failures.push(`${where}: row ${number} is above the data`);
   }
   if (day !== row.period_end) failures.push(`${where}: cell date ${day} != period_end ${row.period_end}`);
-  const [first, last] = isDebt ? DEBT_RANGE : RESERVES_RANGE;
-  if (year >= first && year <= last) {
+  if (year >= FIRST[isDebt ? 'ext_debt' : 'reserves'] && year <= context.last) {
     if (day !== `${year}-12-31`) failures.push(`${where}: ${day} is not 31 December ${year}`);
-  } else if (year === LATEST_YEAR) {
-    if (day !== context.latest || day !== LATEST[family]) failures.push(`${where}: ${day} is not the latest period ${LATEST[family]}`);
+  } else if (year === context.point) {
+    if (day !== context.latest) failures.push(`${where}: ${day} is not the latest period ${context.latest}`);
   } else failures.push(`${where}: outside its years`);
   return isDebt ? cell.v : cell.v / 1000;
 }
@@ -155,22 +161,22 @@ function verify(rows) {
     if (failures.length === before) matchedContext += 1;
     byKey[where] = Number(row.value);
   }
-  const years = (first, last) => [...Array.from({ length: last - first + 1 }, (_, i) => first + i), LATEST_YEAR];
   const missing = [
-    ...Object.keys(DEBT).flatMap(id => years(...DEBT_RANGE).map(y => `${id}:${y}`)),
-    ...Object.keys(RESERVES).flatMap(id => years(...RESERVES_RANGE).map(y => `${id}:${y}`)),
+    ...Object.keys(DEBT).flatMap(id => debt.years.map(y => `${id}:${y}`)),
+    ...Object.keys(RESERVES).flatMap(id => reserves.years.map(y => `${id}:${y}`)),
   ].filter(key => !seen.has(key));
   for (const key of missing.slice(0, 20)) failures.push(`${key}: missing`);
-  if (rows.length !== EXPECTED_TOTAL) failures.push(`expected ${EXPECTED_TOTAL} observations, found ${rows.length}`);
+  const expectedTotal = Object.keys(DEBT).length * debt.years.length + Object.keys(RESERVES).length * reserves.years.length;
+  if (rows.length !== expectedTotal) failures.push(`expected ${expectedTotal} observations, found ${rows.length}`);
   // Accounting identities recomputed from the rows.
   let largestDebtGap = 0, largestResidual = 0;
-  for (const y of years(...DEBT_RANGE)) {
+  for (const y of debt.years) {
     const parts = ['government', 'central_bank', 'banks', 'companies', 'intercompany'].reduce((s, p) => s + (byKey[`ext_debt.${p}:${y}`] ?? NaN), 0);
     const gap = Math.abs(parts - byKey[`ext_debt.total:${y}`]);
     if (!(gap <= 0.05)) failures.push(`ext_debt:${y}: groups differ from the total by ${gap}`);
     largestDebtGap = Math.max(largestDebtGap, gap || 0);
   }
-  for (const y of years(...RESERVES_RANGE)) {
+  for (const y of reserves.years) {
     const residual = Math.abs(byKey[`reserves.total:${y}`] - (byKey[`reserves.fx:${y}`] + byKey[`reserves.gold:${y}`] + byKey[`reserves.sdr:${y}`]));
     if (!(residual <= 30)) failures.push(`reserves:${y}: residual ${residual}`);
     largestResidual = Math.max(largestResidual, residual || 0);
@@ -183,20 +189,25 @@ const result = verify(observations);
 const detects = rows => verify(rows).failures.length > 0;
 const edit = (index, change) => observations.map((row, i) => (i === index ? { ...row, ...change } : row));
 const at = (indicator, yearValue) => observations.findIndex(row => row.indicator_id === indicator && row.year === String(yearValue));
-const debtTotal = at('ext_debt.total', 2025), reservesTotal = at('reserves.total', 2025), reservesFx = at('reserves.fx', 2020), latestDebt = at('ext_debt.banks', 2026);
+const debtTotal = at('ext_debt.total', debt.last), reservesTotal = at('reserves.total', reserves.last), reservesFx = at('reserves.fx', 2020);
+const latestDebt = at('ext_debt.banks', debt.point ?? debt.last);
+// A published value moved by 0.1 million USD.
+const bumped = index => (Number(observations[index].published_value) + 0.1).toFixed(1);
+// A period end one quarter away from the true one, in the same year.
+const wrongPeriodEnd = observations[latestDebt].period_end.endsWith('-06-30') ? observations[latestDebt].period_end.replace('-06-30', '-09-30') : observations[latestDebt].period_end.replace(/-\d\d-\d\d$/, '-06-30');
 const nextColumn = address => address.replace(/^[A-Z]+/, letters => XLSX.utils.encode_col(XLSX.utils.decode_col(letters) + 1));
 const negative = {
-  altered_value_detected: detects(edit(debtTotal, { value: '27046.9', published_value: '27046.9' })),
-  altered_reserves_value_detected: detects(edit(reservesTotal, { value: '6159.4', published_value: '6159.4' })),
-  unconverted_thousand_usd_detected: detects(edit(reservesTotal, { value: '6159276.6272642547', published_value: '6159276.6' })),
+  altered_value_detected: detects(edit(debtTotal, { value: bumped(debtTotal), published_value: bumped(debtTotal) })),
+  altered_reserves_value_detected: detects(edit(reservesTotal, { value: bumped(reservesTotal), published_value: bumped(reservesTotal) })),
+  unconverted_thousand_usd_detected: detects(edit(reservesTotal, { value: String(Number(observations[reservesTotal].value) * 1000), published_value: (Number(observations[reservesTotal].published_value) * 1000).toFixed(1) })),
   omitted_row_detected: detects(observations.slice(1)),
   duplicated_row_detected: detects([...observations, observations[0]]),
-  shifted_year_detected: detects(edit(debtTotal, { year: '2024' })),
+  shifted_year_detected: detects(edit(debtTotal, { year: String(debt.last - 1) })),
   neighbouring_column_detected: detects(edit(debtTotal, { source_cell: nextColumn(observations[debtTotal].source_cell) })),
   neighbouring_reserves_column_detected: detects(edit(reservesFx, { source_cell: nextColumn(observations[reservesFx].source_cell) })),
-  wrong_period_end_detected: detects(edit(latestDebt, { period_end: '2026-09-30' })),
+  wrong_period_end_detected: detects(edit(latestDebt, { period_end: wrongPeriodEnd })),
   wrong_sheet_detected: detects(edit(reservesTotal, { source_sheet: 'IR-eng' })),
-  unrounded_published_value_detected: detects(edit(debtTotal, { published_value: '27046.94' })),
+  unrounded_published_value_detected: detects(edit(debtTotal, { published_value: `${observations[debtTotal].published_value}4` })),
 };
 
 const report = {

@@ -7,7 +7,7 @@ import { expect, test, vi } from "vitest";
 import { loadExternalPositionFactsFromMirror, externalPositionMirrorCreateRows } from "../../../lib/db/mirrorRows";
 import { assertExternalPositionParity, loadExternalPositionFacts, toClientExternalPositionFact } from "../../../lib/data/externalPosition/importExternalPosition";
 import type { Prisma } from "../../../lib/generated/prisma/client";
-import { EXTERNAL_POSITION_CSV_HEADERS, REVIEWED_AT, prepareExternalPositionData } from "../../../lib/data/externalPosition/prepareExternalPosition";
+import { EXTERNAL_POSITION_CSV_HEADERS, prepareExternalPositionData } from "../../../lib/data/externalPosition/prepareExternalPosition";
 import { EXTERNAL_POSITION_INDICATORS, EXTERNAL_POSITION_PUBLIC_SOURCES, EXTERNAL_POSITION_SOURCES, externalPositionSourceDocumentId, type ExternalPositionFact } from "../../../lib/data/externalPosition/types";
 import { expectedExternalPositionKeys, validateExternalPositionFacts } from "../../../lib/data/externalPosition/validation";
 
@@ -22,28 +22,37 @@ const find = (facts: readonly ExternalPositionFact[], indicatorId: string, year:
 /** Sets an exact value and keeps its published rounding consistent, so only the rule under test fails. */
 const setValue = (f: ExternalPositionFact, value: string) =>
   Object.assign(f, { value, publishedValue: new Decimal(value).toDecimalPlaces(1, Decimal.ROUND_HALF_UP).toFixed(1) });
+const isDebt = (f: ExternalPositionFact) => f.indicatorId.startsWith("ext_debt.");
+/** The last year each family serves: the year of its latest point, or of its last 31 December when it has none. */
+const lastYearOf = (facts: readonly ExternalPositionFact[], debt: boolean) => Math.max(...facts.filter(f => isDebt(f) === debt).map(f => f.year));
+/** NBG publishes the next 31 December: the family's latest point becomes a closed year and a new point follows it. */
+const withNextYear = (facts: readonly ExternalPositionFact[], debt: boolean, point: string | null) => {
+  const last = lastYearOf(facts, debt);
+  const closed = facts.map(f => (isDebt(f) === debt && f.year === last ? { ...f, periodEnd: `${last}-12-31` } : f));
+  return point === null ? closed : [...closed, ...closed.filter(f => isDebt(f) === debt && f.year === last).map(f => ({ ...f, year: last + 1, periodEnd: point }))];
+};
 
 test("the canonical file is current with its research package", async () => {
   await expect(prepareExternalPositionData(root, "check")).resolves.toBeUndefined();
 });
 
-test("serves all 254 reviewed values over the approved coverage", async () => {
+test("serves every reviewed value over the approved coverage", async () => {
   const facts = await loadFacts();
-  expect(facts).toHaveLength(254);
-  expect(expectedExternalPositionKeys().size).toBe(254);
+  expect(expectedExternalPositionKeys({ ext_debt: lastYearOf(facts, true), reserves: lastYearOf(facts, false) }).size).toBe(facts.length);
   expect(new Set(facts.map(f => f.indicatorId))).toEqual(new Set(EXTERNAL_POSITION_INDICATORS));
   expect(new Set(facts.map(f => f.sourceId))).toEqual(new Set(EXTERNAL_POSITION_SOURCES));
-  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && f.unit === "usd_million" && f.lastReviewedAt === REVIEWED_AT)).toBe(true);
-  expect(facts.filter(f => f.periodEnd !== `${f.year}-12-31`).map(f => `${f.indicatorId}:${f.periodEnd}`).sort()).toEqual([
-    ...EXTERNAL_POSITION_INDICATORS.filter(id => id.startsWith("ext_debt.")).map(id => `${id}:2026-06-30`),
-    ...EXTERNAL_POSITION_INDICATORS.filter(id => id.startsWith("reserves.")).map(id => `${id}:2026-09-30`),
-  ].sort());
+  expect(facts.every(f => f.basis === "actual" && f.valueStatus === "official" && f.unit === "usd_million" && /^\d{4}-\d{2}-\d{2}$/.test(f.lastReviewedAt))).toBe(true);
+  // Only a family's last year may end before 31 December, and then on one date for all its indicators.
+  for (const debt of [true, false]) {
+    const last = lastYearOf(facts, debt);
+    const early = facts.filter(f => isDebt(f) === debt && f.periodEnd !== `${f.year}-12-31`);
+    expect(early.every(f => f.year === last && f.periodEnd.startsWith(`${last}-`))).toBe(true);
+    expect(new Set(early.map(f => f.periodEnd)).size).toBeLessThanOrEqual(1);
+  }
   expect(find(facts, "ext_debt.total", 2025).publishedValue).toBe("27046.9");
   expect(find(facts, "ext_debt.government", 2025).publishedValue).toBe("9202.9");
   expect(find(facts, "reserves.total", 2025).publishedValue).toBe("6159.3");
   expect(find(facts, "reserves.total", 1995).publishedValue).toBe("196.2");
-  expect(find(facts, "reserves.total", 2026).publishedValue).toBe("8166.9");
-  expect(find(facts, "ext_debt.total", 2026).publishedValue).toBe("28166.2");
   expect(Math.min(...facts.filter(f => f.indicatorId === "ext_debt.total").map(f => f.year))).toBe(2006);
   expect(Math.min(...facts.filter(f => f.indicatorId === "reserves.total").map(f => f.year))).toBe(1995);
   expect(find(facts, "reserves.gold", 2010).value).toBe("0");
@@ -67,7 +76,14 @@ test.each([
   ["a 2005 total debt row", (facts: ExternalPositionFact[]) => { facts.push({ ...find(facts, "ext_debt.total", 2006), year: 2005, periodEnd: "2005-12-31" }); }, /outside the approved coverage/],
   ["a second non-December row", (facts: ExternalPositionFact[]) => { find(facts, "ext_debt.total", 2024).periodEnd = "2024-06-30"; }, /period end/],
   ["a 2025 row dated 2025-09-30", (facts: ExternalPositionFact[]) => { find(facts, "reserves.total", 2025).periodEnd = "2025-09-30"; }, /period end/],
-  ["a 2026 debt row dated 2026-12-31", (facts: ExternalPositionFact[]) => { find(facts, "ext_debt.total", 2026).periodEnd = "2026-12-31"; }, /period end/],
+  ["two latest dates in one family", (facts: ExternalPositionFact[]) => {
+    const f = find(facts, "ext_debt.total", lastYearOf(facts, true));
+    f.periodEnd = f.periodEnd === `${f.year}-12-31` ? `${f.year}-06-30` : `${f.year}-12-31`;
+  }, /period end/],
+  ["a latest point dated outside its year", (facts: ExternalPositionFact[]) => {
+    const last = lastYearOf(facts, false);
+    for (const f of facts.filter(f => !isDebt(f) && f.year === last)) f.periodEnd = `${last + 1}-03-31`;
+  }, /period end/],
   ["debt parts that do not add up", (facts: ExternalPositionFact[]) => { const f = find(facts, "ext_debt.government", 2020); setValue(f, new Decimal(f.value).plus(1).toFixed()); }, /groups/],
   ["a reserves residual of 31 million USD", (facts: ExternalPositionFact[]) => {
     const parts = ["reserves.fx", "reserves.gold", "reserves.sdr"].reduce((sum, id) => sum.plus(find(facts, id, 2020).value), new Decimal(0));
@@ -84,6 +100,38 @@ test.each([
   const facts = (await loadFacts()).map(f => ({ ...f }));
   mutate(facts);
   expect(() => validateExternalPositionFacts(facts)).toThrow(error);
+});
+
+test("validation accepts the next closed year, with or without a later point", async () => {
+  const facts = await loadFacts();
+  const last = lastYearOf(facts, false);
+  expect(() => validateExternalPositionFacts(withNextYear(facts, false, `${last + 1}-03-31`))).not.toThrow();
+  expect(() => validateExternalPositionFacts(withNextYear(facts, false, null))).not.toThrow();
+  expect(() => validateExternalPositionFacts(withNextYear(withNextYear(facts, true, null), false, `${last + 1}-11-30`))).not.toThrow();
+});
+
+test("validation rejects a missing middle year, a moved first year and an indicator that stops early", async () => {
+  const facts = await loadFacts();
+  expect(() => validateExternalPositionFacts(facts.filter(f => !(f.indicatorId === "reserves.fx" && f.year === 2010)))).toThrow(/Incomplete/);
+  expect(() => validateExternalPositionFacts(facts.filter(f => !(f.indicatorId === "ext_debt.total" && f.year === 2006)))).toThrow(/Incomplete/);
+  const next = withNextYear(facts, false, `${lastYearOf(facts, false) + 1}-03-31`);
+  expect(() => validateExternalPositionFacts(next.filter(f => !(f.indicatorId === "reserves.sdr" && f.year === lastYearOf(next, false))))).toThrow(/Incomplete/);
+});
+
+test("a re-run on unchanged files keeps every review date, so it writes the same bytes", async () => {
+  const copy = await fs.mkdtemp(path.join(os.tmpdir(), "external-position-"));
+  await fs.cp(path.join(root, "docs/Raw Data/External/nbg-external-position"), path.join(copy, "docs/Raw Data/External/nbg-external-position"), { recursive: true });
+  await fs.mkdir(path.join(copy, "data/imports"), { recursive: true });
+  const committed = await fs.readFile(path.join(root, "data/imports/external-position-annual.csv"));
+  await fs.writeFile(path.join(copy, "data/imports/external-position-annual.csv"), committed);
+  vi.stubEnv("DATA_REVIEWED_AT", "2031-01-31");
+  try {
+    await prepareExternalPositionData(copy, "write");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  expect((await fs.readFile(path.join(copy, "data/imports/external-position-annual.csv"))).equals(committed)).toBe(true);
+  await fs.rm(copy, { recursive: true, force: true });
 });
 
 test("loading serves the canonical file", async () => {
@@ -123,20 +171,22 @@ test("parity accepts equal decimals written differently and rejects a changed va
   changed[total].value = new Decimal(changed[total].value).plus("0.000001").toFixed();
   expect(() => assertExternalPositionParity(facts, changed)).toThrow();
   const moved = facts.map(f => ({ ...f }));
-  const latest = moved.findIndex(f => f.indicatorId === "ext_debt.total" && f.year === 2026);
-  moved[latest].periodEnd = "2026-12-31";
+  const latest = moved.findIndex(f => f.indicatorId === "ext_debt.total" && f.year === lastYearOf(facts, true));
+  moved[latest].periodEnd = moved[latest].periodEnd === `${moved[latest].year}-12-31` ? `${moved[latest].year}-06-30` : `${moved[latest].year}-12-31`;
   expect(() => assertExternalPositionParity(facts, moved)).toThrow();
   expect(() => assertExternalPositionParity(facts, facts.slice(1))).toThrow();
 });
 
 test("client facts carry dollars and mark the single latest point of each indicator", async () => {
   const facts = await loadFacts();
-  expect(toClientExternalPositionFact(find(facts, "reserves.total", 2026))).toEqual({
-    year: 2026, indicatorId: "reserves.total", value: 8166900000, latestPeriod: true, periodEnd: "2026-09-30", sourceId: "nbg_official_reserve_assets",
+  const latest = find(facts, "reserves.total", lastYearOf(facts, false));
+  expect(toClientExternalPositionFact(latest)).toEqual({
+    year: latest.year, indicatorId: "reserves.total", value: Number(latest.publishedValue) * 1e6, latestPeriod: !latest.periodEnd.endsWith("-12-31"), periodEnd: latest.periodEnd, sourceId: "nbg_official_reserve_assets",
   });
   expect(toClientExternalPositionFact(find(facts, "reserves.total", 2025))).toMatchObject({ value: 6159300000, latestPeriod: false, periodEnd: "2025-12-31" });
-  expect(toClientExternalPositionFact(find(facts, "ext_debt.total", 2026))).toMatchObject({ value: 28166200000, latestPeriod: true, periodEnd: "2026-06-30" });
-  expect(facts.filter(f => toClientExternalPositionFact(f).latestPeriod)).toHaveLength(EXTERNAL_POSITION_INDICATORS.length);
+  const points = facts.filter(f => !f.periodEnd.endsWith("-12-31"));
+  expect(facts.filter(f => toClientExternalPositionFact(f).latestPeriod)).toEqual(points);
+  expect(new Set(points.map(f => f.indicatorId)).size).toBe(points.length);
 });
 
 test("the database mirror round-trips exact decimals, period ends and source relations", async () => {

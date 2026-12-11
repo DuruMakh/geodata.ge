@@ -16,7 +16,7 @@ export type ExternalPositionFact = {
   /** The value rounded half-up to one decimal. */
   publishedValue: string;
   unit: "usd_million";
-  /** `YYYY-12-31`, except the single latest 2026 point (2026-06-30 for debt, 2026-09-30 for reserves). */
+  /** `YYYY-12-31`, except the single latest point NBG publishes after the last 31 December, filed under the following year. */
   periodEnd: string;
   basis: "actual";
   valueStatus: "official";

@@ -1,4 +1,4 @@
-"""Frozen source capture and the reviewed table layouts it is read through."""
+"""The archived source capture and the reviewed table layouts it is read through."""
 from datetime import date, timedelta
 from decimal import Decimal
 import hashlib
@@ -9,6 +9,7 @@ import re
 import sys
 import unicodedata
 from zipfile import ZipFile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 OFFICIAL = ROOT / 'official'
@@ -18,28 +19,22 @@ _spec = importlib.util.spec_from_file_location('archive', ROOT.parents[1] / 'Tra
 archive = importlib.util.module_from_spec(_spec); sys.modules['archive'] = archive; _spec.loader.exec_module(archive)
 Cell, read_stored_sheet = archive.Cell, archive.read_stored_sheet
 
-FROZEN_MANIFEST_SHA256 = 'b5651bf663195c0d9070c6595b1bde3ffa12ecc813171ecccdb9a7c0f0c07860'
-LAST_COMPLETE_YEAR = 2025
 EMPTY = Cell(None, '', 'n', 'General')
 SCALE = {'usd': Decimal(1), 'thousand_usd': Decimal(1000), 'million_usd': Decimal(1000000)}
 
-# Publication vintage per workbook: Geostat's own "Last update" footer, NBG's statistics-API updateDate.
-VINTAGE = {
-    'FDI_Eng-countries.xlsx': '2026-08-17', 'FDI_Eng-sectors-NACE-2.xlsx': '2026-08-17',
-    'FDI_Eng-components.xlsx': '2026-08-17', 'FDI_Eng_regions.xlsx': '2026-08-17',
-    'FDI_Eng_by_Quarters.xlsx': '2026-09-08', 'FDI_Eng_bpm6.xlsx': '2026-09-30',
-    'FDI_Eng_stocks-countries.xlsx': '2026-09-08', 'FDI_Eng_stocks-sectors.xlsx': '2026-09-08',
-    'BOP-6_bopbpm6eng.xlsx': '2026-09-30', 'REMC_money-transfers-by-countries-eng.xlsx': '2026-09-15',
-    'REMM_money-transfers-by-months-eng.xlsx': '2026-09-15',
-}
+# The workbooks the tables are read from; every other archived file is kept as evidence only.
+WORKBOOKS = (
+    'FDI_Eng-countries.xlsx', 'FDI_Eng-sectors-NACE-2.xlsx', 'FDI_Eng-components.xlsx', 'FDI_Eng_regions.xlsx',
+    'FDI_Eng_by_Quarters.xlsx', 'FDI_Eng_bpm6.xlsx', 'FDI_Eng_stocks-countries.xlsx', 'FDI_Eng_stocks-sectors.xlsx',
+    'BOP-6_bopbpm6eng.xlsx', 'REMC_money-transfers-by-countries-eng.xlsx', 'REMM_money-transfers-by-months-eng.xlsx',
+)
 
 def load_verified_sources(root: Path = ROOT) -> dict[str, dict]:
-    raw = (root / 'official' / 'full-source-manifest.json').read_bytes()
-    if hashlib.sha256(raw).hexdigest() != FROZEN_MANIFEST_SHA256:
-        raise ValueError('source_inventory: frozen 28-file capture manifest differs')
-    records = json.loads(raw)['files']
-    if len(records) != 28 or len({r['local_filename'] for r in records}) != 28:
-        raise ValueError('source_inventory: expected 28 distinct files')
+    """Every archived file matches its manifest record (path inside the capture, bytes, sha256, ZIP integrity)."""
+    records = json.loads((root / 'official' / 'full-source-manifest.json').read_bytes())['files']
+    names = [r['local_filename'] for r in records]
+    if len(names) != len(set(names)) or not set(WORKBOOKS) <= set(names):
+        raise ValueError('source_inventory: a file is listed twice or a read workbook is missing')
     for record in records:
         path = (root / 'official' / record['local_path']).resolve()
         if not path.is_relative_to((root / 'official').resolve()):
@@ -55,6 +50,12 @@ def load_verified_sources(root: Path = ROOT) -> dict[str, dict]:
 
 def sheet(root: Path, sources: dict, filename: str, name: str) -> dict[str, Cell]:
     return read_stored_sheet(root / 'official' / sources[filename]['local_path'], name)
+
+XLSX_NS = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+
+def sheet_names(root: Path, sources: dict, filename: str) -> list[str]:
+    with ZipFile(root / 'official' / sources[filename]['local_path']) as book:
+        return [s.get('name') for s in ET.fromstring(book.read('xl/workbook.xml')).findall('x:sheets/x:sheet', XLSX_NS)]
 
 def col(index: int) -> str:
     letters = ''
@@ -92,9 +93,9 @@ def excel_date(cell: Cell) -> date | None:
     return None
 
 def annual_year(cell: Cell) -> int | None:
-    """A complete annual column/row header: a plain year, never an asterisked preliminary one."""
+    """A complete annual column/row header: a plain year, never an asterisked preliminary one or a quarter label."""
     value = cell.value
-    if isinstance(value, Decimal) and value == value.to_integral_value() and 1990 <= value <= LAST_COMPLETE_YEAR:
+    if isinstance(value, Decimal) and value == value.to_integral_value() and 1990 <= value <= 2100:
         return int(value)
     return None
 
@@ -116,12 +117,19 @@ def slug(label: str) -> str:
     return value
 
 def geostat_vintage(cells: dict, filename: str) -> str:
-    """Read Geostat's 'Last update:' footer and require the reviewed vintage."""
+    """Geostat's publication vintage: the one 'Last update:' footer, DD.MM.YYYY, as an ISO date."""
     found = [text(cells, f'A{r + 1}') for r in range(1, max_row(cells) + 1) if text(cells, f'A{r}').startswith('Last update')]
-    expected = VINTAGE[filename]
-    if [f'{d[8:]}.{d[5:7]}.{d[:4]}' for d in [expected]] != found:
-        raise ValueError(f'source_layout: publication vintage differs in {filename}: {found}')
-    return expected
+    if len(found) != 1 or not (m := re.fullmatch(r'(\d\d)\.(\d\d)\.(\d{4})', found[0])):
+        raise ValueError(f'source_layout: publication vintage not found in {filename}: {found}')
+    return date(int(m[3]), int(m[2]), int(m[1])).isoformat()
+
+def nbg_vintage(root: Path, sources: dict, filename: str) -> str:
+    """NBG's publication vintage: the date (UTC) the workbook was last saved, from its own document properties."""
+    with ZipFile(root / 'official' / sources[filename]['local_path']) as book:
+        core = book.read('docProps/core.xml').decode('utf-8')
+    if not (m := re.search(r'<dcterms:modified[^>]*>(\d{4}-\d\d-\d\d)T', core)):
+        raise ValueError(f'source_layout: publication vintage not found in {filename}')
+    return m[1]
 
 def stored_precision_usd(token: str, unit: str) -> Decimal:
     """Half a unit of the last stored digit: the most a value can differ from what the publisher rounded it from."""

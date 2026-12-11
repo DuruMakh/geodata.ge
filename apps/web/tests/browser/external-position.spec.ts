@@ -1,10 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 import ExcelJS from "exceljs";
+import { readFileSync } from "node:fs";
+import { parse } from "csv-parse/sync";
 import { topicCards } from "./group-cards";
 
 const PAGES = ["foreign-debt", "reserves"] as const;
 const pressed = (id: string) => `[data-series-id="${id}"] [data-testid="series-row-toggle"]`;
 const ready = (page: Page) => expect(page.locator("body")).toHaveAttribute("data-app-ready", "true");
+// NBG moves the dated latest point with each file (debt quarterly, reserves monthly); right after a December figure there is none.
+const positionRows = parse(readFileSync("../../data/imports/external-position-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const point = (id: string) => {
+  const row = positionRows.find(entry => entry.indicator_id === id && !entry.period_end.endsWith("-12-31"));
+  return row ? { year: Number(row.year), label: `${row.year} (${MONTHS[Number(row.period_end.slice(5, 7)) - 1]})` } : undefined;
+};
 
 /** The table cell of the row labelled `label` in the column whose header starts with `year`. */
 async function cell(page: Page, label: string, year: number) {
@@ -24,31 +33,31 @@ test("the external flows section shows five cards, each linking to its page", as
   await expect(cards.nth(4)).toHaveAttribute("href", /\/en\/explorer\/external\/reserves$/);
 });
 
-test("reserves opens on the total alone and its latest line names the September amount", async ({ page }) => {
+test("reserves opens on the total alone and its latest line names the latest month's amount", async ({ page }) => {
   await page.goto("/en/explorer/external/reserves");
   await ready(page);
   await expect(page.getByTestId("series-status")).toContainText("1 / 4");
   await expect(page.locator(`[data-testid="series-row-toggle"][aria-pressed="true"]`)).toHaveCount(1);
   await expect(page.locator(pressed("reserves.total"))).toHaveAttribute("aria-pressed", "true");
   const latest = page.getByTestId("position-latest");
-  await expect(latest).toContainText("2026 (Sep)");
-  await expect(latest).toContainText("8.17");
+  const reserves = point("reserves.total");
+  if (reserves) await expect(latest).toContainText(reserves.label);
+  await expect(latest).toContainText(/\d+\.\d\d/);
   // No tabs and no note under the heading: the measure switch is two icons, a $ glyph and a pie.
   await expect(page.getByTestId("position-measure-amount")).toHaveText("$");
   await expect(page.getByTestId("position-measure-gdp").locator("svg.lucide-chart-pie")).toHaveCount(1);
   await expect(page.getByTestId("position-unit-label")).toHaveText("billion USD");
-  // The 2026 point is the one hollow dot on the line.
-  await expect(page.getByTestId("chart-panel").locator('svg circle[fill="#F7F2E9"]')).toHaveCount(1);
+  // The dated point is the one hollow dot on the line.
+  await expect(page.getByTestId("chart-panel").locator('svg circle[fill="#F7F2E9"]')).toHaveCount(reserves ? 1 : 0);
   await expect(page.getByTestId("source-label")).toContainText("National Bank of Georgia");
   await expect(page.getByTestId("source-label").getByRole("link")).toHaveAttribute("href", "/en/methodology/external-flows");
 });
 
-test("the reserves table marks the 2026 column with its month and shows gold's published zero", async ({ page }) => {
+test("the reserves table marks the latest column with its month and shows gold's published zero", async ({ page }) => {
   await page.goto("/en/explorer/external/reserves#tab=amount&view=table&sel=reserves.total,reserves.gold");
   await ready(page);
   const headers = await page.getByTestId("explorer-table").locator("thead th").allInnerTexts();
-  expect(headers.some(text => text.trim() === "2026 (Sep)")).toBe(true);
-  expect(headers.filter(text => text.trim().startsWith("2026"))).toHaveLength(1);
+  expect(headers.map(text => text.trim()).filter(text => /\(\w+\.?\)$/.test(text))).toEqual(point("reserves.total") ? [point("reserves.total")!.label] : []);
   // Gold before 2024 is a real zero, not a gap.
   await expect(await cell(page, "Gold", 2010)).toHaveText(/^0\.0+$/);
   await expect(await cell(page, "Gold", 2026)).not.toHaveText("—");
@@ -57,14 +66,15 @@ test("the reserves table marks the 2026 column with its month and shows gold's p
 test("foreign debt's % of GDP view ends at 2025", async ({ page }) => {
   await page.goto("/en/explorer/external/foreign-debt");
   await ready(page);
-  await expect(page.getByTestId("position-latest")).toContainText("2026 (Jun)");
+  const debt = point("ext_debt.total");
+  if (debt) await expect(page.getByTestId("position-latest")).toContainText(debt.label);
   await page.getByTestId("chart-mode-table").click();
-  expect((await page.getByTestId("explorer-table").locator("thead th").allInnerTexts()).some(text => text.trim().startsWith("2026"))).toBe(true);
+  if (debt) expect((await page.getByTestId("explorer-table").locator("thead th").allInnerTexts()).some(text => text.trim().startsWith(String(debt.year)))).toBe(true);
   await page.getByTestId("position-measure-gdp").click();
   await expect(page.getByTestId("position-measure-gdp")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("chart-panel")).toHaveAttribute("data-unit", "percent");
   await expect(page.getByTestId("position-unit-label")).toHaveText("%");
-  expect((await page.getByTestId("explorer-table").locator("thead th").allInnerTexts()).some(text => text.trim().startsWith("2026"))).toBe(false);
+  if (debt) expect((await page.getByTestId("explorer-table").locator("thead th").allInnerTexts()).some(text => text.trim().startsWith(String(debt.year)))).toBe(false);
   await expect(page.getByTestId("position-latest")).toHaveText(/Foreign debt, % of GDP · 2025: \d+\.\d%$/);
   await expect(page.getByTestId("source-label")).toContainText("GDP: Geostat, at current prices.");
   await expect(page.getByTestId("source-label")).not.toContainText("is preliminary");

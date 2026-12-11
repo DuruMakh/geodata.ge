@@ -176,3 +176,7 @@ npm run data:validate
 ```
 
 `data:prepare-government-debt` reads only the preserved local captures, the approved manifest/notes and the existing national GDP CSV. It rewrites the four normalized CSVs, `validation-report.json`, and the 126-row serving projection at `data/imports/government-debt-facts-2013-2030.csv`. `data:check-government-debt` performs the same build in memory and fails on any byte-level difference in those outputs, including the serving CSV; it is part of the repository-wide `data:validate` gate. Neither command performs a network request, edits GDP, imports a database, changes UI, or rewrites the review workbook.
+
+## How this updates
+
+Debt comes from the Ministry's PDF bulletins and budget documents, and automated extraction from documents is not allowed in production, so this dataset is `notify_only`: the source checker reports a new bulletin, and a reviewed thread prepares it with `npm run data:prepare-government-debt`. Its row in `data/methodology/update-schedule.csv` gives the usual release, how the new file is found and the recipe; `docs/data-methodology/source-updates.md` explains the checker and the archive tool.

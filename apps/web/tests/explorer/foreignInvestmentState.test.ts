@@ -6,9 +6,10 @@ const load = async () => toClientForeignInvestmentData(await loadForeignInvestme
 test("defaults to the country tab, a line chart, every year and the total only", async () => {
   const { parseForeignInvestmentHash, foreignInvestmentCoverage } = await state(), data = await load();
   expect(parseForeignInvestmentHash("", data)).toEqual({ dimension: "country", mode: "line", range: { kind: "all" }, selectedIds: ["fdi.total"] });
-  expect(foreignInvestmentCoverage(data, "country")).toMatchObject({ min: 1996, max: 2025 });
-  expect(foreignInvestmentCoverage(data, "sector")).toMatchObject({ min: 2016, max: 2025 });
-  expect(foreignInvestmentCoverage(data, "region")).toMatchObject({ min: 2009, max: 2025 });
+  const last = Math.max(...data.facts.map(fact => fact.year)); // Geostat's last plain (non-preliminary) year
+  expect(foreignInvestmentCoverage(data, "country")).toMatchObject({ min: 1996, max: last });
+  expect(foreignInvestmentCoverage(data, "sector")).toMatchObject({ min: 2016, max: last });
+  expect(foreignInvestmentCoverage(data, "region")).toMatchObject({ min: 2009, max: last });
 });
 
 test("a saved view round-trips; years outside the tab are refitted and ids from another tab dropped", async () => {

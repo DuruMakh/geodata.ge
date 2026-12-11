@@ -39,16 +39,16 @@
     "partial_months": 140
   },
   "inputSha256": {
-    "artifact-manifest.csv": "3b83a01f190c28599fa45575af298367f943dbae6f0c3ef1c8abc5f5a557302c",
-    "money-transfers-annual.csv": "c729a10a0ef1a313f27e7317aa4f529b32d5b9e02a336e3c5842ee9d0767b41f",
+    "artifact-manifest.csv": "334e78414d1b2c1519164174bb6ed205a6d5943b3acf1b81335b2a3be57c60ee",
+    "money-transfers-annual.csv": "c3ca3d610cf8c68e7278f6ae729450a05d4933c0e2d59b17d6bedb635e1ee443",
     "bop-annual.csv": "6053cf2cbc4399468257ed9d505ca541a0f4d7d63a27027594dde113b7db6e76",
-    "prepared-validation.json": "a142aa551c75082801a37501e506b3d1552ead2d6911df905c2dfb61f26c5f62",
-    "prepared-reconciliation.csv": "bdbabd34688f01bfbe9dfdb15dec1cf78971c1227e13940d6eb1f13e6fd31c9a",
-    "independent-verification.json": "ed82b229d5557fe61535f3272c3d41bf35a3e374cee29b6cdf81b0f265ce0e2d",
+    "prepared-validation.json": "eeb821203d792c79b347679d129965fd269d423644b3e20a357038119ec90d83",
+    "prepared-reconciliation.csv": "9086831d42bb0812721ab8f8d4afe8ac885fe29bc7eb9e62b062a07d0f8f1467",
+    "independent-verification.json": "5ef845dae27c2013a4bcf1b8249072ac67a231b69d702ce1442f66bb707719cd",
     "money-transfer-country-identities.csv": "91b529258538c31a0b7079f6a76903f06b540ecdad7cfd8698e5692a063f2b7c"
   },
-  "canonicalSha256": "a3bba2d759427df1a627c1b8debece7b58a43ff526ce1230425d38ce9931ea94",
+  "canonicalSha256": "65632ffd2bd9850e2991564ead65ee4557fc2fd1472445b6e3049348b6ef8f0a",
   "catalogueSha256": "0a6f0e309f848389683b33ba4b410a3287d7aede1b252db2e715b5e7d1bfaf11",
   "englishLabelsSha256": "9cc30dd7d2fbce182825e627f8c684a282f8b4518c10f695f7829ee01f288f92",
-  "reviewedAt": "2026-10-10"
+  "reviewedAt": "2026-12-10"
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { afterAll, expect, test } from "vitest";
 import { serializeBomCsvRows } from "../../../lib/data/csvEscape";
-import { cleanupMoneyTransfersFixtures, createForeignInvestmentPackageFixture, EXTERNAL_RESEARCH, readForeignInvestmentReport } from "./fixtures";
+import { cleanupMoneyTransfersFixtures, createForeignInvestmentPackageFixture, editResearchCsvs, EXTERNAL_RESEARCH, readForeignInvestmentReport, withYearAfter, withoutYear } from "./fixtures";
 
 const modulePath = "../../../lib/data/externalFlows/prepareForeignInvestment";
 const prepare = async () => (await import(modulePath)).prepareForeignInvestmentData as (root: string, mode: "write" | "check") => Promise<void>;
@@ -55,6 +55,18 @@ test.each([
   await mutateFdiCsv(directory, mutate);
   await expect(run(directory, "write")).rejects.toThrow(/hash|mismatch|artifact/i);
 }, 30_000);
+
+test("serves the next year when Geostat publishes it, and refuses a year missing in the middle", async () => {
+  const run = await prepare(), directory = await createForeignInvestmentPackageFixture();
+  await editResearchCsvs(directory, { "fdi-flows-annual.csv": withYearAfter(2025), "prepared-reconciliation.csv": withYearAfter(2025) });
+  await run(directory, "write");
+  const report = await readForeignInvestmentReport(directory);
+  expect(report.years).toMatchObject({ total: years(1996, 2026), country: years(1996, 2026), sector: years(2016, 2026), region: years(2009, 2026) });
+  expect(report.observations).toBe(31 + 77 * 31 + 18 * 11 + 11 * 18);
+  const gap = await createForeignInvestmentPackageFixture();
+  await editResearchCsvs(gap, { "fdi-flows-annual.csv": withoutYear(2003) });
+  await expect(run(gap, "write")).rejects.toThrow(/coverage/);
+}, 60_000);
 
 test("rejects failing independent evidence, an unreviewed identity and a missing English label", async () => {
   const run = await prepare();

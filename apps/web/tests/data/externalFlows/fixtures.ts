@@ -1,5 +1,8 @@
-import { cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parse } from "csv-parse/sync";
+import { serializeBomCsvRows } from "../../../lib/data/csvEscape";
 import type { ForeignInvestmentAcceptance, ForeignInvestmentEntity, ForeignInvestmentFact, MoneyTransferEntity, MoneyTransferFact, MoneyTransfersAcceptance } from "../../../lib/data/externalFlows/types";
 
 export const EXTERNAL_RESEARCH = "docs/Raw Data/External/2026-10-10";
@@ -28,6 +31,32 @@ async function createPackageFixture(files: string[]): Promise<string> {
   }
   return directory;
 }
+
+/**
+ * Edits research CSVs in a fixture package and re-signs them as the research package would: new hash and size in
+ * artifact-manifest.csv and, for verified inputs, in independent-verification.json. Lets a test reach the promoter's own checks.
+ */
+export async function editResearchCsvs(directory: string, edits: Record<string, (rows: Record<string, string>[]) => Record<string, string>[]>) {
+  const research = path.join(directory, EXTERNAL_RESEARCH);
+  const manifestFile = path.join(research, "artifact-manifest.csv"), evidenceFile = path.join(research, "independent-verification.json");
+  const manifest = parse(await readFile(manifestFile), { columns: true, bom: true }) as Record<string, string>[];
+  const evidence = JSON.parse(await readFile(evidenceFile, "utf8"));
+  for (const [name, edit] of Object.entries(edits)) {
+    const file = path.join(research, name), rows = parse(await readFile(file), { columns: true, bom: true }) as Record<string, string>[];
+    const headers = Object.keys(rows[0]), edited = edit(rows);
+    const bytes = Buffer.from(serializeBomCsvRows([headers, ...edited.map(row => headers.map(header => row[header]))]));
+    await writeFile(file, bytes);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    Object.assign(manifest.find(row => row.file === name)!, { rows: String(edited.length), sha256, bytes: String(bytes.length) });
+    if (evidence.input_artifact_sha256?.[name]) evidence.input_artifact_sha256[name] = sha256;
+  }
+  await writeFile(manifestFile, serializeBomCsvRows([Object.keys(manifest[0]), ...manifest.map(row => Object.values(row))]));
+  await writeFile(evidenceFile, JSON.stringify(evidence, null, 2) + "\n");
+}
+/** One more year: every row of `from` copied to the following year (values and checks unchanged). */
+export const withYearAfter = (from: number) => (rows: Record<string, string>[]) => [...rows, ...rows.filter(row => row.year === String(from)).map(row => ({ ...row, year: String(from + 1) }))];
+/** A year taken out of the middle of every table. */
+export const withoutYear = (year: number) => (rows: Record<string, string>[]) => rows.filter(row => row.year !== String(year));
 
 export async function cleanupMoneyTransfersFixtures() {
   for (const directory of directories) {

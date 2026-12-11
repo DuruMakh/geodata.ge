@@ -17,6 +17,10 @@ const all = () => Array.from({ length: 26 }, (_, i) => year(2000 + i)).flat();
 test("accepts a complete, consistent current account", () => {
   expect(() => validateCurrentAccountFacts(all())).not.toThrow();
 });
+test("accepts one more year and rejects a year skipped before it", () => {
+  expect(() => validateCurrentAccountFacts([...all(), ...year(2026)])).not.toThrow();
+  expect(() => validateCurrentAccountFacts([...all(), ...year(2027)])).toThrow(/coverage/);
+});
 test.each([
   ["missing year", (f: CurrentAccountFact[]) => f.filter(x => x.year !== 2010)],
   ["extra series", (f: CurrentAccountFact[]) => [...f, { ...f[0], seriesId: "ca.capital" } as unknown as CurrentAccountFact]],

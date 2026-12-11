@@ -3,14 +3,18 @@
 import csv
 import re
 from collections import Counter
+from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare  # noqa: E402
+from datetime import date  # noqa: E402
+from unittest import mock  # noqa: E402
 
 INDUSTRIES = ('agriculture', 'industry', 'construction', 'trade', 'hotels_restaurants', 'transport_communications', 'financial',
               'real_estate', 'education', 'health_social', 'other_services')
@@ -19,22 +23,9 @@ REGIONS = ('region_tbilisi', 'region_adjara', 'region_guria', 'region_imereti', 
            'region_racha_lechkhumi_kvemo_svaneti', 'region_samegrelo_zemo_svaneti', 'region_samtskhe_javakheti',
            'region_kvemo_kartli', 'region_shida_kartli')
 AREAS = ('georgia',) + REGIONS
-COUNTS = {
-    **{indicator: 31 for indicator in ('money.m3', 'money.m2', 'money.m1', 'money.m0')},
-    'money.m3_to_gdp': 30, 'money.m2_to_gdp': 30,
-    **{indicator: 24 for indicator in ('loans.total', 'loans.gel', 'loans.fx', 'loans.fx_share', 'deposits.individuals')},
-    **{indicator: 30 for indicator in ('deposits.total', 'deposits.gel', 'deposits.fx', 'deposits.fx_share')},
-    'deposits.legal_entities': 11,
-    'rates.policy': 18,
-    **{indicator: 30 for indicator in ('rates.loans_total', 'rates.loans_gel', 'rates.loans_fx',
-                                       'rates.deposits_total', 'rates.deposits_gel', 'rates.deposits_fx')},
-    'banks.npl_ratio': 23, 'banks.roa': 25, 'banks.roe': 25, 'banks.capital_ratio': 12, 'banks.tier1_ratio': 12,
-    **{indicator: 23 for indicator in ('borrowers.total', 'borrowers.businesses', 'borrowers.people')},
-    **{indicator: 11 for indicator in ('borrowers.households', 'borrowers.individual_entrepreneurs')},
-    **{f'borrowers.industry.{industry}': 23 for industry in INDUSTRIES},
-    **{f'households.purpose.{purpose}': 11 for purpose in PURPOSES},
-    **{f'loans_region.{area}.{part}': 11 for area in AREAS for part in ('total', 'gel', 'fx')},
-}
+# Observations per indicator: one per year from NBG's first year to the package's last closed year.
+COUNTS = {indicator: prepare.last_year() - first + 1 for indicator, first in prepare.FIRST_YEARS.items()}
+NEXT = prepare.last_year() + 1
 
 
 def find(rows, indicator_id, year):
@@ -53,6 +44,53 @@ def series(rows, indicator_id):
     return {row['year']: Decimal(row['value']) for row in rows if row['indicator_id'] == indicator_id}
 
 
+def serial(day):
+    return Decimal((day - date(1899, 12, 30)).days)
+
+
+def letters(number):
+    text = ''
+    while number:
+        number, rest = divmod(number - 1, 26)
+        text = chr(65 + rest) + text
+    return text
+
+
+def with_next_year(rows, year):
+    """A copy of a sheet in which year's December (a month-end row, a heading column or a plain-year row) repeats as the next year's."""
+    rows = {number: dict(cells) for number, cells in rows.items()}
+    for number, cells in list(rows.items()):
+        plain_year = prepare.text(cells.get('A')) == str(year)
+        day = None if plain_year else prepare.to_date(cells.get('A'))
+        if plain_year or (day and (day.year, day.month, day.day) == (year, 12, 31)):
+            new = max(rows) + 1
+            rows[new] = {c: {**cell, 'cell': f'{c}{new}'} for c, cell in cells.items()}
+            following = type(cells['A']['value'])(year + 1) if plain_year else serial(date(year + 1, 12, 31))
+            rows[new]['A'] = {**cells['A'], 'value': following}
+    for column, cell in list(rows.get(3, {}).items()):
+        day = prepare.to_date(cell)
+        if day and day.year == year and day.month == 12 and day.day in (1, 31):
+            new = letters(max(prepare.column_number(c) for cells in rows.values() for c in cells) + 1)
+            for number, cells in rows.items():
+                if column in cells:
+                    cells[new] = {**cells[column], 'cell': f'{new}{number}'}
+            rows[3][new]['value'] = serial(date(year + 1, 12, day.day))
+    return rows
+
+
+@contextmanager
+def next_year_in(sheets):
+    """Every listed sheet gains the year after the package's last closed year, with that year's values repeated."""
+    year, real = prepare.last_year(), prepare.sheet
+    fake = lambda source_id, name: with_next_year(real(source_id, name), year) if (source_id, name) in sheets else real(source_id, name)  # noqa: E731
+    prepare.last_year.cache_clear()
+    try:
+        with mock.patch.object(prepare, 'sheet', fake):
+            yield
+    finally:
+        prepare.last_year.cache_clear()
+
+
 class MoneyBanksPackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -62,8 +100,7 @@ class MoneyBanksPackageTests(unittest.TestCase):
         counts = Counter(row['indicator_id'] for row in self.rows)
         self.assertEqual(dict(counts), COUNTS)
         self.assertEqual(len(self.rows), sum(COUNTS.values()))
-        self.assertEqual(len(self.rows), 1547)
-        self.assertEqual(sum(row['value_status'] == 'calculated' for row in self.rows), 119 + 77 + 132)
+        self.assertEqual(sum(row['value_status'] == 'calculated' for row in self.rows), sum(COUNTS[i] for i in prepare.CALCULATED))
         prepare.validate(self.rows)
 
     def test_altered_cell_fails(self):
@@ -87,8 +124,8 @@ class MoneyBanksPackageTests(unittest.TestCase):
 
     def test_people_plus_companies(self):
         people, companies, total = (series(self.rows, i) for i in ('deposits.individuals', 'deposits.legal_entities', 'deposits.total'))
-        self.assertEqual(sorted(companies), list(range(2015, 2026)))
-        for year in range(2015, 2026):
+        self.assertEqual(sorted(companies), list(range(2015, NEXT)))
+        for year in range(2015, NEXT):
             self.assertLessEqual(abs(people[year] + companies[year] - total[year]), Decimal('0.01'), year)
         patched = altered(self.rows, 'deposits.individuals', 2018, str(people[2018] + 5))
         with self.assertRaisesRegex(ValueError, 'people plus companies'):
@@ -96,7 +133,7 @@ class MoneyBanksPackageTests(unittest.TestCase):
 
     def test_money_order(self):
         m0, m1, m2, m3 = (series(self.rows, f'money.m{n}') for n in range(4))
-        for year in range(1995, 2026):
+        for year in range(1995, NEXT):
             self.assertTrue(m0[year] <= m1[year] <= m2[year] <= m3[year], year)
         with self.assertRaisesRegex(ValueError, 'order'):
             prepare.validate(altered(self.rows, 'money.m0', 2020, str(m1[2020] + 1)))
@@ -165,7 +202,7 @@ class MoneyBanksPackageTests(unittest.TestCase):
             self.assertNotIn('exrate', path.name.lower())
 
     def test_row_count(self):
-        self.assertEqual(len(self.rows), 1547)
+        self.assertEqual(len(self.rows), sum(COUNTS.values()))
         prepare.validate(self.rows)
 
     def test_loan_anchors(self):
@@ -183,7 +220,7 @@ class MoneyBanksPackageTests(unittest.TestCase):
         for indicator in ('borrowers.households', 'borrowers.individual_entrepreneurs'):
             years = {row['year'] for row in self.rows if row['indicator_id'] == indicator}
             self.assertEqual(min(years), 2015, indicator)
-            self.assertEqual(len(years), 11, indicator)
+            self.assertEqual(len(years), COUNTS[indicator], indicator)
         for row in self.rows:
             if row['indicator_id'].startswith(('borrowers.households', 'borrowers.individual_entrepreneurs', 'households.purpose.', 'loans_region.')):
                 self.assertGreaterEqual(row['year'], 2015, row['indicator_id'])
@@ -196,11 +233,11 @@ class MoneyBanksPackageTests(unittest.TestCase):
 
     def test_people_plus_businesses_until_2014(self):
         people, businesses, total = (series(self.rows, f'borrowers.{i}') for i in ('people', 'businesses', 'total'))
-        self.assertEqual(sorted(people), list(range(2003, 2026)))
+        self.assertEqual(sorted(people), list(range(2003, NEXT)))
         for year in range(2003, 2015):
             self.assertLessEqual(abs(people[year] + businesses[year] - total[year]), Decimal('0.5'), year)
         households = series(self.rows, 'borrowers.households')
-        for year in range(2015, 2026):
+        for year in range(2015, NEXT):
             self.assertLessEqual(abs(businesses[year] + households[year] - total[year]), Decimal('0.5'), year)
 
     def test_validate_rejects_broken_industry_sum(self):
@@ -260,12 +297,26 @@ class MoneyBanksPackageTests(unittest.TestCase):
     def test_break_quotes_are_the_workbook_cells(self):
         source_of = {'L3.10.1': 'nbg_loans_structure_l3_10_1', 'LPR': 'nbg_loans_purpose_lop', 'LREG': 'nbg_loans_regions_lreg'}
         quoted = 0
-        for entry in prepare.BREAKS[2:]:
+        for entry in prepare.cited_breaks()[2:]:
             for code, name, cell, quote in re.findall(r'(L3\.10\.1|LPR|LREG) (\w+)!([A-Z]+\d+): "([^"]*)"', entry['source_note']):
                 column, row = re.fullmatch(r'([A-Z]+)(\d+)', cell).groups()
                 self.assertEqual(prepare.text(prepare.sheet(source_of[code], name)[int(row)][column]), quote, (entry['break_id'], cell))
                 quoted += 1
         self.assertEqual(quoted, 5)
+
+    def test_a_note_that_moves_down_is_cited_at_its_new_row(self):
+        # NBG adds a row to L3.10.1 Total every month, so the notes under the table move down.
+        real = prepare.sheet
+        original = real('nbg_loans_structure_l3_10_1', 'Total')
+        row = next(n for n, cells in original.items() if prepare.text(cells.get('B')).startswith('Including overdue loan amounts'))
+        moved = {(n + 3 if n >= row else n): cells for n, cells in original.items()}
+        def fake(replacement):
+            return lambda source_id, name: replacement if source_id == 'nbg_loans_structure_l3_10_1' else real(source_id, name)
+        with mock.patch.object(prepare, 'sheet', fake(moved)):
+            note = next(b for b in prepare.cited_breaks() if b['break_id'] == 'loans_overdue_2015')['source_note']
+        self.assertIn(f'L3.10.1 Total!B{row + 3}: "Including overdue', note)
+        with mock.patch.object(prepare, 'sheet', fake({})), self.assertRaises(ValueError):
+            prepare.cited_breaks()
 
     def test_december_columns_accepts_only_december_headings(self):
         def header(*days, fmt='mm\\-yyyy'):
@@ -291,6 +342,28 @@ class MoneyBanksPackageTests(unittest.TestCase):
             prepare.row_by_label(rows, 'Consumer')
         with self.assertRaises(ValueError):
             prepare.row_by_label(rows, 'Missing')
+
+    def test_last_year_is_the_latest_closed_december(self):
+        self.assertEqual(max(row['year'] for row in self.rows), prepare.last_year())
+        for source_id, name in prepare.ROW_SHEETS:
+            self.assertGreaterEqual(max(prepare.december_rows(prepare.sheet(source_id, name))), prepare.last_year(), name)
+
+    def test_one_workbook_ahead_waits_for_the_others(self):
+        ahead = {('nbg_money_aggregates', 'Monetary Ratios-eng')}
+        with next_year_in(ahead):
+            self.assertEqual(prepare.last_year(), NEXT - 1)
+            rows = prepare.extract()
+        self.assertEqual(max(row['year'] for row in rows), NEXT - 1)
+
+    def test_next_year_in_every_workbook_is_served(self):
+        every = set(prepare.ROW_SHEETS + prepare.COLUMN_SHEETS + prepare.YEAR_ROW_SHEETS + (('nbg_fsi', 'FSD'),))
+        with next_year_in(every):
+            self.assertEqual(prepare.last_year(), NEXT)
+            rows = prepare.extract()
+            prepare.validate(rows)
+        self.assertEqual(Counter(row['indicator_id'] for row in rows), {i: n + 1 for i, n in COUNTS.items()})
+        for indicator in ('money.m3', 'loans.total', 'borrowers.total', 'loans_region.georgia.total', 'rates.loans_total', 'banks.roe'):
+            self.assertEqual(find(rows, indicator, NEXT)['value'], find(rows, indicator, NEXT - 1)['value'], indicator)
 
     def test_committed_outputs_reproduce(self):
         prepare.build(check=True)

@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-10-15",
+  "retrieved_at": "2026-12-10",
   "scope": "Annual research only: gross external debt by sector (BPM6) and official reserve assets; year-end values plus the latest period of each workbook; no exchange rates, monthly or quarterly values, interpolation or sums of months, serving or published figures beyond the reviewed cells",
   "primary_observation_count": 254,
   "observations_by_source": {
@@ -21,7 +21,7 @@
     "largest_reserves_residual_million_usd": "13.1",
     "latest_period_end": {
       "ext_debt": "2026-06-30",
-      "reserves": "2026-09-30"
+      "reserves": "2026-11-30"
     },
     "api_listing": {
       "ED-6": {
@@ -39,9 +39,7 @@
       "ext_debt.total:2025": "27046.9",
       "ext_debt.government:2025": "9202.9",
       "reserves.total:2025": "6159.3",
-      "reserves.total:1995": "196.2",
-      "reserves.total:2026": "8166.9",
-      "ext_debt.total:2026": "28166.2"
+      "reserves.total:1995": "196.2"
     }
   },
   "source_checks": [
@@ -53,8 +51,8 @@
     },
     {
       "source_id": "nbg_official_reserve_assets",
-      "sha256": "C100823FC4A0092FAE919440514AE51A341FF855FAA69F825DF5021610BD4104",
-      "bytes": 117815,
+      "sha256": "97DE70770D76EC90A173D134D3F64045797D0FD366146F338D816FB5F28AB86E",
+      "bytes": 120570,
       "passed": true
     },
     {

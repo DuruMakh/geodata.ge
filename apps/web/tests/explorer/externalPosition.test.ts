@@ -19,6 +19,9 @@ beforeAll(async () => {
   facts = (await loadExternalPositionFacts()).map(toClientExternalPositionFact);
 });
 const span = (years: { min: number; max: number }) => [years.min, years.max];
+// NBG moves the latest point with each file (debt quarterly, reserves monthly), so these come from the data.
+const lastYear = (prefix: string) => Math.max(...facts.filter(f => f.indicatorId.startsWith(prefix)).map(f => f.year));
+const pointOf = (id: string) => facts.find(f => f.indicatorId === id && !f.periodEnd.endsWith("-12-31"));
 
 test("the two sections", () => {
   expect(EXTERNAL_POSITION_SECTIONS).toEqual([
@@ -30,8 +33,8 @@ test("the two sections", () => {
 test("each page starts on amounts with its total selected and covers its own years", () => {
   expect(defaultExternalPositionState("foreign-debt")).toEqual({ mode: "line", range: { kind: "all" }, view: "amount", selectedIds: ["ext_debt.total"] });
   expect(defaultExternalPositionState("reserves")).toEqual({ mode: "line", range: { kind: "all" }, view: "amount", selectedIds: ["reserves.total"] });
-  expect(span(externalPositionCoverage("foreign-debt", "amount", facts, gdp))).toEqual([2006, 2026]);
-  expect(span(externalPositionCoverage("reserves", "amount", facts, gdp))).toEqual([1995, 2026]);
+  expect(span(externalPositionCoverage("foreign-debt", "amount", facts, gdp))).toEqual([2006, lastYear("ext_debt.")]);
+  expect(span(externalPositionCoverage("reserves", "amount", facts, gdp))).toEqual([1995, lastYear("reserves.")]);
 });
 
 test("the total comes first and its parts follow in one flat list", () => {
@@ -55,14 +58,17 @@ test("% of GDP divides each amount by the same year's GDP and drops the years wi
   expect(span(externalPositionCoverage("foreign-debt", "gdp", facts, gdp))).toEqual([2006, 2025]);
 });
 
-test("2026 never gets a % of GDP value, even once a GDP row for it exists", () => {
-  const withGdp2026 = [...gdp, { year: 2026, valueUsd: 55e9, preliminary: true }];
-  const shown = externalPositionViewFacts("gdp", facts, withGdp2026);
-  expect(shown.some(f => f.year === 2026)).toBe(false);
-  expect(span(externalPositionCoverage("foreign-debt", "gdp", facts, withGdp2026))).toEqual([2006, 2025]);
-  const model = buildExternalPositionModel("foreign-debt", facts, { ...defaultExternalPositionState("foreign-debt"), view: "gdp" }, withGdp2026);
-  expect(model.years).not.toContain(2026);
-  expect(model.years.at(-1)).toBe(2025);
+test("the dated latest point never gets a % of GDP value, even once a GDP row for its year exists", () => {
+  const point = pointOf("ext_debt.total");
+  if (!point) return; // right after NBG's December debt figure there is no dated point until the next quarter
+  const year = point.year;
+  const withGdp = [...gdp, ...Array.from({ length: Math.max(0, year - 2025) }, (_, i) => ({ year: 2026 + i, valueUsd: 55e9, preliminary: true }))];
+  const shown = externalPositionViewFacts("gdp", facts, withGdp);
+  expect(shown.some(f => f.indicatorId.startsWith("ext_debt.") && f.year === year)).toBe(false);
+  expect(span(externalPositionCoverage("foreign-debt", "gdp", facts, withGdp))).toEqual([2006, year - 1]);
+  const model = buildExternalPositionModel("foreign-debt", facts, { ...defaultExternalPositionState("foreign-debt"), view: "gdp" }, withGdp);
+  expect(model.years).not.toContain(year);
+  expect(model.years.at(-1)).toBe(year - 1);
   expect(model.latestYears).toEqual([]);
 });
 
@@ -113,23 +119,26 @@ test("the hash round-trips, keeps an explicit empty selection, drops unknown ids
 test("the model carries the unit, the latest points and the reference's latest value", () => {
   const amounts = buildExternalPositionModel("reserves", facts, defaultExternalPositionState("reserves"), gdp);
   expect(amounts.unit).toBe("usd");
-  expect(amounts.latestYears).toEqual([2026]);
-  expect(amounts.latest).toEqual({ year: 2026, periodEnd: "2026-09-30", latestPeriod: true, value: facts.find(f => f.indicatorId === "reserves.total" && f.year === 2026)!.value });
+  const reservesPoint = pointOf("reserves.total");
+  expect(amounts.latestYears).toEqual(reservesPoint ? [reservesPoint.year] : []);
+  const latest = reservesPoint ?? facts.find(f => f.indicatorId === "reserves.total" && f.year === lastYear("reserves."))!;
+  expect(amounts.latest).toEqual({ year: latest.year, periodEnd: latest.periodEnd, latestPeriod: Boolean(reservesPoint), value: latest.value });
   expect(amounts.series.map(s => s.id)).toEqual(["reserves.total", "reserves.fx", "reserves.gold", "reserves.sdr"]);
   expect(amounts.selected.map(s => s.id)).toEqual(["reserves.total"]);
   expect(amounts.series[0].color).toBe(INK);
   expect(amounts.series[1].color).not.toBe(INK);
 
   const debt = buildExternalPositionModel("foreign-debt", facts, defaultExternalPositionState("foreign-debt"), gdp);
-  expect(debt.latest).toMatchObject({ year: 2026, periodEnd: "2026-06-30", latestPeriod: true });
-  expect(debt.latestYears).toEqual([2026]);
+  const debtPoint = pointOf("ext_debt.total");
+  expect(debt.latest).toMatchObject(debtPoint ? { year: debtPoint.year, periodEnd: debtPoint.periodEnd, latestPeriod: true } : { year: lastYear("ext_debt."), latestPeriod: false });
+  expect(debt.latestYears).toEqual(debtPoint ? [debtPoint.year] : []);
 
   const share = buildExternalPositionModel("reserves", facts, { ...defaultExternalPositionState("reserves"), view: "gdp" }, gdp);
   expect(share.unit).toBe("percent");
   expect(share.latestYears).toEqual([]);
   expect(share.latest).toEqual({ year: 2025, periodEnd: "2025-12-31", latestPeriod: false, value: facts.find(f => f.indicatorId === "reserves.total" && f.year === 2025)!.value / GDP_2025 * 100 });
 
-  // A range that stops before 2026 holds no latest point.
+  // A range that stops before the latest point holds no latest point.
   expect(buildExternalPositionModel("reserves", facts, { ...defaultExternalPositionState("reserves"), range: { kind: "manual", start: 2015, end: 2025 } }, gdp).latestYears).toEqual([]);
 });
 
@@ -171,7 +180,7 @@ test("the latest column label joins the year and the localized month", async () 
   expect(externalPositionLatestLabel({ year: 2026, periodEnd: "2026-06-30" }, (await presentation("ka")).messages)).toBe("2026 (ივნ.)");
 });
 
-test("the Reserves workbook exports million USD for the four series, with the 2026 column named by its month", async () => {
+test("the Reserves workbook exports million USD for the four series, with a dated column named by its month", async () => {
   const ids = externalPositionSeries("reserves").map(s => s.id);
   const model = await workbookFor("reserves", "amount", ids, 2020, 2026);
   expect(model.filename).toBe("fiscal-reserves-2020-2026-en.xlsx");
@@ -185,7 +194,7 @@ test("the Reserves workbook exports million USD for the four series, with the 20
   expect(model.readable.rows[0].valuesByYear[2025]).toBe(6159.3);
   expect(model.readable.rows[2].valuesByYear[2020]).toBe(0);
   expect(model.readable.rows[2].basisByYear[2020]).toBe("actual");
-  expect(model.readable.headerLabels).toEqual({ category: "Series", columns: ["2020", "2021", "2022", "2023", "2024", "2025", "2026 (Sep)"], wrap: true });
+  expect(model.readable.headerLabels).toEqual({ category: "Series", columns: ["2020", "2021", "2022", "2023", "2024", "2025", pointOf("reserves.total")?.year === 2026 ? externalPositionLatestLabel(pointOf("reserves.total")!, (await presentation("en")).messages) : "2026"], wrap: true });
   expect(model.analysis.rows).toHaveLength(28);
   expect(model.analysis.headers).toEqual(["Year", "Series", "million USD", "Status"]);
   expect(model.analysis.numericFormats).toEqual({ 3: "#,##0.0" });
@@ -213,8 +222,9 @@ test("the Foreign debt % of GDP workbook has no 2026 column and cites the GDP so
   expect((await workbookFor("foreign-debt", "amount", ["ext_debt.total"], 2020, 2026)).sources.map(source => source.title)).toEqual(["nbg_gross_external_debt_bpm6"]);
 });
 
-test("the Georgian workbook names its 2026 column with the Georgian month", async () => {
+test("the Georgian workbook names a dated column with the Georgian month", async () => {
   const model = await workbookFor("foreign-debt", "amount", ["ext_debt.total"], 2024, 2026, "ka");
-  expect(model.readable.headerLabels!.columns).toEqual(["2024", "2025", "2026 (ივნ.)"]);
+  const point = pointOf("ext_debt.total");
+  expect(model.readable.headerLabels!.columns).toEqual(["2024", "2025", point?.year === 2026 ? externalPositionLatestLabel(point, (await presentation("ka")).messages) : "2026"]);
   expect(model.filename).toBe("fiscal-foreign-debt-2024-2026.xlsx");
 });

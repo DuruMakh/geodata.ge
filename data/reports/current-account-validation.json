@@ -31,11 +31,11 @@
   ],
   "observations": 390,
   "inputSha256": {
-    "artifact-manifest.csv": "3b83a01f190c28599fa45575af298367f943dbae6f0c3ef1c8abc5f5a557302c",
+    "artifact-manifest.csv": "334e78414d1b2c1519164174bb6ed205a6d5943b3acf1b81335b2a3be57c60ee",
     "bop-annual.csv": "6053cf2cbc4399468257ed9d505ca541a0f4d7d63a27027594dde113b7db6e76",
-    "prepared-validation.json": "a142aa551c75082801a37501e506b3d1552ead2d6911df905c2dfb61f26c5f62",
-    "prepared-reconciliation.csv": "bdbabd34688f01bfbe9dfdb15dec1cf78971c1227e13940d6eb1f13e6fd31c9a",
-    "independent-verification.json": "ed82b229d5557fe61535f3272c3d41bf35a3e374cee29b6cdf81b0f265ce0e2d"
+    "prepared-validation.json": "eeb821203d792c79b347679d129965fd269d423644b3e20a357038119ec90d83",
+    "prepared-reconciliation.csv": "9086831d42bb0812721ab8f8d4afe8ac885fe29bc7eb9e62b062a07d0f8f1467",
+    "independent-verification.json": "5ef845dae27c2013a4bcf1b8249072ac67a231b69d702ce1442f66bb707719cd"
   },
   "canonicalSha256": "29dfe9384f8e4cb5d89bd4a87393597d6dce33d4d7782c2801b39c6f3803c29e",
   "reviewedAt": "2026-10-10"

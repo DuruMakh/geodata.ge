@@ -52,7 +52,7 @@ This file is used because:
 
 The preparation fails unless every one of these holds:
 
-- the file's size and hash, its sheet name, its titles, every row's code and label, and the year header 2002–2025 in columns C–Z are as reviewed;
+- the file's size and hash, its sheet name, its titles, every row's code and label, and the year header runs in consecutive years from 2002 in column C (the last year is read from the file);
 - each year, 21 + 22 + 23 + 24 + 25 + 26 + 27 + 28 = 2 and 2 + 31 = 2M, within 0.05 million GEL (both hold exactly);
 - code 23 is zero;
 - every year has a GDP row;
@@ -71,4 +71,8 @@ npm run data:prepare-expenditure-types   # writes data/imports/expenditure-types
 npm run data:check-expenditure-types     # runs inside data:validate
 ```
 
-For a refresh, download the new `general20022025.xlsx` (or its successor) from the Ministry page, archive it, update the manifest's hash, size, years and rows, and re-run the preparation.
+For a refresh, download the new `general20022025.xlsx` (or its successor) from the Ministry page, archive it, update the manifest's file name, hash, size and rows, and re-run the preparation.
+
+## How this updates
+
+`npm run data:prepare-expenditure-types` reads the year columns from the workbook header from 2002, so a new year needs no code edit. Every year needs Geostat's GDP for its shares of GDP: until that GDP is served, the recipe stops with `Missing GDP for <year>`, so a new Ministry year waits for it. The Ministry publishes a new year in spring under a new file name (`general2002<year>.xlsx`) on a page that lists its files by script, so the source checker cannot see it: the register marks this, and the new file is archived by hand before the recipe runs. A row's `last_reviewed_at` moves only when its figure changes. Its row in `data/methodology/update-schedule.csv` gives the usual release, how the new file is found and the recipe; `docs/data-methodology/source-updates.md` explains the checker and the archive tool.

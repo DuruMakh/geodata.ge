@@ -30,7 +30,6 @@ const FILES = {
 const books = Object.fromEntries(Object.entries(FILES).map(([id, file]) =>
   [id, XLSX.read(readFileSync(join(root, file)), { type: 'buffer', cellNF: true })]));
 
-// Years served per indicator, written from the approved spec rather than from prepare.py.
 const INDUSTRY_HEADINGS = {
   agriculture: 'Agriculture, Forestry, Fishing', industry: 'Industry', construction: 'Construction', trade: 'Trade',
   hotels_restaurants: 'Hotels and Restaurants', transport_communications: 'Transport and Communications',
@@ -48,24 +47,24 @@ const AREA_ROWS = {
   region_racha_lechkhumi_kvemo_svaneti: 'Racha-Lechkhumi and Kvemo Svaneti', region_samegrelo_zemo_svaneti: 'Samegrelo-Zemo Svaneti',
   region_samtskhe_javakheti: 'Samtskhe-Javakheti', region_kvemo_kartli: 'Kvemo Kartli', region_shida_kartli: 'Shida Kartli',
 };
-const RANGES = {
-  'money.m3': [1995, 2025], 'money.m2': [1995, 2025], 'money.m1': [1995, 2025], 'money.m0': [1995, 2025],
-  'money.m3_to_gdp': [1996, 2025], 'money.m2_to_gdp': [1996, 2025],
-  'loans.total': [2002, 2025], 'loans.gel': [2002, 2025], 'loans.fx': [2002, 2025], 'loans.fx_share': [2002, 2025],
-  'deposits.gel': [1996, 2025], 'deposits.fx': [1996, 2025], 'deposits.total': [1996, 2025], 'deposits.fx_share': [1996, 2025],
-  'deposits.individuals': [2002, 2025], 'deposits.legal_entities': [2015, 2025],
-  'rates.policy': [2008, 2025],
-  'rates.loans_total': [1996, 2025], 'rates.loans_gel': [1996, 2025], 'rates.loans_fx': [1996, 2025],
-  'rates.deposits_total': [1996, 2025], 'rates.deposits_gel': [1996, 2025], 'rates.deposits_fx': [1996, 2025],
-  'banks.npl_ratio': [2003, 2025], 'banks.roa': [2001, 2025], 'banks.roe': [2001, 2025],
-  'banks.capital_ratio': [2014, 2025], 'banks.tier1_ratio': [2014, 2025],
-  'borrowers.total': [2003, 2025], 'borrowers.businesses': [2003, 2025], 'borrowers.people': [2003, 2025],
-  'borrowers.households': [2015, 2025], 'borrowers.individual_entrepreneurs': [2015, 2025],
-  ...Object.fromEntries(Object.keys(INDUSTRY_HEADINGS).map(id => [`borrowers.industry.${id}`, [2003, 2025]])),
-  ...Object.fromEntries(Object.keys(PURPOSE_ROWS).map(id => [`households.purpose.${id}`, [2015, 2025]])),
-  ...Object.fromEntries(Object.keys(AREA_ROWS).flatMap(id => ['total', 'gel', 'fx'].map(part => [`loans_region.${id}.${part}`, [2015, 2025]]))),
+// First year served per indicator, written from the approved spec rather than from prepare.py.
+const FIRST = {
+  'money.m3': 1995, 'money.m2': 1995, 'money.m1': 1995, 'money.m0': 1995,
+  'money.m3_to_gdp': 1996, 'money.m2_to_gdp': 1996,
+  'loans.total': 2002, 'loans.gel': 2002, 'loans.fx': 2002, 'loans.fx_share': 2002,
+  'deposits.gel': 1996, 'deposits.fx': 1996, 'deposits.total': 1996, 'deposits.fx_share': 1996,
+  'deposits.individuals': 2002, 'deposits.legal_entities': 2015,
+  'rates.policy': 2008,
+  'rates.loans_total': 1996, 'rates.loans_gel': 1996, 'rates.loans_fx': 1996,
+  'rates.deposits_total': 1996, 'rates.deposits_gel': 1996, 'rates.deposits_fx': 1996,
+  'banks.npl_ratio': 2003, 'banks.roa': 2001, 'banks.roe': 2001,
+  'banks.capital_ratio': 2014, 'banks.tier1_ratio': 2014,
+  'borrowers.total': 2003, 'borrowers.businesses': 2003, 'borrowers.people': 2003,
+  'borrowers.households': 2015, 'borrowers.individual_entrepreneurs': 2015,
+  ...Object.fromEntries(Object.keys(INDUSTRY_HEADINGS).map(id => [`borrowers.industry.${id}`, 2003])),
+  ...Object.fromEntries(Object.keys(PURPOSE_ROWS).map(id => [`households.purpose.${id}`, 2015])),
+  ...Object.fromEntries(Object.keys(AREA_ROWS).flatMap(id => ['total', 'gel', 'fx'].map(part => [`loans_region.${id}.${part}`, 2015]))),
 };
-const EXPECTED_TOTAL = 1547;
 // NBG prints every interest rate to two decimals; every other value is rounded to one.
 const PLACES = Object.fromEntries(['rates.policy', 'rates.loans_total', 'rates.loans_gel', 'rates.loans_fx', 'rates.deposits_total', 'rates.deposits_gel', 'rates.deposits_fx'].map(id => [id, 2]));
 const ARCHIVE_LAST = 2021;
@@ -156,6 +155,34 @@ const dateOf = serial => new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
 const columnNumber = letters => [...letters].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 const split = address => { const [, column, row] = /^([A-Z]+)(\d+)$/.exec(address); return { column, row: Number(row) }; };
 
+/**
+ * The last year every workbook has closed, found here from the sheets themselves: the latest 31 December month-end row
+ * (column A), 31 December or printed-month December heading (row 3), plain-year row, or FSI 31 December column. The
+ * smallest of them is the package's last year, so no indicator runs ahead of another.
+ */
+function lastClosedYear() {
+  const decembers = [];
+  const sheet = (source, name) => books[source].Sheets[name];
+  const cells = (s, pick) => Object.keys(s).filter(a => /^[A-Z]+\d+$/.test(a)).map(split).filter(pick);
+  const isDecember = (value, days) => typeof value === 'number' && dateOf(value).getUTCMonth() === 11 && days.includes(dateOf(value).getUTCDate());
+  for (const [source, name] of [['nbg_money_aggregates', M], ['nbg_loans_l3_5', L], ['nbg_deposits_d3_17', D17[0]], ['nbg_deposits_d3_17', D17[1]],
+    ['nbg_deposits_individuals_d3_23', D23[0]], ['nbg_deposits_individuals_d3_23', D23[1]], ['nbg_deposits_legal_d3_27', 'NC'],
+    ['nbg_deposits_legal_d3_27', 'FC'], [L310, 'Total']]) {
+    const s = sheet(source, name);
+    decembers.push(Math.max(...cells(s, c => c.column === 'A' && isDecember(s[`A${c.row}`].v, [31])).map(c => dateOf(s[`A${c.row}`].v).getUTCFullYear())));
+  }
+  for (const [source, name, days] of [['nbg_loans_purpose_lop', 'HH', [1, 31]], ['nbg_loans_regions_lreg', 'NC', [1, 31]], ['nbg_loans_regions_lreg', 'FC', [1, 31]], ['nbg_fsi', 'FSD', [31]]]) {
+    const s = sheet(source, name);
+    decembers.push(Math.max(...cells(s, c => c.row === 3 && isDecember(s[`${c.column}3`].v, days)).map(c => dateOf(s[`${c.column}3`].v).getUTCFullYear())));
+  }
+  for (const [source, name] of [['nbg_loan_rates_lwir', 'loans % Annual'], ['nbg_deposit_rates_dwir', 'Dep %-Annual']]) {
+    const s = sheet(source, name);
+    decembers.push(Math.max(...cells(s, c => c.column === 'A' && /^\d{4}$/.test(clean(s[`A${c.row}`].v))).map(c => Number(clean(s[`A${c.row}`].v)))));
+  }
+  if (decembers.some(year => !Number.isInteger(year))) throw new Error('A workbook has no December to read the last year from');
+  return Math.min(...decembers);
+}
+
 /** The heading text at or left of a column in a row (a heading spans the columns to its right until the next). */
 function spanHeading(sheet, row, column) {
   for (let n = columnNumber(column); n >= 1; n -= 1) {
@@ -215,7 +242,9 @@ function readLeaf(leaf, yearValue, address, sheetName, failures, where) {
     if (!day || day.getUTCFullYear() !== yearValue || day.getUTCMonth() !== 11 || !(day.getUTCDate() === 31 || (day.getUTCDate() === 1 && !printsDay))) failures.push(`${where}: column ${column} is not December ${yearValue}`);
     const before = headerOf(XLSX.utils.encode_col(columnNumber(column) - 2)), after = headerOf(XLSX.utils.encode_col(columnNumber(column)));
     if (!before || before.getUTCFullYear() !== yearValue || before.getUTCMonth() !== 10) failures.push(`${where}: the column before ${column} is not November ${yearValue}`);
-    if (!after || after.getUTCFullYear() !== yearValue + 1 || after.getUTCMonth() !== 0) failures.push(`${where}: the column after ${column} is not January ${yearValue + 1}`);
+    // The latest December has no January after it until NBG adds the next month.
+    const lastDated = Math.max(...Object.keys(sheet).filter(a => /^[A-Z]+3$/.test(a) && headerOf(a.slice(0, -1))).map(a => columnNumber(a.slice(0, -1))));
+    if (columnNumber(column) !== lastDated && (!after || after.getUTCFullYear() !== yearValue + 1 || after.getUTCMonth() !== 0)) failures.push(`${where}: the column after ${column} is not January ${yearValue + 1}`);
     const printed = clean(sheet[`A${row}`]?.v);
     if (!(leaf.label === 'Total' ? printed === 'Total' : printed === leaf.label || printed.startsWith(`${leaf.label},`))) failures.push(`${where}: row ${row} reads ${printed}, not ${leaf.label}`);
     if (leaf.block) {
@@ -267,6 +296,10 @@ function evaluate(expression, sheetExpression, leaves, indicator, yearValue, fai
   const result = Function(`"use strict"; return (${source});`)();
   return indicator.endsWith('_share') ? result * 100 : result;
 }
+
+const LAST = lastClosedYear();
+const RANGES = Object.fromEntries(Object.entries(FIRST).map(([id, first]) => [id, [first, LAST]]));
+const EXPECTED_TOTAL = Object.values(RANGES).reduce((sum, [first, last]) => sum + last - first + 1, 0);
 
 function verify(rows) {
   const failures = [];

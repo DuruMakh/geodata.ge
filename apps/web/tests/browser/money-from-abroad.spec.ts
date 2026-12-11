@@ -94,7 +94,8 @@ test("Excel follows the selection and measure and links the untouched NBG origin
     expect(createHash("sha256").update(await response.body()).digest("hex")).toBe(source.sha256);
   }
   const dataset = JSON.parse(await page.getByTestId("explorer-dataset-json-ld").textContent() ?? "{}");
-  expect(dataset.temporalCoverage).toBe("2000/2025");
+  const served = parse(await readFile("../../data/imports/money-transfers-annual.csv"), { columns: true, bom: true }) as Record<string, string>[];
+  expect(dataset.temporalCoverage).toBe(`2000/${Math.max(...served.map(row => Number(row.year)))}`);
 });
 
 // DESIGN §7.7: a series list of ten rows or fewer is read at a glance and has no search field (U23-03, U21-09).
