@@ -18,7 +18,7 @@ export type VercelConfig = {
   headers: SiteHeaderRule[];
   rewrites: { source: string; destination: string }[];
   functions: Record<string, { maxDuration: number; includeFiles: string }>;
-  git: { deploymentEnabled: { main: boolean } };
+  git: { deploymentEnabled: Record<string, boolean> };
 };
 
 export function buildVercelConfig(): VercelConfig {
@@ -45,8 +45,10 @@ export function buildVercelConfig(): VercelConfig {
       // so the function bundle must include it explicitly.
       "api/mcp.ts": { maxDuration: 10, includeFiles: "lib/factQuery/generated/snapshot.json" },
     },
-    // Production deploys only through .github/workflows/deploy-production.yml.
-    git: { deploymentEnabled: { main: false } },
+    // Production deploys only through .github/workflows/deploy-production.yml. Claude and Dependabot branches get no
+    // Preview: CI already builds and tests them, and each Preview is a full copy of the site against the Hobby plan's
+    // 10 GB deployment storage. A branch named preview/* still gets one (docs/deployment.md).
+    git: { deploymentEnabled: { main: false, "claude/*": false, "dependabot/**": false } },
   };
 }
 
