@@ -174,6 +174,11 @@ function (see "The `/mcp` runtime" below).
     the unit test `tests/seo/opengraphImage.test.ts`.
 - **Previews**: every push to any other branch (and every PR) gets its own
   preview deployment, built exactly as production (same `vercel.json`).
+  `claude/*` and `dependabot/**` branches are the exception: CI already builds
+  and tests them, and each Preview is a full copy of the site counted against
+  the Hobby plan's 10 GB deployment storage (Vercel deletes the oldest
+  deployments once it is full). To get a Preview for one of their changes,
+  push the same commits to a `preview/<name>` branch.
   Preview deployments are automatically `noindex`ed by Vercel. `/mcp` on a
   Preview stays paused unless `MCP_ENABLED=true` and `MCP_RATE_LIMITER=memory`
   are set as Preview variables scoped to that branch.
