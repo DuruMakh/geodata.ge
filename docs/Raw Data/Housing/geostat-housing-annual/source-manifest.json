@@ -212,12 +212,12 @@
     "dataset_title": "Construction by region (Construction.xlsx)",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/",
-    "retrieved_file_url": "https://www.geostat.ge/media/74911/Construction.xlsx",
-    "resolved_file_url": "https://www.geostat.ge/media/74911/Construction.xlsx",
-    "retrieved_at": "2026-10-16",
+    "retrieved_file_url": "https://www.geostat.ge/media/84861/Construction.xlsx",
+    "resolved_file_url": "https://www.geostat.ge/media/84861/Construction.xlsx",
+    "retrieved_at": "2026-12-15",
     "local_file": "official/Construction.xlsx",
-    "sha256": "135FAFE03473DCACB0EC9578AFD397E708AA597698439E6C506701BECA3F65E5",
-    "bytes": 62709,
+    "sha256": "F124E658C1D4602DA4F82F49CC5CD49CFF7180AFD6E18318C6319BB1929FAA51",
+    "bytes": 64062,
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {
