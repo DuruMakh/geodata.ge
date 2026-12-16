@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-12-10",
+  "retrieved_at": "2026-12-16",
   "scope": "Annual research only: schools, pupils and teachers for Georgia (national tables 01 and 06) and by region, municipality and kept unit (table 11); public kindergartens, children and staff by place; university students, admissions and graduates by level, ownership, sex and field; vocational admissions and graduates by sex and field. No grades, ages, dropouts, enrolment rates, exam results, doctoral students, professors or institutions by region.",
   "primary_observation_count": 9429,
   "observations_by_measure": {
@@ -196,20 +196,20 @@
     },
     {
       "source_id": "geostat_education_grade_progression",
-      "sha256": "4FF0660C4CE6FEC62510036787180427FEA3984E669DE2785E71BAA2343818A1",
-      "bytes": 11974,
+      "sha256": "41AB63BB023D1C3B104B5A99BA53AB55AED819045383660ECAA9B3EEE8FC02F0",
+      "bytes": 12197,
       "passed": true
     },
     {
       "source_id": "geostat_education_school_to_vet",
-      "sha256": "D6894F154F30B4F3C10D719D04F4B4914C8F3771118568672CD6130644CC3AC5",
-      "bytes": 14147,
+      "sha256": "42A476AAED17A3D095B744F54C5F1C902F0DB42851C1A3C6AA89A9AF7BB5EF43",
+      "bytes": 13749,
       "passed": true
     },
     {
       "source_id": "geostat_education_school_to_vet_sen",
-      "sha256": "755331E86C75B03234E72783DD5054B45751411CE5BFBF9E067D9299ACF33C45",
-      "bytes": 15491,
+      "sha256": "31227E1A314EA8AA771996C25134FABBD5AFDF01B6A066F259B8502EA424B694",
+      "bytes": 16072,
       "passed": true
     },
     {
