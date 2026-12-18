@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-12-10",
+  "retrieved_at": "2026-12-15",
   "scope": "Annual research only: permits granted and completed objects (number and square metres) for Georgia and its 11 regions and by building type, 2006-2025, from the declared-data workbooks; the residential property price index (2020 average = 100), 2020-2025, and Tbilisi district prices per square metre, 2021-2025, both from the fourth quarter of each year with four quarters; no part years, no quarters, no municipalities, no construction cost index",
   "primary_observation_count": 3222,
   "observations_by_measure": {
@@ -161,8 +161,8 @@
     },
     {
       "source_id": "geostat_housing_construction",
-      "sha256": "135FAFE03473DCACB0EC9578AFD397E708AA597698439E6C506701BECA3F65E5",
-      "bytes": 62709,
+      "sha256": "F124E658C1D4602DA4F82F49CC5CD49CFF7180AFD6E18318C6319BB1929FAA51",
+      "bytes": 64062,
       "passed": true
     },
     {

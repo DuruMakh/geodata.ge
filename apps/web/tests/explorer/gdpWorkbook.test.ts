@@ -37,7 +37,7 @@ it("keeps USD and percentage units distinct and excludes cumulative change", asy
     "https://fiscal.ge",
     sourceIdRangesBySeries(facts),
   );
-  expect(growth.analysis.rows.at(-1)?.[1]).toBeCloseTo(0.0746161504152039);
+  expect(growth.analysis.rows.at(-1)?.[1]).toBeCloseTo(0.0843936456126573);
 });
 it("writes readable values, preliminary status and percentage cells in both languages", async () => {
   const facts = markNewestGdpYearPreliminary((await prepareGdpOverview()).facts).map((f) => ({

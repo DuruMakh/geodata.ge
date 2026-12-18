@@ -119,11 +119,11 @@ per_capita_usd,2022,6573.474920311185,usd_per_person,published,sna_2008,source.g
 per_capita_usd,2023,7955.755373755595,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BT28,2026-12-10
 per_capita_usd,2024,8738.126667636112,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!BY28,2026-12-10
 per_capita_usd,2025,10045.47812516756,usd_per_person,published,sna_2008,source.geostat_national_gdp_sna_2008,GDP at current prices!CD28,2026-12-10
-real_growth_percent,1961,4.86594070054342,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1961,2026-09-11
-real_growth_percent,1962,5.11301649671694,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1962,2026-09-11
-real_growth_percent,1963,4.20187909672116,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1963,2026-09-11
-real_growth_percent,1964,5.42958764979345,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1964,2026-09-11
-real_growth_percent,1965,10.5586366152245,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1965,2026-09-11
+real_growth_percent,1961,4.8659407017784,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1961,2026-12-17
+real_growth_percent,1962,5.11301649353761,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1962,2026-12-17
+real_growth_percent,1963,4.20187909787155,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1963,2026-12-17
+real_growth_percent,1964,5.42958765032036,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1964,2026-12-17
+real_growth_percent,1965,10.5586366147909,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1965,2026-12-17
 real_growth_percent,1966,7.53566314896325,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1966,2026-09-11
 real_growth_percent,1967,6.25308215800375,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1967,2026-09-11
 real_growth_percent,1968,4.45558340295182,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/1968,2026-09-11
@@ -183,12 +183,12 @@ real_growth_percent,2021,10.6442336580969,percent,published,,source.wb_gdp_real_
 real_growth_percent,2022,10.9585321385624,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/2022,2026-09-11
 real_growth_percent,2023,7.83220126555726,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/2023,2026-09-11
 real_growth_percent,2024,9.67979379712661,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/2024,2026-09-11
-real_growth_percent,2025,7.46161504152039,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/2025,2026-09-11
-real_usd_2015,1960,5243159135.67355,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1960,2026-09-11
-real_usd_2015,1961,5498288150.05056,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1961,2026-09-11
-real_usd_2015,1962,5779416530.19967,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1962,2026-09-11
-real_usd_2015,1963,6022260625.29458,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1963,2026-09-11
-real_usd_2015,1964,6349244544.44395,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1964,2026-09-11
+real_growth_percent,2025,8.43936456126573,percent,published,,source.wb_gdp_real_growth_percent,GEO/NY.GDP.MKTP.KD.ZG/2025,2026-12-17
+real_usd_2015,1960,5243159135.70687,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1960,2026-12-17
+real_usd_2015,1961,5498288150.15025,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1961,2026-12-17
+real_usd_2015,1962,5779416530.12965,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1962,2026-12-17
+real_usd_2015,1963,6022260625.28811,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1963,2026-12-17
+real_usd_2015,1964,6349244544.46885,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1964,2026-12-17
 real_usd_2015,1965,7019638203.70375,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1965,2026-09-11
 real_usd_2015,1966,7548614493.0108,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1966,2026-09-11
 real_usd_2015,1967,8020635559.04975,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/1967,2026-09-11
@@ -249,4 +249,4 @@ real_usd_2015,2021,19192793472.268,usd_2015,published,,source.wb_gdp_real_usd_20
 real_usd_2015,2022,21296041913.2144,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/2022,2026-09-11
 real_usd_2015,2023,22963990777.4548,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/2023,2026-09-11
 real_usd_2015,2024,25186857732.3036,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/2024,2026-09-11
-real_usd_2015,2025,27066204097.3435,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/2025,2026-09-11
+real_usd_2015,2025,27312468477.8601,usd_2015,published,,source.wb_gdp_real_usd_2015,GEO/NY.GDP.MKTP.KD/2025,2026-12-17

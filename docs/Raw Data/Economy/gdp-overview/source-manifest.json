@@ -16,14 +16,14 @@
     {
       "file": "sources/NY.GDP.MKTP.KD.json",
       "url": "https://api.worldbank.org/v2/country/GEO/indicator/NY.GDP.MKTP.KD?format=json&per_page=1000",
-      "sha256": "903903bdbc8db18615c4fa458f7601dca8b8f139b59a8bd0198dc7c0270f00cf",
+      "sha256": "ea66e7df8e79b5f53ffe30801f2e8779b86dd1b161a21ab74cde49ec73a67754",
       "bytes": 14143
     },
     {
       "file": "sources/NY.GDP.MKTP.KD.ZG.json",
       "url": "https://api.worldbank.org/v2/country/GEO/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000",
-      "sha256": "8574d6c84f0998677e228dc02c5a5ca251a3d42f4e30d82f1e554f3f863dabaf",
-      "bytes": 14205
+      "sha256": "a5404d4f0b1b690cb9e08ab3e183cedf0d4f8b2f9e013a93708d1d3d3a7377ac",
+      "bytes": 14204
     },
     {
       "file": "sources/wb_indicator_metadata.json",

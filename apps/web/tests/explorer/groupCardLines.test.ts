@@ -40,8 +40,8 @@ describe.each(["ka", "en"] as const)("group page card lines (%s)", async (locale
   });
 
   it("follow one series on the GDP card: the Economy overview page's real GDP in US dollars", () => {
-    expect(card("/explorer/economy/gdp").latest).toMatchObject({ value: locale === "en" ? "27.1 bn USD" : "27.1 მლრდ აშშ დოლარი", caption: locale === "en" ? "Real GDP" : "რეალური მშპ" });
-    expect(card("/explorer/economy/gdp").series!.at(-1)).toBeCloseTo(27_066_204_097, -3);
+    expect(card("/explorer/economy/gdp").latest).toMatchObject({ value: locale === "en" ? "27.3 bn USD" : "27.3 მლრდ აშშ დოლარი", caption: locale === "en" ? "Real GDP" : "რეალური მშპ" });
+    expect(card("/explorer/economy/gdp").series!.at(-1)).toBeCloseTo(27_312_468_478, -3);
   });
 
   it("draw the largest partner's own line on Partners, and Georgia's exports on Products and Composition", () => {
