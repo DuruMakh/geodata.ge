@@ -71,10 +71,10 @@
     "source_page_url": "https://nbg.gov.ge/en/statistics/statistics-data",
     "retrieved_file_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/financial_markets/eng/mpireng.xlsx",
     "resolved_file_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/financial_markets/eng/mpireng.xlsx",
-    "retrieved_at": "2026-12-10T06:10:11Z",
+    "retrieved_at": "2026-12-18T06:24:39Z",
     "local_file": "official/mpireng.xlsx",
-    "sha256": "CD2230EE767DC64C2C526CAF21E0FC7F8322BF966B5A0CB98CAB2760D049AB9D",
-    "bytes": 21043,
+    "sha256": "55774FB9D84E743565966CFF04985811FEDA84F95F360B90B27DD04DA4C85776",
+    "bytes": 23275,
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {
