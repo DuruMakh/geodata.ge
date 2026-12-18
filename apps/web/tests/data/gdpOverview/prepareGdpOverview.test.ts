@@ -292,7 +292,7 @@ describe("GDP overview source integration", () => {
     expect(
       facts.find((f) => f.seriesId === "real_usd_2015" && f.year === 1960)
         ?.value,
-    ).toBe("5243159135.67355");
+    ).toBe("5243159135.70687");
     expect(
       facts.some(
         (f) => f.seriesId === "real_growth_percent" && f.year === 1960,

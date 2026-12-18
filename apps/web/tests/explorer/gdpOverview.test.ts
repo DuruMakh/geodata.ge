@@ -44,7 +44,7 @@ it("preserves All, intersects manual periods and remembers currency", async () =
   const m = buildGdpOverviewModel(facts, state, sourceIdRangesBySeries(facts));
   expect(m.years[0]).toBe(1961);
   expect(m.points.find((p) => p.year === 1992)!.value).toBeLessThan(0);
-  expect(m.points.at(-1)!.value).toBeCloseTo(0.0746161504152039);
+  expect(m.points.at(-1)!.value).toBeCloseTo(0.0843936456126573);
   expect(parseGdpHash(serializeGdpHash(state))).toEqual(state);
   expect(parseGdpHash("#indicator=bad&start=no&end=2025")).toEqual(
     DEFAULT_GDP_STATE,

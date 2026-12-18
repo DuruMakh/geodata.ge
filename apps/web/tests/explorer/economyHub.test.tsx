@@ -30,8 +30,8 @@ it("links all four delivered Economy datasets and derives their coverage", async
   ]);
   // One series: the Economy overview page's line, real GDP in US dollars, is the card's figure, its caption and its sparkline.
   const real = facts.filter((fact) => fact.seriesId === "real_usd_2015").sort((a, b) => a.year - b.year);
-  expect(cards[0].latest).toEqual({ value: "27.1 bn USD", period: String(real.at(-1)!.year), caption: "Real GDP" });
-  expect(cards[0].footer).toBe(`${real.at(-1)!.year} · Real GDP 27.1 bn USD`);
+  expect(cards[0].latest).toEqual({ value: "27.3 bn USD", period: String(real.at(-1)!.year), caption: "Real GDP" });
+  expect(cards[0].footer).toBe(`${real.at(-1)!.year} · Real GDP 27.3 bn USD`);
   expect(cards[0].series).toEqual(real.map((fact) => fact.value));
   expect(cards[0].footer).not.toContain("Constant");
   const sectorYear = Math.max(...sectorFacts.map((fact) => fact.year));
