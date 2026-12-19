@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "reviewedAt": "2026-12-10",
-  "capturedOn": "2026-12-10",
+  "capturedOn": "2026-12-19",
   "counts": {
     "nominal": 336,
     "share_of_gdp": 336,
@@ -1352,9 +1352,9 @@
     }
   ],
   "sourceHashes": {
-    "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx": "d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842",
-    "docs/Raw Data/Economy/economic-sectors/sources/06_Real-GDP-Growth.xlsx": "5e664a4f45e85d6d34c3d829866e4624947ec9c4f039ea7dfec2035c11818702",
-    "docs/Raw Data/Economy/economic-sectors/sources/04_GDP-at-constant-prices.xlsx": "3e4ad38264e32b791db0bff208ac8ddf918b262d3f528485cc5373d0773a2a6b"
+    "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx": "ed6fc347abeb6327a08782832ebf8108d7a27979850fa192346591dfe96ec168",
+    "docs/Raw Data/Economy/economic-sectors/sources/06_Real-GDP-Growth.xlsx": "b523e758a047c2aeda7394d8ddf92e9d3f9c8906b5de61e9205b1d00427189ac",
+    "docs/Raw Data/Economy/economic-sectors/sources/04_GDP-at-constant-prices.xlsx": "5cb50098a724d1d215871555a31c208b74c9db4565a16a0d1dd767b19eab2d3d"
   },
   "sourceVintages": [
     {
@@ -1362,9 +1362,9 @@
       "sourceId": "source.geostat_national_gdp_sna_2008",
       "file": "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx",
       "originalFilename": "03_GDP-at-Current-Prices.xlsx",
-      "url": "https://www.geostat.ge/media/84068/03_GDP-at-Current-Prices.xlsx",
-      "sha256": "d0597798df246e6e99c7edd070393aa199514f2dfe39a356cf1e38c0d3bde842",
-      "bytes": 50331,
+      "url": "https://www.geostat.ge/media/85002/03_GDP-at-Current-Prices.xlsx",
+      "sha256": "ed6fc347abeb6327a08782832ebf8108d7a27979850fa192346591dfe96ec168",
+      "bytes": 50949,
       "sheet": "GDP at current prices",
       "headerRow": 2,
       "activityRows": [
@@ -1392,7 +1392,7 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-18",
       "notes": [
         "GDP per capita in GEL",
         "GDP per capita, USD",
@@ -1400,12 +1400,10 @@
         "Exchange rate, USD/GEL, average of the same period",
         "* Revised data will be published on November 15, 2027.",
         "Note:",
-        "From 2015 the per capita indicators have been calculated based on the results of the 2024 Population Census of Georgia.",
-        "Last update: 13.11.2026",
+        "From 2015 the  per capita indicators have been calculated based on the results of the 2024 Population Census of Georgia.",
+        "Last update: 18.12.2026",
         "Medatada:",
         "https://www.geostat.ge/media/80381/0402_190626_EN.PDF",
-        "https://www.geostat.ge/media/80381/0402_190626_EN.PDF",
-        "https://geostat.ge/media/77812/0401_200326_EN.PDF  ",
         "https://geostat.ge/media/77812/0401_200326_EN.PDF  "
       ]
     },
@@ -1414,9 +1412,9 @@
       "sourceId": "source.geostat_sector_growth",
       "file": "docs/Raw Data/Economy/economic-sectors/sources/06_Real-GDP-Growth.xlsx",
       "originalFilename": "06_Real-GDP-Growth.xlsx",
-      "url": "https://www.geostat.ge/media/84073/06_Real-GDP-Growth.xlsx",
-      "sha256": "5e664a4f45e85d6d34c3d829866e4624947ec9c4f039ea7dfec2035c11818702",
-      "bytes": 43262,
+      "url": "https://www.geostat.ge/media/85006/06_Real-GDP-Growth.xlsx",
+      "sha256": "b523e758a047c2aeda7394d8ddf92e9d3f9c8906b5de61e9205b1d00427189ac",
+      "bytes": 45324,
       "sheet": "Real GDP Growth",
       "headerRow": 2,
       "activityRows": [
@@ -1444,11 +1442,11 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-18",
       "notes": [
         "GDP deflator",
         "* Revised data will be published on November 15, 2027.",
-        "Last update: 13.11.2026",
+        "Last update: 18.12.2026",
         "Medatada:",
         "https://www.geostat.ge/media/80381/0402_190626_EN.PDF",
         "https://geostat.ge/media/77812/0401_200326_EN.PDF  "
@@ -1459,9 +1457,9 @@
       "sourceId": "source.geostat_sector_volume",
       "file": "docs/Raw Data/Economy/economic-sectors/sources/04_GDP-at-constant-prices.xlsx",
       "originalFilename": "04_GDP-at-constant-prices.xlsx",
-      "url": "https://www.geostat.ge/media/84080/04_GDP-at-constant-prices.xlsx",
-      "sha256": "3e4ad38264e32b791db0bff208ac8ddf918b262d3f528485cc5373d0773a2a6b",
-      "bytes": 46391,
+      "url": "https://www.geostat.ge/media/85004/04_GDP-at-constant-prices.xlsx",
+      "sha256": "5cb50098a724d1d215871555a31c208b74c9db4565a16a0d1dd767b19eab2d3d",
+      "bytes": 48454,
       "sheet": "GDP_constant_prices",
       "headerRow": 2,
       "activityRows": [
@@ -1489,15 +1487,16 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-18",
       "notes": [
         "GDP per capita in GEL",
         "* Revised data will be published on November 15, 2027.",
         "Note:",
-        "From 2015 the per capita indicators have been calculated based on the results of the 2024 Population Census of Georgia.",
-        "Last update: 13.11.2026",
+        "From 2015 the  per capita indicators have been calculated based on the results of the 2024 Population Census of Georgia.",
+        "Last update: 18.12.2026",
         "Medatada:",
-        "https://www.geostat.ge/media/80381/0402_190626_EN.PDF"
+        "https://www.geostat.ge/media/80381/0402_190626_EN.PDF",
+        "https://geostat.ge/media/77812/0401_200326_EN.PDF  "
       ]
     }
   ],
