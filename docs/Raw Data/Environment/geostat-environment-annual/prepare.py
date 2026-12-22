@@ -738,8 +738,9 @@ def validate(rows):
 
 
 # Waste per person 2024 is 301.2 since Geostat's December 2026 re-upload, which divides by the revised population (319.6 before).
+# GHG per person 2022 is 5.3 since Geostat's 22 December 2026 re-upload, which divides by the revised population (5.4 before).
 ANCHORS = [
-    ('environment.ghg.total', 2000, '11.4'), ('environment.ghg.total', 2022, '20.1'), ('environment.ghg.per_person', 2022, '5.4'),
+    ('environment.ghg.total', 2000, '11.4'), ('environment.ghg.total', 2022, '20.1'), ('environment.ghg.per_person', 2022, '5.3'),
     ('environment.ghg.sector_land', 2022, '-5.8'), ('environment.air.co.total', 2024, '86.4'),
     ('environment.aq.pm10_avg.tbilisi_a1', 2025, '31'), ('environment.aq.pm10_avg.rustavi_d1', 2025, '51'),
     ('environment.aq.pm10_days.kutaisi_b1', 2025, '67'), ('environment.aq.pm10_limit.rustavi', 2025, '40'),

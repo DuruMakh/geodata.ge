@@ -61,7 +61,7 @@ export function environmentContract(indicatorId: string): { sourceId: string; un
 const ROUNDED = new Decimal("0.15"), FOREST = new Decimal(2);
 /** The design document's anchor values (published text), which a rule change must not move. */
 const ANCHORS: ReadonlyArray<readonly [string, number, string]> = [
-  ["environment.ghg.total", 2000, "11.4"], ["environment.ghg.total", 2022, "20.1"], ["environment.ghg.per_person", 2022, "5.4"],
+  ["environment.ghg.total", 2000, "11.4"], ["environment.ghg.total", 2022, "20.1"], ["environment.ghg.per_person", 2022, "5.3"],
   ["environment.ghg.sector_land", 2022, "-5.8"], ["environment.air.co.total", 2024, "86.4"],
   ["environment.aq.pm10_avg.tbilisi_a1", 2025, "31"], ["environment.aq.pm10_avg.rustavi_d1", 2025, "51"], ["environment.aq.pm10_days.kutaisi_b1", 2025, "67"],
   ["environment.climate.temperature.georgia", 2024, "10.3"], ["environment.water.lost", 2025, "559.9"], ["environment.water.lost_share", 2025, "64.4"],

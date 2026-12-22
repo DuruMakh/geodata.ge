@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-12-10",
+  "retrieved_at": "2026-12-22",
   "scope": "Annual research only: Geostat environment statistics (greenhouse gases 2000-2022, air pollutant emissions 2013-2024, city air quality by monitoring station 2005-2025, temperature and precipitation 1990, 1995 and 2000-2024, water supply 2015-2025, municipal waste 2015-2025, timber, illegal logging and fires 2010-2025); no derived values and no serving",
   "primary_observation_count": 2165,
   "observations_by_family": {
@@ -432,14 +432,14 @@
   "source_checks": [
     {
       "source_id": "geostat_env_ghg",
-      "sha256": "0B5BDB04BFD21E1E2D9F728BAE60CCB34F2542717D22932DF01F69C4847E60FA",
-      "bytes": 15399,
+      "sha256": "BAA5B85C2F6BFEC028645F49D5A3E9B22EEBEA394B5977BFC17B232D4F80640E",
+      "bytes": 15391,
       "passed": true
     },
     {
       "source_id": "geostat_env_ghg_ka",
-      "sha256": "C090D9812892439503D3CD58178233B14A8A922BB5DD2CAF196590CBF6D9D7E6",
-      "bytes": 18250,
+      "sha256": "FDFB0F8C4168B4884FB725AC2E3FDDB4E69B462A8A4AD638BA0286631F829279",
+      "bytes": 18331,
       "passed": true
     },
     {
