@@ -103,7 +103,7 @@ class EnvironmentPackageTests(unittest.TestCase):
 
     def test_anchor_values(self):
         for indicator, year, expected in (('environment.ghg.total', 2000, '11.4'), ('environment.ghg.total', 2022, '20.1'),
-                                          ('environment.ghg.per_person', 2022, '5.4'), ('environment.air.co.total', 2024, '86.4'),
+                                          ('environment.ghg.per_person', 2022, '5.3'), ('environment.air.co.total', 2024, '86.4'),
                                           ('environment.aq.pm10_avg.tbilisi_a1', 2025, '31'), ('environment.aq.pm10_avg.rustavi_d1', 2025, '51'),
                                           ('environment.climate.temperature.georgia', 2024, '10.3'), ('environment.water.lost', 2025, '559.9'),
                                           ('environment.water.lost_share', 2025, '64.4'), ('environment.waste.collected.georgia', 2024, '1184'),

@@ -30,10 +30,10 @@
   "canonicalSha256": "c9ca08461e00db4c345fd79f17a40a92fe0d6871f105f36af16af069d3a6db85",
   "catalogueSha256": "0780f0f4211118713c43f26c8ccf8ffc6a83ccc35962ffb118c16e7aa18e67f7",
   "inputSha256": {
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/full-source-manifest.json": "d7ca22ce66bfec5b14767dceb711034888e956fffcd25496910048112ae677df",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/full-source-manifest.json": "2ab1f8382feadf4a9ae34126a09008fef4366235bd143372057de4de21bb5e01",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/source-layouts.json": "c78d5696ff4e0fe500c540fe298df91256c0d48790f0da371f4b6ce8183c9631",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/expected-observation-inventory.json": "5f41b7ecc471b494c717e53504a4b88ba36be728311a0f199b3c14623e1bc1f6",
-    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-validation.json": "70908204ce6a8a9c6a0ee1757d1e2e7501243279a9b2b0154638f9f959643607",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/expected-observation-inventory.json": "f03da15d9323ab8136901ac3081eafca910e3d3e47b4dbb139998f457fd14b6a",
+    "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/prepared-validation.json": "d0c5f861e1b278edbbefe41f1d7043eec2c95d0a4f8c404760eac3742689ee72",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/unresolved-source-issues.json": "ed82139bbc07eb9a69910b0e0b302a987205320abe1f889ce554693626aef0be",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/goods-domestic-annual.csv": "3d9991e104a87e136d0f09564cf5bcd548e7abde35735bf11220e211c2296635",
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/identity-review.csv": "ee96ac9b604539c15dc8396b3071068c4ffa9ccd37a4564d94ff1bb28b5ab99b",
@@ -41,14 +41,14 @@
     "docs/Raw Data/Trade/geostat-external-trade/2026-10-07/coverage.csv": "0aa8e789453639730858c2c73c468723f9c027787348bd6b4bb9aa9613df1aec",
     "data/imports/trade-overview-annual.csv": "924a939acda73809d019a17424106260cf57e787c5ad99d24f4cd38d2ec34c6d",
     "data/imports/trade-partners-annual.csv": "67998f3a5348110068b7a5305394a145274333f2254c89ba7bf41455f4facf5c",
-    "data/reports/trade-overview-validation.json": "3de2946c1a2e89325a74f78b25c0509b14d84819fde31592149df519f8399e55",
-    "data/reports/trade-partners-validation.json": "c018a01a2191e0eda10c6bcc4c5d03d9f78bc253e6ae52d8a8fdcdcf1eadf002",
+    "data/reports/trade-overview-validation.json": "5a38e8bb7bb8af423345f05651d8738613c957126eab951020de95467c719b8a",
+    "data/reports/trade-partners-validation.json": "b15a398a189fc65c5f5b42a4d914ca845cb3d897189a2940da532653c0f11f6d",
     "data/taxonomy/trade-partners.json": "e4972130f83f47f7365219b625a08cec770193e24a091cccba2e53322e79ccfc",
     "data/imports/trade-products-catalogue.csv": "2c148fe0783b8ddd6bdf2e23737983f0c78dfefbafb171a269c28d50c187c58a"
   },
   "sourceSha256": {
-    "geostat_trade_domestic-export-country-2014-2026": "7e2757800a7109d2af761b3135364b148597633bf6267f8a56eed3eec68d5ed5",
-    "geostat_trade_domestic-exports-by-4-digit-2014-2026": "0f21d7792e3817b138735c4ecf2315cf7188fbba54320de85e34a6bbb7c8e8d2"
+    "geostat_trade_domestic-export-country-2014-2026": "f766e99d35b10dc24027d60b8b8f44d3802e34d0e448e137037a207bed94b1b9",
+    "geostat_trade_domestic-exports-by-4-digit-2014-2026": "dc9e2f22e5c4f7ba049dcea960b1383fcda7c9d0a5bcff1614ddf40242e263d3"
   },
   "researchPackageStatus": "requires_source_resolution",
   "outsideScopeHoldCount": 18,

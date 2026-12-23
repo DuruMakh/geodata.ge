@@ -47,17 +47,17 @@
     "geostat_trade_import-products--1995-1999-eng": "c46b8d735761ed5d7835194ae53d5125e4f47b99cd828138a6c71dd722ca1206",
     "geostat_trade_export-product-by-4-digit-2000-2014": "65a8294ac8fffc980f1124c675ef45469c40943b3d2d79b177bdf82877cdfe42",
     "geostat_trade_import-product-by-4-digit-2000-2014": "661ab79a4390d040c886463e7dabb63c7cda2d688c745d52b40a8c0981a50c56",
-    "geostat_trade_export-product-by-4-digit-2015-2026": "7e3816f4f1df0e9a5271ade45e7f2534009f992a68ebb756d95be9ab1896e1e9",
-    "geostat_trade_import-product-by-4-digit-2015-2026": "fc1eac56b54507e79d769eabe01554d88817a62ea9af718ba98c2ff38d7cfe98"
+    "geostat_trade_export-product-by-4-digit-2015-2026": "3f641b0ca3cc9a0364147670b719b5e215582f9ddabb05c18ad29df645db78c2",
+    "geostat_trade_import-product-by-4-digit-2015-2026": "aae80e1d75c43ebdd01879a5b0beb107db309da1ae77043d294f5f0904e503bc"
   },
   "inputSha256": {
-    "full-source-manifest.json": "d7ca22ce66bfec5b14767dceb711034888e956fffcd25496910048112ae677df",
+    "full-source-manifest.json": "2ab1f8382feadf4a9ae34126a09008fef4366235bd143372057de4de21bb5e01",
     "source-layouts.json": "c78d5696ff4e0fe500c540fe298df91256c0d48790f0da371f4b6ce8183c9631",
-    "expected-observation-inventory.json": "5f41b7ecc471b494c717e53504a4b88ba36be728311a0f199b3c14623e1bc1f6",
+    "expected-observation-inventory.json": "f03da15d9323ab8136901ac3081eafca910e3d3e47b4dbb139998f457fd14b6a",
     "coverage.csv": "0aa8e789453639730858c2c73c468723f9c027787348bd6b4bb9aa9613df1aec",
     "prepared-reconciliation.csv": "2f2096dc6b3d3ff43badf0c2bb58a18655292c89ba25f196f0e22d7a88a4f4de",
     "identity-review.csv": "ee96ac9b604539c15dc8396b3071068c4ffa9ccd37a4564d94ff1bb28b5ab99b",
-    "prepared-validation.json": "70908204ce6a8a9c6a0ee1757d1e2e7501243279a9b2b0154638f9f959643607",
+    "prepared-validation.json": "d0c5f861e1b278edbbefe41f1d7043eec2c95d0a4f8c404760eac3742689ee72",
     "unresolved-source-issues.json": "ed82139bbc07eb9a69910b0e0b302a987205320abe1f889ce554693626aef0be",
     "trade-overview-annual.csv": "924a939acda73809d019a17424106260cf57e787c5ad99d24f4cd38d2ec34c6d",
     "goods-products-annual/hs4-1995-1999.csv": "b2c8d65fffafc94721a64231667203bb3b3b9c637afe97a2803a9bc4fd67e5a9",

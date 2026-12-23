@@ -15,8 +15,8 @@
   },
   "input_sha256": {
     "approved-removals.csv": "9264e4e77d5077c81b595dcd9507628896f2dbdff6f3a4c3c9117aefb5b2fa58",
-    "expected-observation-inventory.json": "5f41b7ecc471b494c717e53504a4b88ba36be728311a0f199b3c14623e1bc1f6",
-    "full-source-manifest.json": "d7ca22ce66bfec5b14767dceb711034888e956fffcd25496910048112ae677df",
+    "expected-observation-inventory.json": "f03da15d9323ab8136901ac3081eafca910e3d3e47b4dbb139998f457fd14b6a",
+    "full-source-manifest.json": "2ab1f8382feadf4a9ae34126a09008fef4366235bd143372057de4de21bb5e01",
     "identity-review.csv": "ee96ac9b604539c15dc8396b3071068c4ffa9ccd37a4564d94ff1bb28b5ab99b",
     "source-comparison-exceptions.json": "f568602ef2adefa95c23fe0ef34966b9315267a63a597876835115e07e3f29b1",
     "source-layouts.json": "c78d5696ff4e0fe500c540fe298df91256c0d48790f0da371f4b6ce8183c9631",
