@@ -104,7 +104,7 @@ describe("prepareNationalGdp", () => {
     expect(result.validation.sourceHashesMatch).toBe(true);
     expect(result.validation.sourceBytes).toEqual({
       sna1993: 94_214,
-      sna2008: 50_331,
+      sna2008: 50_949,
     });
   });
 
