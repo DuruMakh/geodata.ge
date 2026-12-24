@@ -28,13 +28,13 @@ describe("complete methodology translations", () => {
     for (const locale of ["ka", "en"] as const) {
       const content = getMethodologyContent("regional-economies" as never, locale);
       const prose = [content.summary, content.disclosure, ...content.sections.flatMap((section) => section.paragraphs)].join(" ");
-      expect(prose).toContain("2010–2024");
+      expect(prose).toContain("2010–2025");
       expect(prose).toMatch(locale === "en" ? /11 regions/i : /11 რეგიონ/i);
       expect(prose).toMatch(locale === "en" ? /basic prices/i : /საბაზისო ფას/i);
       expect(prose).toMatch(locale === "en" ? /market-price GDP/i : /საბაზრო ფასებში.*მშპ/i);
       expect(prose).toMatch(locale === "en" ? /taxes.*subsidies/i : /გადასახად.*სუბსიდი/i);
       expect(prose).toMatch(locale === "en" ? /seven/i : /შვიდ/i);
-      expect(prose).toMatch(locale === "en" ? /no 2025|does not include 2025/i : /2025.*არ მოიცავს/i);
+      expect(prose).toMatch(locale === "en" ? /no 2026|does not include 2026/i : /2026.*არ მოიცავს/i);
       expect(prose).toMatch(locale === "en" ? /real growth.*per-capita/i : /რეალურ ზრდას.*ერთ მოსახლეზე/i);
     }
   });

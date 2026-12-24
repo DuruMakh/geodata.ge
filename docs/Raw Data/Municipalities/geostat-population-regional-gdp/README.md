@@ -4,7 +4,7 @@
 
 This is a research-only package of official Geostat data. It contains annual population as of 1 January for GeoData.ge's 64 canonical municipalities and total regional GDP at current prices for its 11 canonical regions. It does not change `data/imports`, the serving database, routes, components, charts, tables, exports, or other UI.
 
-The population panel covers 2015-2025; the regional GDP panel covers every in-window year present in the preserved source, 2010-2024. The canonical municipal exclusions are `05`, `42`, `43`, `46`, and `64`; none appears in the normalized population output. Municipal GDP/proxies are out of scope and not present. No estimates, interpolation, imputation, backcasting, or gap filling were created (`estimates_created: 0`).
+The population panel covers 2015-2025; the regional GDP panel covers every in-window year present in the preserved source, 2010-2025. The canonical municipal exclusions are `05`, `42`, `43`, `46`, and `64`; none appears in the normalized population output. Municipal GDP/proxies are out of scope and not present. No estimates, interpolation, imputation, backcasting, or gap filling were created (`estimates_created: 0`).
 
 The old Ministry of Finance municipal-portal `Population` column is unused: it is neither a value source nor a gap-filling source for this package.
 
@@ -18,7 +18,7 @@ The old Ministry of Finance municipal-portal `Population` column is unused: it i
 | `geography-map.csv` | Explicit source-label-to-GeoData ID crosswalk. |
 | `population-component-map.csv` | Seven explicit 2015-2017 rules for adding separately published starred city rows to the present-day canonical municipality. |
 | `municipal-population-annual-2015-2025.csv` | 704 normalized municipality-year rows. |
-| `regional-gdp-annual-2005-2025-available-years.csv` | 165 normalized region-year rows. |
+| `regional-gdp-annual-2005-2025-available-years.csv` | 176 normalized region-year rows. |
 | `municipal-population-and-regional-gdp.xlsx` | Excel review workbook with `Read me`, `Population`, `Regional GDP`, and `Geography map` sheets. |
 | `validation-report.json` | Machine-readable coverage, gap, hash, reconciliation, and exclusion checks. |
 
@@ -31,9 +31,9 @@ Geostat (National Statistics Office of Georgia) is the sole statistical publishe
 | Source ID | Dataset title and source sheet | Source page | Retrieved file | SHA-256 / bytes |
 | --- | --- | --- | --- | --- |
 | `geostat_population_self_governed_units` | *Population as of 1 January by regions and self-governed units*; `1` | https://www.geostat.ge/en/modules/categories/41/population | https://www.geostat.ge/media/78356/01-population-by-self-governed-unit.xlsx | `8BD7A1B56E756E8D6BC92192095795B204B23FD18274AAFF39B78C0B0A487A57` / 34,994 |
-| `geostat_regional_gdp_current_prices` | *Distribution of gross domestic product by regions at current prices*; `regional GDP` | https://www.geostat.ge/en/modules/categories/23/gross-domestic-product-gdp | https://www.geostat.ge/media/79752/regional-GDP-ENG.xlsx | `DD2042DFF5E2C44B98B4BB140163B5736CF5A71F4683B9E6A359373907D59C35` / 13,871 |
+| `geostat_regional_gdp_current_prices` | *Distribution of gross domestic product by regions at current prices*; `regional GDP` | https://www.geostat.ge/en/modules/categories/23/gross-domestic-product-gdp | https://www.geostat.ge/media/85208/regional-GDP-ENG.xlsx | `49B1ABF7ECE841C1053BC15DC283AA81AA33E175F707F82A68CFD9A9118B9B1F` / 14,212 |
 
-The GDP workbook says `Last update: 23.12.2025` and gives its metadata link as https://www.geostat.ge/media/68649/0403_060225_EN.PDF.
+The GDP workbook says `Last update: 23.12.2026` and gives its metadata link as https://geostat.ge/media/85204/0403_231226_EN.PDF.
 
 ## Population definition and coverage
 
@@ -59,7 +59,7 @@ The workbook states: “Based on the results of the 2024 population census, the 
 
 The source sheet title is *DISTRIBUTION OF GROSS DOMESTIC PRODUCT BY REGIONS (at current prices, mil. GEL)*. It is total regional GDP at current prices in `mil. GEL`; it is not constant-price GDP, real growth, GDP per capita, or municipal GDP.
 
-The preserved workbook covers 2010-2024, which is also the full observed normalized coverage within the requested 2005-2025 window. The output has 165 rows: 11 canonical regions for each of the 15 years. The national `GDP at market prices` row is retained only for validation, not emitted as a region. Every normalized source cell is numeric, so the normalized 2010-2024 panel has zero official gaps.
+The preserved workbook covers 2010-2025, which is also the full observed normalized coverage within the requested 2005-2025 window. The output has 176 rows: 11 canonical regions for each of the 16 years. The national `GDP at market prices` row is retained only for validation, not emitted as a region. Every normalized source cell is numeric, so the normalized 2010-2025 panel has zero official gaps.
 
 The workbook provides no per-value preliminary or revised designation. Accordingly, every normalized row preserves the explicit package status `final_as_published`; this records the source as published rather than creating a new statistical revision status.
 
@@ -81,7 +81,7 @@ Each normalized row's `transformation` field records the exact source sheet, sou
 
 ## Validation and reconciliation
 
-`validation-report.json` reports `status: complete`, zero population gaps, zero regional GDP gaps, `estimates_created: 0`, `excluded_codes_present: []`, `source_hashes_match: true`, and `normalized_values_reconcile: true`. It verifies exact population years 2015-2025, 704 unique municipality-year keys, all 64 canonical municipality codes, and the exact persons conversion. It verifies regional GDP years 2010-2024, 165 unique region-year keys, and all 11 canonical region IDs for every year.
+`validation-report.json` reports `status: complete`, zero population gaps, zero regional GDP gaps, `estimates_created: 0`, `excluded_codes_present: []`, `source_hashes_match: true`, and `normalized_values_reconcile: true`. It verifies exact population years 2015-2025, 704 unique municipality-year keys, all 64 canonical municipality codes, and the exact persons conversion. It verifies regional GDP years 2010-2025, 176 unique region-year keys, and all 11 canonical region IDs for every year.
 
 The preparation module checks every approved manifest field (schema, IDs, titles, publisher, roles, URLs, retrieval dates, local paths, hashes, byte sizes, year bounds, and notes), the source bytes, component rules, geography sets, excluded-code absence, year/key coverage, and numeric rules. It writes the normalized CSVs with a UTF-8 BOM, compares every serialized normalized record with its selected source cell or explicit cell sum, records official gap inventories, and calculates both population and regional GDP national reconciliations in `validation-report.json`.
 
@@ -123,7 +123,7 @@ The XLSX review workbook is authored separately after normalization by the git-i
 
 ## Gaps and source limitations
 
-There are no official missing, blank, suppressed, or non-numeric cells in either normalized period: 0 population gaps for 2015-2025 and 0 regional GDP gaps for 2010-2024. GDP years 2005-2009 and 2025 are outside the preserved workbook's observed coverage, not filled gaps. The display-precision regional GDP differences above were rounding only, not missing values.
+There are no official missing, blank, suppressed, or non-numeric cells in either normalized period: 0 population gaps for 2015-2025 and 0 regional GDP gaps for 2010-2025. GDP years 2005-2009 are outside the preserved workbook's observed coverage, not filled gaps. The display-precision regional GDP differences above were rounding only, not missing values.
 
 This package preserves the population census-recalculation note and the GDP workbook's 2025-12-23 last-update date and metadata link. A future source revision or changed media URL must be treated as a new capture: record its actual retrieval URL, date, size, hash, source coverage, and any changed footnotes before regenerating normalized outputs.
 

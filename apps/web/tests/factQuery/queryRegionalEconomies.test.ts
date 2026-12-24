@@ -99,7 +99,7 @@ describe("queryRegionalEconomies", () => {
   it.each([
     [{ regionIds: ["region.unknown"], seriesIds: ["sector.a"], years: [2024], measure: "amount_gel" }, "unknown_entity"],
     [{ regionIds: ["region.imereti"], seriesIds: ["sector.unknown"], years: [2024], measure: "amount_gel" }, "unknown_series"],
-    [{ regionIds: ["region.imereti"], seriesIds: ["sector.a"], years: [2025], measure: "amount_gel" }, "year_out_of_range"],
+    [{ regionIds: ["region.imereti"], seriesIds: ["sector.a"], years: [2026], measure: "amount_gel" }, "year_out_of_range"],
     [{ regionIds: ["region.imereti"], seriesIds: ["sector.a"], years: [2024], measure: "share_of_gdp_pct" }, "invalid_parameters"],
     [{ regionIds: ["region.imereti"], seriesIds: ["sector.a"], years: [2024], measure: "amount_gel", expectedDataVersion: "0".repeat(64) }, "data_version_changed"],
   ] as const)("rejects unsupported request %j", (input, code) => {
@@ -108,7 +108,7 @@ describe("queryRegionalEconomies", () => {
     if (result.kind === "error") expect(result.error.code).toBe(code);
   });
 
-  it("never exposes national share, growth, per-capita or 2025 observations", () => {
+  it("never exposes national share, growth, per-capita or 2026 observations", () => {
     const text = JSON.stringify(
       queryRegionalEconomies(snapshot, {
         regionIds: ["region.imereti"],
@@ -121,6 +121,6 @@ describe("queryRegionalEconomies", () => {
     expect(text).not.toContain('"measure":"share_of_gdp_pct"');
     expect(text).not.toContain("real_growth");
     expect(text).not.toContain("per_capita");
-    expect(text).not.toContain('"year":2025');
+    expect(text).not.toContain('"year":2026');
   });
 });

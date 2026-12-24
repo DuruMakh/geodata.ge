@@ -29,7 +29,7 @@ for (const [locale, prefix, heading] of [
     await expect(page.getByTestId("regional-measure-nominal")).toBeVisible();
     await expect(page.getByTestId("regional-measure-share")).toBeVisible();
     await expect(page.locator('[data-testid^="regional-measure-"]')).toHaveCount(2);
-    await expect(page.getByTestId("regional-headline")).toContainText("2024");
+    await expect(page.getByTestId("regional-headline")).toContainText("2025");
     await expect(page.getByTestId("regional-highlights")).toBeVisible();
     await expect(page.getByTestId("explorer-dataset-json-ld")).toHaveCount(1);
 
@@ -121,7 +121,7 @@ test("regional detail controls retain selection, measure, range and language sta
   await expect(page.getByTestId("regional-mode-line")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("regional-measure-nominal")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("series-status")).toContainText("1 / 21");
-  await expect(page.getByTestId("regional-headline")).toContainText("7.2 bn GEL");
+  await expect(page.getByTestId("regional-headline")).toContainText("8.3 bn GEL");
 
   await page.getByTestId("regional-mode-table").click();
   await page.locator('[data-series-id="sector.a"]').getByTestId("series-row-toggle").click();

@@ -21,12 +21,12 @@ describe("regional economy map model", () => {
       markers?: unknown[];
     };
 
-    expect(model.year).toBe(2024);
+    expect(model.year).toBe(2025);
     expect(model.firstYear).toBe(2010);
     expect(model.regions).toHaveLength(11);
     expect(model.regions[0]).toMatchObject({
       regionId: "region.tbilisi",
-      totalGdpGel: 49_374_720_708.90671,
+      totalGdpGel: 57_937_427_784.353294,
       rank: 1,
     });
     expect(candidate.regions.every((region) => typeof region.pathD === "string" && region.pathD.length > 0)).toBe(true);

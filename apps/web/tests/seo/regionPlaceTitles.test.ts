@@ -47,9 +47,9 @@ describe("region page titles", () => {
   it("word the regional economy title with the region in the genitive and its latest year", async () => {
     const { facts } = await loadServedRegionalEconomyData();
     const latest = Math.max(...facts.filter(f => f.regionId === "region.imereti").map(f => f.year));
-    expect(latest).toBe(2024);
-    expect((await regionalEconomyPageMetadata("imereti", "ka")).title).toBe("იმერეთის ეკონომიკა 2024 | Fiscal.ge");
-    expect((await regionalEconomyPageMetadata("imereti", "en")).title).toBe("Imereti economy 2024 | Fiscal.ge");
+    expect(latest).toBe(2025);
+    expect((await regionalEconomyPageMetadata("imereti", "ka")).title).toBe("იმერეთის ეკონომიკა 2025 | Fiscal.ge");
+    expect((await regionalEconomyPageMetadata("imereti", "en")).title).toBe("Imereti economy 2025 | Fiscal.ge");
   });
 
   it("names Georgia in the locative on its own area page", async () => {

@@ -1,71 +1,35 @@
 {
   "status": "PASS",
-  "capturedOn": "2026-09-10",
-  "reviewedAt": "2026-09-13",
+  "capturedOn": "2026-12-24",
+  "reviewedAt": "2026-12-24",
   "coverage": {
     "firstYear": 2010,
-    "lastYear": 2024,
+    "lastYear": 2025,
     "regions": 11,
     "sectors": 20
   },
   "sourceCounts": {
-    "regionalTotals": 165,
-    "regionalSectorAmounts": 3300,
-    "reconciliationRows": 495
+    "regionalTotals": 176,
+    "regionalSectorAmounts": 3520,
+    "reconciliationRows": 528
   },
   "validationCounts": {
     "regions": 11,
-    "years": 15,
+    "years": 16,
     "selectableSeries": 21,
-    "nominal": 3465,
-    "shareOfRegionGdp": 3465,
-    "total": 6930
+    "nominal": 3696,
+    "shareOfRegionGdp": 3696,
+    "total": 7392
   },
   "missingValues": 0,
   "duplicateKeys": 0,
   "allRegionAccountsReconcile": true,
   "allRegionTotalsReconcileToNational": true,
   "regionalAccountingToleranceGel": "0.01",
-  "nationalSectorPublicationDifferences": [
-    {
-      "year": 2020,
-      "seriesId": "sector.a",
-      "regionalMinusNationalMillionGel": "-45.000000000000721"
-    },
-    {
-      "year": 2020,
-      "seriesId": "sector.c",
-      "regionalMinusNationalMillionGel": "-34.999999999999393"
-    },
-    {
-      "year": 2020,
-      "seriesId": "sector.r",
-      "regionalMinusNationalMillionGel": "79.999999999999974"
-    },
-    {
-      "year": 2021,
-      "seriesId": "sector.c",
-      "regionalMinusNationalMillionGel": "-60.000000000020284"
-    },
-    {
-      "year": 2021,
-      "seriesId": "sector.f",
-      "regionalMinusNationalMillionGel": "60.0000000000005447"
-    },
-    {
-      "year": 2022,
-      "seriesId": "sector.k",
-      "regionalMinusNationalMillionGel": "-4.9999999999998745"
-    },
-    {
-      "year": 2022,
-      "seriesId": "sector.o",
-      "regionalMinusNationalMillionGel": "4.999999999999802"
-    }
-  ],
+  "nationalSectorPublicationDifferences": [],
   "sourceHashes": {
-    "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/regional-GDP-ENG.xlsx": "dd2042dff5e2c44b98b4bb140163b5736cf5a71f4683b9e6a359373907d59c35",
-    "docs/Raw Data/Economy/regional-economies/sources/regional-GDP-by-activities-ENG.xlsx": "88e337bd82a5232ea5260f011b11cb2d82c2cec5115fddbe92d14d1ff3945337",
+    "docs/Raw Data/Municipalities/geostat-population-regional-gdp/official/regional-GDP-ENG.xlsx": "49b1abf7ece841c1053bc15dc283aa81aa33e175f707f82a68cfd9a9118b9b1f",
+    "docs/Raw Data/Economy/regional-economies/sources/regional-GDP-by-activities-ENG.xlsx": "8911e4e9338e41460a9a405be006f35fff0d64d369b3672cdaf84c0d8b2fbe5e",
     "docs/Raw Data/Economy/gdp-overview/sources/geostat_nominal_current.xlsx": "ed6fc347abeb6327a08782832ebf8108d7a27979850fa192346591dfe96ec168"
   }
 }

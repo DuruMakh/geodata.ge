@@ -97,7 +97,7 @@ describe("describeCoverage", () => {
     expect(coverage.datasets).toEqual([
       expect.objectContaining({
         datasetId: "regional-economies",
-        years: [2010, 2024],
+        years: [2010, 2025],
         entityTypes: ["region"],
         measures: ["amount_gel", "share_of_region_gdp_pct"],
       }),

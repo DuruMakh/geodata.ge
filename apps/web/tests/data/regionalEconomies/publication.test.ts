@@ -17,12 +17,12 @@ beforeAll(async () => {
 });
 
 describe("regional economy publications", () => {
-  it("publishes all 6,930 canonical cells in the approved CSV schema", () => {
+  it("publishes all 7,392 canonical cells in the approved CSV schema", () => {
     const artifact = buildRegionalEconomiesCsv(snapshot);
     const text = artifact.bytes.toString("utf8");
 
     expect(artifact.fileName).toBe("regional-economies.csv");
-    expect(artifact.rowCount).toBe(6_930);
+    expect(artifact.rowCount).toBe(7_392);
     expect(text.split("\n")[0]).toBe(
       "﻿region_id,region_name_ka,region_name_en,series_id,series_name_ka,series_name_en,year,measure,value,unit,valuation,price_basis,status,source_id",
     );
@@ -32,7 +32,7 @@ describe("regional economy publications", () => {
     expect(text).not.toContain("per_capita");
   });
 
-  it("publishes the same 6,930 cells with definitions and source evidence in JSON", () => {
+  it("publishes the same 7,392 cells with definitions and source evidence in JSON", () => {
     const artifact = buildRegionalEconomiesJson(snapshot);
     const published = JSON.parse(artifact.bytes.toString("utf8")) as {
       datasetId: string;
@@ -42,9 +42,9 @@ describe("regional economy publications", () => {
     };
 
     expect(artifact.fileName).toBe("regional-economies.json");
-    expect(artifact.rowCount).toBe(6_930);
+    expect(artifact.rowCount).toBe(7_392);
     expect(published.datasetId).toBe("regional-economies");
-    expect(published.observations).toHaveLength(6_930);
+    expect(published.observations).toHaveLength(7_392);
     expect(Object.keys(published.supportingValues.definitions)).toEqual(["nominal", "share_of_region_gdp"]);
     expect(published.sources.length).toBeGreaterThan(0);
   });

@@ -111,10 +111,10 @@ describe("reviewed source manifest", () => {
     const repositoryRoot = path.resolve(process.cwd(), "../..");
     const rows = await loadReviewedSourceManifest(repositoryRoot, "regional-economies" as never);
     expect(rows.map((row) => [row.source_id, row.byte_size, row.sha256])).toEqual([
-      ["source.geostat_regional_gdp", 13_871, "dd2042dff5e2c44b98b4bb140163b5736cf5a71f4683b9e6a359373907d59c35"],
-      ["source.geostat_regional_gdp_by_activity", 99_089, "88e337bd82a5232ea5260f011b11cb2d82c2cec5115fddbe92d14d1ff3945337"],
+      ["source.geostat_regional_gdp", 14_212, "49b1abf7ece841c1053bc15dc283aa81aa33e175f707f82a68cfd9a9118b9b1f"],
+      ["source.geostat_regional_gdp_by_activity", 103_845, "8911e4e9338e41460a9a405be006f35fff0d64d369b3672cdaf84c0d8b2fbe5e"],
     ]);
-    expect(rows.every((row) => row.years[0] === 2010 && row.years.at(-1) === 2024)).toBe(true);
+    expect(rows.every((row) => row.years[0] === 2010 && row.years.at(-1) === 2025)).toBe(true);
   });
 
   it("parses, normalizes, expands years, derives download hrefs, and sorts newest first", async () => {

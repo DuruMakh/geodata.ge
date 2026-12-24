@@ -70,7 +70,7 @@ const CORE_DATA: LlmsLine[][] = [
     { href: "/explorer/economy/gdp", name: "Economy overview", note: "at constant 2015 prices", text: "nominal GDP in GEL and USD, real growth and GDP per person." },
     { href: "/explorer/economy/sectors", name: "Economic sectors", text: "20 national economic activities plus a Total GDP reference." },
     { href: "/explorer/economy/expenditure", name: "GDP by expenditure", text: "share of GDP; consumption, investment, exports and imports, 2010–2025." },
-    { href: "/explorer/economy/regions", name: "Regional economies", text: "largest region's GDP; 11 regions' GDP and 20 activities, 2010–2024." },
+    { href: "/explorer/economy/regions", name: "Regional economies", text: "largest region's GDP; 11 regions' GDP and 20 activities, 2010–2025." },
     { href: "/explorer/economy#t-business", name: "Business", text: "sales, jobs, investment and profit, 1999–2025." },
     { href: "/explorer/business/sales", name: "Sales", text: "turnover in million GEL, 1999–2025." },
     { href: "/explorer/business/jobs", name: "Jobs", text: "persons employed in firms (enterprise survey), not all employed people, who are on the Unemployment pages, 1999–2025." },

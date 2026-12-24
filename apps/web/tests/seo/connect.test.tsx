@@ -29,7 +29,7 @@ test.each(["ka", "en"] as const)("Connect advertises national sector coverage an
 
   const regionalCoverage = html.match(/data-testid="connect-regional-coverage">(.*?)<\/li>/)?.[1];
   expect(regionalCoverage).toContain("11");
-  expect(regionalCoverage).toContain("2010–2024");
+  expect(regionalCoverage).toContain("2010–2025");
   expect(html).toContain("query_regional_economies");
   expect(html).toContain('href="/downloads/data/regional-economies.json"');
   expect(html).toContain('href="/downloads/data/regional-economies.csv"');
