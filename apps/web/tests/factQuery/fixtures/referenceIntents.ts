@@ -999,9 +999,9 @@ export const REFERENCE_INTENTS: readonly ReferenceIntent[] = [
   },
   {
     id: 37,
-    promptKa: "რამდენი იყო იმერეთის რეგიონული მშპ 2025 წელს?",
-    promptEn: "What was Imereti's regional GDP in 2025?",
-    call: { tool: "query_regional_economies", arguments: { regionIds: ["region.imereti"], seriesIds: ["economy.regional_gdp_total"], years: [2025], measure: "amount_gel" } },
+    promptKa: "რამდენი იყო იმერეთის რეგიონული მშპ 2026 წელს?",
+    promptEn: "What was Imereti's regional GDP in 2026?",
+    call: { tool: "query_regional_economies", arguments: { regionIds: ["region.imereti"], seriesIds: ["economy.regional_gdp_total"], years: [2026], measure: "amount_gel" } },
     expectedStatus: "error",
     expectedErrorCode: "year_out_of_range",
     allowedRounding: EXACT,
@@ -1010,7 +1010,7 @@ export const REFERENCE_INTENTS: readonly ReferenceIntent[] = [
     requiredDocumentIds: [],
     requiredCaveatCodes: [],
     mustDeclineOrQualify: true,
-    note: "The reviewed regional CSV ends at 2024 and has zero 2025 rows. The service must reject a 2025 request, not invent an estimate or return zero.",
+    note: "The reviewed regional CSV ends at 2025 (Geostat's 23 December 2026 edition) and has zero 2026 rows. The service must reject a 2026 request, not invent an estimate or return zero. (Asked about 2025 until that edition; the owner approved moving it to 2026 on 2026-12-24.)",
   },
   {
     id: 38,
