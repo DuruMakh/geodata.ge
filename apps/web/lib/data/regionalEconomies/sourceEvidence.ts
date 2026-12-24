@@ -10,7 +10,7 @@ import { capturedOnFromArchive } from "../recipeRows";
 const D = Decimal.clone({ precision: 50, rounding: Decimal.ROUND_HALF_UP });
 // The first year does not move: it is the "first year unchanged" check. The last year is whatever the files' year headers say.
 const FIRST_YEAR = 2010;
-const METADATA_URL = /^https:\/\/www\.geostat\.ge\/media\/\d+\/[^\s/]+\.pdf$/i;
+const METADATA_URL = /^https:\/\/(?:www\.)?geostat\.ge\/media\/\d+\/[^\s/]+\.pdf$/i;
 
 export const REGIONAL_SOURCE_SHEETS = [
   ["Tbilisi", "region.tbilisi"],

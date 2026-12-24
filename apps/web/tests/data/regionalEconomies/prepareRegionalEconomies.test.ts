@@ -20,18 +20,18 @@ describe("regional economy preparation", () => {
   test("regenerates the complete reviewed regional fact and control sets", async () => {
     const result = await prepareRegionalEconomies(repositoryRoot);
 
-    expect(result.observations).toHaveLength(6_930);
-    expect(result.reconciliation).toHaveLength(495);
+    expect(result.observations).toHaveLength(7_392);
+    expect(result.reconciliation).toHaveLength(528);
     expect(result.report.sourceCounts).toEqual({
-      regionalTotals: 165,
-      regionalSectorAmounts: 3_300,
-      reconciliationRows: 495,
+      regionalTotals: 176,
+      regionalSectorAmounts: 3_520,
+      reconciliationRows: 528,
     });
     expect(result.report.missingValues).toBe(0);
     expect(result.report.duplicateKeys).toBe(0);
     expect(result.report.allRegionAccountsReconcile).toBe(true);
     expect(result.report.allRegionTotalsReconcileToNational).toBe(true);
-    expect(result.report.nationalSectorPublicationDifferences).toHaveLength(7);
+    expect(result.report.nationalSectorPublicationDifferences).toHaveLength(0);
   });
 
   test("retains exact source precision for representative regions, zero and small values", async () => {
@@ -71,17 +71,9 @@ describe("regional economy preparation", () => {
     }
   });
 
-  test("fails closed around the seven reviewed national publication differences", async () => {
+  test("has no national publication differences since Geostat's 23 December 2026 edition", async () => {
     const { report } = await prepareRegionalEconomies(repositoryRoot);
-    expect(report.nationalSectorPublicationDifferences).toEqual([
-      { year: 2020, seriesId: "sector.a", regionalMinusNationalMillionGel: "-45.000000000000721" },
-      { year: 2020, seriesId: "sector.c", regionalMinusNationalMillionGel: "-34.999999999999393" },
-      { year: 2020, seriesId: "sector.r", regionalMinusNationalMillionGel: "79.999999999999974" },
-      { year: 2021, seriesId: "sector.c", regionalMinusNationalMillionGel: "-60.000000000020284" },
-      { year: 2021, seriesId: "sector.f", regionalMinusNationalMillionGel: "60.0000000000005447" },
-      { year: 2022, seriesId: "sector.k", regionalMinusNationalMillionGel: "-4.9999999999998745" },
-      { year: 2022, seriesId: "sector.o", regionalMinusNationalMillionGel: "4.999999999999802" },
-    ]);
+    expect(report.nationalSectorPublicationDifferences).toEqual([]);
   });
 
   test("builds byte-stable BOM CSV and validation artifacts", async () => {
@@ -95,9 +87,9 @@ describe("regional economy preparation", () => {
     expect(canonical.toString("utf8").split("\n")[0]).toBe(
       "\ufeffregion_id,series_id,year,measure,value,unit,valuation,price_basis,calculation,status,source_id,source_locator,last_reviewed_at",
     );
-    expect(canonical.toString("utf8").trimEnd().split("\n")).toHaveLength(6_931);
-    expect(reconciliation.toString("utf8").trimEnd().split("\n")).toHaveLength(496);
-    expect(report.sourceCounts.reconciliationRows).toBe(495);
+    expect(canonical.toString("utf8").trimEnd().split("\n")).toHaveLength(7_393);
+    expect(reconciliation.toString("utf8").trimEnd().split("\n")).toHaveLength(529);
+    expect(report.sourceCounts.reconciliationRows).toBe(528);
   });
 });
 
@@ -136,12 +128,14 @@ const letter = (annual: { column: number }[]) => XLSX.utils.encode_col(annual.at
 
 /**
  * Geostat publishes one more year: both regional workbooks gain a column (last year's figures times 1.1) and the national
- * workbook's column for that year is set to the same figures, so the regions still add up to the nation.
+ * workbook's column for that year is set to the same figures (or added, when the national workbook ends at the same
+ * year), so the regions still add up to the nation.
  */
 async function addRegionalYear(dir: string, lastYear: number) {
   await editWorkbook(dir, "regional_totals", appendYear());
   await editWorkbook(dir, "regional_activities", appendYear());
-  await editWorkbook(dir, "national_validation", (xml, annual) => {
+  await editWorkbook(dir, "national_validation", (xml, annual, lastColumn) => {
+    if (annual.at(-1)!.year === lastYear) return appendYear()(xml, annual, lastColumn);
     const byYear = new Map(annual.map((entry) => [entry.year, XLSX.utils.encode_col(entry.column)]));
     const from = byYear.get(lastYear)!, to = byYear.get(lastYear + 1)!;
     for (let row = 3; row <= 26; row++) {
@@ -227,13 +221,13 @@ describe("regional economies recipe on files that change", () => {
     await expect(prepareRegionalEconomies(dir)).rejects.toThrow(/unreviewed year: 2024 sector\.a/);
   });
 
-  test("a reviewed year must keep exactly its reviewed differences", async () => {
+  test("a year that once had reviewed differences is now held to the same reconciliation", async () => {
     const dir = await copyRoot();
     await editWorkbook(dir, "national_validation", (xml, annual) => {
       const column = XLSX.utils.encode_col(annual.find((entry) => entry.year === 2020)!.column);
       return setCell(xml, `${column}5`, `<c r="${column}5"><v>${new Decimal(cellText(xml, `${column}5`)).plus(1).toFixed()}</v></c>`);
     });
-    await expect(prepareRegionalEconomies(dir)).rejects.toThrow(/differences changed/);
+    await expect(prepareRegionalEconomies(dir)).rejects.toThrow(/unreviewed year: 2020 sector\.c/);
   });
 
   test("stops and names the observation when the new files no longer carry a year the CSV has", async () => {

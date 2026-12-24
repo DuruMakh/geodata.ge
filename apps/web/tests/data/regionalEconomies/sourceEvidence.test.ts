@@ -8,7 +8,7 @@ import {
 } from "../../../lib/data/regionalEconomies/sourceEvidence";
 
 const repositoryRoot = path.resolve(process.cwd(), "../..");
-const years = Array.from({ length: 15 }, (_, index) => 2010 + index);
+const years = Array.from({ length: 16 }, (_, index) => 2010 + index);
 const codes = "ABCDEFGHIJKLMNOPQRST".split("");
 
 async function sha256(file: string) {
@@ -27,15 +27,15 @@ describe("regional economy source evidence", () => {
 
     const activities = evidence.manifest.sources[1];
     expect(await sha256(path.join(repositoryRoot, activities.file))).toBe(
-      "88e337bd82a5232ea5260f011b11cb2d82c2cec5115fddbe92d14d1ff3945337",
+      "8911e4e9338e41460a9a405be006f35fff0d64d369b3672cdaf84c0d8b2fbe5e",
     );
-    expect((await fs.stat(path.join(repositoryRoot, activities.file))).size).toBe(99_089);
+    expect((await fs.stat(path.join(repositoryRoot, activities.file))).size).toBe(103_845);
 
     const totals = evidence.manifest.sources[0];
     expect(await sha256(path.join(repositoryRoot, totals.file))).toBe(
-      "dd2042dff5e2c44b98b4bb140163b5736cf5a71f4683b9e6a359373907d59c35",
+      "49b1abf7ece841c1053bc15dc283aa81aa33e175f707f82a68cfd9a9118b9b1f",
     );
-    expect((await fs.stat(path.join(repositoryRoot, totals.file))).size).toBe(13_871);
+    expect((await fs.stat(path.join(repositoryRoot, totals.file))).size).toBe(14_212);
 
     const national = evidence.manifest.sources[2];
     expect(await sha256(path.join(repositoryRoot, national.file))).toBe(
@@ -84,8 +84,8 @@ describe("regional economy source evidence", () => {
         { row: 25, label: "(-) Subsidies on products" },
         { row: 26, label: "(=) GDP at market prices" },
       ]);
-      expect(sheet.lastUpdate).toBe("23.12.2025");
-      expect(sheet.metadataUrl).toBe("https://www.geostat.ge/media/68649/0403_060225_EN.PDF");
+      expect(sheet.lastUpdate).toBe("23.12.2026");
+      expect(sheet.metadataUrl).toBe("https://geostat.ge/media/85204/0403_231226_EN.PDF");
       expect(sheet.cell(2010, 3).value).toMatch(/^-?\d+(?:\.\d+)?$/);
       expect(sheet.cell(2024, 26).locator).toBe(`${sheet.sheetName}!Q26 [2024]`);
     }

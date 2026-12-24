@@ -14,7 +14,7 @@ beforeAll(async () => {
 
 describe("regional economy canonical loader and mirror parity", () => {
   test("loads all exact canonical rows", () => {
-    expect(facts).toHaveLength(6_930);
+    expect(facts).toHaveLength(7_392);
     expect(facts.find((row) =>
       row.regionId === "region.imereti" && row.seriesId === "sector.a" &&
       row.measure === "nominal" && row.year === 2024,

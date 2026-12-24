@@ -14,9 +14,9 @@ test("regional economy routes expose exactly eleven stable region IDs", () => {
 });
 
 // Heading, link and name are checked in regional-economies.spec.ts; the coverage is not.
-test.each(["ka", "en"] as const)("the Imereti page states its 2010–2024 coverage in %s", async (locale) => {
+test.each(["ka", "en"] as const)("the Imereti page states its 2010–2025 coverage in %s", async (locale) => {
   const detail = renderPageMarkup(locale, await renderRegionalEconomyPage("imereti", locale));
-  expect(detail).toContain("2010–2024");
+  expect(detail).toContain("2010–2025");
 });
 
 test("unknown regional economy IDs fail closed", async () => {

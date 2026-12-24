@@ -112,9 +112,10 @@
       2021,
       2022,
       2023,
-      2024
+      2024,
+      2025
     ],
-    "rowCount": 165,
+    "rowCount": 176,
     "gaps": [],
     "nationalReconciliation": [
       {
@@ -220,6 +221,13 @@
         "complete": true,
         "published_total_million_gel": 93022.2753157054,
         "regional_sum_million_gel": 93022.2753157054,
+        "difference_million_gel": 0
+      },
+      {
+        "year": 2025,
+        "complete": true,
+        "published_total_million_gel": 108418.14954551762,
+        "regional_sum_million_gel": 108418.1495455176,
         "difference_million_gel": 0
       }
     ]

@@ -24,15 +24,9 @@ const CANONICAL_HEADERS = [
 // Evidence for specific years: where the regional sheets and the national workbook were found to differ when they were
 // reviewed. A year listed here must keep exactly these differences; every other year, including each year Geostat adds,
 // must reconcile within `regionalAccountingToleranceGel`.
-const REVIEWED_NATIONAL_DIFFERENCES = [
-  { year: 2020, seriesId: "sector.a", regionalMinusNationalMillionGel: "-45.000000000000721" },
-  { year: 2020, seriesId: "sector.c", regionalMinusNationalMillionGel: "-34.999999999999393" },
-  { year: 2020, seriesId: "sector.r", regionalMinusNationalMillionGel: "79.999999999999974" },
-  { year: 2021, seriesId: "sector.c", regionalMinusNationalMillionGel: "-60.000000000020284" },
-  { year: 2021, seriesId: "sector.f", regionalMinusNationalMillionGel: "60.0000000000005447" },
-  { year: 2022, seriesId: "sector.k", regionalMinusNationalMillionGel: "-4.9999999999998745" },
-  { year: 2022, seriesId: "sector.o", regionalMinusNationalMillionGel: "4.999999999999802" },
-] as const;
+// Geostat's 23 December 2026 edition removed the seven 2020-2022 sector differences found when this recipe was first reviewed (A, C and R
+// in 2020; C and F in 2021; K and O in 2022): every year now reconciles.
+const REVIEWED_NATIONAL_DIFFERENCES: readonly { year: number; seriesId: string; regionalMinusNationalMillionGel: string }[] = [];
 
 type ReconciliationComponent = "taxes_on_products" | "subsidies_on_products" | "net_product_taxes";
 
