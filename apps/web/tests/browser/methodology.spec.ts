@@ -206,7 +206,7 @@ test("source archives describe the full coverage and selected year without expos
     ["expenditure", "ხარჯების მეთოდოლოგია", "2004–2026", "2025"],
     ["revenue", "შემოსავლების მეთოდოლოგია", "2004–2025", "2025"],
     ["municipalities", "მუნიციპალიტეტების მეთოდოლოგია", "2015–2025", "2025"],
-    ["regional-economies", "რეგიონების ეკონომიკა", "2010–2024", null],
+    ["regional-economies", "რეგიონების ეკონომიკა", "2010–2025", null],
   ] as const) {
     await page.goto(`${TEST_BASE_URL}/methodology/${dataset}#source-archive`);
     const archive = page.getByTestId("source-archive");

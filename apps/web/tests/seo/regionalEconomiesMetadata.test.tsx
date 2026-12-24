@@ -30,7 +30,7 @@ test.each(["ka", "en"] as const)("regional index metadata has canonical and reci
   expect(metadata.alternates?.canonical).toContain(`${locale === "en" ? "/en" : ""}/explorer/economy/regions`);
   expect(metadata.alternates?.languages).toHaveProperty("ka");
   expect(metadata.alternates?.languages).toHaveProperty("en");
-  expect(metadata.description).toContain(locale === "en" ? "2010–2024" : "2010–2024");
+  expect(metadata.description).toContain(locale === "en" ? "2010–2025" : "2010–2025");
 });
 
 test.each(["ka", "en"] as const)("region metadata keeps the region address and current-price meaning: %s", async (locale) => {
