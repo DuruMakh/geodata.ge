@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-12-18",
+  "retrieved_at": "2026-12-26",
   "scope": "Annual research only: money aggregates, bank loans (also by borrower, industry, household purpose and region) and deposits, interest rates and bank-health measures; no exchange rates, monthly or quarterly values, serving or published figures beyond the reviewed cells",
-  "loan_detail_workbooks_retrieved_at": "2026-12-10",
+  "loan_detail_workbooks_retrieved_at": "2026-12-26",
   "primary_observation_count": 1547,
   "observations_by_source": {
     "nbg_deposit_rates_dwir": 90,
@@ -74,32 +74,32 @@
   "source_checks": [
     {
       "source_id": "nbg_money_aggregates",
-      "sha256": "A4BBB7D479DE7D7854BD06AB044F1430748ABE76A3A94D5FD1693E95676E7EEC",
-      "bytes": 120356,
+      "sha256": "EE1E573A0A92BE0EDCC258FBBC12F01BD10554F73285C47CB6604D9861E28F11",
+      "bytes": 122919,
       "passed": true
     },
     {
       "source_id": "nbg_loans_l3_5",
-      "sha256": "F5163655792B67F75C6C3FC922E81F1DC38B4BBECAEB6910FD210908BB1DB4EE",
-      "bytes": 107889,
+      "sha256": "88AA3676E545471C6E3CEDBAE49072867864CC40EE4BB9576693F3CC6DF3D507",
+      "bytes": 110451,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_d3_17",
-      "sha256": "8F5CBAFC8E9198D5D37D390CD76E7F1992B81DAA313EEA29B892FE79FD7C8461",
-      "bytes": 149535,
+      "sha256": "2610D5E4923F2617D1685D9AFCA988475EEF9F30E0DD9DEE8AF61C0234A7BD0E",
+      "bytes": 152048,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_individuals_d3_23",
-      "sha256": "3890D13CD748C76308C230A0F9A4A318F9FAA72FF1F084820DFAB38DC3821364",
-      "bytes": 153402,
+      "sha256": "C2848EBB51551CBAFDF60361BE7D86D3886952B67E6829AF9FA15C50BF17BA4C",
+      "bytes": 155980,
       "passed": true
     },
     {
       "source_id": "nbg_deposits_legal_d3_27",
-      "sha256": "04CE3421DC20BA68BFC27B535A47E462AC5F77699669C4752AB759902CE73F0B",
-      "bytes": 132931,
+      "sha256": "F12703D16D80E150A54285886CF8261A04619939F967C43924654BA68A0E1AD7",
+      "bytes": 135649,
       "passed": true
     },
     {
@@ -158,20 +158,20 @@
     },
     {
       "source_id": "nbg_loans_structure_l3_10_1",
-      "sha256": "87ABBB2AD25D8ABF07F0E151871427F084CD38716A6C798466690BA89CD36801",
-      "bytes": 180753,
+      "sha256": "795B6F3F6C5E1591F8F36B645421C8718D73BB3D50ED90B80F6E409060FC69D0",
+      "bytes": 183611,
       "passed": true
     },
     {
       "source_id": "nbg_loans_purpose_lop",
-      "sha256": "026E8E5AD5E5935E9C899AF2D910301EBDFAE313751253FF233A82CE6B8529EB",
-      "bytes": 63507,
+      "sha256": "5DCABDF07A99DC42B55AD06A34615A49DB466ED0FB742500DC92AC40660347A8",
+      "bytes": 66080,
       "passed": true
     },
     {
       "source_id": "nbg_loans_regions_lreg",
-      "sha256": "D86262DBF3B24AD0CB5DF430B17579F9F620BA0FC90E5D42BA6682799949D699",
-      "bytes": 59207,
+      "sha256": "8D50986D3AE8FD8625B48A4C4116A626C9A0597EDE30FA609307BE67D198328F",
+      "bytes": 61681,
       "passed": true
     },
     {
