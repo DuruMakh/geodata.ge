@@ -53,7 +53,7 @@ Georgia's registered vehicles equal the 11 regions plus Abkhazia and region unkn
 
 ## Rows that are not listed
 
-Nil or zero in every year, checked on every run and not served: inland waterways passenger-km and tonne-km; H-3 diesel-gas and hybrid-diesel of every type, hybrid and hybrid-gas of buses, trucks and special vehicles, gas of special vehicles; H-4 buses of unknown age. H-1 and H-2 percentages, population, GDP and tonne-km per GDP are not served.
+Nil or zero in every year, checked on every run and not served: inland waterways passenger-km and tonne-km; H-3 diesel-gas and hybrid-diesel of every type, hybrid and hybrid-gas of buses, trucks and special vehicles, gas of special vehicles; H-4 buses of unknown age. H-1 and H-2 percentages, population, GDP and tonne-km per GDP are not served. Passenger-km per person is Geostat's own figure: since its late-December 2026 re-upload of H-1 it divides 2016–2023 by the census-revised population (2023: 2,634 km, 2,777 before), which the site follows as it did for greenhouse gases per person.
 
 ## Values as Geostat publishes them
 

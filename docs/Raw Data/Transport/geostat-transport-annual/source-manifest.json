@@ -4,12 +4,12 @@
     "dataset_title": "Table H-1. Passenger transport demand",
     "publisher": "National Statistics Office of Georgia (Geostat)",
     "source_page_url": "https://www.geostat.ge/en/modules/categories/565/environmental-indicators",
-    "retrieved_file_url": "https://www.geostat.ge/media/82758/H-1-Passenger-transport-demand_ENG.XLSX",
-    "resolved_file_url": "https://www.geostat.ge/media/82758/H-1-Passenger-transport-demand_ENG.XLSX",
-    "retrieved_at": "2026-10-20T05:40:43Z",
+    "retrieved_file_url": "https://www.geostat.ge/media/85279/H-1-Passenger-transport-demand_ENG.XLSX",
+    "resolved_file_url": "https://www.geostat.ge/media/85279/H-1-Passenger-transport-demand_ENG.XLSX",
+    "retrieved_at": "2026-12-26T06:26:05Z",
     "local_file": "official/H-1-Passenger-transport-demand_ENG.XLSX",
-    "sha256": "59B5F100EFFECE90D772CDBC16DE75D2F445416B6F585E1C8CC431D47A432B1C",
-    "bytes": 17378,
+    "sha256": "9292C335E5F01FA4E5C3EE99AF96022AAFDEC719EB75C26397E80D9F785DA38B",
+    "bytes": 17437,
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {

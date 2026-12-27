@@ -746,14 +746,14 @@
 2013,transport.passenger_km_per_person.total,2148,2148,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,P33
 2014,transport.passenger_km_per_person.total,2206,2206,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,Q33
 2015,transport.passenger_km_per_person.total,2260,2260,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,R33
-2016,transport.passenger_km_per_person.total,2328,2328,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,S33
-2017,transport.passenger_km_per_person.total,2459,2459,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,T33
-2018,transport.passenger_km_per_person.total,2674,2674,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,U33
-2019,transport.passenger_km_per_person.total,2791,2791,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,V33
-2020,transport.passenger_km_per_person.total,1825,1825,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,W33
-2021,transport.passenger_km_per_person.total,1669,1669,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,X33
-2022,transport.passenger_km_per_person.total,2456,2456,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,Y33
-2023,transport.passenger_km_per_person.total,2777,2777,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,Z33
+2016,transport.passenger_km_per_person.total,2316,2316,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,S33
+2017,transport.passenger_km_per_person.total,2440,2440,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,T33
+2018,transport.passenger_km_per_person.total,2645,2645,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,U33
+2019,transport.passenger_km_per_person.total,2754,2754,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,V33
+2020,transport.passenger_km_per_person.total,1796,1796,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,W33
+2021,transport.passenger_km_per_person.total,1638,1638,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,X33
+2022,transport.passenger_km_per_person.total,2392,2392,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,Y33
+2023,transport.passenger_km_per_person.total,2634,2634,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,Z33
 2024,transport.passenger_km_per_person.total,2844,2844,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,AA33
 2025,transport.passenger_km_per_person.total,2858,2858,passenger_km_per_person,actual,official,geostat_transport_passenger_demand,H-1,AB33
 2012,transport.passengers.airlines,225.79999999999998,225.8,thousand_passengers,actual,official,geostat_transport_airlines,Number of passengers by quarter,C7
