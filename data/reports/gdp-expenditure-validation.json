@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "reviewedAt": "2026-12-10",
-  "capturedOn": "2026-12-10",
+  "capturedOn": "2026-12-30",
   "counts": {
     "nominal": 256,
     "share_of_gdp": 256,
@@ -12,9 +12,9 @@
   "growthCheckTolerancePercentagePoints": "0.0000000001",
   "notServed": "Net acquisition of valuables (Geostat prints …), growth of change in inventories (x), quarterly and current-year columns, GDP at basic prices, product taxes and subsidies.",
   "sourceHashes": {
-    "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx": "29459e1da18b072ecfd71c8c5be46d6ee521bc057b15c2842f57db76eecd25f3",
-    "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx": "1fd58c183b74b098a60ec941cb69202d0552f9cc4ba8256c1305b9a9090f4574",
-    "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx": "23fa0d134f660fa61cc8af0028b9b87492bc4037f7c7e63bc2a478a1cecd4e89"
+    "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx": "cdb7ae87bd02307df1982010971b353a46bbbeebbb1300fd3a4da56b5b25deff",
+    "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx": "cf890b52004ceb86caf2483932bf6a7c02a6563dbc5792f1a69c5ad54f582332",
+    "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx": "82241034f9e6bfad2e84957a8f4b0e24e0ddeb09f93bf77b4c30128b1cb023f5"
   },
   "sources": [
     {
@@ -22,9 +22,9 @@
       "sourceId": "source.geostat_gdp_use_current",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/08_GDP-by-use-categories.xlsx",
       "originalFilename": "08_GDP-by-use-categories.xlsx",
-      "url": "https://www.geostat.ge/media/84076/08_GDP-by-use-categories.xlsx",
-      "sha256": "29459e1da18b072ecfd71c8c5be46d6ee521bc057b15c2842f57db76eecd25f3",
-      "bytes": 40962,
+      "url": "https://www.geostat.ge/media/85308/08_GDP-by-use-categories.xlsx",
+      "sha256": "cdb7ae87bd02307df1982010971b353a46bbbeebbb1300fd3a4da56b5b25deff",
+      "bytes": 41305,
       "sheet": "GDP by categories of USE",
       "unit": "million_gel",
       "annualYears": [
@@ -46,10 +46,10 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-29",
       "notes": [
         "* Revised data will be published on November 15, 2027.",
-        "Last update: 13.11.2026"
+        "Last update: 29.12.2026"
       ]
     },
     {
@@ -57,9 +57,9 @@
       "sourceId": "source.geostat_gdp_use_growth",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/09_Real-GDP-growth-by-categories-of-use.xlsx",
       "originalFilename": "09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "url": "https://www.geostat.ge/media/84078/09_Real-GDP-growth-by-categories-of-use.xlsx",
-      "sha256": "1fd58c183b74b098a60ec941cb69202d0552f9cc4ba8256c1305b9a9090f4574",
-      "bytes": 21316,
+      "url": "https://www.geostat.ge/media/85312/09_Real-GDP-growth-by-categories-of-use.xlsx",
+      "sha256": "cf890b52004ceb86caf2483932bf6a7c02a6563dbc5792f1a69c5ad54f582332",
+      "bytes": 21553,
       "sheet": "Real GDP growth_USE category",
       "unit": "previous_year_100_index",
       "conversion": "subtract 100 using decimal arithmetic",
@@ -81,10 +81,10 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-29",
       "notes": [
         "* Revised data will be published on November 15, 2027.",
-        "Last update: 13.11.2026"
+        "Last update: 29.12.2026"
       ]
     },
     {
@@ -92,9 +92,9 @@
       "sourceId": "source.geostat_gdp_use_volume",
       "file": "docs/Raw Data/Economy/gdp-expenditure/sources/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
       "originalFilename": "10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "url": "https://www.geostat.ge/media/84077/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
-      "sha256": "23fa0d134f660fa61cc8af0028b9b87492bc4037f7c7e63bc2a478a1cecd4e89",
-      "bytes": 22015,
+      "url": "https://www.geostat.ge/media/85310/10_GDP-by-categories-of-use-at-constant-prices.xlsx",
+      "sha256": "82241034f9e6bfad2e84957a8f4b0e24e0ddeb09f93bf77b4c30128b1cb023f5",
+      "bytes": 22302,
       "sheet": "GDP by USE side_2019 prices",
       "unit": "million_gel_constant_2019",
       "annualYears": [
@@ -116,10 +116,10 @@
         2025
       ],
       "preliminaryYears": [],
-      "releasedAt": "2026-11-13",
+      "releasedAt": "2026-12-29",
       "notes": [
         "* Revised data will be published on November 15, 2027.",
-        "Last update: 13.11.2026"
+        "Last update: 29.12.2026"
       ]
     }
   ],
