@@ -218,10 +218,10 @@
       "original_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/external_sector/eng/bopbpm6eng.xlsx",
       "resolved_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/external_sector/eng/bopbpm6eng.xlsx",
       "publisher": "National Bank of Georgia (NBG)",
-      "retrieved_utc": "2026-10-10T06:11:45Z",
+      "retrieved_utc": "2026-12-31T06:25:11Z",
       "local_filename": "BOP-6_bopbpm6eng.xlsx",
-      "sha256": "615a78af5e264935d2f57d719c28a49521ff6577b98c16f57887e3a158fe4e2b",
-      "bytes": 1031808,
+      "sha256": "2422db8951fcab46c663703761201890a97a5cac73e15e62fef8bc1705f515a0",
+      "bytes": 1039965,
       "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "local_path": "nbg/BOP-6_bopbpm6eng.xlsx"
     },

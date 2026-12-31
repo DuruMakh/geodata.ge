@@ -26,7 +26,7 @@ test("accepts the five current-account lines, credit, debit and net, 2000–2025
   const fact = (id: string, flow: string, year: string) => facts.find(f => f.series_id === id && f.flow === flow && f.year === year);
   expect(fact("ca.balance", "net", "2025")?.value_usd).toMatch(/^-1123241112\.31/);
   expect(fact("ca.goods", "net", "2025")?.value_usd).toMatch(/^-6814/);
-  expect(fact("ca.goods", "credit", "2000")).toMatchObject({ value_usd: "478268156.80000004", source_unit: "million_usd", source_id: "source.nbg_balance_of_payments_bpm6", source_sheet: "BOP–BPM6(short)", source_cells: "F11", vintage: "2026-09-30" });
+  expect(fact("ca.goods", "credit", "2000")).toMatchObject({ value_usd: "478268156.80000004", source_unit: "million_usd", source_id: "source.nbg_balance_of_payments_bpm6", source_sheet: "BOP–BPM6(short)", source_cells: "F11", vintage: "2026-12-30" });
   const report = JSON.parse(await readFile(path.join(directory, "data/reports/current-account-validation.json"), "utf8"));
   expect(report).toMatchObject({ status: "passed", scope: "annual_current_account", observations: 390 });
   expect(report.years).toEqual(Array.from({ length: 26 }, (_, i) => 2000 + i));

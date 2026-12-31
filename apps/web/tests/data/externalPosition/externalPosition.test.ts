@@ -49,7 +49,7 @@ test("serves every reviewed value over the approved coverage", async () => {
     expect(early.every(f => f.year === last && f.periodEnd.startsWith(`${last}-`))).toBe(true);
     expect(new Set(early.map(f => f.periodEnd)).size).toBeLessThanOrEqual(1);
   }
-  expect(find(facts, "ext_debt.total", 2025).publishedValue).toBe("27046.9");
+  expect(find(facts, "ext_debt.total", 2025).publishedValue).toBe("27049.5");
   expect(find(facts, "ext_debt.government", 2025).publishedValue).toBe("9202.9");
   expect(find(facts, "reserves.total", 2025).publishedValue).toBe("6159.3");
   expect(find(facts, "reserves.total", 1995).publishedValue).toBe("196.2");
@@ -145,8 +145,8 @@ test("loading refuses a canonical file whose fingerprint differs from the report
     await fs.mkdir(path.join(dir, "data/imports"), { recursive: true });
     await fs.mkdir(path.join(dir, "data/reports"), { recursive: true });
     const csv = await fs.readFile(path.join(root, "data/imports/external-position-annual.csv"), "utf8");
-    expect(csv).toContain("27046.9");
-    await fs.writeFile(path.join(dir, "data/imports/external-position-annual.csv"), csv.replace("27046.9", "27046.8"));
+    expect(csv).toContain("27049.5");
+    await fs.writeFile(path.join(dir, "data/imports/external-position-annual.csv"), csv.replace("27049.5", "27049.4"));
     await fs.copyFile(path.join(root, "data/reports/external-position-validation.json"), path.join(dir, "data/reports/external-position-validation.json"));
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(path.join(dir, "apps/web"));
     try {
@@ -162,7 +162,7 @@ test("loading refuses a canonical file whose fingerprint differs from the report
 test("parity accepts equal decimals written differently and rejects a changed value, a changed period end or a missing row", async () => {
   const facts = await loadFacts();
   const total = facts.findIndex(f => f.indicatorId === "ext_debt.total" && f.year === 2025);
-  expect(facts[total].publishedValue).toBe("27046.9");
+  expect(facts[total].publishedValue).toBe("27049.5");
   expect(() => assertExternalPositionParity(facts, facts.map(f => ({ ...f })))).not.toThrow();
   const padded = facts.map(f => ({ ...f }));
   padded[total].value = `${facts[total].value}0`;

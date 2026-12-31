@@ -31,12 +31,12 @@
   ],
   "observations": 390,
   "inputSha256": {
-    "artifact-manifest.csv": "40abffb80ae648d7a453551ae83b02c694b3376b2edc064876d2c7dd19c3e4c7",
-    "bop-annual.csv": "6053cf2cbc4399468257ed9d505ca541a0f4d7d63a27027594dde113b7db6e76",
-    "prepared-validation.json": "da24299d3f6933a43856f62b768c19aa13ac6f71ec28af99d6310057c7f13eba",
-    "prepared-reconciliation.csv": "f1992b5e4fce2ce483c35392eded036a4418b1cfbcdc790b74c9a03dabe77dd9",
-    "independent-verification.json": "8e9c60c6c06558421866e57b184663cac678107036f38056e7c09cc1a5f8eeb6"
+    "artifact-manifest.csv": "df96f76f81e8283975dbef01d7df0948680b900b0ce1b4fded95779f5682fdf2",
+    "bop-annual.csv": "f206b69ce794ce307770597545de2e8de422f1a2146c6f4b13040ebda8a07e30",
+    "prepared-validation.json": "8c245046d1c795ee87132fdb8e86fc02eaf6c3c077989f8c75b3c1cd302c7ff6",
+    "prepared-reconciliation.csv": "cc62d071f52d39907df0ed3ee1a21df0b6f1319737eaee58cd0f265d624c7191",
+    "independent-verification.json": "ed013e1f7946b13d9c85c56aff5dd2396e9356fb6ba320b13d4763143e298f7a"
   },
-  "canonicalSha256": "29dfe9384f8e4cb5d89bd4a87393597d6dce33d4d7782c2801b39c6f3803c29e",
+  "canonicalSha256": "2bd38c557aa822f7c6e18c6cf1e57e751554d4bcfc00629966254d421fa27b18",
   "reviewedAt": "2026-10-10"
 }

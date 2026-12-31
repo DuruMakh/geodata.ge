@@ -123,10 +123,10 @@
     "source_page_url": "https://nbg.gov.ge/en/statistics/statistics-data",
     "retrieved_file_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/monetary_statistics/eng/fsieng.xlsx",
     "resolved_file_url": "https://nbg.gov.ge/fm/%E1%83%A1%E1%83%A2%E1%83%90%E1%83%A2%E1%83%98%E1%83%A1%E1%83%A2%E1%83%98%E1%83%99%E1%83%90/monetary_statistics/eng/fsieng.xlsx",
-    "retrieved_at": "2026-12-10T06:10:11Z",
+    "retrieved_at": "2026-12-31T06:25:11Z",
     "local_file": "official/fsieng.xlsx",
-    "sha256": "75750B3F36BDC1BC7FC32279AB266A01228CA090B2A9371449D59A9EFE537E6C",
-    "bytes": 369532,
+    "sha256": "052C446A85E00BB5FAAA85506C5D05E0CE2379ED9D802E49C584A32FE54EE6A6",
+    "bytes": 372299,
     "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   },
   {
