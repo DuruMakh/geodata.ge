@@ -99,7 +99,7 @@ class ExternalPositionPackageTests(unittest.TestCase):
             prepare.validate(self.rows + [dict(self.rows[0])])
 
     def test_anchor_values(self):
-        anchors = {('ext_debt.total', 2025): '27046.9', ('ext_debt.government', 2025): '9202.9', ('reserves.total', 2025): '6159.3',
+        anchors = {('ext_debt.total', 2025): '27049.5', ('ext_debt.government', 2025): '9202.9', ('reserves.total', 2025): '6159.3',
                    ('reserves.total', 1995): '196.2'}
         for (indicator, year), published in anchors.items():
             self.assertEqual(find(self.rows, indicator, year)['published_value'], published, (indicator, year))

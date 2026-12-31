@@ -139,7 +139,7 @@ export const EXTERNAL_FLOWS_METHODOLOGY_CONTENT: MethodologyContent = {
       "title": "What is gross external debt?",
       "paragraphs": [
         "Gross external debt is the debt that people and organisations in Georgia owe to creditors abroad on a given date. The page shows who owes it. Government is the general government. Banks are the deposit-taking corporations other than the National Bank. Companies are NBG's Other sectors: non-financial companies and financial companies that are not banks. Loans between related companies are NBG's Direct investment: intercompany lending, for example a foreign parent lending to its Georgian subsidiary; they are a separate group, not part of Companies. National Bank is the central bank.",
-        "The five groups add up to the total. At the end of 2025 the total was USD 27,046.9 million: government 9,202.9, banks 9,455.5, companies 5,154.7, loans between related companies 2,452.9 and the National Bank 780.9."
+        "The five groups add up to the total. At the end of 2025 the total was USD 27,049.5 million: government 9,202.9, banks 9,455.5, companies 5,157.2, loans between related companies 2,452.9 and the National Bank 780.9."
       ]
     },
     {

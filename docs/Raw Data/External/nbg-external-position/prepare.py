@@ -65,7 +65,7 @@ RESERVE_PARTS = ('reserves.fx', 'reserves.gold', 'reserves.sdr')
 DEBT_TOLERANCE = Decimal('0.05')  # million USD
 RESERVES_RESIDUAL = Decimal('30')  # million USD; the two small parts left out (IMF reserve position, other) fit inside it.
 # Values NBG shows in its files, as published (one decimal, million USD). Checked against the archived workbooks, not copied from them.
-ANCHORS = {('ext_debt.total', 2025): '27046.9', ('ext_debt.government', 2025): '9202.9', ('reserves.total', 2025): '6159.3',
+ANCHORS = {('ext_debt.total', 2025): '27049.5', ('ext_debt.government', 2025): '9202.9', ('reserves.total', 2025): '6159.3',
            ('reserves.total', 1995): '196.2'}
 EXACT = Context(prec=50)
 

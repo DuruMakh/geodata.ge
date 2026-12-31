@@ -19,7 +19,7 @@
 2023,ext_debt.banks,7263.7140400700009,7263.7,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR32
 2024,ext_debt.banks,8299.34589065,8299.3,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV32
 2025,ext_debt.banks,9455.5406835100002,9455.5,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ32
-2026,ext_debt.banks,10753.909132159999,10753.9,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB32
+2026,ext_debt.banks,11263.985547149998,11264.0,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC32
 2006,ext_debt.central_bank,294.69135586999994,294.7,usd_million,2006-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,B18
 2007,ext_debt.central_bank,254.22178805999999,254.2,usd_million,2007-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,F18
 2008,ext_debt.central_bank,461.18901011999998,461.2,usd_million,2008-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,J18
@@ -40,7 +40,7 @@
 2023,ext_debt.central_bank,874.12242607999997,874.1,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR18
 2024,ext_debt.central_bank,811.58864550999999,811.6,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV18
 2025,ext_debt.central_bank,780.91962458,780.9,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ18
-2026,ext_debt.central_bank,733.94229072999997,733.9,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB18
+2026,ext_debt.central_bank,740.04644768999992,740.0,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC18
 2006,ext_debt.companies,528.29405144999998,528.3,usd_million,2006-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,B45
 2007,ext_debt.companies,836.08858285999975,836.1,usd_million,2007-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,F45
 2008,ext_debt.companies,1117.4780552100001,1117.5,usd_million,2008-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,J45
@@ -60,8 +60,8 @@
 2022,ext_debt.companies,4784.5485262400007,4784.5,usd_million,2022-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BN45
 2023,ext_debt.companies,4656.7272917199998,4656.7,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR45
 2024,ext_debt.companies,4969.3369292099997,4969.3,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV45
-2025,ext_debt.companies,5154.6660948299996,5154.7,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ45
-2026,ext_debt.companies,4207.6798785599995,4207.7,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB45
+2025,ext_debt.companies,5157.2274428299997,5157.2,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ45
+2026,ext_debt.companies,4168.6307370100003,4168.6,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC45
 2006,ext_debt.government,1440.0872397600003,1440.1,usd_million,2006-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,B4
 2007,ext_debt.government,1585.3406085500005,1585.3,usd_million,2007-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,F4
 2008,ext_debt.government,2088.9805651900001,2089.0,usd_million,2008-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,J4
@@ -82,7 +82,7 @@
 2023,ext_debt.government,8661.4669728400004,8661.5,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR4
 2024,ext_debt.government,8376.7537237999968,8376.8,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV4
 2025,ext_debt.government,9202.8965120100002,9202.9,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ4
-2026,ext_debt.government,9126.8738636999988,9126.9,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB4
+2026,ext_debt.government,9249.7083885999982,9249.7,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC4
 2006,ext_debt.intercompany,26.549354130000005,26.5,usd_million,2006-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,B88
 2007,ext_debt.intercompany,1848.9649338700001,1849.0,usd_million,2007-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,F88
 2008,ext_debt.intercompany,2236.7240973200001,2236.7,usd_million,2008-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,J88
@@ -103,7 +103,7 @@
 2023,ext_debt.intercompany,3052.9036886000004,3052.9,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR88
 2024,ext_debt.intercompany,2722.0446857000002,2722.0,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV88
 2025,ext_debt.intercompany,2452.9145957000001,2452.9,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ88
-2026,ext_debt.intercompany,3343.8080451000001,3343.8,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB88
+2026,ext_debt.intercompany,3443.9254983000001,3443.9,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC88
 2006,ext_debt.total,2838.2983385000007,2838.3,usd_million,2006-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,B92
 2007,ext_debt.total,5819.6443232100009,5819.6,usd_million,2007-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,F92
 2008,ext_debt.total,7779.1846365000001,7779.2,usd_million,2008-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,J92
@@ -123,8 +123,8 @@
 2022,ext_debt.total,23985.992318290002,23986.0,usd_million,2022-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BN92
 2023,ext_debt.total,24508.934419310001,24508.9,usd_million,2023-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BR92
 2024,ext_debt.total,25179.069874869998,25179.1,usd_million,2024-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BV92
-2025,ext_debt.total,27046.937510629999,27046.9,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ92
-2026,ext_debt.total,28166.213210249996,28166.2,usd_million,2026-06-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CB92
+2025,ext_debt.total,27049.498858630002,27049.5,usd_million,2025-12-31,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,BZ92
+2026,ext_debt.total,28866.296618749995,28866.3,usd_million,2026-09-30,actual,official,nbg_gross_external_debt_bpm6,ED-GEO-Tb1,CC92
 1995,reserves.fx,194.43769880487805,194.4,usd_million,1995-12-31,actual,official,nbg_official_reserve_assets,GIR (eng) ,C7
 1996,reserves.fx,190.76564228840123,190.8,usd_million,1996-12-31,actual,official,nbg_official_reserve_assets,GIR (eng) ,C19
 1997,reserves.fx,200.2976142638037,200.3,usd_million,1997-12-31,actual,official,nbg_official_reserve_assets,GIR (eng) ,C31

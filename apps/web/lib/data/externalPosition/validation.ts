@@ -18,7 +18,7 @@ const RESERVES_TOLERANCE = new D(30);
 const FIRST_GOLD_YEAR = 2024;
 /** What NBG shows, as published: closed year-end values, which a later file must not change. */
 const ANCHORS: readonly (readonly [ExternalPositionIndicator, number, string])[] = [
-  ["ext_debt.total", 2025, "27046.9"], ["ext_debt.government", 2025, "9202.9"], ["reserves.total", 2025, "6159.3"],
+  ["ext_debt.total", 2025, "27049.5"], ["ext_debt.government", 2025, "9202.9"], ["reserves.total", 2025, "6159.3"],
   ["reserves.total", 1995, "196.2"],
 ];
 

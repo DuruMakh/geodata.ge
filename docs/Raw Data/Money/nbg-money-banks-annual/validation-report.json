@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "retrieved_at": "2026-12-26",
+  "retrieved_at": "2026-12-31",
   "scope": "Annual research only: money aggregates, bank loans (also by borrower, industry, household purpose and region) and deposits, interest rates and bank-health measures; no exchange rates, monthly or quarterly values, serving or published figures beyond the reviewed cells",
   "loan_detail_workbooks_retrieved_at": "2026-12-26",
   "primary_observation_count": 1547,
@@ -128,8 +128,8 @@
     },
     {
       "source_id": "nbg_fsi",
-      "sha256": "75750B3F36BDC1BC7FC32279AB266A01228CA090B2A9371449D59A9EFE537E6C",
-      "bytes": 369532,
+      "sha256": "052C446A85E00BB5FAAA85506C5D05E0CE2379ED9D802E49C584A32FE54EE6A6",
+      "bytes": 372299,
       "passed": true
     },
     {
